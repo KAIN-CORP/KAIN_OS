@@ -27,13 +27,13 @@
 - [x] 1.7  Git commit "Phase 1: bootable minimal image"
 
 ## Phase 2 — UI Engine & Adaptive System
-- [ ] 2.1  Animation system: 60/120 Hz frame pacing, spring physics engine
-- [ ] 2.2  Gesture recognizer: tap, swipe, pinch, edge swipes, long-press
-- [ ] 2.3  Theming engine: dynamic dark/light mode, accent tokens, contrast validation
-- [ ] 2.4  Adaptive layout system: Breakpoints for watch (360x360), phone (1080x2400), tablet (1600x2560), desktop (1920x1080), TV (3840x2160)
-- [ ] 2.5  Component library: core widgets (Button, Card, List, Nav, Modal, Slider, Switch, Status)
-- [ ] 2.6  Headless render tests across all 5 form factor profiles + screenshot proofs
-- [ ] 2.7  Git commit "Phase 2: UI engine and adaptive layouts"
+- [x] 2.1  Animation system: 60/120 Hz frame pacing, spring physics engine
+- [x] 2.2  Gesture recognizer: tap, swipe, pinch, edge swipes, long-press
+- [x] 2.3  Theming engine: dynamic dark/light mode, accent tokens, contrast validation
+- [x] 2.4  Adaptive layout system: Breakpoints for watch (360x360), phone (1080x2400), tablet (1600x2560), desktop (1920x1080), TV (3840x2160)
+- [x] 2.5  Component library: core widgets (Button, Card, List, Nav, Modal, Slider, Switch, Status)
+- [x] 2.6  Headless render tests across all 5 form factor profiles + screenshot proofs
+- [x] 2.7  Git commit "Phase 2: UI engine and adaptive layouts"
 
 ## Phase 3 — Security Architecture
 - [ ] 3.1  Verified boot chain: kernel & initramfs hash verification with ed25519 signatures

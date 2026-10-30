@@ -5,9 +5,9 @@
 ---
 
 ## Current Status
-**Phase:** 1 — Bootable Minimal Image (Completed) → Moving to Phase 2 — UI Engine & Adaptive System  
-**Last completed task:** 1.7 — Git commit: Phase 1 bootable minimal image  
-**Next task:** 2.1 — Animation system: 60/120 Hz frame pacing, spring physics engine  
+**Phase:** 2 — UI Engine & Adaptive System (Completed) → Moving to Phase 3 — Security Architecture  
+**Last completed task:** 2.7 — Git commit: Phase 2 UI engine and adaptive layouts  
+**Next task:** 3.1 — Verified boot chain: kernel & initramfs hash verification with ed25519 signatures  
 **Date:** 2026-10-30
 
 ---
