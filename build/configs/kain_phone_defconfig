@@ -1,0 +1,55 @@
+# KAIN_OS Phone/Tablet Buildroot Defconfig
+# Target: ARM64 QEMU virt machine (768x1280 phone, 1600x2560 tablet)
+# Produces: Image + rootfs.ext4
+
+# ─── Architecture ─────────────────────────────────────────────────────────────
+BR2_aarch64=y
+BR2_cortex_a72=y
+BR2_ARM_FPU_NEON_FP_ARMV8=y
+
+# ─── Toolchain ────────────────────────────────────────────────────────────────
+BR2_TOOLCHAIN_BUILDROOT_GLIBC=y
+BR2_TOOLCHAIN_BUILDROOT_CXX=y
+BR2_GCC_VERSION_13_X=y
+BR2_TARGET_GENERIC_HOSTNAME="kain-phone"
+BR2_TARGET_GENERIC_ISSUE="KAIN_OS v0.1 (Phone)"
+
+# ─── Kernel ───────────────────────────────────────────────────────────────────
+BR2_LINUX_KERNEL=y
+BR2_LINUX_KERNEL_LATEST_VERSION=y
+BR2_LINUX_KERNEL_USE_CUSTOM_CONFIG=y
+BR2_LINUX_KERNEL_CUSTOM_CONFIG_FILE="$(BR2_EXTERNAL_KAIN_PATH)/configs/kain-kernel-arm64.config"
+BR2_LINUX_KERNEL_IMAGE=y
+
+# ─── Filesystem ───────────────────────────────────────────────────────────────
+BR2_TARGET_ROOTFS_EXT2=y
+BR2_TARGET_ROOTFS_EXT2_4=y
+BR2_TARGET_ROOTFS_EXT2_SIZE="1G"
+
+# ─── System ───────────────────────────────────────────────────────────────────
+BR2_INIT_BUSYBOX=y
+BR2_ROOTFS_DEVICE_CREATION_DYNAMIC_EUDEV=y
+
+# ─── Libraries (same as desktop, ARM cross-compiled) ─────────────────────────
+BR2_PACKAGE_LIBDRM=y
+BR2_PACKAGE_MESA3D=y
+BR2_PACKAGE_MESA3D_OPENGL_EGL=y
+BR2_PACKAGE_MESA3D_OPENGL_ES=y
+BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_SOFTPIPE=y
+BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_VIRGL=y
+BR2_PACKAGE_LIBINPUT=y
+BR2_PACKAGE_LIBXKBCOMMON=y
+BR2_PACKAGE_WAYLAND=y
+BR2_PACKAGE_WAYLAND_PROTOCOLS=y
+BR2_PACKAGE_WLROOTS=y
+BR2_PACKAGE_QT6=y
+BR2_PACKAGE_QT6BASE=y
+BR2_PACKAGE_QT6BASE_GUI=y
+BR2_PACKAGE_QT6DECLARATIVE=y
+BR2_PACKAGE_QT6WAYLAND=y
+BR2_PACKAGE_FONTCONFIG=y
+BR2_PACKAGE_FREETYPE=y
+BR2_PACKAGE_HARFBUZZ=y
+BR2_PACKAGE_OPENSSL=y
+BR2_PACKAGE_CRYPTSETUP=y
+BR2_PACKAGE_LIBSECCOMP=y

@@ -1,0 +1,13 @@
+name = "kain-shell"
+description = "KAIN_OS Adaptive Shell & Launcher"
+exec = "/usr/bin/kain-shell"
+args = []
+after = ["kain-compositor"]
+restart = "always"
+user = "kain"
+
+[env]
+WAYLAND_DISPLAY = "wayland-0"
+XDG_RUNTIME_DIR = "/run/user/1000"
+QT_QPA_PLATFORM = "wayland"
+QT_QUICK_CONTROLS_STYLE = "Basic"

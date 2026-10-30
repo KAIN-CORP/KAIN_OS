@@ -1,0 +1,13 @@
+name = "kain-compositor"
+description = "KAIN_OS Wayland Compositor (GPU accelerated, 60/120Hz)"
+exec = "/usr/bin/kain-compositor"
+args = ["--profile=desktop"]
+after = []
+restart = "always"
+user = "kain"
+
+[env]
+WAYLAND_DISPLAY = "wayland-0"
+XDG_RUNTIME_DIR = "/run/user/1000"
+MESA_LOADER_DRIVER_OVERRIDE = "zink"
+WLR_RENDERER = "gles2"

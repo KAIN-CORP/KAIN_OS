@@ -1,0 +1,30 @@
+# kain-init — KAIN_OS System Init Service
+# Written in Rust. Replaces busybox init for the KAIN_OS profile.
+# Reads simplified service unit files and brings up system services.
+
+[package]
+name = "kain-init"
+version = "0.1.0"
+edition = "2021"
+authors = ["KAIN Corp <os@kaincorp.dev>"]
+description = "KAIN_OS minimal init daemon"
+
+[[bin]]
+name = "kain-init"
+path = "src/main.rs"
+
+[dependencies]
+anyhow      = "1.0"
+thiserror   = "1.0"
+toml        = "0.8"
+serde       = { version = "1.0", features = ["derive"] }
+nix         = { version = "0.27", features = ["process", "signal", "mount"] }
+log         = "0.4"
+env_logger  = "0.11"
+
+[profile.release]
+opt-level = "z"      # size-optimized (init is tiny)
+lto = true
+codegen-units = 1
+panic = "abort"      # smaller, faster — init should never panic
+strip = true

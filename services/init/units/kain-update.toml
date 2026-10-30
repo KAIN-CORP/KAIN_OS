@@ -1,0 +1,10 @@
+name = "kain-update"
+description = "KAIN_OS A/B Atomic Update & Rollback Daemon"
+exec = "/usr/bin/kain-update"
+args = ["daemon"]
+after = ["kain-network"]
+restart = "always"
+user = "root"
+
+[env]
+KAIN_SLOT_DEVICE = "/dev/vda"

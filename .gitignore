@@ -1,0 +1,63 @@
+# KAIN_OS root .gitignore
+
+# ─── Build artifacts ──────────────────────────────────────────────────────────
+build/buildroot/
+build/br-output/
+build/*.log
+images/kain-desktop/
+images/kain-phone/
+images/kain-arm64/
+images/screenshots/*.ppm
+images/screenshots/*.png
+*.o
+*.a
+*.so
+*.so.*
+*.d
+
+# ─── Rust ─────────────────────────────────────────────────────────────────────
+target/
+Cargo.lock
+
+# ─── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# ─── Qt / QML ─────────────────────────────────────────────────────────────────
+*.qmlc
+*.jsc
+qmake*.stash
+*.pro.user
+
+# ─── Kernel ───────────────────────────────────────────────────────────────────
+kernel/linux-src/
+kernel/*.patch.applied
+*.dtb
+
+# ─── Zephyr ───────────────────────────────────────────────────────────────────
+watch/zephyr/build/
+.west/
+
+# ─── Editor / IDE ─────────────────────────────────────────────────────────────
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ─── Secrets / Keys (NEVER commit) ───────────────────────────────────────────
+*.pem
+*.key
+*.p12
+*.pfx
+security/keys/private/
+security/boot/signing-key.gpg
+
+# ─── CI ───────────────────────────────────────────────────────────────────────
+build/ci-*.log
+/tmp/

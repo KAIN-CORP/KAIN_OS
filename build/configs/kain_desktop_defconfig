@@ -1,0 +1,98 @@
+# KAIN_OS Desktop/Laptop Buildroot Defconfig
+# Target: x86_64 QEMU (virtio-gpu, 1920x1080)
+# Produces: bzImage + rootfs.ext4
+
+# ─── Architecture ─────────────────────────────────────────────────────────────
+BR2_x86_64=y
+BR2_x86_corei7=y
+BR2_TARGET_OPTIMIZATION="-O2 -pipe"
+
+# ─── Toolchain ────────────────────────────────────────────────────────────────
+BR2_TOOLCHAIN_BUILDROOT_GLIBC=y
+BR2_TOOLCHAIN_BUILDROOT_CXX=y
+BR2_GCC_VERSION_13_X=y
+BR2_ENABLE_LTO=y
+BR2_TARGET_GENERIC_HOSTNAME="kain-os"
+BR2_TARGET_GENERIC_ISSUE="KAIN_OS v0.1"
+
+# ─── Kernel ───────────────────────────────────────────────────────────────────
+BR2_LINUX_KERNEL=y
+BR2_LINUX_KERNEL_LATEST_VERSION=y
+BR2_LINUX_KERNEL_USE_CUSTOM_CONFIG=y
+BR2_LINUX_KERNEL_CUSTOM_CONFIG_FILE="$(BR2_EXTERNAL_KAIN_PATH)/configs/kain-kernel.config"
+BR2_LINUX_KERNEL_BZIMAGE=y
+BR2_LINUX_KERNEL_NEEDS_HOST_OPENSSL=y
+
+# ─── Bootloader ───────────────────────────────────────────────────────────────
+BR2_TARGET_GRUB2=y
+BR2_TARGET_GRUB2_X86_EFI=y
+BR2_TARGET_GRUB2_BUILTIN_MODULES_PC="boot linux ext2 fat squash4 part_msdos part_gpt normal biosdisk"
+
+# ─── Filesystem ───────────────────────────────────────────────────────────────
+BR2_TARGET_ROOTFS_EXT2=y
+BR2_TARGET_ROOTFS_EXT2_4=y
+BR2_TARGET_ROOTFS_EXT2_SIZE="2G"
+
+# ─── System ───────────────────────────────────────────────────────────────────
+BR2_INIT_BUSYBOX=y
+BR2_SYSTEM_DHCP="eth0"
+BR2_TARGET_TZ_INFO=y
+BR2_TARGET_LOCALTIME="UTC"
+BR2_ROOTFS_DEVICE_CREATION_DYNAMIC_EUDEV=y
+
+# ─── Core Libraries ───────────────────────────────────────────────────────────
+BR2_PACKAGE_LIBDRM=y
+BR2_PACKAGE_MESA3D=y
+BR2_PACKAGE_MESA3D_OPENGL_EGL=y
+BR2_PACKAGE_MESA3D_OPENGL_ES=y
+BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_SOFTPIPE=y
+BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_LLVMPIPE=y
+BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_VIRGL=y
+BR2_PACKAGE_MESA3D_VULKAN_DRIVER_LAVAPIPE=y
+BR2_PACKAGE_LIBINPUT=y
+BR2_PACKAGE_LIBXKBCOMMON=y
+BR2_PACKAGE_PIXMAN=y
+BR2_PACKAGE_LIBUDEV=y
+
+# ─── Wayland ──────────────────────────────────────────────────────────────────
+BR2_PACKAGE_WAYLAND=y
+BR2_PACKAGE_WAYLAND_PROTOCOLS=y
+
+# ─── wlroots ──────────────────────────────────────────────────────────────────
+BR2_PACKAGE_WLROOTS=y
+
+# ─── Qt6 ──────────────────────────────────────────────────────────────────────
+BR2_PACKAGE_QT6=y
+BR2_PACKAGE_QT6BASE=y
+BR2_PACKAGE_QT6BASE_GUI=y
+BR2_PACKAGE_QT6BASE_OPENGL=y
+BR2_PACKAGE_QT6DECLARATIVE=y
+BR2_PACKAGE_QT6WAYLAND=y
+
+# ─── Fonts ────────────────────────────────────────────────────────────────────
+BR2_PACKAGE_FONTCONFIG=y
+BR2_PACKAGE_FREETYPE=y
+BR2_PACKAGE_HARFBUZZ=y
+
+# ─── Networking ───────────────────────────────────────────────────────────────
+BR2_PACKAGE_DHCP_CLIENT=y
+BR2_PACKAGE_OPENSSL=y
+BR2_PACKAGE_IPROUTE2=y
+
+# ─── Security ─────────────────────────────────────────────────────────────────
+BR2_PACKAGE_CRYPTSETUP=y
+BR2_PACKAGE_LIBSECCOMP=y
+BR2_PACKAGE_E2FSPROGS=y
+
+# ─── KAIN_OS Components (external package tree) ──────────────────────────────
+# BR2_EXTERNAL paths are set by the build system
+# kain-compositor, kain-init, kain-shell, kain-pkg are external packages
+
+# ─── Dev Tools (QEMU only) ────────────────────────────────────────────────────
+BR2_PACKAGE_STRACE=y
+BR2_PACKAGE_GDB=y
+BR2_PACKAGE_HTOP=y
+BR2_PACKAGE_EVTEST=y
+
+# ─── SSH ──────────────────────────────────────────────────────────────────────
+BR2_PACKAGE_OPENSSH=y

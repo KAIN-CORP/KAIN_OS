@@ -1,0 +1,10 @@
+name = "kain-network"
+description = "KAIN_OS Network Connectivity Daemon"
+exec = "/usr/bin/kain-network"
+args = ["--daemon"]
+after = []
+restart = "always"
+user = "root"
+
+[env]
+KAIN_NET_MODE = "auto"

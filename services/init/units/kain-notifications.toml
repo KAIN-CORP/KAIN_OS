@@ -1,0 +1,11 @@
+name = "kain-notifications"
+description = "KAIN_OS Notification Daemon"
+exec = "/usr/bin/kain-notifications"
+args = ["--daemon"]
+after = ["kain-compositor"]
+restart = "always"
+user = "kain"
+
+[env]
+WAYLAND_DISPLAY = "wayland-0"
+XDG_RUNTIME_DIR = "/run/user/1000"

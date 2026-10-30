@@ -1,0 +1,10 @@
+name = "kain-power"
+description = "KAIN_OS Power Management & Thermal Regulation Daemon"
+exec = "/usr/bin/kain-power"
+args = ["--daemon"]
+after = []
+restart = "always"
+user = "root"
+
+[env]
+KAIN_POWER_PROFILE = "balanced"
