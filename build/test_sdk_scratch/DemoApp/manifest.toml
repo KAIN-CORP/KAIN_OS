@@ -1,0 +1,14 @@
+# KAIN_OS App Manifest
+[app]
+id = "org.kainos.demoapp"
+name = "D:\KAIN CORP\KAIN_OS\build\test_sdk_scratch\DemoApp"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN Developer"
+description = "D:\KAIN CORP\KAIN_OS\build\test_sdk_scratch\DemoApp application built for KAIN_OS."
+category = "utility"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["storage"]
+optional = ["network", "notifications"]

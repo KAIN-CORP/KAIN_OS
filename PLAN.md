@@ -54,13 +54,13 @@
 - [x] 4.7  Git commit "Phase 4: system services and A/B rollback"
 
 ## Phase 5 — App SDK & Package Ecosystem
-- [ ] 5.1  App format specification (`.kaip` bundle with manifest.toml, assets, signature)
-- [ ] 5.2  SDK API runtime: core system bindings, lifecycle events, permissions client
-- [ ] 5.3  CLI developer tool (`kain-sdk`): `create`, `build`, `sign`, `verify`, `install`, `run`
-- [ ] 5.4  Package manager (`kain-pkg`) & static repository indexer
-- [ ] 5.5  Sample apps: Clock, Notes, Settings, Calculator
-- [ ] 5.6  SDK test suite & developer documentation (`SDK.md`)
-- [ ] 5.7  Git commit "Phase 5: app SDK and package tools"
+- [x] 5.1  App format specification (`.kaip` bundle with manifest.toml, assets, signature)
+- [x] 5.2  SDK API runtime: core system bindings, lifecycle events, permissions client
+- [x] 5.3  CLI developer tool (`kain-sdk`): `create`, `build`, `sign`, `verify`, `install`, `run`
+- [x] 5.4  Package manager (`kain-pkg`) & static repository indexer
+- [x] 5.5  Sample apps: Clock, Notes, Settings, Calculator
+- [x] 5.6  SDK test suite & developer documentation (`SDK.md`)
+- [x] 5.7  Git commit "Phase 5: app SDK and package tools"
 
 ## Phase 5b — KAIN Forge (AI Self-Modification)
 - [ ] 5b.1 Architecture & Sandboxing: UI layer overlay isolation and hard Core blocklist

@@ -5,9 +5,9 @@
 ---
 
 ## Current Status
-**Phase:** 4 — System Services (Completed) → Moving to Phase 5 — App SDK & Package Ecosystem  
-**Last completed task:** 4.7 — Git commit: Phase 4 system services and A/B rollback  
-**Next task:** 5.1 — App format specification (.kaip bundle with manifest.toml, assets, signature)  
+**Phase:** 5 — App SDK & Package Ecosystem (Completed) → Moving to Phase 5b — KAIN Forge (AI Self-Modification)  
+**Last completed task:** 5.7 — Git commit: Phase 5 app SDK and package tools  
+**Next task:** 5b.1 — Architecture & Sandboxing: UI layer overlay isolation and hard Core blocklist  
 **Date:** 2026-10-30
 
 ---

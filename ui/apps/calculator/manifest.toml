@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.calculator"
+name = "Calculator"
+version = "1.0.0"
+entry = "main.qml"
+author = "KAIN_OS Core Team"
+description = "Scientific and standard calculation with history."
+category = "utilities"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = []
+optional = []

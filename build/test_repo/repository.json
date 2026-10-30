@@ -1,0 +1,42 @@
+{
+  "name": "KAIN_OS Official Open Package Repository",
+  "version": "1.0.0",
+  "url": "https://repo.kain-os.org",
+  "packages": {
+    "org.kainos.demoapp": {
+      "name": "D:\\KAIN CORP\\KAIN_OS\\build\\test_sdk_scratch\\DemoApp",
+      "version": "1.0.0",
+      "filename": "org.kainos.demoapp-1.0.0.kaip",
+      "sha256": "81dce5a11eb16c24f41bde4fe6fc36e2e8a74e79bd4764de68b0af489f8b15c4",
+      "size_bytes": 1031
+    },
+    "org.kainos.clock": {
+      "name": "Clock",
+      "version": "1.0.0",
+      "filename": "org.kainos.clock-1.0.0.kaip",
+      "sha256": "69ad7902568fbe35cc848ac5704b6b2f6acf1012b2a0bdafa012427e9fa5b20b",
+      "size_bytes": 2653
+    },
+    "org.kainos.notes": {
+      "name": "Notes",
+      "version": "1.0.0",
+      "filename": "org.kainos.notes-1.0.0.kaip",
+      "sha256": "bc97da18ee801adc82afe3abbf97a78e0cafea240cfc867937556ce45cc7effe",
+      "size_bytes": 2547
+    },
+    "org.kainos.calculator": {
+      "name": "Calculator",
+      "version": "1.0.0",
+      "filename": "org.kainos.calculator-1.0.0.kaip",
+      "sha256": "cc86c5dc5ba72f0c6d2e1c8d6235f1d19b555ce5dd16475c2eabe8b7edff5b48",
+      "size_bytes": 2358
+    },
+    "org.kainos.settings": {
+      "name": "Settings",
+      "version": "1.0.0",
+      "filename": "org.kainos.settings-1.0.0.kaip",
+      "sha256": "4450efc675b50214460b9c16d7e2dde20dfc9a3c20d3556affb0512d197bf625",
+      "size_bytes": 2939
+    }
+  }
+}
