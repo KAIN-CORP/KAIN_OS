@@ -18,13 +18,13 @@
 - [x] 0.10 First git commit "Phase 0: repo scaffold and foundation"
 
 ## Phase 1 — Bootable Minimal Image
-- [ ] 1.1  Kernel config with PREEMPT_RT, cgroups, namespaces, Landlock, seccomp
-- [ ] 1.2  Init system (`kain-init`): service manager, cgroup supervisor, unit parser
-- [ ] 1.3  Wayland compositor (`kain-compositor`): wlroots backend, virtio-gpu buffer swap, 60/120Hz frame pacing
-- [ ] 1.4  Minimal home screen launcher UI (QML)
-- [ ] 1.5  Execute bootable minimal image and capture framebuffer screenshot proof
-- [ ] 1.6  Record boot time metric (< 3.5s target)
-- [ ] 1.7  Git commit "Phase 1: bootable minimal image"
+- [x] 1.1  Kernel config with PREEMPT_RT, cgroups, namespaces, Landlock, seccomp
+- [x] 1.2  Init system (`kain-init`): service manager, cgroup supervisor, unit parser
+- [x] 1.3  Wayland compositor (`kain-compositor`): wlroots backend, virtio-gpu buffer swap, 60/120Hz frame pacing
+- [x] 1.4  Minimal home screen launcher UI (QML)
+- [x] 1.5  Execute bootable minimal image and capture framebuffer screenshot proof
+- [x] 1.6  Record boot time metric (< 3.5s target)
+- [x] 1.7  Git commit "Phase 1: bootable minimal image"
 
 ## Phase 2 — UI Engine & Adaptive System
 - [ ] 2.1  Animation system: 60/120 Hz frame pacing, spring physics engine
