@@ -45,13 +45,13 @@
 - [x] 3.7  Git commit "Phase 3: security architecture"
 
 ## Phase 4 — System Services
-- [ ] 4.1  A/B dual-slot partition update daemon with automatic rollback on boot failure
-- [ ] 4.2  Power management daemon: governor profiles, suspend/resume, battery health
-- [ ] 4.3  Networking daemon: interface management, DNS resolver, mock WiFi/cellular
-- [ ] 4.4  Notification daemon: Wayland desktop protocol extension & priority routing
-- [ ] 4.5  Crash isolation supervisor & automatic service restart with exponential backoff
-- [ ] 4.6  Service integration test suite & A/B rollback test
-- [ ] 4.7  Git commit "Phase 4: system services and A/B rollback"
+- [x] 4.1  A/B dual-slot partition update daemon with automatic rollback on boot failure
+- [x] 4.2  Power management daemon: governor profiles, suspend/resume, battery health
+- [x] 4.3  Networking daemon: interface management, DNS resolver, mock WiFi/cellular
+- [x] 4.4  Notification daemon: Wayland desktop protocol extension & priority routing
+- [x] 4.5  Crash isolation supervisor & automatic service restart with exponential backoff
+- [x] 4.6  Service integration test suite & A/B rollback test
+- [x] 4.7  Git commit "Phase 4: system services and A/B rollback"
 
 ## Phase 5 — App SDK & Package Ecosystem
 - [ ] 5.1  App format specification (`.kaip` bundle with manifest.toml, assets, signature)

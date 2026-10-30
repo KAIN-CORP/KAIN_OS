@@ -5,9 +5,9 @@
 ---
 
 ## Current Status
-**Phase:** 3 — Security Architecture (Completed) → Moving to Phase 4 — System Services  
-**Last completed task:** 3.7 — Git commit: Phase 3 security architecture  
-**Next task:** 4.1 — A/B dual-slot partition update daemon with automatic rollback on boot failure  
+**Phase:** 4 — System Services (Completed) → Moving to Phase 5 — App SDK & Package Ecosystem  
+**Last completed task:** 4.7 — Git commit: Phase 4 system services and A/B rollback  
+**Next task:** 5.1 — App format specification (.kaip bundle with manifest.toml, assets, signature)  
 **Date:** 2026-10-30
 
 ---
