@@ -36,13 +36,13 @@
 - [x] 2.7  Git commit "Phase 2: UI engine and adaptive layouts"
 
 ## Phase 3 — Security Architecture
-- [ ] 3.1  Verified boot chain: kernel & initramfs hash verification with ed25519 signatures
-- [ ] 3.2  App sandbox: Linux namespaces, seccomp-bpf filter generator, Landlock policy engine
-- [ ] 3.3  Capability-based permission broker with runtime user prompts
-- [ ] 3.4  Encrypted storage subsystem: AES-256-XTS dm-crypt / fscrypt vault implementation
-- [ ] 3.5  Signed app packages (`.kaip` bundle parser and cryptographic validator)
-- [ ] 3.6  Security automated test suite
-- [ ] 3.7  Git commit "Phase 3: security architecture"
+- [x] 3.1  Verified boot chain: kernel & initramfs hash verification with ed25519 signatures
+- [x] 3.2  App sandbox: Linux namespaces, seccomp-bpf filter generator, Landlock policy engine
+- [x] 3.3  Capability-based permission broker with runtime user prompts
+- [x] 3.4  Encrypted storage subsystem: AES-256-XTS dm-crypt / fscrypt vault implementation
+- [x] 3.5  Signed app packages (`.kaip` bundle parser and cryptographic validator)
+- [x] 3.6  Security automated test suite
+- [x] 3.7  Git commit "Phase 3: security architecture"
 
 ## Phase 4 — System Services
 - [ ] 4.1  A/B dual-slot partition update daemon with automatic rollback on boot failure
