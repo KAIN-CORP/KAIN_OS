@@ -1,0 +1,18 @@
+{
+  "manifest": {
+    "mod_id": "org.kainos.mod.notch",
+    "mod_name": "Dynamic Island / Notch Overlay",
+    "tier": "COSMETIC",
+    "prompt": "add an iPhone-style notch",
+    "target_file": "ui/components/StatusBar.qml",
+    "patch_content": "// KAIN Forge Mod: iPhone-Style Dynamic Island Notch\nimport QtQuick 2.15\n\nRectangle {\n    id: dynamicIsland\n    anchors.top: parent.top\n    anchors.horizontalCenter: parent.horizontalCenter\n    anchors.topMargin: 8\n    width: 140\n    height: 32\n    radius: 16\n    color: \"#000000\"\n    border.color: \"#2D3750\"\n    border.width: 1\n\n    Text {\n        anchors.centerIn: parent\n        text: \"\u25cf \u26a1\"\n        color: \"#00D2FF\"\n        font.pixelSize: 12\n    }\n}\n",
+    "supported_targets": [
+      "phone",
+      "tablet",
+      "desktop",
+      "tv"
+    ]
+  },
+  "installed_at": 1793375108.3939548,
+  "signature": "ED25519_FORGE_SIG_762fb0c77acbcdaf"
+}

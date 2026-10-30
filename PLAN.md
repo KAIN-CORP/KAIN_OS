@@ -63,15 +63,15 @@
 - [x] 5.7  Git commit "Phase 5: app SDK and package tools"
 
 ## Phase 5b — KAIN Forge (AI Self-Modification)
-- [ ] 5b.1 Architecture & Sandboxing: UI layer overlay isolation and hard Core blocklist
-- [ ] 5b.2 AI assistant patch generator: natural language prompt to declarative UI patch
-- [ ] 5b.3 Live preview sandbox with one-click Apply / Cancel
-- [ ] 5b.4 System snapshot & automatic crash-rollback watchdog
-- [ ] 5b.5 Signed `.kmod` package manager with permission tiers (Cosmetic, Behavioral, Blocked)
-- [ ] 5b.6 Prompt injection defense filter & audit logging in Settings
-- [ ] 5b.7 Comprehensive test suite: notch mod, broken mod rollback, blocklist rejection, A/B survival
-- [ ] 5b.8 Documentation: `FORGE.md`
-- [ ] 5b.9 Git commit "Phase 5b: KAIN Forge AI self-modification"
+- [x] 5b.1 Architecture & Sandboxing: UI layer overlay isolation and hard Core blocklist
+- [x] 5b.2 AI assistant patch generator: natural language prompt to declarative UI patch
+- [x] 5b.3 Live preview sandbox with one-click Apply / Cancel
+- [x] 5b.4 System snapshot & automatic crash-rollback watchdog
+- [x] 5b.5 Signed `.kmod` package manager with permission tiers (Cosmetic, Behavioral, Blocked)
+- [x] 5b.6 Prompt injection defense filter & audit logging in Settings
+- [x] 5b.7 Comprehensive test suite: notch mod, broken mod rollback, blocklist rejection, A/B survival
+- [x] 5b.8 Documentation: `FORGE.md`
+- [x] 5b.9 Git commit "Phase 5b: KAIN Forge AI self-modification"
 
 ## Phase 5c — Built-In Apps Suite
 - [ ] 5c.1 Tier 1 Apps: Kain Settings (privacy, permissions, Forge mods)
