@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.health"
+name = "Kain Health"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "Fitness and biometric health hub: daily steps, active heart rate, sleep duration, strictly on-device."
+category = "health"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["storage"]
+optional = []

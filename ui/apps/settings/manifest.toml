@@ -1,13 +1,13 @@
 [app]
 id = "org.kainos.settings"
-name = "Settings"
+name = "Kain Settings"
 version = "1.0.0"
-entry = "main.qml"
+entry = "qml/main.qml"
 author = "KAIN_OS Core Team"
-description = "System preferences, security dashboard, permissions, and Forge mod manager."
+description = "System preferences, privacy dashboard, permission broker, and KAIN Forge mod manager."
 category = "system"
 targets = ["watch", "phone", "tablet", "desktop", "tv"]
 
 [capabilities]
 required = ["storage", "network", "bluetooth"]
-optional = ["notifications"]
+optional = []

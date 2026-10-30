@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.maps"
+name = "Kain Maps"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "Privacy-focused navigation with offline OpenStreetMap vector tiles and turn-by-turn routing."
+category = "travel"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["location", "storage"]
+optional = []

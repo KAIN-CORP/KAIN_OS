@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.pdf_viewer"
+name = "PDF & Docs Viewer"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "High-resolution document viewer with continuous scrolling, page bookmarks, and text search."
+category = "productivity"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["storage"]
+optional = []

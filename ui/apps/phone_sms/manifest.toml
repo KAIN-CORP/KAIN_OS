@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.phone_sms"
+name = "Kain Phone & SMS"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "Telephony dialer, call history, and SMS messaging for phone and LTE-tablet form factors."
+category = "communication"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["network", "notifications"]
+optional = []

@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.music"
+name = "Kain Music"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "Bit-perfect local audio player (FLAC, MP3, AAC, OGG), gapless playback, and 10-band equalizer."
+category = "media"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["storage"]
+optional = []

@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.terminal"
+name = "Terminal"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "Sandboxed Unix terminal with PTY support, ANSI color rendering, tabs, and font customization."
+category = "developer"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["storage"]
+optional = []

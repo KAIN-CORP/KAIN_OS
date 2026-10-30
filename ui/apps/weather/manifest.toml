@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.weather"
+name = "Weather"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "Hourly and 10-day forecasts, atmospheric pressure, air quality index, and offline radar maps."
+category = "weather"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["network", "location"]
+optional = []

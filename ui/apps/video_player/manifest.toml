@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.video_player"
+name = "Video Player"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "Hardware-accelerated video player (MP4, MKV, WebM, AV1) with subtitle loading and chapter marks."
+category = "media"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["storage", "gpu"]
+optional = []

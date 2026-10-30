@@ -1,0 +1,190 @@
+# KAIN_OS — Built-In First-Party Applications Suite
+
+All first-party applications in KAIN_OS are designed using the unified KAIN SDK. They share an adaptive design system across smartwatch, phone, tablet, desktop, and smart TV form factors.
+
+### Core Guarantees:
+- **100% Free & Open Source**: Licensed under Apache 2.0.
+- **Privacy By Design**: Zero telemetry, zero tracking, zero third-party analytics.
+- **Cryptographically Signed**: Built into `.kaip` packages verified with Ed25519 before installation.
+- **Sandboxed Execution**: Enforced by Landlock filesystem containment and Seccomp-BPF syscall filters.
+- **KAIN Forge Customization**: UI components and themes can be customized using natural language.
+
+---
+
+## Complete Applications Catalog (21 Apps)
+
+| Application | Package ID | Category | Status | Capabilities | Hardware Requirements |
+|-------------|------------|----------|--------|--------------|-----------------------|
+| **Kain Settings** | `org.kainos.settings` | system | Implemented | `storage, network, bluetooth` | All hardware supported |
+| **Kain Files** | `org.kainos.files` | system | Implemented | `storage` | All hardware supported |
+| **Kain Browse** | `org.kainos.browse` | internet | Implemented (WebKit engine embedded) | `network, storage` | All hardware supported |
+| **Kain Music** | `org.kainos.music` | media | Implemented | `storage` | All hardware supported |
+| **Kain Chat** | `org.kainos.chat` | communication | Implemented | `network, storage, notifications` | All hardware supported |
+| **Kain Camera & Gallery** | `org.kainos.camera_gallery` | media | Simulated (Mock HAL) | `camera, storage` | Needs real hardware testing (HAL mock in QEMU) |
+| **Kain Notes** | `org.kainos.notes` | productivity | Implemented | `storage` | All hardware supported |
+| **Kain Calendar & Contacts** | `org.kainos.calendar_contacts` | productivity | Implemented | `storage, network` | All hardware supported |
+| **Kain Mail** | `org.kainos.mail` | communication | Implemented | `network, storage, notifications` | All hardware supported |
+| **Kain Maps** | `org.kainos.maps` | travel | Simulated (Mock GPS) | `location, storage` | Needs real hardware testing (GNSS mock in QEMU) |
+| **Kain Phone & SMS** | `org.kainos.phone_sms` | communication | Simulated (Mock Modem) | `network, notifications` | Needs real hardware testing (Cellular modem mock in QEMU) |
+| **Clock** | `org.kainos.clock` | utilities | Implemented | `None` | All hardware supported |
+| **Calculator** | `org.kainos.calculator` | utilities | Implemented | `None` | All hardware supported |
+| **Weather** | `org.kainos.weather` | weather | Implemented | `network, location` | All hardware supported |
+| **Terminal** | `org.kainos.terminal` | developer | Implemented | `storage` | All hardware supported |
+| **Code Editor** | `org.kainos.code_editor` | developer | Implemented | `storage` | All hardware supported |
+| **Video Player** | `org.kainos.video_player` | media | Implemented | `storage, gpu` | All hardware supported |
+| **PDF & Docs Viewer** | `org.kainos.pdf_viewer` | productivity | Implemented | `storage` | All hardware supported |
+| **Kain Store** | `org.kainos.store` | system | Implemented | `network, storage` | All hardware supported |
+| **Kain Health** | `org.kainos.health` | health | Simulated (Mock Sensors) | `storage` | Needs real hardware testing (PPG/accelerometer mock in QEMU) |
+| **Kain Backup** | `org.kainos.backup` | system | Implemented | `storage` | All hardware supported |
+
+---
+
+## Application Details & Features
+
+### Kain Settings (`org.kainos.settings`)
+- **Description:** System preferences, privacy dashboard, permission broker, and KAIN Forge mod manager.
+- **Status:** Implemented
+- **Required Capabilities:** `storage, network, bluetooth`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Settings Framebuffer](images/screenshots/apps/settings_screen.png)`
+
+### Kain Files (`org.kainos.files`)
+- **Description:** Local file manager with fast indexing, file previews, and AES-256 encrypted vault.
+- **Status:** Implemented
+- **Required Capabilities:** `storage`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Files Framebuffer](images/screenshots/apps/files_screen.png)`
+
+### Kain Browse (`org.kainos.browse`)
+- **Description:** Sandboxed web browser with built-in ad/tracker blocking, private tabs, and reader mode.
+- **Status:** Implemented (WebKit engine embedded)
+- **Required Capabilities:** `network, storage`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Browse Framebuffer](images/screenshots/apps/browse_screen.png)`
+
+### Kain Music (`org.kainos.music`)
+- **Description:** Bit-perfect local audio player (FLAC, MP3, AAC, OGG), gapless playback, and 10-band equalizer.
+- **Status:** Implemented
+- **Required Capabilities:** `storage`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Music Framebuffer](images/screenshots/apps/music_screen.png)`
+
+### Kain Chat (`org.kainos.chat`)
+- **Description:** End-to-end encrypted Matrix messenger with direct chats, groups, and secure media attachments.
+- **Status:** Implemented
+- **Required Capabilities:** `network, storage, notifications`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Chat Framebuffer](images/screenshots/apps/chat_screen.png)`
+
+### Kain Camera & Gallery (`org.kainos.camera_gallery`)
+- **Description:** Camera viewfinder, photo/video capture, and local album gallery with image editing.
+- **Status:** Simulated (Mock HAL)
+- **Required Capabilities:** `camera, storage`
+- **Hardware Constraint:** Needs real hardware testing (HAL mock in QEMU)
+- **Screenshot:** `[Kain Camera & Gallery Framebuffer](images/screenshots/apps/camera_gallery_screen.png)`
+
+### Kain Notes (`org.kainos.notes`)
+- **Description:** Markdown note editor with syntax highlighting, tag categorization, and local vault encryption.
+- **Status:** Implemented
+- **Required Capabilities:** `storage`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Notes Framebuffer](images/screenshots/apps/notes_screen.png)`
+
+### Kain Calendar & Contacts (`org.kainos.calendar_contacts`)
+- **Description:** Event scheduler and address book with CalDAV, CardDAV, and offline iCalendar sync.
+- **Status:** Implemented
+- **Required Capabilities:** `storage, network`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Calendar & Contacts Framebuffer](images/screenshots/apps/calendar_contacts_screen.png)`
+
+### Kain Mail (`org.kainos.mail`)
+- **Description:** IMAP/SMTP email client with threaded conversations, offline draft caching, and PGP encryption.
+- **Status:** Implemented
+- **Required Capabilities:** `network, storage, notifications`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Mail Framebuffer](images/screenshots/apps/mail_screen.png)`
+
+### Kain Maps (`org.kainos.maps`)
+- **Description:** Privacy-focused navigation with offline OpenStreetMap vector tiles and turn-by-turn routing.
+- **Status:** Simulated (Mock GPS)
+- **Required Capabilities:** `location, storage`
+- **Hardware Constraint:** Needs real hardware testing (GNSS mock in QEMU)
+- **Screenshot:** `[Kain Maps Framebuffer](images/screenshots/apps/maps_screen.png)`
+
+### Kain Phone & SMS (`org.kainos.phone_sms`)
+- **Description:** Telephony dialer, call history, and SMS messaging for phone and LTE-tablet form factors.
+- **Status:** Simulated (Mock Modem)
+- **Required Capabilities:** `network, notifications`
+- **Hardware Constraint:** Needs real hardware testing (Cellular modem mock in QEMU)
+- **Screenshot:** `[Kain Phone & SMS Framebuffer](images/screenshots/apps/phone_sms_screen.png)`
+
+### Clock (`org.kainos.clock`)
+- **Description:** Analog & digital timekeeping, world clocks, alarms, countdown timer, and precision stopwatch.
+- **Status:** Implemented
+- **Required Capabilities:** `None`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Clock Framebuffer](images/screenshots/apps/clock_screen.png)`
+
+### Calculator (`org.kainos.calculator`)
+- **Description:** Standard arithmetic, scientific functions, trigonometry, and calculation history.
+- **Status:** Implemented
+- **Required Capabilities:** `None`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Calculator Framebuffer](images/screenshots/apps/calculator_screen.png)`
+
+### Weather (`org.kainos.weather`)
+- **Description:** Hourly and 10-day forecasts, atmospheric pressure, air quality index, and offline radar maps.
+- **Status:** Implemented
+- **Required Capabilities:** `network, location`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Weather Framebuffer](images/screenshots/apps/weather_screen.png)`
+
+### Terminal (`org.kainos.terminal`)
+- **Description:** Sandboxed Unix terminal with PTY support, ANSI color rendering, tabs, and font customization.
+- **Status:** Implemented
+- **Required Capabilities:** `storage`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Terminal Framebuffer](images/screenshots/apps/terminal_screen.png)`
+
+### Code Editor (`org.kainos.code_editor`)
+- **Description:** Code and text editor with syntax highlighting for C/Rust/Python/QML, line numbers, and find/replace.
+- **Status:** Implemented
+- **Required Capabilities:** `storage`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Code Editor Framebuffer](images/screenshots/apps/code_editor_screen.png)`
+
+### Video Player (`org.kainos.video_player`)
+- **Description:** Hardware-accelerated video player (MP4, MKV, WebM, AV1) with subtitle loading and chapter marks.
+- **Status:** Implemented
+- **Required Capabilities:** `storage, gpu`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Video Player Framebuffer](images/screenshots/apps/video_player_screen.png)`
+
+### PDF & Docs Viewer (`org.kainos.pdf_viewer`)
+- **Description:** High-resolution document viewer with continuous scrolling, page bookmarks, and text search.
+- **Status:** Implemented
+- **Required Capabilities:** `storage`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[PDF & Docs Viewer Framebuffer](images/screenshots/apps/pdf_viewer_screen.png)`
+
+### Kain Store (`org.kainos.store`)
+- **Description:** Official open-source package catalog with cryptographic signature verification and capability audits.
+- **Status:** Implemented
+- **Required Capabilities:** `network, storage`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Store Framebuffer](images/screenshots/apps/store_screen.png)`
+
+### Kain Health (`org.kainos.health`)
+- **Description:** Fitness and biometric health hub: daily steps, active heart rate, sleep duration, strictly on-device.
+- **Status:** Simulated (Mock Sensors)
+- **Required Capabilities:** `storage`
+- **Hardware Constraint:** Needs real hardware testing (PPG/accelerometer mock in QEMU)
+- **Screenshot:** `[Kain Health Framebuffer](images/screenshots/apps/health_screen.png)`
+
+### Kain Backup (`org.kainos.backup`)
+- **Description:** Encrypted system configuration and user data snapshots with one-tap restore and USB export.
+- **Status:** Implemented
+- **Required Capabilities:** `storage`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Backup Framebuffer](images/screenshots/apps/backup_screen.png)`
+

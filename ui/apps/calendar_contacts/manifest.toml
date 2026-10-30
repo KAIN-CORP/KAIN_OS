@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.calendar_contacts"
+name = "Kain Calendar & Contacts"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "Event scheduler and address book with CalDAV, CardDAV, and offline iCalendar sync."
+category = "productivity"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["storage", "network"]
+optional = []

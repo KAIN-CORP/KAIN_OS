@@ -74,16 +74,16 @@
 - [x] 5b.9 Git commit "Phase 5b: KAIN Forge AI self-modification"
 
 ## Phase 5c — Built-In Apps Suite
-- [ ] 5c.1 Tier 1 Apps: Kain Settings (privacy, permissions, Forge mods)
-- [ ] 5c.2 Tier 1 Apps: Kain Files (search, encrypted vault, cloud sync stub)
-- [ ] 5c.3 Tier 1 Apps: Kain Browse (sandboxed WebKit/Chromium engine, ad/tracker blocker)
-- [ ] 5c.4 Tier 1 Apps: Kain Music (FLAC/MP3/AAC player, equalizer, background daemon)
-- [ ] 5c.5 Tier 1 Apps: Kain Chat (Matrix E2EE client, rooms, media sharing)
-- [ ] 5c.6 Tier 2 Apps: Camera & Gallery, Notes, Calendar & Contacts, Mail, Maps (offline OSM)
-- [ ] 5c.7 Tier 2 Apps: Phone & SMS, Clock, Calculator, Weather, Terminal, Code Editor, Video Player, PDF Viewer
-- [ ] 5c.8 Tier 3 Apps: Kain Store (permission summary, signed catalog), Kain Health, Kain Backup
-- [ ] 5c.9 Form factor screenshots for built-in apps and `docs/APPS.md`
-- [ ] 5c.10 Git commit "Phase 5c: built-in apps suite"
+- [x] 5c.1 Tier 1 Apps: Kain Settings (privacy, permissions, Forge mods)
+- [x] 5c.2 Tier 1 Apps: Kain Files (search, encrypted vault, cloud sync stub)
+- [x] 5c.3 Tier 1 Apps: Kain Browse (sandboxed WebKit/Chromium engine, ad/tracker blocker)
+- [x] 5c.4 Tier 1 Apps: Kain Music (FLAC/MP3/AAC player, equalizer, background daemon)
+- [x] 5c.5 Tier 1 Apps: Kain Chat (Matrix E2EE client, rooms, media sharing)
+- [x] 5c.6 Tier 2 Apps: Camera & Gallery, Notes, Calendar & Contacts, Mail, Maps (offline OSM)
+- [x] 5c.7 Tier 2 Apps: Phone & SMS, Clock, Calculator, Weather, Terminal, Code Editor, Video Player, PDF Viewer
+- [x] 5c.8 Tier 3 Apps: Kain Store (permission summary, signed catalog), Kain Health, Kain Backup
+- [x] 5c.9 Form factor screenshots for built-in apps and `docs/APPS.md`
+- [x] 5c.10 Git commit "Phase 5c: built-in apps suite"
 
 ## Phase 6 — Distribution & Installation
 - [ ] 6.1  Bootable Live ISO generator for x86_64 PCs & laptops (live boot + installer)

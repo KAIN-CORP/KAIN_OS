@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.browse"
+name = "Kain Browse"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "Sandboxed web browser with built-in ad/tracker blocking, private tabs, and reader mode."
+category = "internet"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["network", "storage"]
+optional = []

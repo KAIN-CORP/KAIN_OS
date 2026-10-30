@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.camera_gallery"
+name = "Kain Camera & Gallery"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "Camera viewfinder, photo/video capture, and local album gallery with image editing."
+category = "media"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["camera", "storage"]
+optional = []

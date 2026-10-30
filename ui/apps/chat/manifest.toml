@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.chat"
+name = "Kain Chat"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "End-to-end encrypted Matrix messenger with direct chats, groups, and secure media attachments."
+category = "communication"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["network", "storage", "notifications"]
+optional = []

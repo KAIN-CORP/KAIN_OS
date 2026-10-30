@@ -1,13 +1,13 @@
 [app]
 id = "org.kainos.notes"
-name = "Notes"
+name = "Kain Notes"
 version = "1.0.0"
-entry = "main.qml"
+entry = "qml/main.qml"
 author = "KAIN_OS Core Team"
-description = "Markdown and rich notes with on-device encrypted storage."
+description = "Markdown note editor with syntax highlighting, tag categorization, and local vault encryption."
 category = "productivity"
-targets = ["phone", "tablet", "desktop"]
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
 
 [capabilities]
 required = ["storage"]
-optional = ["notifications"]
+optional = []

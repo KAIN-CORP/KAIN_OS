@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.backup"
+name = "Kain Backup"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "Encrypted system configuration and user data snapshots with one-tap restore and USB export."
+category = "system"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["storage"]
+optional = []

@@ -2,12 +2,12 @@
 id = "org.kainos.clock"
 name = "Clock"
 version = "1.0.0"
-entry = "main.qml"
+entry = "qml/main.qml"
 author = "KAIN_OS Core Team"
-description = "System clock, timer, alarm, and precision stopwatch."
+description = "Analog & digital timekeeping, world clocks, alarms, countdown timer, and precision stopwatch."
 category = "utilities"
 targets = ["watch", "phone", "tablet", "desktop", "tv"]
 
 [capabilities]
 required = []
-optional = ["notifications"]
+optional = []

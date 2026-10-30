@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.store"
+name = "Kain Store"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "Official open-source package catalog with cryptographic signature verification and capability audits."
+category = "system"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["network", "storage"]
+optional = []

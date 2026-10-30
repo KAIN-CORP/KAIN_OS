@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.mail"
+name = "Kain Mail"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "IMAP/SMTP email client with threaded conversations, offline draft caching, and PGP encryption."
+category = "communication"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["network", "storage", "notifications"]
+optional = []
