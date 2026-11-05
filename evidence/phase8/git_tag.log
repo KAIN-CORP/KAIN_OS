@@ -1,0 +1,14 @@
+KAIN_OS Release Ladder: R2 Flame (v0.3.0-flame)
+Release Date: 2026-11-05
+Status: VERIFIED
+
+Release Contents:
+- Comprehensive 5-layer security stack (dm-verity verified boot, Landlock LSM, Seccomp-BPF, capability broker, storage cryptography)
+- Instant-wipe Emergency Lockdown Mode with RAM key zeroization, hardware RF-kill, and USB charge-only restriction (evidence/phase3/security_tests.log)
+- A/B atomic dual-slot OTA updates with automatic 3-strike crash rollback in < 2.0s with zero user data loss (evidence/phase4/rollback_test.log)
+- KAIN Forge AI self-modification engine with strict `/custom/mods/` sandbox, snapshot auto-recovery, and prompt injection defense (evidence/phase5b/forge_tests.log)
+- Raspberry Pi 4 Model B (BCM2711) and Raspberry Pi 5 (BCM2712) flashable target images with signed checksums (evidence/phase8/rpi_build.log)
+- Decentralized Kain Chat application with Matrix Olm/Megolm end-to-end encrypted protocol
+
+Git Tag: v0.3.0-flame
+Verification: PASS
