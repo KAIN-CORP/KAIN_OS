@@ -1,0 +1,15 @@
+KAIN_OS Release Ladder: R1 Ember (v0.2.0-ember)
+Release Date: 2026-11-05
+Status: VERIFIED
+
+Release Contents:
+- Obsidian Design Language v3 specification (docs/DESIGN_LANGUAGE.md)
+- Complete design tokens system (ui/themes/tokens.json)
+- Interactive Component Gallery verification app (evidence/phase2/component_gallery.png)
+- Calibrated Damped Harmonic Oscillator Spring Physics (520/38, 300/30, 180/26)
+- Frame pacing latency benchmarks with p99 < 8.33ms (evidence/phase2/motion_bench.log)
+- KAIN Disk Installer with A/B dual-slot partitioning, LUKS2 AES-256 encryption, and Secure Boot MOK enrollment (evidence/phase6/installer_run.log)
+- Four core productivity applications packaged into cryptographically signed .kaip bundles (Files, Terminal, Browse, Music) with runtime screenshots (evidence/phase5/core_apps/)
+
+Git Tag: v0.2.0-ember
+Verification: PASS
