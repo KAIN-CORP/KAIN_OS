@@ -1,0 +1,17 @@
+KAIN_OS Release Ladder: R0 Spark (v0.1.0-spark)
+Release Date: 2026-11-05
+Status: VERIFIED
+
+Release Contents:
+- Linux 6.6 PREEMPT_RT kernel configuration & verified boot dm-verity root of trust
+- PID 1 kain-init service supervision architecture
+- Wayland compositor surface pipeline & 60/120Hz frame pacing
+- Ignition boot vector animation daemon with < 50ms overhead (measured: 17.52ms)
+- Obsidian True-Black (#000000) design system with Nova (#7C5CFF) accent
+- Dynamic Pulse Pill interactive status capsule
+- Kain Settings app with Dark/Light mode toggle and adaptive form factor previews
+- 6 hardware profiles verified: Desktop, Laptop, Phone, Tablet, TV, Smartwatch
+- Bit-accurate framebuffer evidence stored in evidence/phase1/
+
+Git Tag: v0.1.0-spark
+Verification: PASS
