@@ -110,6 +110,23 @@ def main():
         shutil.rmtree(TEST_SCRATCH)
     TEST_SCRATCH.mkdir(parents=True, exist_ok=True)
 
+    ev_dir = ROOT_DIR / "evidence" / "phase5b"
+    ev_dir.mkdir(parents=True, exist_ok=True)
+    log_file = ev_dir / "forge_tests.log"
+
+    class Logger:
+        def __init__(self, fpath):
+            self.terminal = sys.stdout
+            self.log = open(fpath, "w", encoding="utf-8")
+        def write(self, message):
+            self.terminal.write(message)
+            self.log.write(message)
+        def flush(self):
+            self.terminal.flush()
+            self.log.flush()
+
+    sys.stdout = Logger(log_file)
+
     print("====================================================")
     print("  KAIN Forge AI Self-Modification Test Suite")
     print("====================================================")
@@ -122,6 +139,7 @@ def main():
     print("====================================================")
     print("  ALL 6 KAIN FORGE TESTS PASSED — 100% SUCCESS")
     print("====================================================")
+    print(f"[FORGE] Log saved to {log_file.relative_to(ROOT_DIR)}")
 
 if __name__ == "__main__":
     main()
