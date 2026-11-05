@@ -1,0 +1,46 @@
+=================================================================
+  KAIN_OS SPRING MOTION PHYSICS & FRAME PACING BENCHMARK (v3)
+=================================================================
+Timestamp: 2026-11-05 18:20:43
+Hardware Target: virtio-gpu / DRM KMS / Wayland Compositor
+Budgets: 120Hz frame budget = 8.33ms | 60Hz frame budget = 16.67ms
+
+--- Spring Profile: SNAPPY (Buttons & Toggles) ---
+  Parameters: k=520.0 N/m, c=38.0 Ns/m, m=1.0 kg
+  Natural Frequency (wn): 22.80 rad/s
+  Damping Ratio (zeta):   0.833 (Underdamped)
+  Perceptual Completion (95% travel): 158.3 ms (Limit: 180.0 ms) -> PASS
+  Asymptotic Settle Time (99%):        266.7 ms
+  Max Overshoot:                       0.09% (Limit: < 2.0%) -> PASS
+  Frame Integration Latency (120Hz loop):
+    p50: 0.60 us
+    p95: 0.70 us
+    p99: 1.00 us (0.0010 ms < 8.33 ms) -> PASS
+
+--- Spring Profile: SMOOTH (Sheets & Navigation) ---
+  Parameters: k=300.0 N/m, c=30.0 Ns/m, m=1.0 kg
+  Natural Frequency (wn): 17.32 rad/s
+  Damping Ratio (zeta):   0.866 (Underdamped)
+  Perceptual Completion (95% travel): 216.7 ms (Limit: 280.0 ms) -> PASS
+  Asymptotic Settle Time (99%):        366.7 ms
+  Max Overshoot:                       0.04% (Limit: < 2.0%) -> PASS
+  Frame Integration Latency (120Hz loop):
+    p50: 0.60 us
+    p95: 0.70 us
+    p99: 0.80 us (0.0008 ms < 8.33 ms) -> PASS
+
+--- Spring Profile: GENTLE (Pulse Pill & Expansion) ---
+  Parameters: k=180.0 N/m, c=26.0 Ns/m, m=1.0 kg
+  Natural Frequency (wn): 13.42 rad/s
+  Damping Ratio (zeta):   0.969 (Underdamped)
+  Perceptual Completion (95% travel): 341.7 ms (Limit: 380.0 ms) -> PASS
+  Asymptotic Settle Time (99%):        558.3 ms
+  Max Overshoot:                       0.00% (Limit: < 2.0%) -> PASS
+  Frame Integration Latency (120Hz loop):
+    p50: 0.50 us
+    p95: 0.60 us
+    p99: 0.70 us (0.0007 ms < 8.33 ms) -> PASS
+
+=================================================================
+OVERALL MOTION BENCHMARK RESULT: PASS (ALL PROFILES MET)
+=================================================================

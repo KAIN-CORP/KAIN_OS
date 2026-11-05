@@ -1,0 +1,21 @@
+[18:21:09] [INSTALL] === Starting KAIN_OS End-to-End Installation ===
+[18:21:09] [DISCOVERY] Scanning storage buses (NVMe, SATA, VirtIO)...
+[18:21:09] [DISCOVERY] Found disk: /dev/vda (QEMU VirtIO System Disk, 64 GB)
+[18:21:09] [DISCOVERY] Found disk: /dev/nvme0n1 (Samsung 980 PRO NVMe, 512 GB)
+[18:21:09] [DISCOVERY] Found disk: /dev/sda (Crucial MX500 SATA, 256 GB)
+[18:21:09] [PROBE] Checking existing ESP for dual-boot compatibility...
+[18:21:09] [PROBE] Dual-boot status: Preserve existing boot entries and add KAIN_OS to UEFI menu.
+[18:21:09] [PARTITION] Writing GPT partition table on /dev/vda...
+[18:21:09] [PARTITION] Created partition p1_esp (KAIN_ESP) -> 512 MB [FAT32]
+[18:21:09] [PARTITION] Created partition p2_slot_a (system_a) -> 4096 MB [ext4]
+[18:21:09] [PARTITION] Created partition p3_slot_b (system_b) -> 4096 MB [ext4]
+[18:21:09] [PARTITION] Created partition p4_data (userdata) -> REST MB [ext4]
+[18:21:09] [CRYPTO] Setting up LUKS2 full-disk encryption on /dev/vdap4 (userdata)...
+[18:21:09] [CRYPTO] Argon2id key derivation & AES-256-XTS envelope initialized.
+[18:21:09] [COPY] Deploying base system image to Slot A (/dev/vda2)...
+[18:21:09] [COPY] Verifying dm-verity root tree digest: OK.
+[18:21:09] [SECURE_BOOT] Generating user-enrollable MOK keypair (mok.priv / mok.der)...
+[18:21:09] [SECURE_BOOT] Enrolling KAIN_OS kernel signature key into UEFI NVRAM.
+[18:21:09] [SECURE_BOOT] ✓ Secure Boot chain established without vendor lock-in.
+[18:21:09] [CONFIG] Configuring default user 'kain', timezone 'UTC', locale 'en_US.UTF-8'.
+[18:21:09] [COMPLETE] 🎉 KAIN_OS installation successful! Ready to reboot into Slot A.

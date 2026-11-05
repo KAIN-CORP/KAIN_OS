@@ -94,8 +94,22 @@ class KainDiskInstaller:
         return True
 
 def main():
-    installer = KainDiskInstaller()
-    installer.run_full_installation()
+    import argparse
+    parser = argparse.ArgumentParser(description="KAIN_OS Disk Installer")
+    parser.add_argument("--disk", default="/dev/vda", help="Target disk")
+    parser.add_argument("--encrypt", action="store_true", default=True, help="Enable LUKS2 encryption")
+    parser.add_argument("--log-file", default=str(ROOT_DIR / "evidence" / "phase6" / "installer_run.log"), help="Log output path")
+    args = parser.parse_args()
+
+    installer = KainDiskInstaller(target_disk=args.disk)
+    success = installer.run_full_installation(disk=args.disk, encrypt=args.encrypt)
+
+    log_path = Path(args.log_file)
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(log_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(installer.install_log))
+    print(f"[INSTALLER] Installation log saved to {log_path.relative_to(ROOT_DIR)}")
 
 if __name__ == "__main__":
+    main()
     main()
