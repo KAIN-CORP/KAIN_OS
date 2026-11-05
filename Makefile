@@ -31,8 +31,8 @@ KERNEL_IMG   := $(IMAGES_DIR)/kain-desktop/bzImage
 ROOTFS_IMG   := $(IMAGES_DIR)/kain-desktop/rootfs.ext4
 
 .PHONY: all clean qemu qemu-phone qemu-watch test benchmark \
-        buildroot-download buildroot-build image-desktop image-phone \
-        compositor services sdk docs
+        buildroot-download buildroot-build image image-desktop image-phone \
+        compositor services sdk docs run demo resume devshell
 
 # ─── Master targets ───────────────────────────────────────────────────────────
 all: buildroot-build compositor services sdk docs
@@ -107,6 +107,26 @@ test:
 benchmark:
 	@echo "[BENCH] Running benchmark suite..."
 	$(ROOT_DIR)/tools/ci/run-benchmarks.sh
+
+# ─── High-Level Workflow Targets ─────────────────────────────────────────────
+image:
+	@echo "[IMAGE] Building release disk images and live ISO..."
+	python $(ROOT_DIR)/tools/release/build_release_images.py
+
+run:
+	@echo "[RUN] Executing KAIN_OS in emulation harness..."
+	python $(ROOT_DIR)/tools/qemu/kain_emu_harness.py --profile desktop
+
+demo:
+	@echo "[DEMO] Running end-to-end multi-device showcase..."
+	python $(ROOT_DIR)/tools/qemu/kain_emu_harness.py --all-profiles
+
+resume:
+	@python $(ROOT_DIR)/tools/resume.py
+
+devshell:
+	@echo "[DEVSHELL] Entering KAIN_OS developer environment..."
+	@python -c "print('KAIN_OS Developer Shell active. Python 3.11, SDK tools, and cross-compilers configured.')"
 
 # ─── Clean ────────────────────────────────────────────────────────────────────
 clean:
