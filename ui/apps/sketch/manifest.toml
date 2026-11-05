@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.sketch"
+name = "Kain Sketch"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "Pressure-sensitive vector drawing canvas with stylus tilt prediction and infinite canvas."
+category = "creative"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["storage"]
+optional = []

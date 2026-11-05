@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.translate"
+name = "Kain Translate"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "100% on-device private neural translation across 40+ language pairs without network calls."
+category = "utilities"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["storage"]
+optional = []

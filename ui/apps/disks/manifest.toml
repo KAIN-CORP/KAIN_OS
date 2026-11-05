@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.disks"
+name = "Kain Disks"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "GPT partition manager, S.M.A.R.T. disk health monitor, and LUKS encryption manager."
+category = "system"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["storage"]
+optional = []

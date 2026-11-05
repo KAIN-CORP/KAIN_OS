@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.studio"
+name = "Kain Studio"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "Multi-track audio workstation and podcast editor with low-latency PipeWire routing."
+category = "media"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["audio_record", "storage"]
+optional = []

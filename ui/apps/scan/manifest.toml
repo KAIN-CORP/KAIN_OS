@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.scan"
+name = "Kain Scan"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "High-speed document scanner with edge detection, deskew, and local Tesseract OCR."
+category = "productivity"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["camera", "storage"]
+optional = []

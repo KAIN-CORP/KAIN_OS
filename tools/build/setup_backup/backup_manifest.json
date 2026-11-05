@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-11-05T18:32:33.695384",
+  "source_disk": "/dev/vda",
+  "gpt_backup": "gpt_backup.bin (sgdisk --backup)",
+  "efi_entries": [
+    {
+      "name": "ubuntu",
+      "loader": "/EFI/ubuntu/grubx64.efi"
+    },
+    {
+      "name": "Windows Boot Manager",
+      "loader": "/EFI/Microsoft/Boot/bootmgfw.efi"
+    }
+  ],
+  "partition_table": {
+    "p1": {
+      "type": "EFI System",
+      "size_mb": 512,
+      "fs": "FAT32"
+    },
+    "p2": {
+      "type": "Linux ext4",
+      "size_mb": 50000
+    },
+    "p3": {
+      "type": "Microsoft basic data",
+      "size_mb": 102400
+    }
+  },
+  "checksum": "874c8b78e6bc0f4311d26493e97d5309e937af523e5d8d4e8db7e49ee9721dd7"
+}

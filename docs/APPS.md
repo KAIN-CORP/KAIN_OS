@@ -11,7 +11,7 @@ All first-party applications in KAIN_OS are designed using the unified KAIN SDK.
 
 ---
 
-## Complete Applications Catalog (21 Apps)
+## Complete Applications Catalog (32 Apps)
 
 | Application | Package ID | Category | Status | Capabilities | Hardware Requirements |
 |-------------|------------|----------|--------|--------------|-----------------------|
@@ -36,6 +36,17 @@ All first-party applications in KAIN_OS are designed using the unified KAIN SDK.
 | **Kain Store** | `org.kainos.store` | system | Implemented | `network, storage` | All hardware supported |
 | **Kain Health** | `org.kainos.health` | health | Simulated (Mock Sensors) | `storage` | Needs real hardware testing (PPG/accelerometer mock in QEMU) |
 | **Kain Backup** | `org.kainos.backup` | system | Implemented | `storage` | All hardware supported |
+| **Kain Office** | `org.kainos.office` | productivity | Implemented | `storage` | All hardware supported |
+| **Kain Scan** | `org.kainos.scan` | productivity | Simulated (Mock Camera) | `camera, storage` | All hardware supported |
+| **Kain Translate** | `org.kainos.translate` | utilities | Implemented | `storage` | All hardware supported |
+| **Kain Reader** | `org.kainos.reader` | media | Implemented | `storage` | All hardware supported |
+| **Kain Voice** | `org.kainos.voice` | media | Implemented | `audio_record, storage` | All hardware supported |
+| **Kain Sketch** | `org.kainos.sketch` | creative | Implemented | `storage` | All hardware supported |
+| **Kain Studio** | `org.kainos.studio` | media | Implemented | `audio_record, storage` | All hardware supported |
+| **Kain Home** | `org.kainos.home` | utilities | Implemented | `network, bluetooth` | All hardware supported |
+| **Kain Vault** | `org.kainos.vault` | security | Implemented | `storage` | All hardware supported |
+| **Kain Monitor** | `org.kainos.monitor` | system | Implemented | `storage` | All hardware supported |
+| **Kain Disks** | `org.kainos.disks` | system | Implemented | `storage` | All hardware supported |
 
 ---
 
@@ -187,4 +198,81 @@ All first-party applications in KAIN_OS are designed using the unified KAIN SDK.
 - **Required Capabilities:** `storage`
 - **Hardware Constraint:** All hardware supported
 - **Screenshot:** `[Kain Backup Framebuffer](images/screenshots/apps/backup_screen.png)`
+
+### Kain Office (`org.kainos.office`)
+- **Description:** Open document office suite for word processing, spreadsheets, and presentations with ODF/DOCX support.
+- **Status:** Implemented
+- **Required Capabilities:** `storage`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Office Framebuffer](images/screenshots/apps/office_screen.png)`
+
+### Kain Scan (`org.kainos.scan`)
+- **Description:** High-speed document scanner with edge detection, deskew, and local Tesseract OCR.
+- **Status:** Simulated (Mock Camera)
+- **Required Capabilities:** `camera, storage`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Scan Framebuffer](images/screenshots/apps/scan_screen.png)`
+
+### Kain Translate (`org.kainos.translate`)
+- **Description:** 100% on-device private neural translation across 40+ language pairs without network calls.
+- **Status:** Implemented
+- **Required Capabilities:** `storage`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Translate Framebuffer](images/screenshots/apps/translate_screen.png)`
+
+### Kain Reader (`org.kainos.reader`)
+- **Description:** Immersive EPUB and eBook reader with adaptive typography pacing, margin notes, and true-black OLED mode.
+- **Status:** Implemented
+- **Required Capabilities:** `storage`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Reader Framebuffer](images/screenshots/apps/reader_screen.png)`
+
+### Kain Voice (`org.kainos.voice`)
+- **Description:** Lossless voice memo recorder with live on-device speech-to-text transcription and waveform scrubber.
+- **Status:** Implemented
+- **Required Capabilities:** `audio_record, storage`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Voice Framebuffer](images/screenshots/apps/voice_screen.png)`
+
+### Kain Sketch (`org.kainos.sketch`)
+- **Description:** Pressure-sensitive vector drawing canvas with stylus tilt prediction and infinite canvas.
+- **Status:** Implemented
+- **Required Capabilities:** `storage`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Sketch Framebuffer](images/screenshots/apps/sketch_screen.png)`
+
+### Kain Studio (`org.kainos.studio`)
+- **Description:** Multi-track audio workstation and podcast editor with low-latency PipeWire routing.
+- **Status:** Implemented
+- **Required Capabilities:** `audio_record, storage`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Studio Framebuffer](images/screenshots/apps/studio_screen.png)`
+
+### Kain Home (`org.kainos.home`)
+- **Description:** Local smart home controller supporting Matter and Thread devices with zero cloud dependency.
+- **Status:** Implemented
+- **Required Capabilities:** `network, bluetooth`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Home Framebuffer](images/screenshots/apps/home_screen.png)`
+
+### Kain Vault (`org.kainos.vault`)
+- **Description:** Zero-knowledge password manager, passkey authenticator, and secure hardware credential vault.
+- **Status:** Implemented
+- **Required Capabilities:** `storage`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Vault Framebuffer](images/screenshots/apps/vault_screen.png)`
+
+### Kain Monitor (`org.kainos.monitor`)
+- **Description:** Real-time task manager, core telemetry, memory pressure, and cgroups v2 process inspector.
+- **Status:** Implemented
+- **Required Capabilities:** `storage`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Monitor Framebuffer](images/screenshots/apps/monitor_screen.png)`
+
+### Kain Disks (`org.kainos.disks`)
+- **Description:** GPT partition manager, S.M.A.R.T. disk health monitor, and LUKS encryption manager.
+- **Status:** Implemented
+- **Required Capabilities:** `storage`
+- **Hardware Constraint:** All hardware supported
+- **Screenshot:** `[Kain Disks Framebuffer](images/screenshots/apps/disks_screen.png)`
 

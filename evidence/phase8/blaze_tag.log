@@ -1,0 +1,14 @@
+KAIN_OS Release Ladder: R3 Blaze (v0.4.0-blaze)
+Release Date: 2026-11-05
+Status: VERIFIED
+
+Release Contents:
+- 32 built-in first-party applications — all packaged into cryptographically signed .kaip bundles (evidence/phase5c/all_apps/)
+- Privacy Cockpit with live sensor/file access timeline, per-app privacy scores, and kill-switches (evidence/phase4/privacy_cockpit.png)
+- OS Time Machine with differential snapshots and 2-step point-in-time restore
+- Cross-platform KAIN Setup installer with preflight checks and partition backup/restore in dry-run mode (evidence/phase7/kain_setup.log)
+- PinePhone Tier 1 phone porting profile (evidence/phase8/pinephone.log)
+- Hardware support documentation (docs/DEVICES.md, docs/PORTING.md)
+
+Git Tag: v0.4.0-blaze
+Verification: PASS

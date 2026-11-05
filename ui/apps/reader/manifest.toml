@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.reader"
+name = "Kain Reader"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "Immersive EPUB and eBook reader with adaptive typography pacing, margin notes, and true-black OLED mode."
+category = "media"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["storage"]
+optional = []

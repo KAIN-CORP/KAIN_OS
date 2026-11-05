@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.home"
+name = "Kain Home"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "Local smart home controller supporting Matter and Thread devices with zero cloud dependency."
+category = "utilities"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["network", "bluetooth"]
+optional = []
