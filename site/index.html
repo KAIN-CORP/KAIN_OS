@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KAIN_OS — One OS Family for Every Screen</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo">KAIN<span>_OS</span></a>
+    <nav>
+      <a href="index.html" class="active">Overview</a>
+      <a href="install.html">Install Guide</a>
+      <a href="https://github.com/kain-os/kain_os">GitHub</a>
+      <a href="../docs/COMPARISON.md">OS Comparison</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>One OS Family for Every Screen</h1>
+      <p>Free, open-source, and independent. From smartwatch to phone, tablet, desktop, and smart TV. One adaptive app model with hardware-backed security and AI self-modification.</p>
+      <div class="cta-group">
+        <a href="#downloads" class="btn btn-primary">Download v0.1.0</a>
+        <a href="install.html" class="btn btn-secondary">Installation Guide</a>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="card">
+        <h3>🛡️ Hardware-Backed Security</h3>
+        <p>Verified boot chain with user-enrollable keys, mandatory Landlock filesystem jails, Seccomp-BPF syscall filters, and AES-256-XTS disk encryption.</p>
+      </div>
+      <div class="card">
+        <h3>🔄 A/B Atomic Updates</h3>
+        <p>Zero-downtime background system updates with automatic rollback watchdog. If a bad update fails to boot 3 times, KAIN_OS recovers instantly.</p>
+      </div>
+      <div class="card">
+        <h3>✨ The Smoothest UI</h3>
+        <p>GPU-accelerated Wayland compositor with strict 60/120 Hz frame pacing, spring physics animations, and fluid multi-touch gestures.</p>
+      </div>
+      <div class="card">
+        <h3>⚡ KAIN Forge (AI Customizer)</h3>
+        <p>Customize your OS in plain English. The safe AI engine modifies UI/Shell layers with one-tap live preview, sandboxing, and instant rollback.</p>
+      </div>
+      <div class="card">
+        <h3>📦 Unified SDK & App Model</h3>
+        <p>Write once in QML or Flutter. Applications adapt dynamically from a 1.5-inch round smartwatch to a 75-inch 4K TV screen.</p>
+      </div>
+      <div class="card">
+        <h3>🌐 100% Free & Open Source</h3>
+        <p>Not tied to any corporate vendor. Zero telemetry, zero tracking, zero advertising. Download freely and install on your own devices.</p>
+      </div>
+    </section>
+
+    <section id="downloads" class="table-container">
+      <h2 style="margin-bottom: 1.5rem; text-align: center;">Official Release Images (v0.1.0)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Target Device</th>
+            <th>Image Format</th>
+            <th>SHA-256 Checksum</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>x86_64 PC & Laptop</strong></td>
+            <td>Hybrid Live ISO (UEFI/BIOS)</td>
+            <td><code>d471f59a61f6c2cd8df77a8e2dcc1d4cad656b111606d4784f0c11efed97b2c3</code></td>
+            <td><a href="../images/release/kain_os_v0.1.0_x86_64_live.iso" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Download</a></td>
+          </tr>
+          <tr>
+            <td><strong>Raspberry Pi 4</strong></td>
+            <td>Flashable Raw Image (.img)</td>
+            <td><code>ab68571d24ceab76a1840628b351421e2b45415c117bb5a14949a2bdb1681b2d</code></td>
+            <td><a href="../images/release/kain_os_v0.1.0_rpi4.img" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Download</a></td>
+          </tr>
+          <tr>
+            <td><strong>Raspberry Pi 5</strong></td>
+            <td>Flashable Raw Image (.img)</td>
+            <td><code>8589bdc626b8b70fd9bad6e5a8d318ee01b3ce7b30dc225efe35009337f6ec71</code></td>
+            <td><a href="../images/release/kain_os_v0.1.0_rpi5.img" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Download</a></td>
+          </tr>
+          <tr>
+            <td><strong>PinePhone / Open Mobile</strong></td>
+            <td>Flashable Rootfs (.img)</td>
+            <td><code>02c86ef947776903a541d5fa37066d72e1318e2177f94b1f688bd21cd407b222</code></td>
+            <td><a href="../images/release/kain_os_v0.1.0_pinephone.img" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Download</a></td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="text-align: center; margin-top: 1rem; color: var(--text-secondary); font-size: 0.9rem;">
+        Verify checksums and Ed25519 signatures with: <code>sha256sum -c SHA256SUMS</code>
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <p>KAIN_OS is free and open-source software under the Apache License 2.0. Built by the community.</p>
+  </footer>
+
+</body>
+</html>
