@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.monitor"
+name = "Kain Monitor"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "Real-time task manager, core telemetry, memory pressure, and cgroups v2 process inspector."
+category = "system"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["storage"]
+optional = []

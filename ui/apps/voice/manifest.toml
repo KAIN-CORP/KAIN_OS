@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.voice"
+name = "Kain Voice"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "Lossless voice memo recorder with live on-device speech-to-text transcription and waveform scrubber."
+category = "media"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["audio_record", "storage"]
+optional = []

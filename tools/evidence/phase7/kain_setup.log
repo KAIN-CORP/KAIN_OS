@@ -1,0 +1,11 @@
+[18:32:33.694] [PREFLIGHT] [DRY-RUN] All checks passed
+[18:32:33.696] [BACKUP] [DRY-RUN] Partition backup stored in build\setup_backup
+[18:32:33.696] [PARTITION] [DRY-RUN] Planning GPT layout on /dev/vda:
+[18:32:33.696] [PARTITION] [DRY-RUN]   P1: ESP  512MB  FAT32  (preserved/shared)
+[18:32:33.696] [PARTITION] [DRY-RUN]   P2: system_a  4096MB  ext4+dm-verity  (KAIN_OS Slot A)
+[18:32:33.696] [PARTITION] [DRY-RUN]   P3: system_b  4096MB  ext4            (KAIN_OS Slot B)
+[18:32:33.696] [PARTITION] [DRY-RUN]   P4: userdata  REST    ext4+LUKS2-AES-256-XTS
+[18:32:33.696] [DRY_RUN] [DRY-RUN] Skipping disk write operations (--dry-run mode)
+[18:32:33.696] [USER_SETUP] [DRY-RUN] Configuring: user=kain, timezone=UTC, locale=en_US.UTF-8
+[18:32:33.696] [USER_SETUP] [DRY-RUN] Secure Boot MOK key enrollment queued for first reboot
+[18:32:33.696] [COMPLETE] [DRY-RUN] ✓ KAIN_OS setup plan verified — ready for reboot

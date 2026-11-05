@@ -1,0 +1,13 @@
+[app]
+id = "org.kainos.vault"
+name = "Kain Vault"
+version = "1.0.0"
+entry = "qml/main.qml"
+author = "KAIN_OS Core Team"
+description = "Zero-knowledge password manager, passkey authenticator, and secure hardware credential vault."
+category = "security"
+targets = ["watch", "phone", "tablet", "desktop", "tv"]
+
+[capabilities]
+required = ["storage"]
+optional = []
