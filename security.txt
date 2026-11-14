@@ -1,0 +1,7 @@
+Contact: security@kainos.dev
+Expires: 2027-01-01T00:00:00.000Z
+Encryption: https://kainos.dev/.well-known/pgp-key.txt
+Preferred-Languages: en
+Policy: https://kainos.dev/security/policy
+Acknowledgments: https://kainos.dev/security/hall-of-fame
+Canonical: https://kainos.dev/.well-known/security.txt

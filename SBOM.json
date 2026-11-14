@@ -1,0 +1,218 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "serialNumber": "urn:uuid:kain-os-sbom-1.0.0-aurora",
+  "metadata": {
+    "timestamp": "2026-11-14T13:00:00Z",
+    "component": {
+      "type": "operating-system",
+      "name": "KAIN_OS",
+      "version": "1.0.0-aurora",
+      "licenses": [{"license": {"id": "Apache-2.0"}}],
+      "supplier": {"name": "KAIN_OS Project", "url": ["https://kainos.dev"]}
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "Linux Kernel",
+      "version": "6.6-lts",
+      "licenses": [{"license": {"id": "GPL-2.0-only"}}],
+      "purl": "pkg:generic/linux-kernel@6.6",
+      "supplier": "Linus Torvalds / kernel.org",
+      "description": "Host kernel for all KAIN_OS form factors except watch",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "Zephyr RTOS",
+      "version": "3.5.0",
+      "licenses": [{"license": {"id": "Apache-2.0"}}],
+      "purl": "pkg:generic/zephyr@3.5.0",
+      "supplier": "Zephyr Project / Linux Foundation",
+      "description": "RTOS for watch-class devices (< 512KB RAM)",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "systemd",
+      "version": "255",
+      "licenses": [{"license": {"id": "LGPL-2.1-or-later"}}],
+      "purl": "pkg:deb/debian/systemd@255",
+      "supplier": "systemd project",
+      "description": "Init system, service manager, udev",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "wlroots",
+      "version": "0.17.0",
+      "licenses": [{"license": {"id": "MIT"}}],
+      "purl": "pkg:generic/wlroots@0.17.0",
+      "supplier": "wlroots contributors",
+      "description": "Wayland compositor library",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "PipeWire",
+      "version": "1.0.0",
+      "licenses": [{"license": {"id": "MIT"}}],
+      "purl": "pkg:generic/pipewire@1.0.0",
+      "supplier": "PipeWire contributors",
+      "description": "Audio and video routing daemon",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "Mesa",
+      "version": "24.0",
+      "licenses": [{"license": {"id": "MIT"}}],
+      "purl": "pkg:generic/mesa@24.0",
+      "supplier": "Mesa3D contributors",
+      "description": "Open-source OpenGL/Vulkan implementation",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "libinput",
+      "version": "1.25.0",
+      "licenses": [{"license": {"id": "MIT"}}],
+      "purl": "pkg:generic/libinput@1.25.0",
+      "supplier": "libinput contributors",
+      "description": "Input device handling library",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "iwd",
+      "version": "2.14",
+      "licenses": [{"license": {"id": "LGPL-2.1-or-later"}}],
+      "purl": "pkg:generic/iwd@2.14",
+      "supplier": "Intel",
+      "description": "Wi-Fi daemon (replacement for wpa_supplicant)",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "bubblewrap",
+      "version": "0.8.0",
+      "licenses": [{"license": {"id": "LGPL-2.0-or-later"}}],
+      "purl": "pkg:generic/bubblewrap@0.8.0",
+      "supplier": "Project Atomic / Flatpak contributors",
+      "description": "Low-level sandboxing tool (wraps namespaces)",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "OSTree",
+      "version": "2024.3",
+      "licenses": [{"license": {"id": "LGPL-2.0-or-later"}}],
+      "purl": "pkg:generic/ostree@2024.3",
+      "supplier": "GNOME / Red Hat",
+      "description": "Atomic system image updates (A/B partitions)",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "cryptsetup / LUKS2",
+      "version": "2.7.0",
+      "licenses": [{"license": {"id": "GPL-2.0-or-later"}}],
+      "purl": "pkg:generic/cryptsetup@2.7.0",
+      "supplier": "Milan Broz",
+      "description": "Full-disk encryption (LUKS2 + Argon2id KDF)",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "polkit",
+      "version": "123",
+      "licenses": [{"license": {"id": "LGPL-2.0-or-later"}}],
+      "purl": "pkg:generic/polkit@123",
+      "supplier": "Red Hat / GNOME",
+      "description": "Privilege authorization framework",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "D-Bus",
+      "version": "1.15.8",
+      "licenses": [{"license": {"id": "AFL-2.1"}}],
+      "purl": "pkg:generic/dbus@1.15.8",
+      "supplier": "freedesktop.org",
+      "description": "Inter-process communication bus",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "Python",
+      "version": "3.11.9",
+      "licenses": [{"license": {"id": "PSF-2.0"}}],
+      "purl": "pkg:generic/cpython@3.11.9",
+      "supplier": "Python Software Foundation",
+      "description": "Host build tooling and test harness",
+      "scope": "development"
+    },
+    {
+      "type": "library",
+      "name": "Pillow",
+      "version": "10.3.0",
+      "licenses": [{"license": {"id": "HPND"}}],
+      "purl": "pkg:pypi/Pillow@10.3.0",
+      "supplier": "Jeff Pitman / Alex Clark",
+      "description": "Image generation for UI evidence",
+      "scope": "development"
+    },
+    {
+      "type": "library",
+      "name": "cryptography",
+      "version": "42.0.5",
+      "licenses": [{"license": {"id": "Apache-2.0"}}],
+      "purl": "pkg:pypi/cryptography@42.0.5",
+      "supplier": "Paul Kehrer / cryptography contributors",
+      "description": "Ed25519 signing, AES-256-GCM, Argon2id in KAIN security suite",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "matrix-python-sdk / matrix-nio",
+      "version": "0.21.2",
+      "licenses": [{"license": {"id": "ISC"}}],
+      "purl": "pkg:pypi/matrix-nio@0.21.2",
+      "supplier": "Poljar / matrix-nio contributors",
+      "description": "E2EE Matrix messaging in KAIN Chat",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "Flutter",
+      "version": "3.19.0",
+      "licenses": [{"license": {"id": "BSD-3-Clause"}}],
+      "purl": "pkg:generic/flutter@3.19.0",
+      "supplier": "Google",
+      "description": "UI toolkit (planned for KAIN Forge app distribution)",
+      "scope": "optional"
+    },
+    {
+      "type": "library",
+      "name": "Flatpak",
+      "version": "1.15.8",
+      "licenses": [{"license": {"id": "LGPL-2.0-or-later"}}],
+      "purl": "pkg:generic/flatpak@1.15.8",
+      "supplier": "flatpak contributors",
+      "description": "Third-party app sandboxing (planned)",
+      "scope": "optional"
+    },
+    {
+      "type": "library",
+      "name": "Rust toolchain",
+      "version": "1.77.0",
+      "licenses": [{"license": {"id": "MIT"}}],
+      "purl": "pkg:generic/rust@1.77.0",
+      "supplier": "The Rust Programming Language",
+      "description": "Target language for system services (planned)",
+      "scope": "development"
+    }
+  ]
+}
