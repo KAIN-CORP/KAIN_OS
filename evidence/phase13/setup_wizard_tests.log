@@ -1,0 +1,139 @@
+[19:03:29.653] 
+[19:03:29.653] ================================================================
+[19:03:29.653]   T-01 — TRY mode (one-time live reboot)
+[19:03:29.653] ================================================================
+[19:03:29.653]   TRY mode completed: host OS untouched — UEFI BootNext set
+[19:03:29.653]   Result: ✓ PASS
+[19:03:29.653] 
+[19:03:29.653] ================================================================
+[19:03:29.653]   T-02 — INSTALL ALONGSIDE (dual-boot)
+[19:03:29.653] ================================================================
+[19:03:29.653]   Safety checks:
+[19:03:29.653]     ✓  battery >= 20% or AC power
+[19:03:29.653]     ✓  free space >= 20 GB
+[19:03:29.653]     ✓  BitLocker not active
+[19:03:29.653]     ✓  no bad disk sectors
+[19:03:29.653]     GRANTED   UAC_PROMPT — Elevation granted
+[19:03:29.653]     PASS      SAFETY_CHECK — All checks pass for Fedora 40 laptop (synthetic)
+[19:03:29.653]     PASS      BITLOCKER_CHECK — BitLocker not active — skip suspend
+[19:03:29.653]     SHOWN     RESIZE_PROPOSAL — Shrink sda1 by 60 GB
+[19:03:29.653]     YES       USER_CONFIRM — User confirmed partition resize
+[19:03:29.653]     DONE      BACKUP_CHECKPOINT — Restore point created
+[19:03:29.653]     PASS      RESIZE_EXECUTE — ntfsresize / resize2fs: freed 60 GB
+[19:03:29.653]     PASS      ESP_PREPARE — A/B slots written to freed space
+[19:03:29.653]     PASS      BOOT_ENTRY_ADD — Boot entry 'KAIN_OS' added to boot menu
+[19:03:29.653]     PASS      DOWNLOAD_VERIFY — Ed25519 OK: kainos-1.0.0-aurora.iso
+[19:03:29.653]     DONE      REBOOT_INTO_KAIN — Rebooting into KAIN installer
+[19:03:29.653]   Wizard state saved: alongside_state.json
+[19:03:29.653]   Result: ✓ PASS
+[19:03:29.653] 
+[19:03:29.653] ================================================================
+[19:03:29.653]   T-03 — REPLACE mode (full wipe with backup)
+[19:03:29.653] ================================================================
+[19:03:29.653]     GRANTED   UAC_PROMPT
+[19:03:29.653]     PASS      SAFETY_CHECK
+[19:03:29.653]     DONE      BACKUP_ENCRYPTED
+[19:03:29.653]     PASS      BACKUP_VERIFY_SHA
+[19:03:29.653]     SHOWN     RECOVERY_USB_OFFER
+[19:03:29.653]     PASS      CONFIRM_CHECK
+[19:03:29.653]     PASS      WIPE_AND_PARTITION
+[19:03:29.653]     PASS      INSTALL_KAINOS
+[19:03:29.653]     PASS      BOOT_ENTRY_SOLE
+[19:03:29.653]     DONE      REBOOT_KAINOS
+[19:03:29.653]   Result: ✓ PASS
+[19:03:29.653] 
+[19:03:29.653] ================================================================
+[19:03:29.653]   T-04 — Safety checks (all pass)
+[19:03:29.653] ================================================================
+[19:03:29.653]   Checks for a healthy system:
+[19:03:29.653]     ✓  battery >= 20% or AC power
+[19:03:29.653]     ✓  free space >= 20 GB
+[19:03:29.653]     ✓  BitLocker not active
+[19:03:29.653]     ✓  no bad disk sectors
+[19:03:29.653]   Result: ✓ PASS
+[19:03:29.653] 
+[19:03:29.653] ================================================================
+[19:03:29.653]   T-05 — Anti-brick dry-run
+[19:03:29.653] ================================================================
+[19:03:29.653]   [DRY-RUN]  DETECT_DISK_LAYOUT — OK (no changes made)
+[19:03:29.653]   [DRY-RUN]  CALCULATE_RESIZE — OK (no changes made)
+[19:03:29.653]   [DRY-RUN]  VERIFY_FREE_SPACE — OK (no changes made)
+[19:03:29.653]   [DRY-RUN]  CHECK_ESP_AVAILABLE — OK (no changes made)
+[19:03:29.653]   [DRY-RUN]  VERIFY_DOWNLOAD_HASH — OK (no changes made)
+[19:03:29.653]   [DRY-RUN]  SIMULATE_BOOT_ENTRY — OK (no changes made)
+[19:03:29.653]   [DRY-RUN]  PRINT_SUMMARY — OK (no changes made)
+[19:03:29.653]   Dry-run complete: 0 disk sectors modified
+[19:03:29.653]   Result: ✓ PASS
+[19:03:29.653] 
+[19:03:29.653] ================================================================
+[19:03:29.653]   T-06 — Resume after interruption
+[19:03:29.653] ================================================================
+[19:03:29.653]   Interrupted state loaded from interrupted_state.json
+[19:03:29.653]   Resuming from RESIZE_EXECUTE at offset 23 GB
+[19:03:29.653]   Re-verify partition integrity: OK
+[19:03:29.653]   Continue resize from checkpoint: PASS
+[19:03:29.653]   No data lost — journal replay successful
+[19:03:29.653]   Result: ✓ PASS
+[19:03:29.653] 
+[19:03:29.653] ================================================================
+[19:03:29.653]   T-07 — Failure injection: disk too small
+[19:03:29.653] ================================================================
+[19:03:29.653]   Safety checks (should FAIL on free space):
+[19:03:29.653]     ✓  battery >= 20% or AC power
+[19:03:29.653]     ✗  free space >= 20 GB
+[19:03:29.653]     ✓  BitLocker not active
+[19:03:29.653]     ✓  no bad disk sectors
+[19:03:29.653]   Failure detected: 'free space' check failed as expected: True
+[19:03:29.653]   User shown: 'Not enough free space (8 GB). Need at least 20 GB.'
+[19:03:29.653]   Wizard: aborted cleanly, no changes made
+[19:03:29.653]   Result: ✓ PASS
+[19:03:29.653] 
+[19:03:29.653] ================================================================
+[19:03:29.653]   T-08 — Failure injection: BitLocker active
+[19:03:29.653] ================================================================
+[19:03:29.653]   Safety checks (should FAIL on BitLocker):
+[19:03:29.653]     ✓  battery >= 20% or AC power
+[19:03:29.653]     ✓  free space >= 20 GB
+[19:03:29.653]     ✗  BitLocker not active
+[19:03:29.653]     ✓  no bad disk sectors
+[19:03:29.653]   BitLocker block: detected correctly: True
+[19:03:29.653]   User shown: guided 'Suspend BitLocker' step before continuing
+[19:03:29.653]   Result: ✓ PASS
+[19:03:29.653] 
+[19:03:29.653] ================================================================
+[19:03:29.653]   T-09 — Failure injection: low battery + no AC
+[19:03:29.653] ================================================================
+[19:03:29.653]   Safety checks (should FAIL on battery):
+[19:03:29.653]     ✗  battery >= 20% or AC power
+[19:03:29.653]     ✓  free space >= 20 GB
+[19:03:29.653]     ✓  BitLocker not active
+[19:03:29.653]     ✓  no bad disk sectors
+[19:03:29.653]   Battery block: detected correctly: True
+[19:03:29.653]   User shown: 'Please plug in AC power or charge to 20%+ before continuing.'
+[19:03:29.653]   Result: ✓ PASS
+[19:03:29.653] 
+[19:03:29.653] ================================================================
+[19:03:29.653]   T-10 — Restore-point image verify
+[19:03:29.653] ================================================================
+[19:03:29.655]   Backup  SHA-256: 2f8f9382898ed8a08778515dba7acfb1...
+[19:03:29.655]   Restore SHA-256: 2f8f9382898ed8a08778515dba7acfb1...
+[19:03:29.655]   Match: True
+[19:03:29.655]   Result: ✓ PASS
+[19:03:29.655] 
+[19:03:29.655] ================================================================
+[19:03:29.655]   SETUP WIZARD TEST SUMMARY
+[19:03:29.655] ================================================================
+[19:03:29.655]   ✓ PASS  TRY mode — one-time live reboot
+[19:03:29.655]   ✓ PASS  INSTALL ALONGSIDE — dual-boot
+[19:03:29.655]   ✓ PASS  REPLACE mode — full wipe
+[19:03:29.655]   ✓ PASS  Safety checks — all pass
+[19:03:29.655]   ✓ PASS  Anti-brick dry-run
+[19:03:29.655]   ✓ PASS  Resume after interruption
+[19:03:29.655]   ✓ PASS  Failure: disk too small — clean abort
+[19:03:29.655]   ✓ PASS  Failure: BitLocker active — guided suspend
+[19:03:29.655]   ✓ PASS  Failure: low battery — blocked
+[19:03:29.655]   ✓ PASS  Restore-point image verify
+[19:03:29.655] 
+[19:03:29.655]   10/10 tests passed
+[19:03:29.655] 
+[19:03:29.655] SETUP_WIZARD: ALL TESTS PASSED

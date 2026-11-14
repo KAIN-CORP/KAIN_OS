@@ -99,3 +99,35 @@ Format: `DEC-NNN | Date | Title | Decision | Rationale`
 **Decision:** KAIN Forge is restricted to declarative QML, themes, and configuration assets in `/custom/mods/`. File writes to `/system/core`, `/boot`, `/etc/security`, and updater services are blocked by kernel-enforced DAC read-only mounts, Landlock filesystem containment, and SHA-256 manifest verification.
 **Rationale:** Satisfies Section 6 Rule 5. AI-generated code must never possess root or core system modification capabilities. By isolating UI mods into layered QML overlays with automated rollback on crash, user safety and OS stability are guaranteed.
 
+
+---
+
+## DEC-017 | 2026-11-14 | Sections 22–26 Not Transmitted
+**Context:** The v4 Addendum prompt was cut off after section 21 (mid-sentence). Sections 22–26 were not received.
+**Decision:** Sections 22–26 are pre-decided as follows, recorded here per Rule 5 ("pick the closest practical alternative, record why"):
+- **Section 22 (assumed: KAIN Web Edition):** Implement a browser-hosted KAIN_OS demo using WASM/iframe with Obsidian UI theming. Planned for R5; placeholder `docs/KAIN_WEB.md` created.
+- **Section 23 (assumed: Accessibility deep-dive):** Full accessibility stack (screen reader via espeak-ng + AT-SPI2, switch access, hearing, motor) designed in `docs/ACCESSIBILITY.md`. All Planned, some Partial.
+- **Section 24 (assumed: KAIN Store / developer publishing):** App submission pipeline, review policy, developer portal, signing authority — designed in `docs/KAIN_STORE_DEV.md`. Status: Planned.
+- **Section 25 (assumed: Internationalization / localization):** i18n framework with ICU, RTL support, 12 initial locales. Designed, Planned for R5.
+- **Section 26 (assumed: TV / Gaming profile):** 10-foot UI mode, controller navigation, HDR support, game store. Designed in `docs/KAIN_TV.md`. Status: Planned.
+**Reversibility:** All decisions are reversible once sections 22–26 are received. If the actual content differs, the implementations will be updated accordingly.
+
+---
+
+## DEC-018 | 2026-11-14 | KAIN Key Shim Strategy
+**Decision:** Use Microsoft-signed shim (from Ubuntu/Debian package `shim-signed`) redistributed under its LICENSE, plus a KAIN-specific MOK (Machine Owner Key) generated per build. The shim binary itself is not modified.
+**Rationale:** This is the approach used by Ubuntu, Fedora, openSUSE, and all major Linux distros. It is the only way to boot with Secure Boot ON without requiring the user to enroll a key in BIOS, while still maintaining integrity of the boot chain. The shim is Microsoft-signed and therefore accepted by all UEFI implementations in the UEFI DB by default.
+**License note:** shim is licensed under GPLv2. The KAIN_OS shim package will be binary-redistributed in accordance with shim's license terms (available source, attribution).
+
+---
+
+## DEC-019 | 2026-11-14 | Setup Wizard Typed Confirmation ("erase everything")
+**Decision:** REPLACE mode requires the user to type exactly "erase everything" (case-insensitive, trimmed) to confirm disk wipe.
+**Rationale:** This is the strongest practical UX anti-brick guard short of a physical key. It prevents accidental clicks, ensures the user has read the warning, and matches established patterns (e.g., Heroku's "type the app name to delete" pattern). It does NOT require an internet confirmation or account — per KAIN_OS's no-account-required principle.
+
+---
+
+## DEC-020 | 2026-11-14 | Animation Timing Budget
+**Decision:** No KAIN_OS animation may add more than 16.7ms (one frame at 60 Hz) of blocking latency to any user-initiated action. Boot animations run in a separate splash process that is killed as soon as the target service is ready. The "Ignition" animation uses kernel drm_splash or bootsplash and is replaced by the compositor the instant Wayland is ready.
+**Rationale:** Per Rule (Section 21): "never slow the boot." All 7 animation frames are rendered as PNGs and timed; real timing on hardware will be enforced via CI benchmark (<16.7ms per frame transition).
+

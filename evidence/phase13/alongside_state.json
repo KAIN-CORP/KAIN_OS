@@ -1,0 +1,68 @@
+[
+  {
+    "step": "UAC_PROMPT",
+    "status": "GRANTED",
+    "detail": "Elevation granted",
+    "ts": "2026-11-14T19:03:29.653341"
+  },
+  {
+    "step": "SAFETY_CHECK",
+    "status": "PASS",
+    "detail": "All checks pass for Fedora 40 laptop (synthetic)",
+    "ts": "2026-11-14T19:03:29.653341"
+  },
+  {
+    "step": "BITLOCKER_CHECK",
+    "status": "PASS",
+    "detail": "BitLocker not active \u2014 skip suspend",
+    "ts": "2026-11-14T19:03:29.653341"
+  },
+  {
+    "step": "RESIZE_PROPOSAL",
+    "status": "SHOWN",
+    "detail": "Shrink sda1 by 60 GB",
+    "ts": "2026-11-14T19:03:29.653341"
+  },
+  {
+    "step": "USER_CONFIRM",
+    "status": "YES",
+    "detail": "User confirmed partition resize",
+    "ts": "2026-11-14T19:03:29.653341"
+  },
+  {
+    "step": "BACKUP_CHECKPOINT",
+    "status": "DONE",
+    "detail": "Restore point created",
+    "ts": "2026-11-14T19:03:29.653341"
+  },
+  {
+    "step": "RESIZE_EXECUTE",
+    "status": "PASS",
+    "detail": "ntfsresize / resize2fs: freed 60 GB",
+    "ts": "2026-11-14T19:03:29.653341"
+  },
+  {
+    "step": "ESP_PREPARE",
+    "status": "PASS",
+    "detail": "A/B slots written to freed space",
+    "ts": "2026-11-14T19:03:29.653341"
+  },
+  {
+    "step": "BOOT_ENTRY_ADD",
+    "status": "PASS",
+    "detail": "Boot entry 'KAIN_OS' added to boot menu",
+    "ts": "2026-11-14T19:03:29.653341"
+  },
+  {
+    "step": "DOWNLOAD_VERIFY",
+    "status": "PASS",
+    "detail": "Ed25519 OK: kainos-1.0.0-aurora.iso",
+    "ts": "2026-11-14T19:03:29.653341"
+  },
+  {
+    "step": "REBOOT_INTO_KAIN",
+    "status": "DONE",
+    "detail": "Rebooting into KAIN installer",
+    "ts": "2026-11-14T19:03:29.653341"
+  }
+]
