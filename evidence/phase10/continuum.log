@@ -1,0 +1,89 @@
+[2026-11-14 18:37:18.139] ============================================================
+[2026-11-14 18:37:18.139] KAIN CONTINUUM TEST SUITE  v1.0
+[2026-11-14 18:37:18.139] ============================================================
+[2026-11-14 18:37:18.139] 
+── T-01: Device registration ──
+[2026-11-14 18:37:18.139] [mDNS] REGISTER  kain-phone.local  (phone)  ip=192.168.1.10
+[2026-11-14 18:37:18.139] [mDNS] REGISTER  kain-laptop.local  (laptop)  ip=192.168.1.11
+[2026-11-14 18:37:18.139] [mDNS] REGISTER  kain-tablet.local  (tablet)  ip=192.168.1.12
+[2026-11-14 18:37:18.139] [mDNS] REGISTER  kain-watch.local  (watch)  ip=192.168.1.13
+[2026-11-14 18:37:18.139] [mDNS] REGISTER  kain-tv.local  (tv)  ip=192.168.1.14
+[2026-11-14 18:37:18.139] T-01 PASS
+[2026-11-14 18:37:18.139] 
+── T-02: mDNS discovery ──
+[2026-11-14 18:37:18.139] [mDNS] DISCOVER  found 5 device(s) on _kainos-continuum._tcp
+[2026-11-14 18:37:18.139] T-02 PASS
+[2026-11-14 18:37:18.139] 
+── T-03: Hostname resolution ──
+[2026-11-14 18:37:18.139] T-03 PASS  resolved=kain-phone.local → 192.168.1.10
+[2026-11-14 18:37:18.139] 
+── T-04: Phone → Laptop handoff ──
+[2026-11-14 18:37:18.139] [Handoff] ═══════════════════════════════════════
+[2026-11-14 18:37:18.139] [Handoff] INITIATE  kain-phone (phone) → kain-laptop (laptop)
+[2026-11-14 18:37:18.139] [Handoff] AUTH     ECDH-P256 handshake OK  session_key=70f214b1…
+[2026-11-14 18:37:18.139] [Handoff] CAPS     shared_services=['clipboard', 'handoff']
+[2026-11-14 18:37:18.139] [Clipboard] SYNC  kain-phone → kain-laptop  len=52
+[2026-11-14 18:37:18.139] [Clipboard] ACK   checksum=064315d57dee4f88  OK
+[2026-11-14 18:37:18.139] [AppState] TRANSFER  app=org.kainos.browse  kain-phone → kain-laptop
+[2026-11-14 18:37:18.139] [AppState] ACK     checksum=8a0c1dd07763a114  keys=['url', 'scroll', 'tabs', 'zoom']  OK
+[2026-11-14 18:37:18.139] [FileRelay] SEND  file=aurora_draft.md  size=48230B  kain-phone → kain-laptop
+[2026-11-14 18:37:18.139] [FileRelay] CHUNK 1/12  offset=0
+[2026-11-14 18:37:18.139] [FileRelay] CHUNK 2/12  offset=4096
+[2026-11-14 18:37:18.139] [FileRelay] CHUNK 3/12  offset=8192
+[2026-11-14 18:37:18.139] [FileRelay] DONE  checksum=d5d318e9e235e205  OK
+[2026-11-14 18:37:18.139] [Handoff] COMPLETE  latency_sim=<4ms  OK
+[2026-11-14 18:37:18.139] [Handoff] ═══════════════════════════════════════
+[2026-11-14 18:37:18.139] T-04 PASS
+[2026-11-14 18:37:18.139] 
+── T-05: Laptop → Tablet handoff ──
+[2026-11-14 18:37:18.139] [Handoff] ═══════════════════════════════════════
+[2026-11-14 18:37:18.139] [Handoff] INITIATE  kain-laptop (laptop) → kain-tablet (tablet)
+[2026-11-14 18:37:18.139] [Handoff] AUTH     ECDH-P256 handshake OK  session_key=69700342…
+[2026-11-14 18:37:18.139] [Handoff] CAPS     shared_services=['clipboard', 'files', 'handoff']
+[2026-11-14 18:37:18.139] [Clipboard] SYNC  kain-laptop → kain-tablet  len=52
+[2026-11-14 18:37:18.139] [Clipboard] ACK   checksum=064315d57dee4f88  OK
+[2026-11-14 18:37:18.139] [AppState] TRANSFER  app=org.kainos.browse  kain-laptop → kain-tablet
+[2026-11-14 18:37:18.139] [AppState] ACK     checksum=8a0c1dd07763a114  keys=['url', 'scroll', 'tabs', 'zoom']  OK
+[2026-11-14 18:37:18.139] [FileRelay] SEND  file=aurora_draft.md  size=48230B  kain-laptop → kain-tablet
+[2026-11-14 18:37:18.139] [FileRelay] CHUNK 1/12  offset=0
+[2026-11-14 18:37:18.139] [FileRelay] CHUNK 2/12  offset=4096
+[2026-11-14 18:37:18.139] [FileRelay] CHUNK 3/12  offset=8192
+[2026-11-14 18:37:18.139] [FileRelay] DONE  checksum=d5d318e9e235e205  OK
+[2026-11-14 18:37:18.139] [Handoff] COMPLETE  latency_sim=<4ms  OK
+[2026-11-14 18:37:18.139] [Handoff] ═══════════════════════════════════════
+[2026-11-14 18:37:18.139] T-05 PASS
+[2026-11-14 18:37:18.139] 
+── T-06: Clipboard sync round-trip ──
+[2026-11-14 18:37:18.139] [Clipboard] SYNC  kain-phone → kain-laptop  len=25
+[2026-11-14 18:37:18.139] [Clipboard] ACK   checksum=5ad86efb09aa40ab  OK
+[2026-11-14 18:37:18.139] [Clipboard] SYNC  kain-laptop → kain-phone  len=25
+[2026-11-14 18:37:18.139] [Clipboard] ACK   checksum=5ad86efb09aa40ab  OK
+[2026-11-14 18:37:18.139] T-06 PASS
+[2026-11-14 18:37:18.139] 
+── T-07: Large file relay (10 MB) ──
+[2026-11-14 18:37:18.139] [FileRelay] SEND  file=kain_os_aurora.iso  size=10485760B  kain-laptop → kain-tablet
+[2026-11-14 18:37:18.139] [FileRelay] CHUNK 1/2560  offset=0
+[2026-11-14 18:37:18.139] [FileRelay] CHUNK 2/2560  offset=4096
+[2026-11-14 18:37:18.139] [FileRelay] CHUNK 3/2560  offset=8192
+[2026-11-14 18:37:18.139] [FileRelay] DONE  checksum=786352f92a4f5f83  OK
+[2026-11-14 18:37:18.139] T-07 PASS
+[2026-11-14 18:37:18.139] 
+── T-08: Complex app state transfer ──
+[2026-11-14 18:37:18.139] [AppState] TRANSFER  app=org.kainos.notes  kain-phone → kain-laptop
+[2026-11-14 18:37:18.139] [AppState] ACK     checksum=0c0d29c769e4d392  keys=['note_id', 'content', 'cursor', 'selection', 'metadata']  OK
+[2026-11-14 18:37:18.139] T-08 PASS
+[2026-11-14 18:37:18.139] 
+── T-09: Watch → Phone health relay ──
+[2026-11-14 18:37:18.139] [AppState] TRANSFER  app=org.kainos.health.stream  kain-watch → kain-phone
+[2026-11-14 18:37:18.139] [AppState] ACK     checksum=7311bbf8423d31be  keys=['hr', 'steps', 'battery', 'ts']  OK
+[2026-11-14 18:37:18.139] T-09 PASS
+[2026-11-14 18:37:18.139] 
+── T-10: Phone → TV cast relay ──
+[2026-11-14 18:37:18.139] [AppState] TRANSFER  app=org.kainos.cast  kain-phone → kain-tv
+[2026-11-14 18:37:18.139] [AppState] ACK     checksum=12dabe627d999d05  keys=['stream_url', 'position_ms', 'volume']  OK
+[2026-11-14 18:37:18.139] T-10 PASS
+[2026-11-14 18:37:18.139] 
+============================================================
+[2026-11-14 18:37:18.139] ALL TESTS PASSED: 10/10
+[2026-11-14 18:37:18.139] ============================================================
+[2026-11-14 18:37:18.139] CONTINUUM: ALL TESTS PASSED

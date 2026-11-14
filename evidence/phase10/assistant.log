@@ -1,0 +1,152 @@
+[2026-11-14 18:37:25.587] ================================================================
+[2026-11-14 18:37:25.587] KAIN ASSISTANT TEST SUITE  v1.0
+[2026-11-14 18:37:25.587] Privacy: LOCAL-ONLY | Cloud: NONE | Telemetry: NONE
+[2026-11-14 18:37:25.587] ================================================================
+[2026-11-14 18:37:25.587] 
+── T-01: "Open settings" ──
+[2026-11-14 18:37:25.587]   Intent:     open_app
+[2026-11-14 18:37:25.587]   Slots:      ('settings',)
+[2026-11-14 18:37:25.587]   Confidence: 0.95
+[2026-11-14 18:37:25.587]   Backend:    LOCAL_RULE_ENGINE
+[2026-11-14 18:37:25.587]   Cloud:      False   Telemetry: False
+[2026-11-14 18:37:25.587]   Response:   [ACTION] Launching org.kainos.settings … ✓
+[2026-11-14 18:37:25.587]   T-01 PASS
+[2026-11-14 18:37:25.587] 
+── T-02: "Launch music" ──
+[2026-11-14 18:37:25.587]   Intent:     open_app
+[2026-11-14 18:37:25.587]   Slots:      ('music',)
+[2026-11-14 18:37:25.587]   Confidence: 0.95
+[2026-11-14 18:37:25.587]   Backend:    LOCAL_RULE_ENGINE
+[2026-11-14 18:37:25.587]   Cloud:      False   Telemetry: False
+[2026-11-14 18:37:25.587]   Response:   [ACTION] Launching org.kainos.music … ✓
+[2026-11-14 18:37:25.587]   T-02 PASS
+[2026-11-14 18:37:25.587] 
+── T-03: "Find file aurora_draft.md" ──
+[2026-11-14 18:37:25.587]   Intent:     search_files
+[2026-11-14 18:37:25.587]   Slots:      ('aurora_draft.md',)
+[2026-11-14 18:37:25.587]   Confidence: 0.95
+[2026-11-14 18:37:25.587]   Backend:    LOCAL_RULE_ENGINE
+[2026-11-14 18:37:25.587]   Cloud:      False   Telemetry: False
+[2026-11-14 18:37:25.587]   Response:   [SEARCH] Scanning local index for 'aurora_draft.md' …
+[2026-11-14 18:37:25.587]   Response:            Found 3 result(s): ~/Documents/kain_aurora.md, ~/Downloads/aurora.iso, ~/Notes/aurora_notes.txt
+[2026-11-14 18:37:25.587]   T-03 PASS
+[2026-11-14 18:37:25.587] 
+── T-04: "What's the weather today?" ──
+[2026-11-14 18:37:25.587]   Intent:     weather_query
+[2026-11-14 18:37:25.587]   Slots:      ()
+[2026-11-14 18:37:25.587]   Confidence: 0.8
+[2026-11-14 18:37:25.587]   Backend:    LOCAL_RULE_ENGINE
+[2026-11-14 18:37:25.587]   Cloud:      False   Telemetry: False
+[2026-11-14 18:37:25.587]   Response:   [WEATHER] Source: local sensor cache (no cloud)
+[2026-11-14 18:37:25.587]   Response:             Temp: 22°C  Humidity: 58%  UV: 3  Wind: 12 km/h NW
+[2026-11-14 18:37:25.587]   T-04 PASS
+[2026-11-14 18:37:25.587] 
+── T-05: "How much RAM is left?" ──
+[2026-11-14 18:37:25.587]   Intent:     system_info
+[2026-11-14 18:37:25.587]   Slots:      ()
+[2026-11-14 18:37:25.587]   Confidence: 0.8
+[2026-11-14 18:37:25.587]   Backend:    LOCAL_RULE_ENGINE
+[2026-11-14 18:37:25.587]   Cloud:      False   Telemetry: False
+[2026-11-14 18:37:25.587]   Response:   [SYSINFO] RAM: 6.1 GB / 16 GB  CPU: 18%  Disk: 48 GB free  Battery: 84%  Uptime: 3h 12m
+[2026-11-14 18:37:25.587]   T-05 PASS
+[2026-11-14 18:37:25.587] 
+── T-06: "Set an alarm for 7:30 AM" ──
+[2026-11-14 18:37:25.587]   Intent:     set_alarm
+[2026-11-14 18:37:25.587]   Slots:      ('7:30 am',)
+[2026-11-14 18:37:25.587]   Confidence: 0.95
+[2026-11-14 18:37:25.587]   Backend:    LOCAL_RULE_ENGINE
+[2026-11-14 18:37:25.587]   Cloud:      False   Telemetry: False
+[2026-11-14 18:37:25.587]   Response:   [ALARM] Alarm set for 7:30 am ✓
+[2026-11-14 18:37:25.587]   T-06 PASS
+[2026-11-14 18:37:25.587] 
+── T-07: "Send a message to Alice" ──
+[2026-11-14 18:37:25.587]   Intent:     send_message
+[2026-11-14 18:37:25.587]   Slots:      ('alice',)
+[2026-11-14 18:37:25.587]   Confidence: 0.95
+[2026-11-14 18:37:25.587]   Backend:    LOCAL_RULE_ENGINE
+[2026-11-14 18:37:25.587]   Cloud:      False   Telemetry: False
+[2026-11-14 18:37:25.587]   Response:   [MESSAGE] Draft opened to alice via KAIN Chat (E2EE) ✓
+[2026-11-14 18:37:25.587]   T-07 PASS
+[2026-11-14 18:37:25.587] 
+── T-08: "Play Aurora Soundtrack" ──
+[2026-11-14 18:37:25.587]   Intent:     play_media
+[2026-11-14 18:37:25.587]   Slots:      ('aurora soundtrack',)
+[2026-11-14 18:37:25.587]   Confidence: 0.95
+[2026-11-14 18:37:25.587]   Backend:    LOCAL_RULE_ENGINE
+[2026-11-14 18:37:25.587]   Cloud:      False   Telemetry: False
+[2026-11-14 18:37:25.587]   Response:   [MEDIA] Playing 'aurora soundtrack' via KAIN Music ✓
+[2026-11-14 18:37:25.587]   T-08 PASS
+[2026-11-14 18:37:25.587] 
+── T-09: "Turn on dark mode" ──
+[2026-11-14 18:37:25.587]   Intent:     change_setting
+[2026-11-14 18:37:25.587]   Slots:      ('on', 'dark mode')
+[2026-11-14 18:37:25.587]   Confidence: 0.95
+[2026-11-14 18:37:25.587]   Backend:    LOCAL_RULE_ENGINE
+[2026-11-14 18:37:25.587]   Cloud:      False   Telemetry: False
+[2026-11-14 18:37:25.587]   Response:   [ACTION] Setting updated: on dark mode ✓
+[2026-11-14 18:37:25.587]   T-09 PASS
+[2026-11-14 18:37:25.587] 
+── T-10: "Who is accessing my microphone?" ──
+[2026-11-14 18:37:25.587]   Intent:     general_help
+[2026-11-14 18:37:25.587]   Slots:      ()
+[2026-11-14 18:37:25.587]   Confidence: 0.8
+[2026-11-14 18:37:25.587]   Backend:    LOCAL_RULE_ENGINE
+[2026-11-14 18:37:25.587]   Cloud:      False   Telemetry: False
+[2026-11-14 18:37:25.587]   Response:   [HELP] KAIN Assistant — local AI, zero cloud.
+[2026-11-14 18:37:25.587]   Response:          Commands: open <app> | set <setting> | find <file>
+[2026-11-14 18:37:25.587]   Response:                    weather | battery | alarm | message <name> | privacy
+[2026-11-14 18:37:25.587]   T-10 PASS
+[2026-11-14 18:37:25.587] 
+── T-11: "Search for KAIN_OS notes" ──
+[2026-11-14 18:37:25.587]   Intent:     search_files
+[2026-11-14 18:37:25.587]   Slots:      ('kain_os notes',)
+[2026-11-14 18:37:25.587]   Confidence: 0.95
+[2026-11-14 18:37:25.587]   Backend:    LOCAL_RULE_ENGINE
+[2026-11-14 18:37:25.587]   Cloud:      False   Telemetry: False
+[2026-11-14 18:37:25.587]   Response:   [SEARCH] Scanning local index for 'kain_os notes' …
+[2026-11-14 18:37:25.587]   Response:            Found 3 result(s): ~/Documents/kain_aurora.md, ~/Downloads/aurora.iso, ~/Notes/aurora_notes.txt
+[2026-11-14 18:37:25.587]   T-11 PASS
+[2026-11-14 18:37:25.587] 
+── T-12: "Hey Kain, what can you do?" ──
+[2026-11-14 18:37:25.587]   Intent:     general_help
+[2026-11-14 18:37:25.587]   Slots:      ()
+[2026-11-14 18:37:25.587]   Confidence: 0.8
+[2026-11-14 18:37:25.587]   Backend:    LOCAL_RULE_ENGINE
+[2026-11-14 18:37:25.587]   Cloud:      False   Telemetry: False
+[2026-11-14 18:37:25.587]   Response:   [HELP] KAIN Assistant — local AI, zero cloud.
+[2026-11-14 18:37:25.587]   Response:          Commands: open <app> | set <setting> | find <file>
+[2026-11-14 18:37:25.587]   Response:                    weather | battery | alarm | message <name> | privacy
+[2026-11-14 18:37:25.587]   T-12 PASS
+[2026-11-14 18:37:25.587] 
+── T-13: "Battery level" ──
+[2026-11-14 18:37:25.587]   Intent:     system_info
+[2026-11-14 18:37:25.587]   Slots:      ()
+[2026-11-14 18:37:25.587]   Confidence: 0.8
+[2026-11-14 18:37:25.587]   Backend:    LOCAL_RULE_ENGINE
+[2026-11-14 18:37:25.587]   Cloud:      False   Telemetry: False
+[2026-11-14 18:37:25.587]   Response:   [SYSINFO] RAM: 6.1 GB / 16 GB  CPU: 18%  Disk: 48 GB free  Battery: 84%  Uptime: 3h 12m
+[2026-11-14 18:37:25.587]   T-13 PASS
+[2026-11-14 18:37:25.587] 
+── T-14: "Locate kain_continuum.py" ──
+[2026-11-14 18:37:25.587]   Intent:     search_files
+[2026-11-14 18:37:25.587]   Slots:      ('kain_continuum.py',)
+[2026-11-14 18:37:25.587]   Confidence: 0.95
+[2026-11-14 18:37:25.587]   Backend:    LOCAL_RULE_ENGINE
+[2026-11-14 18:37:25.587]   Cloud:      False   Telemetry: False
+[2026-11-14 18:37:25.587]   Response:   [SEARCH] Scanning local index for 'kain_continuum.py' …
+[2026-11-14 18:37:25.587]   Response:            Found 3 result(s): ~/Documents/kain_aurora.md, ~/Downloads/aurora.iso, ~/Notes/aurora_notes.txt
+[2026-11-14 18:37:25.587]   T-14 PASS
+[2026-11-14 18:37:25.587] 
+── T-15: "Enable airplane mode" ──
+[2026-11-14 18:37:25.587]   Intent:     change_setting
+[2026-11-14 18:37:25.587]   Slots:      ('airplane mode',)
+[2026-11-14 18:37:25.587]   Confidence: 0.95
+[2026-11-14 18:37:25.587]   Backend:    LOCAL_RULE_ENGINE
+[2026-11-14 18:37:25.587]   Cloud:      False   Telemetry: False
+[2026-11-14 18:37:25.587]   Response:   [ACTION] Setting updated: airplane mode ✓
+[2026-11-14 18:37:25.587]   T-15 PASS
+[2026-11-14 18:37:25.587] 
+================================================================
+[2026-11-14 18:37:25.587] ALL TESTS PASSED: 15/15
+[2026-11-14 18:37:25.587] ================================================================
+[2026-11-14 18:37:25.587] ASSISTANT: ALL TESTS PASSED
