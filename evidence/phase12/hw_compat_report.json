@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "hw": {
+    "cpu": {
+      "vendor": "Intel",
+      "model": "Core i5-1235U",
+      "cores": 10,
+      "arch": "x86_64"
+    },
+    "gpu": {
+      "vendor": "Intel",
+      "model": "Iris Xe Graphics",
+      "driver": "i915",
+      "accel": "OpenGL 4.6 / Vulkan 1.3"
+    },
+    "wifi": {
+      "vendor": "Intel",
+      "model": "AX211",
+      "driver": "iwlwifi",
+      "firmware": "iwlwifi-ty-a0-gf-a0-72.ucode"
+    },
+    "audio": {
+      "vendor": "Intel",
+      "model": "HDA (ALC295)",
+      "driver": "snd_hda_intel"
+    },
+    "touchscreen": {
+      "present": true,
+      "driver": "hid-multitouch",
+      "max_points": 10
+    },
+    "hidpi": {
+      "scale_factor": 2.0,
+      "dpi": 220,
+      "auto_scale": true
+    },
+    "nvme": {
+      "model": "Samsung PM9A1 512GB",
+      "driver": "nvme"
+    },
+    "battery": {
+      "present": true,
+      "capacity_mwh": 56000,
+      "charge_pct": 84
+    },
+    "secure_boot": {
+      "enabled": true,
+      "db_certs": 3,
+      "shim_enrolled": true
+    }
+  },
+  "issues": []
+}

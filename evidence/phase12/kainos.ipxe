@@ -1,0 +1,6 @@
+#!ipxe
+dhcp
+set base-url http://boot.kainos.dev/ipxe
+kernel ${base-url}/vmlinuz boot=live fetch=${base-url}/filesystem.squashfs quiet splash
+initrd ${base-url}/initrd.img
+boot

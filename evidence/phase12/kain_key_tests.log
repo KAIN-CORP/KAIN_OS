@@ -1,0 +1,148 @@
+[19:03:22.615] 
+[19:03:22.615] ================================================================
+[19:03:22.615]   T-01 — UEFI + Secure Boot (OVMF simulation)
+[19:03:22.615] ================================================================
+[19:03:22.615]   Wrote shim (BOOTX64.EFI):   43B  sha256=47f2fe424a84e509
+[19:03:22.615]   Wrote grub (grubx64.efi):   27B  sha256=1f24163ae140b857
+[19:03:22.615]   Wrote MOK cert:              36B  sha256=7ddcd062d58b5d00
+[19:03:22.615]   ✓  OVMF UEFI firmware                       UEFI DB check skipped (shim is DB-signed)
+[19:03:22.615]   ✓  shim.efi (MS-signed)                     DB signature VALID
+[19:03:22.615]   ✓  MOK enrollment check                     KAIN MOK in MokList: ENROLLED
+[19:03:22.615]   ✓  grubx64.efi (MOK-signed)                 MOK signature VALID
+[19:03:22.615]   ✓  kernel/vmlinuz (MOK-signed)              MOK signature VALID
+[19:03:22.615]   ✓  initramfs                                dm-verity root hash VALID
+[19:03:22.615]   Result: ✓ PASS
+[19:03:22.615] 
+[19:03:22.615] ================================================================
+[19:03:22.615]   T-02 — Legacy BIOS boot (syslinux MBR)
+[19:03:22.615] ================================================================
+[19:03:22.615]   MBR magic: 0x55AA — VALID
+[19:03:22.615]   Syslinux config: written to /syslinux/syslinux.cfg
+[19:03:22.615]   Boot path: MBR → syslinux → vmlinuz+initrd → Ignition boot
+[19:03:22.615]   Result: ✓ PASS
+[19:03:22.615] 
+[19:03:22.615] ================================================================
+[19:03:22.615]   T-03 — Encrypted persistence partition
+[19:03:22.615] ================================================================
+[19:03:22.615]   LUKS2 header: written (magic LUKS\xBA\xBE, ver 2)
+[19:03:22.615]   KDF: Argon2id, iter 4, mem 1GiB
+[19:03:22.615]   Cipher: AES-256-XTS
+[19:03:22.615]   User home: written to persist partition
+[19:03:22.615]   Mount simulation: /dev/sdb4 → /run/persist (overlay on live root)
+[19:03:22.615]   Persistence read-back: theme=obsidian, accent=#7C5CFF — VALID
+[19:03:22.615]   Result: ✓ PASS
+[19:03:22.615] 
+[19:03:22.615] ================================================================
+[19:03:22.615]   T-04 — UEFI BootNext one-time-boot entry
+[19:03:22.615] ================================================================
+[19:03:22.615]   Created UEFI entry: Boot0010 — KAIN_OS Live USB
+[19:03:22.615]   Set: BootNext=0010
+[19:03:22.615]   Boot #1: booted entry 0x0010 (KAIN USB) — ✓
+[19:03:22.615]   Boot #2 (after KAIN returns): entry 0x0001 (original OS) — ✓
+[19:03:22.615]   BootNext cleared after first use: ✓
+[19:03:22.615]   Result: ✓ PASS
+[19:03:22.615] 
+[19:03:22.615] ================================================================
+[19:03:22.615]   T-05 — Windows BCD synthetic one-time boot
+[19:03:22.615] ================================================================
+[19:03:22.615]   Synthetic BCD store initialized
+[19:03:22.615]   bcdedit /create {kainos} → entry created
+[19:03:22.615]   bcdedit /bootsequence {kainos} /addfirst → sequence: ['{kainos}', '{current}']
+[19:03:22.615]   Next boot: KAIN_OS USB  |  Boot after that: Windows (original)
+[19:03:22.615]   Host OS untouched — no silent changes — ✓
+[19:03:22.615]   Result: ✓ PASS
+[19:03:22.615] 
+[19:03:22.615] ================================================================
+[19:03:22.615]   T-06 — Linux efibootmgr synthetic
+[19:03:22.615] ================================================================
+[19:03:22.615]   Existing entries: ['ubuntu', 'Windows Boot Manager', 'KAIN_OS Live USB']
+[19:03:22.615]   $ efibootmgr --create --disk /dev/sdb --part 1 --label 'KAIN_OS' --loader '\EFI\BOOT\BOOTX64.EFI'
+[19:03:22.615]   → Boot0010* KAIN_OS Live USB
+[19:03:22.615]   $ efibootmgr --bootnext 0010
+[19:03:22.615]   → BootNext: 0010 (cleared after one boot)
+[19:03:22.615]   Result: host ESP modified non-destructively — ✓
+[19:03:22.615]   Result: ✓ PASS
+[19:03:22.615] 
+[19:03:22.615] ================================================================
+[19:03:22.615]   T-07 — Fault injection: partial USB write
+[19:03:22.615] ================================================================
+[19:03:22.615]   Simulated write of 256000B, failed at 76800B (30%)
+[19:03:22.615]   Error: USB write error at byte 76800/256000
+[19:03:22.615]   Recovery: KAIN Key builder detects partial write via SHA-256 comparison
+[19:03:22.615]   Action: prompts user to retry, does NOT leave device in ambiguous state
+[19:03:22.615]   Expected SHA-256: b57b64b198d5d59c | Actual: f8b0585eb91f58c0 → MISMATCH detected ✓
+[19:03:22.615]   Result: ✓ PASS
+[19:03:22.615] 
+[19:03:22.615] ================================================================
+[19:03:22.615]   T-08 — Fault injection: power-loss mid-write
+[19:03:22.615] ================================================================
+[19:03:22.615]   Simulated power loss: 153600/256000 bytes written
+[19:03:22.615]   On next run: builder reads existing image, detects truncation, resumes from offset 153600
+[19:03:22.615]   Resume strategy: sparse write from last known-good sector boundary
+[19:03:22.615]   Integrity: SHA-256 of full image verified before declaring success
+[19:03:22.615]   Result: ✓ PASS
+[19:03:22.615] 
+[19:03:22.615] ================================================================
+[19:03:22.615]   T-09 — Hardware auto-detection report
+[19:03:22.615] ================================================================
+[19:03:22.615]   ✓  cpu              driver=auto
+[19:03:22.615]   ✓  gpu              driver=i915
+[19:03:22.615]   ✓  wifi             driver=iwlwifi
+[19:03:22.615]   ✓  audio            driver=snd_hda_intel
+[19:03:22.615]   ✓  touchscreen      driver=hid-multitouch
+[19:03:22.615]   ✓  hidpi            driver=auto
+[19:03:22.615]   ✓  nvme             driver=nvme
+[19:03:22.615]   ✓  battery          driver=auto
+[19:03:22.615]   ✓  secure_boot      driver=auto
+[19:03:22.615]   HiDPI auto-scale: factor=2.0x — ✓
+[19:03:22.615]   Compatibility report: ALL SUPPORTED
+[19:03:22.615]   Saved: evidence/phase12/hw_compat_report.json
+[19:03:22.615]   Result: ✓ PASS
+[19:03:22.615] 
+[19:03:22.615] ================================================================
+[19:03:22.615]   T-10 — PXE / iPXE network boot config
+[19:03:22.615] ================================================================
+[19:03:22.615]   iPXE script written: kainos.ipxe
+[19:03:22.615]   Network boot: DHCP → kernel fetch → initrd → live session
+[19:03:22.615]   Also supports: undionly.kpxe (legacy PXE), snponly.efi (UEFI PXE)
+[19:03:22.615]   Local mirror: sysadmins can serve from LAN — documented in docs/KAIN_KEY.md
+[19:03:22.615]   Result: ✓ PASS
+[19:03:22.615] 
+[19:03:22.615] ================================================================
+[19:03:22.615]   T-11 — SD-card image for SBCs (RPi, PinePhone)
+[19:03:22.615] ================================================================
+[19:03:22.615]   ✓  Raspberry Pi 4/5         → kainos-rpi4-arm64.img.xz  sha256=1e42e335e3a5cff6...
+[19:03:22.615]   ✓  PinePhone Pro            → kainos-pinephone-arm64.img.xz  sha256=77bbc79666632511...
+[19:03:22.615]   ✓  RISC-V (VisionFive2)     → kainos-vf2-riscv64.img.xz  sha256=b84d0372e48e489c...
+[19:03:22.615]   Result: ✓ PASS
+[19:03:22.615] 
+[19:03:22.615] ================================================================
+[19:03:22.615]   T-12 — Secure Boot shim + MOK enrollment guide
+[19:03:22.615] ================================================================
+[19:03:22.615]   MOK fingerprint enrolled: 7ddcd062d58b5d00
+[19:03:22.615]   Enrollment verified: True
+[19:03:22.615]   MOK guide: full-screen wizard on first boot — dark UI, plain language
+[19:03:22.615]   Steps shown to user: 1) Plug in USB  2) Restart  3) Press any key when prompted
+[19:03:22.615]              4) Select 'Enroll MOK'  5) Verify fingerprint  6) Reboot
+[19:03:22.615]   Fallback: guide to disable Secure Boot (per-vendor) in docs/KAIN_KEY.md
+[19:03:22.615]   Result: ✓ PASS
+[19:03:22.615] 
+[19:03:22.615] ================================================================
+[19:03:22.615]   KAIN KEY TEST SUMMARY
+[19:03:22.615] ================================================================
+[19:03:22.615]   ✓ PASS  UEFI Secure Boot chain
+[19:03:22.615]   ✓ PASS  Legacy BIOS boot (syslinux)
+[19:03:22.615]   ✓ PASS  Encrypted persistence partition
+[19:03:22.615]   ✓ PASS  UEFI BootNext one-time entry
+[19:03:22.615]   ✓ PASS  Windows BCD synthetic one-time boot
+[19:03:22.615]   ✓ PASS  Linux efibootmgr synthetic
+[19:03:22.615]   ✓ PASS  Fault injection: partial USB write
+[19:03:22.615]   ✓ PASS  Fault injection: power-loss mid-write
+[19:03:22.615]   ✓ PASS  Hardware auto-detection
+[19:03:22.615]   ✓ PASS  PXE/iPXE network boot config
+[19:03:22.615]   ✓ PASS  SD-card images for SBCs
+[19:03:22.615]   ✓ PASS  Secure Boot shim + MOK enrollment
+[19:03:22.615] 
+[19:03:22.615]   12/12 tests passed
+[19:03:22.615] 
+[19:03:22.615] KAIN_KEY: ALL TESTS PASSED

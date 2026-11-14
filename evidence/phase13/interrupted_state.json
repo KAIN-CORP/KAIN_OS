@@ -1,0 +1,12 @@
+[
+  {
+    "step": "RESIZE_EXECUTE",
+    "status": "INTERRUPTED",
+    "ts": "2026-11-14T10:30:00"
+  },
+  {
+    "step": "CHECKPOINT",
+    "offset_gb": 23,
+    "ts": "2026-11-14T10:29:55"
+  }
+]
