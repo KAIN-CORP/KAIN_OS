@@ -119,8 +119,70 @@ def write_wav(filename: Path, samples: list):
     return max_val, peak_dbfs
 
 
+UI_AUDIO_DIR = ROOT_DIR / "media" / "audio" / "ui"
+UI_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def generate_unlock_chime(vol=0.55):
+    total_sec = 0.55
+    num_samples = int(SAMPLE_RATE * total_sec)
+    samples = []
+    for i in range(num_samples):
+        t = i / SAMPLE_RATE
+        env1 = math.exp(-6.5 * t)
+        env2 = math.exp(-5.0 * (t - 0.05)) if t >= 0.05 else 0.0
+        n1 = math.sin(2.0 * math.pi * 1046.5 * t) * env1 * 0.5
+        n2 = math.sin(2.0 * math.pi * 1567.98 * (t - 0.05)) * env2 * 0.5 if t >= 0.05 else 0.0
+        samples.append((n1 + n2) * vol)
+    return samples
+
+
+def generate_bubble_pop(vol=0.6):
+    num_samples = int(SAMPLE_RATE * 0.035)
+    samples = []
+    for i in range(num_samples):
+        t = i / SAMPLE_RATE
+        env = math.exp(-9.0 * (i / num_samples))
+        f = 1400.0 - 1000.0 * (i / num_samples)
+        sample = math.sin(2.0 * math.pi * f * t) * env * vol
+        samples.append(sample)
+    return samples
+
+
+def generate_notification_chime(vol=0.5):
+    total_sec = 0.45
+    num_samples = int(SAMPLE_RATE * total_sec)
+    samples = []
+    for i in range(num_samples):
+        t = i / SAMPLE_RATE
+        env1 = math.exp(-7.0 * t)
+        n1 = math.sin(2.0 * math.pi * 783.99 * t) * env1 * 0.45
+        env2 = math.exp(-5.5 * (t - 0.08)) if t >= 0.08 else 0.0
+        n2 = math.sin(2.0 * math.pi * 1174.66 * (t - 0.08)) * env2 * 0.55 if t >= 0.08 else 0.0
+        samples.append((n1 + n2) * vol)
+    return samples
+
+
+def generate_tactile_click(vol=0.5):
+    num_samples = int(SAMPLE_RATE * 0.010)
+    samples = []
+    for i in range(num_samples):
+        t = i / SAMPLE_RATE
+        env = math.exp(-8.0 * (i / num_samples))
+        tone = math.sin(2.0 * math.pi * 2600 * t)
+        noise = (random.random() * 2.0 - 1.0) * 0.3
+        samples.append((tone * 0.7 + noise) * env * vol)
+    return samples
+
+
 def build_all_audio():
     print("[AUDIO_SYNTH] Synthesizing Section 27 Typewriter & Chime Audio...")
+
+    # UI Interaction SFX
+    write_wav(UI_AUDIO_DIR / "unlock.wav", generate_unlock_chime())
+    write_wav(UI_AUDIO_DIR / "pop.wav", generate_bubble_pop())
+    write_wav(UI_AUDIO_DIR / "notification.wav", generate_notification_chime())
+    write_wav(UI_AUDIO_DIR / "click.wav", generate_tactile_click())
 
     # Individual SFX
     key_samples = generate_key_click(pitch=2200, decay_ms=12)
