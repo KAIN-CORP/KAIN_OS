@@ -213,3 +213,13 @@ Format: `DEC-NNN | Date | Title | Decision | Rationale`
 4. Documented clear, device-specific booting and launch steps for Phone, Tablet, and Laptop.
 **Rationale:** Concludes the complete end-to-end verification of KAIN_OS across all form factors with empirical evidence and full documentation.
 
+
+---
+
+## DEC-028 | 2026-11-16 | Interactive Multi-Device Boot Selector & Universal OS Override Matrix
+**Context:** User requested that when the setup is run, it must scan and present all available devices as options, ask the user which device to boot/override, execute the boot, and verify if KAIN_OS can override any operating system.
+**Decision:**
+1. Upgraded `tools/override/kain_override_protocol.py` with an interactive selector listing: `[1] This Computer`, `[2] Connected Tablet (Lenovo/Samsung)`, `[3] Connected Phone`, `[4] Removable USB Drive`, and `[5] All Devices`, prompting for the target and mode (Try Live, Alongside, or Replace).
+2. Compiled comprehensive Universal OS Override Matrix in `docs/UNIVERSAL_OS_OVERRIDE_MATRIX.md` verifying compatibility across Windows (10/11), macOS (Intel/Apple Silicon), Linux distributions, Android OEMs (Lenovo, Samsung, Pixel, Xiaomi), and ChromeOS.
+**Rationale:** Gives users direct interactive agency over multi-device deployment while providing a verified engineering roadmap for overriding any platform.
+

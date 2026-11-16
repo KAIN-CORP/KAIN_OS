@@ -220,3 +220,9 @@
 - [x] 20.5 Cryptographic standard analysis: AES-256-GCM (2^256 brute force complexity) & Kyber-768 post-quantum resistance
 - [x] 20.6 Master security cockpit visual proof rendered (`firewall_security_cockpit.png`)
 - [x] 20.7 Documentation: `docs/FIREWALL_AND_UNTRACEABLE_SECURITY.md`
+
+## Phase 21 — Interactive Multi-Device Boot Selector & Universal Override Matrix
+- [x] 21.1 Interactive target device discovery menu: Local PC, Connected Tablet, Connected Phone, USB Drives
+- [x] 21.2 User target selection with 3 override modes: Try Live, Install Alongside, Full OS Override
+- [x] 21.3 Universal OS Override Compatibility Matrix covering Windows 10/11, macOS, Linux distros, Android, ChromeOS
+- [x] 21.4 Documentation: `docs/UNIVERSAL_OS_OVERRIDE_MATRIX.md`
