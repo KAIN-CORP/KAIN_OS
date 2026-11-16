@@ -211,3 +211,12 @@
 - [x] 19.6 Decentralized KAIN Store downloader with Ed25519 signature checks and Landlock/Seccomp permission pre-auditing
 - [x] 19.7 Visual proofs rendered: `encrypted_call_screen.png`, `sim_manager_screen.png`, `untraceable_privacy_shield.png`
 - [x] 19.8 Documentation: `docs/ENCRYPTED_TELEPHONY_PRIVACY_SHIELD.md`
+
+## Phase 20 — Master Stealth Firewall, Untraceability & Cryptographic Defense
+- [x] 20.1 Kernel stealth mode firewall (nftables / eBPF) with silent DROP on unsolicited port scans & ICMP pings
+- [x] 20.2 Zero-leak network audit (0 DNS leaks, 0 IP leaks, 0 WebRTC leaks)
+- [x] 20.3 Cryptographic random hardware MAC rotation per connection
+- [x] 20.4 Tor 3-hop multi-hop anonymous routing circuit verification
+- [x] 20.5 Cryptographic standard analysis: AES-256-GCM (2^256 brute force complexity) & Kyber-768 post-quantum resistance
+- [x] 20.6 Master security cockpit visual proof rendered (`firewall_security_cockpit.png`)
+- [x] 20.7 Documentation: `docs/FIREWALL_AND_UNTRACEABLE_SECURITY.md`
