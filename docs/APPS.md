@@ -276,3 +276,12 @@ All first-party applications in KAIN_OS are designed using the unified KAIN SDK.
 - **Hardware Constraint:** All hardware supported
 - **Screenshot:** `[Kain Disks Framebuffer](images/screenshots/apps/disks_screen.png)`
 
+
+---
+
+### 33. Chrome Browser (Chromium Engine)
+* **Package:** `org.kainos.chrome-1.0.0.kaip`
+* **Category:** Internet / Web Platform
+* **Description:** Pre-installed full Chromium web platform providing standard desktop/tablet web browsing, Google ecosystem access, WebGPU/WebGL acceleration, and support for downloading progressive web apps (PWAs) and file management.
+* **Security & Permissions:** Sandboxed via Seccomp & Landlock with explicit user prompts for Camera, Microphone, and Location access.
+* **Screenshot:** `images/screenshots/apps/chrome_screen.png`

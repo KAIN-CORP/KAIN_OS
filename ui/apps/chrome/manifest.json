@@ -1,0 +1,18 @@
+{
+  "id": "org.kainos.chrome",
+  "name": "Chrome Browser (Chromium)",
+  "version": "1.0.0",
+  "description": "High-performance web browser powered by the Chromium engine with hardware GPU acceleration, sandboxing, and web app installation.",
+  "author": "KAIN_OS Community / Chromium Project",
+  "license": "BSD-3-Clause",
+  "category": "Internet",
+  "permissions": [
+    "network",
+    "audio",
+    "video_capture",
+    "storage_downloads",
+    "gpu_acceleration"
+  ],
+  "entrypoint": "bin/chrome-launcher",
+  "icon": "assets/icon.png"
+}

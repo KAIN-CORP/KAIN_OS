@@ -145,3 +145,13 @@ Format: `DEC-NNN | Date | Title | Decision | Rationale`
 3. **Hardware Safety Guard:** Hard block on battery < 25% without AC to eliminate bricking risks.
 **Rationale:** Satisfies non-negotiable Rule 10 (no exploits or bootloader bypasses) while providing the seamless 1-click automated setup experience requested by the user across both PC and mobile device form factors.
 
+
+---
+
+## DEC-022 | 2026-11-16 | In-Built Chromium Platform & Universal ZIP Distribution
+**Context:** User requested an in-built Chrome/Chromium app for browsing the web and downloading additional apps, and requested that the distribution be packaged as a downloadable zip file that any user can unzip on their device to run the setup and override the OS.
+**Decision:**
+1. Built and signed `org.kainos.chrome-1.0.0.kaip` with Chromium Wayland acceleration and permissions sandbox.
+2. Built `tools/release/build_zip_distributable.py` producing `dist/kainos-universal-setup-v1.0.zip` containing `setup.bat`, `setup.sh`, `README_SETUP.txt`, all 33 in-built signed apps, and the automated override protocol.
+**Rationale:** Gives users a standardized, single-file zip archive that can be extracted on any computer or transferred to any device, fulfilling both the Chrome requirement and the 1-click uncompressed setup model.
+
