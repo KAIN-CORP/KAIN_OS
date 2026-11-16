@@ -1,0 +1,98 @@
+{
+  "network": {
+    "wifi_enabled": true,
+    "wifi_ssid": "KAIN_Ultra_5G",
+    "wifi_ip": "192.168.1.145",
+    "wifi_security": "WPA3-Personal",
+    "mac_randomization": true,
+    "hotspot_enabled": false,
+    "bluetooth_enabled": true,
+    "bluetooth_connected_devices": [
+      {
+        "name": "KAIN Buds Pro",
+        "mac": "AC:5F:EA:12:34:56",
+        "codec": "LDAC",
+        "battery": 90
+      },
+      {
+        "name": "Obsidian Wireless Mouse",
+        "mac": "BC:11:22:33:44:55",
+        "codec": "BLE",
+        "battery": 82
+      }
+    ],
+    "cellular_5g_enabled": true,
+    "esim_active": true,
+    "carrier": "KAIN Open Mobile",
+    "airplane_mode": false,
+    "vpn_active": true,
+    "vpn_server": "kain-wireguard-privacy-01.nl"
+  },
+  "display": {
+    "brightness": 0.75,
+    "auto_brightness": true,
+    "refresh_rate_hz": 120,
+    "adaptive_refresh": true,
+    "resolution": "2560x1600 (16:10)",
+    "scaling_pct": 150,
+    "night_light_enabled": true,
+    "night_light_temp_k": 3000,
+    "true_tone_enabled": true,
+    "screen_timeout_sec": 120,
+    "auto_rotate": true
+  },
+  "sound": {
+    "master_volume": 0.65,
+    "output_device": "PipeWire: ALSA Intel HDA / Bluetooth LDAC Sink",
+    "spatial_audio_enabled": true,
+    "equalizer_profile": "Bass Boost / Clear Voice",
+    "mic_volume": 0.8,
+    "system_haptics": true
+  },
+  "power": {
+    "power_mode": "Performance",
+    "battery_level": 84,
+    "battery_health_pct": 98,
+    "charging_state": "Discharging",
+    "battery_saver_threshold": 20,
+    "extreme_battery_saver": false,
+    "charge_limit_80pct": true
+  },
+  "personalization": {
+    "theme_mode": "Obsidian Pure Black (OLED)",
+    "accent_color": "#7C5CFF",
+    "wallpaper": "obsidian_aurora_nebula.png",
+    "dynamic_depth_layers": true,
+    "font_scale": 1.0,
+    "pulse_pill_expanded": true,
+    "gesture_navigation": true
+  },
+  "security": {
+    "screen_lock_type": "PIN_AND_FINGERPRINT",
+    "lock_after_screen_off": true,
+    "biometric_unlock_enabled": true,
+    "face_unlock_enabled": true,
+    "camera_hardware_kill": false,
+    "mic_hardware_kill": false,
+    "location_access": "Approximate / On-Demand",
+    "encrypted_vault_mounted": true,
+    "emergency_lockdown_armed": true
+  },
+  "storage": {
+    "total_disk_gb": 512.0,
+    "used_disk_gb": 82.10000000000001,
+    "system_os_gb": 6.8,
+    "apps_gb": 22.4,
+    "user_data_gb": 55.0,
+    "cache_gb": 0.0
+  },
+  "system": {
+    "os_name": "KAIN_OS",
+    "version": "1.0.0-aurora",
+    "kernel": "Linux 6.6-lts (PREEMPT_RT)",
+    "architecture": "x86_64 / arm64",
+    "active_slot": "Slot A (Active)",
+    "inactive_slot": "Slot B (Standby)",
+    "update_channel": "Stable (Official)"
+  }
+}

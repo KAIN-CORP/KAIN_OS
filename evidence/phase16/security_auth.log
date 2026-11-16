@@ -1,0 +1,22 @@
+[2026-11-16 18:44:23.257] [PASS] SET_PIN: Configured 6-digit PIN with PBKDF2 salt
+[2026-11-16 18:44:23.290] [PASS] VERIFY_PIN: PIN verified successfully. Session unlocked.
+[2026-11-16 18:44:23.323] [FAIL] VERIFY_PIN: Incorrect PIN (Attempt 1)
+[2026-11-16 18:44:23.340] [PASS] SET_PWD: Alphanumeric passphrase enrolled
+[2026-11-16 18:44:23.373] [PASS] VERIFY_PWD: Password authenticated
+[2026-11-16 18:44:23.406] [FAIL] VERIFY_PWD: Incorrect password
+[2026-11-16 18:44:23.438] [PASS] SET_PATTERN: Pattern enrolled with 5 nodes
+[2026-11-16 18:44:23.467] [PASS] VERIFY_PATTERN: Pattern verified
+[2026-11-16 18:44:23.490] [FAIL] VERIFY_PATTERN: Pattern mismatch
+[2026-11-16 18:44:23.490] [PASS] ENROLL_FP: Fingerprint enrolled: 'Right Index Finger' (ID: fp_02ce1aac)
+[2026-11-16 18:44:23.490] [PASS] VERIFY_FP: Fingerprint recognized: Right Index Finger (Match score: 99.4%)
+[2026-11-16 18:44:23.490] [PASS] ENROLL_FACE: 3D Face Mesh template enrolled with IR depth map
+[2026-11-16 18:44:23.505] [PASS] VERIFY_FACE: Face unlock successful (Depth confidence: 98.7%)
+[2026-11-16 18:44:23.505] [FAIL] VERIFY_FP: Fingerprint mismatch (1/5)
+[2026-11-16 18:44:23.506] [FAIL] VERIFY_FP: Fingerprint mismatch (2/5)
+[2026-11-16 18:44:23.507] [FAIL] VERIFY_FP: Fingerprint mismatch (3/5)
+[2026-11-16 18:44:23.507] [FAIL] VERIFY_FP: Fingerprint mismatch (4/5)
+[2026-11-16 18:44:23.507] [WARN] LOCKOUT: Maximum biometric failures reached (5). Biometrics LOCKED.
+[2026-11-16 18:44:23.507] [FAIL] VERIFY_FP: Biometrics locked out due to previous failed attempts. PIN required.
+[2026-11-16 18:44:23.539] [PASS] VERIFY_PIN: PIN verified successfully. Session unlocked.
+[2026-11-16 18:44:23.540] [PASS] VERIFY_FP: Fingerprint recognized: Right Index Finger (Match score: 99.4%)
+[2026-11-16 18:44:23.558] [WARN] VERIFY_PIN: DURESS PIN TRIGGERED! Initiating emergency lockdown.
