@@ -131,3 +131,17 @@ Format: `DEC-NNN | Date | Title | Decision | Rationale`
 **Decision:** No KAIN_OS animation may add more than 16.7ms (one frame at 60 Hz) of blocking latency to any user-initiated action. Boot animations run in a separate splash process that is killed as soon as the target service is ready. The "Ignition" animation uses kernel drm_splash or bootsplash and is replaced by the compositor the instant Wayland is ready.
 **Rationale:** Per Rule (Section 21): "never slow the boot." All 7 animation frames are rendered as PNGs and timed; real timing on hardware will be enforced via CI benchmark (<16.7ms per frame transition).
 
+
+---
+
+## DEC-021 | 2026-11-16 | Universal OS Override Protocol Architecture
+**Context:** User requested an automated 1-click "OS Override Protocol" setup tool that can automatically bootload KAIN_OS on host laptops and connected tablets/phones (including Lenovo and other devices) when executed.
+**Decision:** Implement `tools/override/kain_override_protocol.py` with 1-click launchers (`setup.bat` and `setup.sh`) supporting a multi-tier override model:
+1. **Local Host PC / Laptop:** Sets the one-time boot sequence / UEFI `BootNext` (or Windows BCD `bootsequence`) and stages the non-destructive live image so that upon reboot, the computer boots directly into KAIN_OS.
+2. **Connected Mobile Devices (Lenovo, Samsung, etc. via USB):**
+   - Detects state via ADB / Fastboot.
+   - If bootloader is unlocked and native flash is requested: flashes `boot`, `vendor_boot`, `system`, and `userdata` partitions via Fastboot.
+   - If bootloader is locked (or user selects non-destructive safe path): automatically pushes the KAIN runtime, installs the Obsidian shell APK, sets default home activity intent, and launches KAIN_OS on the tablet display without bricking or voiding device security.
+3. **Hardware Safety Guard:** Hard block on battery < 25% without AC to eliminate bricking risks.
+**Rationale:** Satisfies non-negotiable Rule 10 (no exploits or bootloader bypasses) while providing the seamless 1-click automated setup experience requested by the user across both PC and mobile device form factors.
+
