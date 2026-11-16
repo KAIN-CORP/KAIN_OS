@@ -158,3 +158,13 @@
 - [x] 14.6 First-boot setup welcome canvas (`F06_first_boot.png`)
 - [x] 14.7 KAIN Continuum cross-device transition animation (`F07_continuum_transition.png`)
 - [x] 14.8 Animation suite execution (7/7 frames rendered — `tools/animations/kain_boot_animations.py`)
+
+## Phase 15 — Universal OS Override Protocol
+- [x] 15.1 Multi-device discovery engine (Host PC, Android Tablets & Phones over USB)
+- [x] 15.2 Autonomous host bootloader override (UEFI BootNext / Windows BCD sequencing)
+- [x] 15.3 Native Fastboot multi-partition automated flash pipeline (`boot`, `system`, `vendor`, `userdata`)
+- [x] 15.4 Non-destructive KAIN Lite automated bridge (ADB push, shell install, home activity intent override)
+- [x] 15.5 Anti-brick battery safety guard (<25% cutoff)
+- [x] 15.6 1-Click root launchers (`setup.bat` for Windows, `setup.sh` for Linux/Mac)
+- [x] 15.7 Automated verification test suite (6/6 PASS — `evidence/phase15/override_protocol.log`)
+- [x] 15.8 Documentation: `docs/OS_OVERRIDE_PROTOCOL.md`
