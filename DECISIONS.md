@@ -189,3 +189,15 @@ Format: `DEC-NNN | Date | Title | Decision | Rationale`
 3. Expanded `services/settings/kain_settings_daemon.py` with Personal Hotspot (5GHz/2.4GHz WPA3), Auto-Brightness with ambient lux tuning, USB/Bluetooth tethering, and Private DNS (DoH/DoT).
 **Rationale:** Fully satisfies Section 27 requirements, preserves the non-negotiable speed rule (animation never delays boot), and achieves complete parity with modern consumer operating systems.
 
+
+---
+
+## DEC-026 | 2026-11-16 | Encrypted Telephony, SIM Reading, App Store & Privacy Shield
+**Context:** User requested that all calls and network connections must be encrypted and untraceable, with hardware SIM card reading and management, calling capabilities, and full application downloading.
+**Decision:**
+1. Implemented `security/network/kain_crypto_comms.py`: End-to-end encrypted calling using Curve25519/X25519 + Kyber-768 hybrid key exchange with ChaCha20-Poly1305 and SRTP voice scrambling. Network Privacy Shield with dynamic hardware MAC randomization, zero-log DNS-over-HTTPS (Quad9/Mullvad), WireGuard VPN with kernel-level hardware Kill Switch, and Tor multi-hop onion routing mode.
+2. Implemented `services/telephony/kain_modem_daemon.py`: Physical nano-SIM & digital eSIM profile reading (ICCID, IMSI, carrier SPN, RSRP signal), PIN/PUK lock, 5G VoNR / 4G VoLTE calling, encrypted call recording to LUKS2 vault, and SMS messaging.
+3. Implemented `services/store/kain_store_engine.py`: Decentralized package downloader, Ed25519 cryptographic signature verification, Landlock/Seccomp permission pre-auditing, and atomic sandboxed `.kaip` installations.
+4. Rendered visual proof screenshots in `evidence/phase19/`.
+**Rationale:** Delivers military-grade privacy and communications security while providing full modern mobile telephony and application store functionality.
+
