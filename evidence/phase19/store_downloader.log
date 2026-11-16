@@ -1,8 +1,8 @@
-[2026-11-16 19:04:36.314] [PASS] SEARCH_CATALOG: Found 1 package(s) matching 'chrome'
-[2026-11-16 19:04:36.314] [PASS] AUDIT_PERMS: Package org.kainos.chrome-1.0.0.kaip: 5 permission(s) requested (Sensitive: ['audio', 'video_capture'])
-[2026-11-16 19:04:36.314] [PASS] AUDIT_PERMS: Package org.kainos.chrome-1.0.0.kaip: 5 permission(s) requested (Sensitive: ['audio', 'video_capture'])
-[2026-11-16 19:04:36.314] [PASS] INSTALL_APP: Successfully installed 'org.kainos.chrome' into sandboxed container: D:\KAIN CORP\KAIN_OS\build\installed_apps\org.kainos.chrome
-[2026-11-16 19:04:36.314] [PASS] SEARCH_CATALOG: Found 1 package(s) matching 'music'
-[2026-11-16 19:04:36.314] [PASS] AUDIT_PERMS: Package org.kainos.music-1.0.0.kaip: 0 permission(s) requested (Sensitive: None)
-[2026-11-16 19:04:36.314] [PASS] INSTALL_APP: Successfully installed 'org.kainos.music' into sandboxed container: D:\KAIN CORP\KAIN_OS\build\installed_apps\org.kainos.music
-[2026-11-16 19:04:36.326] [PASS] UNINSTALL_APP: Removed application container: org.kainos.chrome
+[2026-11-16 19:53:14.926] [PASS] SEARCH_CATALOG: Found 1 package(s) matching 'chrome'
+[2026-11-16 19:53:14.927] [PASS] AUDIT_PERMS: Package org.kainos.chrome-1.0.0.kaip: 5 permission(s) requested (Sensitive: ['audio', 'video_capture'])
+[2026-11-16 19:53:14.927] [PASS] AUDIT_PERMS: Package org.kainos.chrome-1.0.0.kaip: 5 permission(s) requested (Sensitive: ['audio', 'video_capture'])
+[2026-11-16 19:53:14.931] [PASS] INSTALL_APP: Successfully installed 'org.kainos.chrome' into sandboxed container: D:\KAIN CORP\KAIN_OS\build\installed_apps\org.kainos.chrome
+[2026-11-16 19:53:14.932] [PASS] SEARCH_CATALOG: Found 1 package(s) matching 'music'
+[2026-11-16 19:53:14.932] [PASS] AUDIT_PERMS: Package org.kainos.music-1.0.0.kaip: 0 permission(s) requested (Sensitive: None)
+[2026-11-16 19:53:14.934] [PASS] INSTALL_APP: Successfully installed 'org.kainos.music' into sandboxed container: D:\KAIN CORP\KAIN_OS\build\installed_apps\org.kainos.music
+[2026-11-16 19:53:14.936] [PASS] UNINSTALL_APP: Removed application container: org.kainos.chrome

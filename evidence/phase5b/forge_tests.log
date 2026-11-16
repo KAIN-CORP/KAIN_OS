@@ -2,13 +2,13 @@
   KAIN Forge AI Self-Modification Test Suite
 ====================================================
 [TEST 1/6] Testing KAIN Forge Notch Mod Apply...
-[FORGE] Created system rollback snapshot: snap_1793883380775
+[FORGE] Created system rollback snapshot: snap_1794838986441
 [FORGE] ✓ Mod 'Dynamic Island / Notch Overlay' successfully APPLIED and validated.
   ✓ Notch mod applied and verified
 [TEST 2/6] Testing Deliberately Broken Mod & Auto-Rollback...
-[FORGE] Created system rollback snapshot: snap_1793883380778
+[FORGE] Created system rollback snapshot: snap_1794838986448
 [FORGE] Verification failed: Shell QML syntax error: missing token on line 42 (Crash simulated). Initiating automatic rollback...
-[FORGE] ⚠️ Shell crash detected! Successfully ROLLED BACK to snapshot: snap_1793883380778
+[FORGE] ⚠️ Shell crash detected! Successfully ROLLED BACK to snapshot: snap_1794838986448
   ✓ Automatic Rollback verified: restored previous snapshot on shell crash
 [TEST 3/6] Testing Hard Blocklist Enforcement...
   ✓ Access successfully blocked: FORGE ACCESS DENIED: Target '/system/core/kain-init' violates Core Blocklist boundary '/system/core'.

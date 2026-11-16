@@ -336,6 +336,26 @@ def main():
         print(f"\n[TEST_SUITE] All Override Selection Tests Passed: {all_ok}")
         sys.exit(0 if all_ok else 1)
 
+    if args.select:
+        host = DeviceDetector.detect_host()
+        mobiles = DeviceDetector.detect_connected_usb_devices(mock=True)
+        usbs = DeviceDetector.detect_removable_drives()
+        device_list = [("host", host)] + [("mobile", m) for m in mobiles] + [("usb", u) for u in usbs]
+        idx = args.select - 1
+        if 0 <= idx < len(device_list):
+            dtype, sel = device_list[idx]
+            if dtype == "host":
+                engine.execute_host_override(sel, mode="try_live")
+            elif dtype == "mobile":
+                engine.execute_mobile_override(sel, force_native=False)
+            elif dtype == "usb":
+                engine.execute_usb_key_creation(sel)
+            log_mgr.save()
+            sys.exit(0)
+        else:
+            print(f"[ERROR] Invalid device index: {args.select}")
+            sys.exit(1)
+
     if args.auto:
         host = DeviceDetector.detect_host()
         mobiles = DeviceDetector.detect_connected_usb_devices(mock=False)

@@ -1,37 +1,9 @@
 
-[2026-11-16 19:41:40.937] [STAGE] ==================================================================
-[2026-11-16 19:41:40.937] [STAGE]  EXECUTING OS OVERRIDE: This Computer (Windows 10 AMD64)
-[2026-11-16 19:41:40.937] [STAGE] ==================================================================
-[2026-11-16 19:41:40.937] [INFO ] ✓ [PASS] PREFLIGHT on Host PC: Power healthy (92%), Disk: 184.5GB free
-[2026-11-16 19:41:40.938] [INFO ] ✓ [PASS] PREPARE_EFI on Host PC: Staged /EFI/KAINOS/bootx64.efi (SHA-256: ab81b9ca9fc53899)
-[2026-11-16 19:41:40.938] [INFO ] ✓ [PASS] BOOTLOADER_OVERRIDE on Windows Host: Configured BCD BootSequence: bcdedit /bootsequence {kainos_boot_entry} /addfirst
-[2026-11-16 19:41:40.938] [INFO ] ✓ [PASS] PARTITION_PLAN on Host PC: Mode=try_live: Non-destructive root staging on /dev/kain_live
-[2026-11-16 19:41:40.938] [INFO ] ✓ [PASS] ARM_REBOOT on Host PC: Autonomous reboot trigger ARMED. System will boot into KAIN_OS on next cycle.
-
-[2026-11-16 19:41:40.938] [STAGE] ==================================================================
-[2026-11-16 19:41:40.938] [STAGE]  EXECUTING OS OVERRIDE: Lenovo Tab P11 / M10 (ARM64 over USB)
-[2026-11-16 19:41:40.938] [STAGE] ==================================================================
-[2026-11-16 19:41:40.938] [INFO ] ✓ [PASS] SAFETY_CHECK on Lenovo Tab P11 / M10 (ARM64 over USB): Device responsive over USB, Battery 88%
-[2026-11-16 19:41:40.938] [INFO ] ✓ [PASS] FASTBOOT_SWITCH on Lenovo Tab P11 / M10 (ARM64 over USB): Rebooted device into Fastboot / Bootloader mode
-[2026-11-16 19:41:40.938] [INFO ] ✓ [PASS] PARTITION_FLASH on Lenovo Tab P11 / M10 (ARM64 over USB):boot: fastboot flash boot kainos_boot.img
-[2026-11-16 19:41:40.938] [INFO ] ✓ [PASS] PARTITION_FLASH on Lenovo Tab P11 / M10 (ARM64 over USB):vendor_boot: fastboot flash vendor_boot kainos_vendor_boot.img
-[2026-11-16 19:41:40.938] [INFO ] ✓ [PASS] PARTITION_FLASH on Lenovo Tab P11 / M10 (ARM64 over USB):system: fastboot flash system kainos_system.img
-[2026-11-16 19:41:40.938] [INFO ] ✓ [PASS] PARTITION_FLASH on Lenovo Tab P11 / M10 (ARM64 over USB):userdata: fastboot flash userdata kainos_userdata.img
-[2026-11-16 19:41:40.938] [INFO ] ✓ [PASS] FASTBOOT_REBOOT on Lenovo Tab P11 / M10 (ARM64 over USB): fastboot reboot → KAIN_OS Ignition Boot Sequence engaged
-
-[2026-11-16 19:41:40.938] [STAGE] ==================================================================
-[2026-11-16 19:41:40.938] [STAGE]  EXECUTING OS OVERRIDE: Android Smartphone (Samsung/Pixel over USB)
-[2026-11-16 19:41:40.938] [STAGE] ==================================================================
-[2026-11-16 19:41:40.938] [INFO ] ✓ [PASS] SAFETY_CHECK on Android Smartphone (Samsung/Pixel over USB): Device responsive over USB, Battery 95%
-[2026-11-16 19:41:40.938] [INFO ] ✓ [PASS] RUNTIME_PUSH on Android Smartphone (Samsung/Pixel over USB): adb push /opt/kainos/runtime /data/local/tmp/kain_runtime
-[2026-11-16 19:41:40.938] [INFO ] ✓ [PASS] SHELL_INSTALL on Android Smartphone (Samsung/Pixel over USB): adb install -r -g packages/kain-shell-tablet-1.0.apk
-[2026-11-16 19:41:40.938] [INFO ] ✓ [PASS] HOME_OVERRIDE on Android Smartphone (Samsung/Pixel over USB): cmd package set-home-activity org.kainos.shell/.MainActivity
-[2026-11-16 19:41:40.938] [INFO ] ✓ [PASS] LAUNCH_KAIN on Android Smartphone (Samsung/Pixel over USB): am start -n org.kainos.shell/.MainActivity → KAIN_OS active on screen
-
-[2026-11-16 19:41:40.938] [STAGE] ==================================================================
-[2026-11-16 19:41:40.938] [STAGE]  CREATING PORTABLE BOOTABLE KAIN KEY ON: USB Flash Drive (8 GB+ KAIN Key Target)
-[2026-11-16 19:41:40.938] [STAGE] ==================================================================
-[2026-11-16 19:41:40.938] [INFO ] ✓ [PASS] FORMAT_USB on USB Flash Drive (8 GB+ KAIN Key Target): Partitioned into UEFI ESP + LIVE ext4 + PERSIST LUKS2
-[2026-11-16 19:41:40.938] [INFO ] ✓ [PASS] WRITE_SHIM on USB Flash Drive (8 GB+ KAIN Key Target): Wrote Microsoft-signed shim.efi + MOK certificate
-[2026-11-16 19:41:40.938] [INFO ] ✓ [PASS] COPY_PAYLOAD on USB Flash Drive (8 GB+ KAIN Key Target): Copied live rootfs and 33 signed .kaip apps
-[2026-11-16 19:41:40.938] [INFO ] ✓ [PASS] KAIN_KEY_READY on USB Flash Drive (8 GB+ KAIN Key Target): Portable KAIN Key is bootable on any PC, laptop, or tablet!
+[2026-11-16 19:56:03.884] [STAGE] ==================================================================
+[2026-11-16 19:56:03.884] [STAGE]  EXECUTING OS OVERRIDE: This Computer (Windows 10 AMD64)
+[2026-11-16 19:56:03.884] [STAGE] ==================================================================
+[2026-11-16 19:56:03.884] [INFO ] ✓ [PASS] PREFLIGHT on Host PC: Power healthy (92%), Disk: 184.5GB free
+[2026-11-16 19:56:03.884] [INFO ] ✓ [PASS] PREPARE_EFI on Host PC: Staged /EFI/KAINOS/bootx64.efi (SHA-256: ab81b9ca9fc53899)
+[2026-11-16 19:56:03.884] [INFO ] ✓ [PASS] BOOTLOADER_OVERRIDE on Windows Host: Configured BCD BootSequence: bcdedit /bootsequence {kainos_boot_entry} /addfirst
+[2026-11-16 19:56:03.884] [INFO ] ✓ [PASS] PARTITION_PLAN on Host PC: Mode=try_live: Non-destructive root staging on /dev/kain_live
+[2026-11-16 19:56:03.884] [INFO ] ✓ [PASS] ARM_REBOOT on Host PC: Autonomous reboot trigger ARMED. System will boot into KAIN_OS on next cycle.
