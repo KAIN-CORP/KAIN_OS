@@ -168,3 +168,6 @@
 - [x] 15.6 1-Click root launchers (`setup.bat` for Windows, `setup.sh` for Linux/Mac)
 - [x] 15.7 Automated verification test suite (6/6 PASS — `evidence/phase15/override_protocol.log`)
 - [x] 15.8 Documentation: `docs/OS_OVERRIDE_PROTOCOL.md`
+
+- [x] 15.9 Chromium / Chrome in-built browser package (`org.kainos.chrome-1.0.0.kaip`)
+- [x] 15.10 Universal 1-Click Distributable ZIP generator (`dist/kainos-universal-setup-v1.0.zip`)
