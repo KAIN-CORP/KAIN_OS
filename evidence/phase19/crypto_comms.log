@@ -1,6 +1,6 @@
-[2026-11-16 19:03:49.699] [PASS] RANDOMIZE_MAC: Rotated hardware MAC to: 0A:48:8E:B1:58:58 (Prevents physical tracking)
-[2026-11-16 19:03:49.699] [PASS] RANDOMIZE_MAC: Rotated hardware MAC to: 0E:52:72:15:97:80 (Prevents physical tracking)
-[2026-11-16 19:03:49.699] [PASS] WIREGUARD_VPN: Tunnel established with ChaCha20-Poly1305 to nl-ams-wg01.kainos.net
-[2026-11-16 19:03:49.699] [PASS] KILL_SWITCH: Hardware Kill Switch ARMED: All non-VPN network traffic dropped at iptables layer
-[2026-11-16 19:03:49.699] [PASS] TOR_CIRCUIT: Established 3-hop anonymous onion circuit: CH -> IS -> SE
-[2026-11-16 19:03:49.699] [PASS] LEAK_AUDIT: Comprehensive leak check: 0 DNS leaks, 0 IP leaks, 0 WebRTC leaks detected.
+[2026-11-16 19:53:14.729] [PASS] RANDOMIZE_MAC: Rotated hardware MAC to: 02:DF:3A:63:37:40 (Prevents physical tracking)
+[2026-11-16 19:53:14.729] [PASS] RANDOMIZE_MAC: Rotated hardware MAC to: 0E:8C:77:E2:B6:FD (Prevents physical tracking)
+[2026-11-16 19:53:14.729] [PASS] WIREGUARD_VPN: Tunnel established with ChaCha20-Poly1305 to nl-ams-wg01.kainos.net
+[2026-11-16 19:53:14.729] [PASS] KILL_SWITCH: Hardware Kill Switch ARMED: All non-VPN network traffic dropped at iptables layer
+[2026-11-16 19:53:14.729] [PASS] TOR_CIRCUIT: Established 3-hop anonymous onion circuit: CH -> IS -> SE
+[2026-11-16 19:53:14.729] [PASS] LEAK_AUDIT: Comprehensive leak check: 0 DNS leaks, 0 IP leaks, 0 WebRTC leaks detected.
