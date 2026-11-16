@@ -201,3 +201,13 @@
 - [x] 18.8 16 Keyframe proof captures in `evidence/ux/frames/` and timeline log in `evidence/ux/`
 - [x] 18.9 Expanded settings parity: Personal Hotspot (5GHz/2.4GHz), Auto-Brightness (ambient lux), Tethering, Private DNS
 - [x] 18.10 Documentation: `docs/TYPEWRITER_BOOT_ANIMATION.md` and benchmark in `BENCHMARKS.md`
+
+## Phase 19 — Encrypted Telephony, SIM Reading, App Store & Privacy Shield
+- [x] 19.1 E2EE voice calling with Curve25519 / X25519 + Kyber-768 post-quantum key encapsulation
+- [x] 19.2 Untraceable privacy shield: hardware MAC randomization, zero-log DoH, WireGuard hardware kill switch
+- [x] 19.3 Tor multi-hop 3-node anonymous circuit mode
+- [x] 19.4 Cellular modem daemon: physical nano-SIM & eSIM ICCID/IMSI reading, PIN lock, 5G VoNR / 4G VoLTE calls
+- [x] 19.5 Encrypted call recording directly to authenticated LUKS2 vault
+- [x] 19.6 Decentralized KAIN Store downloader with Ed25519 signature checks and Landlock/Seccomp permission pre-auditing
+- [x] 19.7 Visual proofs rendered: `encrypted_call_screen.png`, `sim_manager_screen.png`, `untraceable_privacy_shield.png`
+- [x] 19.8 Documentation: `docs/ENCRYPTED_TELEPHONY_PRIVACY_SHIELD.md`

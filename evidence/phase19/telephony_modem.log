@@ -1,0 +1,8 @@
+[2026-11-16 19:04:14.187] [PASS] READ_SIM: Slot SIM_1 (KAIN Open Mobile 5G) — ICCID: 8901410321..., Signal: 5/5 (5G VoNR (Standalone))
+[2026-11-16 19:04:14.187] [PASS] READ_SIM: Slot SIM_2 (Global Travel Connect) — ICCID: 8931083000..., Signal: 4/5 (4G VoLTE)
+[2026-11-16 19:04:14.187] [PASS] SIM_PIN_LOCK: PIN Lock enabled for SIM_1
+[2026-11-16 19:04:14.187] [PASS] SIM_PIN_UNLOCK: PIN verified for SIM_1
+[2026-11-16 19:04:14.187] [PASS] START_CALL: Outgoing call to +1-555-0199 via SIM_1 (E2EE Encrypted)
+[2026-11-16 19:04:14.187] [PASS] CALL_RECORDING: Encrypted call audio streamed directly into /vault/recordings/call_fe877904.enc
+[2026-11-16 19:04:14.187] [PASS] END_CALL: Call call_fe877904 terminated normally. Duration: 0s
+[2026-11-16 19:04:14.187] [PASS] SEND_SMS: SMS sent to +1-555-0199 via SIM_1: 'Meeting point confirmed ...' (E2EE)
