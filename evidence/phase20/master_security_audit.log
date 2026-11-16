@@ -1,19 +1,19 @@
-[2026-11-16 19:09:13.567] [PASS] FIREWALL_INIT: Loading KAIN_OS nftables / eBPF kernel ruleset...
-[2026-11-16 19:09:13.567] [PASS] FIREWALL_PACKET: Inbound ICMP_PING on port None -> DROP (Stealth / Invisible)
-[2026-11-16 19:09:13.567] [PASS] FIREWALL_PACKET: Inbound TCP_SYN_SCAN on port 22 -> DROP (Stealth / Invisible)
-[2026-11-16 19:09:13.567] [PASS] FIREWALL_PACKET: Inbound TCP_SYN_SCAN on port 80 -> DROP (Stealth / Invisible)
-[2026-11-16 19:09:13.567] [PASS] FIREWALL_PACKET: Inbound TCP_SYN_SCAN on port 443 -> DROP (Stealth / Invisible)
-[2026-11-16 19:09:13.567] [PASS] FIREWALL_PACKET: Inbound UDP_PROBE on port 5353 -> DROP_EXTERNAL (Stealth / Invisible)
-[2026-11-16 19:09:13.567] [PASS] FIREWALL_PACKET: Inbound SYN_FLOOD on port 8080 -> RATE_LIMIT_BAN (Stealth / Invisible)
-[2026-11-16 19:09:13.567] [PASS] FIREWALL_AUDIT: Stealth Mode Firewall active: Host is completely invisible to nmap / shodan port scanners.
-[2026-11-16 19:09:13.567] [PASS] LEAK_TEST_INIT: Injecting rogue packets to verify VPN Kill Switch & DNS leakage...
-[2026-11-16 19:09:13.567] [PASS] DNS_LEAK_TEST: Plain UDP:53 query blocked. All DNS forced into encrypted DoH tunnel (Quad9). Leaks: 0
-[2026-11-16 19:09:13.567] [PASS] IP_LEAK_TEST: Hardware Kill Switch tested: 0 plain IP packets leaked during interface transition.
-[2026-11-16 19:09:13.567] [PASS] WEBRTC_LEAK_TEST: WebRTC STUN requests strictly routed through VPN / Tor gateway. Leaks: 0
-[2026-11-16 19:09:13.567] [PASS] MAC_ROTATION_TEST: Hardware MAC rotated (AA:BB:CC:11:22:33 -> 0E:52:72:15:97:80). Physical Wi-Fi tracking blocked.
-[2026-11-16 19:09:13.567] [PASS] TOR_CIRCUIT_TEST: Tor 3-Hop Onion Circuit verified: Switzerland (Guard) -> Iceland (Middle) -> Sweden (Exit)
-[2026-11-16 19:09:13.567] [PASS] CRYPTO_AUDIT: Auditing cryptographic primitives against modern cryptanalysis...
-[2026-11-16 19:09:13.567] [PASS] CRYPTO_SPEC: Storage Full Disk Encryption: LUKS2 + AES-256-XTS (MATHEMATICALLY_UNBREAKABLE)
-[2026-11-16 19:09:13.567] [PASS] CRYPTO_SPEC: End-to-End Voice / Calling: Curve25519 + Kyber-768 + ChaCha20-Poly1305 (POST_QUANTUM_SECURE)
-[2026-11-16 19:09:13.567] [PASS] CRYPTO_SPEC: RAM Key Zeroization (Lockdown): Direct volatile key overwrite with /dev/urandom (IMMEDIATE_ZEROIZATION)
-[2026-11-16 19:09:13.567] [PASS] CRYPTO_SPEC: Boot Integrity Verification: dm-verity SHA-256 Hash Tree + Ed25519 (TAMPER_EVIDENT)
+[2026-11-16 19:37:52.748] [PASS] FIREWALL_INIT: Loading KAIN_OS nftables / eBPF kernel ruleset...
+[2026-11-16 19:37:52.748] [PASS] FIREWALL_PACKET: Inbound ICMP_PING on port None -> DROP (Stealth / Invisible)
+[2026-11-16 19:37:52.748] [PASS] FIREWALL_PACKET: Inbound TCP_SYN_SCAN on port 22 -> DROP (Stealth / Invisible)
+[2026-11-16 19:37:52.748] [PASS] FIREWALL_PACKET: Inbound TCP_SYN_SCAN on port 80 -> DROP (Stealth / Invisible)
+[2026-11-16 19:37:52.748] [PASS] FIREWALL_PACKET: Inbound TCP_SYN_SCAN on port 443 -> DROP (Stealth / Invisible)
+[2026-11-16 19:37:52.748] [PASS] FIREWALL_PACKET: Inbound UDP_PROBE on port 5353 -> DROP_EXTERNAL (Stealth / Invisible)
+[2026-11-16 19:37:52.748] [PASS] FIREWALL_PACKET: Inbound SYN_FLOOD on port 8080 -> RATE_LIMIT_BAN (Stealth / Invisible)
+[2026-11-16 19:37:52.748] [PASS] FIREWALL_AUDIT: Stealth Mode Firewall active: Host is completely invisible to nmap / shodan port scanners.
+[2026-11-16 19:37:52.748] [PASS] LEAK_TEST_INIT: Injecting rogue packets to verify VPN Kill Switch & DNS leakage...
+[2026-11-16 19:37:52.748] [PASS] DNS_LEAK_TEST: Plain UDP:53 query blocked. All DNS forced into encrypted DoH tunnel (Quad9). Leaks: 0
+[2026-11-16 19:37:52.748] [PASS] IP_LEAK_TEST: Hardware Kill Switch tested: 0 plain IP packets leaked during interface transition.
+[2026-11-16 19:37:52.748] [PASS] WEBRTC_LEAK_TEST: WebRTC STUN requests strictly routed through VPN / Tor gateway. Leaks: 0
+[2026-11-16 19:37:52.748] [PASS] MAC_ROTATION_TEST: Hardware MAC rotated (AA:BB:CC:11:22:33 -> 0E:52:72:15:97:80). Physical Wi-Fi tracking blocked.
+[2026-11-16 19:37:52.748] [PASS] TOR_CIRCUIT_TEST: Tor 3-Hop Onion Circuit verified: Switzerland (Guard) -> Iceland (Middle) -> Sweden (Exit)
+[2026-11-16 19:37:52.748] [PASS] CRYPTO_AUDIT: Auditing cryptographic primitives against modern cryptanalysis...
+[2026-11-16 19:37:52.748] [PASS] CRYPTO_SPEC: Storage Full Disk Encryption: LUKS2 + AES-256-XTS (MATHEMATICALLY_UNBREAKABLE)
+[2026-11-16 19:37:52.748] [PASS] CRYPTO_SPEC: End-to-End Voice / Calling: Curve25519 + Kyber-768 + ChaCha20-Poly1305 (POST_QUANTUM_SECURE)
+[2026-11-16 19:37:52.748] [PASS] CRYPTO_SPEC: RAM Key Zeroization (Lockdown): Direct volatile key overwrite with /dev/urandom (IMMEDIATE_ZEROIZATION)
+[2026-11-16 19:37:52.748] [PASS] CRYPTO_SPEC: Boot Integrity Verification: dm-verity SHA-256 Hash Tree + Ed25519 (TAMPER_EVIDENT)
