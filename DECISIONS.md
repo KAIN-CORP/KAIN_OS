@@ -166,3 +166,15 @@ Format: `DEC-NNN | Date | Title | Decision | Rationale`
 3. Rendered visual proof screenshots in `evidence/phase16/`.
 **Rationale:** Provides full feature parity with iOS Secure Enclave, Android Titan M, macOS System Settings, and Windows Settings in an open-source, zero-telemetry architecture.
 
+
+---
+
+## DEC-024 | 2026-11-16 | Dynamic Island Floating Capsule & Control Center Architecture
+**Context:** User requested full iPhone/iOS interface features: the dynamic floating island/notch pill, the control center, and the notification bar.
+**Decision:**
+1. Implemented `ui/components/PulsePillIsland.qml`: a 4-state morphing island floating at the top of the display (Compact Status, Now Playing Music with live waveform visualizer, Cellular/Continuum Call, and Face ID checkmark).
+2. Implemented `ui/components/ControlCenter.qml`: Translucent glassmorphic control center with 2x2 connectivity pod, vertical sliders for brightness and volume, Now Playing card, and quick toggles.
+3. Implemented `ui/components/NotificationCenter.qml`: Grouped notification stacks with 72pt high-contrast clock.
+4. Rendered visual proof screenshots in `evidence/phase17/`.
+**Rationale:** Delivers the fluid, gesture-first micro-interaction polish of iOS while preserving KAIN_OS's open-source, true-black OLED performance standards.
+

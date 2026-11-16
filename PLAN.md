@@ -181,3 +181,11 @@
 - [x] 16.6 Battery health limiter, power governors (Performance, Balanced, Power Saver)
 - [x] 16.7 Visual evidence rendered: `settings_security_biometrics.png`, `settings_display_network.png`
 - [x] 16.8 Documentation: `docs/UNIVERSAL_SETTINGS_SECURITY.md`
+
+## Phase 17 — iOS Interface Parity: Dynamic Island, Control Center & Notification Center
+- [x] 17.1 Dynamic Island floating morphing capsule (`PulsePillIsland.qml`): Compact, Music, Call, Face ID
+- [x] 17.2 Control Center glass panel (`ControlCenter.qml`): 2x2 connectivity pod, vertical brightness/volume sliders
+- [x] 17.3 Grouped Notification Center (`NotificationCenter.qml`): Lock screen clock, app stacks, quick reply
+- [x] 17.4 Hardware notch and hole-punch display adaptation
+- [x] 17.5 Visual proofs rendered: `dynamic_island_showcase.png`, `control_center_showcase.png`, `notification_center_showcase.png`
+- [x] 17.6 Documentation: `docs/DYNAMIC_ISLAND_CONTROL_CENTER.md`
