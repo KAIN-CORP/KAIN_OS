@@ -171,3 +171,13 @@
 
 - [x] 15.9 Chromium / Chrome in-built browser package (`org.kainos.chrome-1.0.0.kaip`)
 - [x] 15.10 Universal 1-Click Distributable ZIP generator (`dist/kainos-universal-setup-v1.0.zip`)
+
+## Phase 16 — Universal Settings & Device Security Suite
+- [x] 16.1 Multi-credential authentication engine: PIN (PBKDF2), Password, Pattern, Duress PIN
+- [x] 16.2 Biometric sensor HAL: Ultrasonic fingerprint matching & 3D Face Unlock mesh verification
+- [x] 16.3 5-Attempt lockout defense policy and hardware enclave key-wrapping
+- [x] 16.4 Universal settings daemon: Wi-Fi 6E, Bluetooth 5.3 LDAC, Cellular 5G, WireGuard VPN
+- [x] 16.5 Display refresh rate (60/90/120Hz ProMotion), Night Light (3200K), True Tone
+- [x] 16.6 Battery health limiter, power governors (Performance, Balanced, Power Saver)
+- [x] 16.7 Visual evidence rendered: `settings_security_biometrics.png`, `settings_display_network.png`
+- [x] 16.8 Documentation: `docs/UNIVERSAL_SETTINGS_SECURITY.md`

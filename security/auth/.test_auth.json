@@ -1,0 +1,23 @@
+{
+  "pin_hash": "5748d361e307e95c8f78214d471cee39298e9e575571734bba540f9f1004ce1e",
+  "pin_salt": "bbbea2e568f3d568ed29d9e760dcecfd",
+  "password_hash": "bfce6ebfb8ed27175b64d38e5f01134f733fa72ec32f05bd6e252877172ba106",
+  "password_salt": "36fa1cac6b72142e59a395c9e0efc3b2",
+  "pattern_hash": "8a86718e90a933a952cc0abd1380d0a1d3c634e0af830e25e9845e2ab3eea1bf",
+  "pattern_salt": "7e1859a222516d0a01b674ca6482529a",
+  "duress_pin_hash": "4aab3afce13d27cc2ea4855a434d8f848f5c6e11cf09fba6e40d562d1ea9f5e1",
+  "enrolled_fingerprints": [
+    {
+      "id": "fp_02ce1aac",
+      "name": "Right Index Finger",
+      "hash": "183075401380d4d2b8c1948da15fa923b4dd0ac31ee5afc892f325c1a79d8033",
+      "enrolled_at": "2026-11-16T18:44:23.490938"
+    }
+  ],
+  "face_unlock_enrolled": true,
+  "face_template_hash": "5f86db5c325cbb4e9712691fb8ab00296177b513e35eed6ea2c4fbdb284bcc6d",
+  "failed_attempts": 0,
+  "biometrics_locked": false,
+  "master_key_wrapped": null,
+  "lock_timeout_sec": 30
+}
