@@ -39,6 +39,15 @@ class UniversalSettingsManager:
             "wifi_security": "WPA3-Personal",
             "mac_randomization": True,
             "hotspot_enabled": False,
+            "hotspot_ssid": "KAIN_Hotspot_Portable",
+            "hotspot_password": "kain-secure-hotspot-2026",
+            "hotspot_band": "5GHz (High Performance)",
+            "hotspot_max_compatibility": False,
+            "usb_tethering": False,
+            "bluetooth_tethering": False,
+            "private_dns_enabled": True,
+            "private_dns_provider": "dns.quad9.net (Encrypted DoH/DoT)",
+            "nearby_share_continuum": True,
             "bluetooth_enabled": True,
             "bluetooth_connected_devices": [
                 {"name": "KAIN Buds Pro", "mac": "AC:5F:EA:12:34:56", "codec": "LDAC", "battery": 90},
@@ -55,6 +64,7 @@ class UniversalSettingsManager:
         "display": {
             "brightness": 0.75,
             "auto_brightness": True,
+            "ambient_lux": 420.0,
             "refresh_rate_hz": 120,
             "adaptive_refresh": True,
             "resolution": "2560x1600 (16:10)",
@@ -63,7 +73,9 @@ class UniversalSettingsManager:
             "night_light_temp_k": 3200,
             "true_tone_enabled": True,
             "screen_timeout_sec": 120,
-            "auto_rotate": True
+            "auto_rotate": True,
+            "rotation_lock": False,
+            "one_handed_mode": False
         },
         # 3. Audio & Sound (PipeWire)
         "sound": {
@@ -160,6 +172,24 @@ class UniversalSettingsManager:
         self._log("SET_WIFI", "PASS", f"Wi-Fi set to {'ON' if enabled else 'OFF'} ({ssid or 'No change'})")
         return True
 
+    def configure_hotspot(self, enabled: bool, ssid: str = "KAIN_Hotspot_Portable", password: str = None, band: str = "5GHz") -> bool:
+        self.settings["network"]["hotspot_enabled"] = enabled
+        self.settings["network"]["hotspot_ssid"] = ssid
+        if password:
+            self.settings["network"]["hotspot_password"] = password
+        self.settings["network"]["hotspot_band"] = band
+        self._save()
+        self._log("SET_HOTSPOT", "PASS", f"Personal Hotspot: {'ON' if enabled else 'OFF'} (SSID: {ssid}, Band: {band})")
+        return True
+
+    def set_auto_brightness(self, enabled: bool, manual_brightness: float = None) -> bool:
+        self.settings["display"]["auto_brightness"] = enabled
+        if manual_brightness is not None:
+            self.settings["display"]["brightness"] = max(0.05, min(1.0, manual_brightness))
+        self._save()
+        self._log("SET_BRIGHTNESS", "PASS", f"Auto-Brightness: {'ON' if enabled else 'OFF'} (Level: {self.settings['display']['brightness'] * 100:.0f}%)")
+        return True
+
     def set_bluetooth(self, enabled: bool) -> bool:
         self.settings["network"]["bluetooth_enabled"] = enabled
         self._save()
@@ -219,11 +249,13 @@ def run_tests():
 
     # T-01: Network settings
     assert mgr.set_wifi(True, ssid="KAIN_Ultra_5G")
+    assert mgr.configure_hotspot(True, ssid="KAIN_Portable_AP", band="5GHz")
     assert mgr.set_bluetooth(True)
     assert mgr.settings["network"]["vpn_active"] is True
 
-    # T-02: Display settings (120Hz ProMotion)
+    # T-02: Display settings (120Hz ProMotion & Auto-Brightness)
     assert mgr.set_display_refresh(120, adaptive=True)
+    assert mgr.set_auto_brightness(True, manual_brightness=0.85)
     assert mgr.set_night_light(True, temp_k=3000)
 
     # T-03: Power mode

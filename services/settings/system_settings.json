@@ -5,7 +5,7 @@
     "wifi_ip": "192.168.1.145",
     "wifi_security": "WPA3-Personal",
     "mac_randomization": true,
-    "hotspot_enabled": false,
+    "hotspot_enabled": true,
     "bluetooth_enabled": true,
     "bluetooth_connected_devices": [
       {
@@ -26,10 +26,12 @@
     "carrier": "KAIN Open Mobile",
     "airplane_mode": false,
     "vpn_active": true,
-    "vpn_server": "kain-wireguard-privacy-01.nl"
+    "vpn_server": "kain-wireguard-privacy-01.nl",
+    "hotspot_ssid": "KAIN_Portable_AP",
+    "hotspot_band": "5GHz"
   },
   "display": {
-    "brightness": 0.75,
+    "brightness": 0.85,
     "auto_brightness": true,
     "refresh_rate_hz": 120,
     "adaptive_refresh": true,

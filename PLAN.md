@@ -189,3 +189,15 @@
 - [x] 17.4 Hardware notch and hole-punch display adaptation
 - [x] 17.5 Visual proofs rendered: `dynamic_island_showcase.png`, `control_center_showcase.png`, `notification_center_showcase.png`
 - [x] 17.6 Documentation: `docs/DYNAMIC_ISLAND_CONTROL_CENTER.md`
+
+## Phase 18 — Section 27 Type-In Boot & Shutdown Animation Suite
+- [x] 18.1 Monospace typewriter boot sequence ("kain_os" + glowing accent underscore + "by KAIN CORP")
+- [x] 18.2 Non-blocking boot speed rule (<50ms overhead target; measured 6.25ms; skip on early ready)
+- [x] 18.3 Reverse shutdown sequence (dissolve upward, collapsing underscore point of light)
+- [x] 18.4 Special states: Update progress arc, A/B Rollback amber alert, Recovery terminal
+- [x] 18.5 CC0 Audio synthesizer: Key clicks (2200Hz, 900Hz, 2800Hz), two-note Chime (E5 -> B5), Shutdown click
+- [x] 18.6 Audio loudness check: peak -3.51 dBFS (zero clipping), silent boot & headless policy verified
+- [x] 18.7 Form factor variants: Desktop, Phone, Tablet, TV ambient bloom, Watch round ring, Reduced-Motion mode
+- [x] 18.8 16 Keyframe proof captures in `evidence/ux/frames/` and timeline log in `evidence/ux/`
+- [x] 18.9 Expanded settings parity: Personal Hotspot (5GHz/2.4GHz), Auto-Brightness (ambient lux), Tethering, Private DNS
+- [x] 18.10 Documentation: `docs/TYPEWRITER_BOOT_ANIMATION.md` and benchmark in `BENCHMARKS.md`

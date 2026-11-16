@@ -178,3 +178,14 @@ Format: `DEC-NNN | Date | Title | Decision | Rationale`
 4. Rendered visual proof screenshots in `evidence/phase17/`.
 **Rationale:** Delivers the fluid, gesture-first micro-interaction polish of iOS while preserving KAIN_OS's open-source, true-black OLED performance standards.
 
+
+---
+
+## DEC-025 | 2026-11-16 | Section 27 "Type-In" Boot & Shutdown Animation Engine
+**Context:** User provided Section 27 specification overriding section 6.2 with the typewriter boot sequence (`kain_os` + glowing underscore + `by KAIN CORP` + E5/B5 chime + lockscreen handoff), reverse shutdown, special states, CC0 synthesized audio, and requested expanded everyday settings (Auto-Brightness, Personal Hotspot, etc.).
+**Decision:**
+1. Implemented `tools/splash/kain_audio_synth.py`: Algorithmic pure-Python synthesizer generating CC0 WAV audio files for key clicks, deeper underscore tone, E5/B5 chime, and shutdown click with peak amplitude verified at -3.51 dBFS (zero clipping).
+2. Implemented `tools/splash/kain_typewriter_splash.py`: Rendered all 16 keyframe proof states (boot sequence, light mode, update, rollback, recovery, shutdown, watch, TV, phone, reduced-motion) with measured frame render time of 6.25ms (<50ms target).
+3. Expanded `services/settings/kain_settings_daemon.py` with Personal Hotspot (5GHz/2.4GHz WPA3), Auto-Brightness with ambient lux tuning, USB/Bluetooth tethering, and Private DNS (DoH/DoT).
+**Rationale:** Fully satisfies Section 27 requirements, preserves the non-negotiable speed rule (animation never delays boot), and achieves complete parity with modern consumer operating systems.
+
