@@ -61,7 +61,7 @@
     "charge_limit_80pct": true
   },
   "personalization": {
-    "theme_mode": "Obsidian Pure Black (OLED)",
+    "theme_mode": "AUTO",
     "accent_color": "#7C5CFF",
     "wallpaper": "obsidian_aurora_nebula.png",
     "dynamic_depth_layers": true,
@@ -96,5 +96,167 @@
     "active_slot": "Slot A (Active)",
     "inactive_slot": "Slot B (Standby)",
     "update_channel": "Stable (Official)"
+  },
+  "wallpaper": {
+    "mode": "PHOTO_SHUFFLE",
+    "params": {
+      "paths": [
+        "/fake/a.jpg",
+        "/fake/b.jpg"
+      ]
+    }
+  },
+  "widgets": {
+    "bcaae0de": {
+      "id": "bcaae0de",
+      "type": "ClockWidget",
+      "size": "LARGE",
+      "zone": "HOME_SCREEN",
+      "x": 100,
+      "y": 200,
+      "refresh_interval_seconds": 1
+    },
+    "7e43b14b": {
+      "id": "7e43b14b",
+      "type": "WeatherWidget",
+      "size": "MEDIUM",
+      "zone": "HOME_SCREEN",
+      "x": 0,
+      "y": 0,
+      "refresh_interval_seconds": 900
+    },
+    "56a7de56": {
+      "id": "56a7de56",
+      "type": "BatteryWidget",
+      "size": "MEDIUM",
+      "zone": "HOME_SCREEN",
+      "x": 0,
+      "y": 0,
+      "refresh_interval_seconds": 60
+    },
+    "eb292c32": {
+      "id": "eb292c32",
+      "type": "MusicWidget",
+      "size": "MEDIUM",
+      "zone": "HOME_SCREEN",
+      "x": 0,
+      "y": 0,
+      "refresh_interval_seconds": 5
+    },
+    "ff2efeb6": {
+      "id": "ff2efeb6",
+      "type": "CalendarWidget",
+      "size": "MEDIUM",
+      "zone": "HOME_SCREEN",
+      "x": 0,
+      "y": 0,
+      "refresh_interval_seconds": 3600
+    },
+    "aab5fee9": {
+      "id": "aab5fee9",
+      "type": "SecurityStatusWidget",
+      "size": "MEDIUM",
+      "zone": "HOME_SCREEN",
+      "x": 0,
+      "y": 0,
+      "refresh_interval_seconds": 30
+    },
+    "203ad58e": {
+      "id": "203ad58e",
+      "type": "ClockWidget",
+      "size": "SMALL",
+      "zone": "LOCK_SCREEN",
+      "x": 0,
+      "y": 0,
+      "refresh_interval_seconds": 1
+    },
+    "e6b1cfb8": {
+      "id": "e6b1cfb8",
+      "type": "NotificationsWidget",
+      "size": "LARGE",
+      "zone": "DESKTOP_PANEL",
+      "x": 0,
+      "y": 0,
+      "refresh_interval_seconds": 10
+    }
+  },
+  "accessibility": {
+    "screen_reader": false,
+    "bold_text": false,
+    "larger_text_scale": 1.0,
+    "button_shapes": false,
+    "on_off_labels": false,
+    "reduce_motion": true,
+    "increase_contrast": false,
+    "reduce_transparency": false,
+    "color_filter": "PROTANOPIA",
+    "inverted_colors": false,
+    "mono_audio": false,
+    "loud_sounds_limit_db": 85,
+    "touch_hold_duration_ms": 500,
+    "touch_ignore_repeat": true,
+    "tap_assistance": true,
+    "assistive_touch": false,
+    "live_captions": false,
+    "magnifier": true,
+    "magnifier_zoom_factor": 2.5
+  },
+  "screen_time": {
+    "usage_today": {
+      "browser": 55,
+      "messages": 25,
+      "music": 30,
+      "terminal": 15,
+      "settings": 10,
+      "test_game": 12,
+      "test_game_2613070794192": 12,
+      "test_game_2613070794832": 5,
+      "test_game_2558219390672": 12,
+      "test_game_2558219390544": 5
+    },
+    "limits": {
+      "browser": {
+        "app_id": "browser",
+        "limit_minutes": 60,
+        "used_today_minutes": 55,
+        "is_blocked": false
+      },
+      "music": {
+        "app_id": "music",
+        "limit_minutes": 120,
+        "used_today_minutes": 30,
+        "is_blocked": false
+      },
+      "test_game": {
+        "app_id": "test_game",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2613070794192": {
+        "app_id": "test_game_2613070794192",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2558219390672": {
+        "app_id": "test_game_2558219390672",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      }
+    },
+    "downtime": {
+      "enabled": false,
+      "start_time": "22:00",
+      "end_time": "07:00",
+      "allowed_apps": [
+        "phone",
+        "messages",
+        "settings",
+        "emergency"
+      ]
+    },
+    "parental_pin_set": false
   }
 }

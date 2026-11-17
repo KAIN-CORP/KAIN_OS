@@ -26,10 +26,11 @@ echo  [2] BARE-METAL PC / LAPTOP BOOTLOADER OVERRIDE
 echo  [3] DEPLOY KAIN_OS TO CONNECTED ANDROID TABLET / PHONE (USB)
 echo  [4] CREATE BOOTABLE USB DRIVE (KAIN Key for USB Boot)
 echo  [5] RUN FULL SECURITY, STEALTH FIREWALL & CRYPTO DIAGNOSTICS
+echo  [6] AUTO-DETECT PLUGGED DEVICE & RUN PENDRIVE OVERRIDE (TV/Tablet/Phone/PC)
 echo  [Q] Exit Setup
 echo -------------------------------------------------------------------
 echo.
-set /p choice="Enter your choice [1-5, default=1]: "
+set /p choice="Enter your choice [1-6, default=1]: "
 if "%choice%"=="" set choice=1
 
 if "%choice%"=="1" (
@@ -63,6 +64,14 @@ if "%choice%"=="5" (
     echo.
     echo Running Master Security & Subsystem Diagnostics...
     python "%~dp0security\firewall\kain_firewall_audit.py"
+    pause
+    exit /b 0
+)
+
+if "%choice%"=="6" (
+    echo.
+    echo Running Universal Pendrive Auto-Detect Override...
+    python "%~dp0tools\override\kain_usb_autorun.py"
     pause
     exit /b 0
 )
