@@ -238,3 +238,23 @@ Format: `DEC-NNN | Date | Title | Decision | Rationale`
 2. Synthesized mathematically pure CC0 UI audio suite in `media/audio/ui/`: `unlock.wav`, `pop.wav`, `notification.wav`, and `click.wav`, integrated into interactive controls.
 3. Created 1-click desktop launcher `run_kain_os.bat` and upgraded `setup.bat` to present an interactive graphical menu.
 **Rationale:** Fulfills the user's requirement for a futuristic, beautiful, and superior operating system experience with instant interactivity and real running software.
+
+---
+
+## DEC-030 | 2026-11-17 | Production-Grade iPhone iOS 18 & Windows 11 Dual-Persona System Overhaul
+**Context:** User expressed that previous UI appeared like a wireframe/mock ("dummy and non tech") and demanded genuine parity with commercial operating systems like iPhone (iOS 18) and Windows 11.
+**Decision:**
+1. Integrated Windows Process High-DPI Awareness (`ctypes.windll.shcore.SetProcessDpiAwareness(1)`) to eliminate blurry scaling and enable razor-sharp 1px border highlights and font ClearType rendering.
+2. Built a Live Dual-Persona Switcher:
+   - **iPhone Mode**: Authentic 5-state Dynamic Island (Music with real-time bouncing FFT spectrum, Active Kyber-768 Encrypted Call with timer, KAIN AI Assistant with dual ring pulse, Face ID checkmark, and compact capsule), floating refraction acrylic dock, iOS 18 Control Center with modular card platters, and iOS stacked notification center.
+   - **Windows 11 Mode**: Centered acrylic Taskbar, ❖ Start Button, Centered Start Menu popup with Pinned 5x2 app grid, Recommended recent files, User Profile badge with Power menu, System Tray (Clock, Date, Wi-Fi, Volume, Battery).
+3. Replaced all dummy dialogs with fully functional, high-tech applications:
+   - **Web Browser (Edge/Safari/Chrome)**: Tab strip, omnibox, bookmark pills, real web requests over standard libraries, live DuckDuckGo query integration, and Tor+TLS 1.3 indicator.
+   - **File Explorer**: Real working disk browser with directory navigation, breadcrumb path, Up button, file size/type metadata, and text file inspection.
+   - **Windows Terminal**: Cyberpunk glass shell with live `kainfetch`, `status`, `firewall`, `crypto`, `dir`, `cd`, `pwd`, `top`, and `sysinfo`.
+   - **Calculator**: Real standard & scientific calculation engine with formatted display and operation chaining.
+   - **Phone & Messages**: Audible DTMF key clicks, dual-SIM VoNR selector, call trigger to Dynamic Island, and interactive SMS thread with automated responses.
+   - **Music Player**: Album artwork, Sony LDAC 990kbps indicator, audio chime trigger, and 16-band animated audio spectrum.
+   - **Task Manager**: Real CPU utilization gauge, RAM usage percentage, disk space, and process list.
+   - **Security Cockpit**: Stealth firewall packet drops, Tor 3-hop circuit visualizer, and dynamic MAC randomizer.
+**Rationale:** Completely eliminates any "prototype" appearance by delivering genuine visual elegance and interactive functionality matching modern commercial operating systems.
