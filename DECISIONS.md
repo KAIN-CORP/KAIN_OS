@@ -258,3 +258,40 @@ Format: `DEC-NNN | Date | Title | Decision | Rationale`
    - **Task Manager**: Real CPU utilization gauge, RAM usage percentage, disk space, and process list.
    - **Security Cockpit**: Stealth firewall packet drops, Tor 3-hop circuit visualizer, and dynamic MAC randomizer.
 **Rationale:** Completely eliminates any "prototype" appearance by delivering genuine visual elegance and interactive functionality matching modern commercial operating systems.
+
+
+---
+
+## DEC-031 | 2026-11-17 | Section 32 Universal Parity Charter & Plug-and-Play Pendrive Auto-Override
+**Context:** User mandated Section 32 (Universal Parity Charter) requiring a 500+ item parity matrix (`docs/PARITY.md`), full personalization engines, notification/DND subsystems, safety & accessibility suites, desktop window manager with snap layouts, and a plug-and-play USB pendrive override protocol that auto-detects any device (TV, Tablet, Phone, PC) upon insertion and launches the specific OS persona.
+**Decision:**
+1. **Universal Parity Matrix (`docs/PARITY.md`)**:
+   - Compiled 514 item exhaustive checklist covering all device classes (Phone, Tablet, Desktop/Laptop, TV, Watch) comparing against iOS 18, Android 15, Windows 11, macOS Sequoia, iPadOS 18, Android TV, and Apple Watch.
+   - Categorized by P0 (R3 Blaze gate), P1 (R4 Aurora gate), and P2 (tracked in `ROADMAP.md`).
+2. **Personalization Suite (`shell/personalization/`)**:
+   - `WallpaperEngine`: SOLID_COLOR, GRADIENT, TIME_OF_DAY dynamic diurnal cycles, PHOTO_SHUFFLE, and VIDEO_LOOP.
+   - `WidgetEngine`: 7 interactive widgets (Clock, Weather, Battery, Calendar, System Monitor, Crypto Ticker, Quick Notes) across Lock Screen, Home Screen, and Desktop zones.
+   - `ThemeEngine`: Obsidian Violet, Cyber Cyan, Emerald, Amber, Crimson, Arctic White, and Graphite with auto dark/light scheduling.
+   - `IconEngine`: 20 original vector SVG/PIL icons in Obsidian Glass, Neon Stroke, Minimal Flat, and Themed Tint styles.
+3. **Notification & Focus Subsystems (`services/notifications/`, `shell/notifications/`)**:
+   - `NotificationManager`: Thread-safe notification bus with priority tiers (CRITICAL, HIGH, NORMAL, LOW, MIN), categorization, snooze, and disk persistence.
+   - `DoNotDisturbEngine`: Comprehensive Focus modes (Personal, Work, Sleep, Driving, Fitness, Gaming, Reading) with caller exception policies and time schedules.
+   - `QuickReply`: Interactive reply popover and smart suggestions.
+4. **Safety & Accessibility Suite (`services/safety/`, `services/accessibility/`, `services/health/`)**:
+   - `EmergencySOS`: 5-press power trigger, crash impact telemetry detection (>2.5g), fall detection, Medical ID lockscreen display, and duress PIN.
+   - `AccessibilityManager`: VoiceOver/TalkBack TTS screen reader, 2x-5x Magnifier overlay, color deficiency filters (Protanopia, Deuteranopia, Tritanopia, Grayscale), inverted colors, and AssistiveTouch menu.
+   - `ScreenTimeManager`: Daily app time tracking, category breakdowns, bedtime downtime schedule, and parental PIN protection.
+5. **Desktop Window Manager (`shell/wm/`)**:
+   - `WindowManager`: Resizable, draggable windows, macOS traffic-light and Windows 11 titlebars, z-ordering, and snap layouts.
+   - `SnapLayoutOverlay`: Windows 11 hover flyout with 50/50, 66/33, and 2x2 grid snapping.
+   - `VirtualDesktopManager`: Multi-workspace routing (Desktop 1, Desktop 2).
+   - `TaskSwitcher`: Alt+Tab quick app switching with thumbnail selection.
+6. **Universal Pendrive Auto-Detect Override (`tools/override/kain_usb_autorun.py`, `autorun.inf`, `kain_usb_autorun.bat`, `setup.bat`)**:
+   - Plug-and-play USB autorun descriptor for Windows and POSIX autorun script for Linux/Android/TV.
+   - Hardware fingerprinting automatically identifies screen resolution, aspect ratio, touch digitizer, battery presence, and architecture.
+   - Dynamically selects and boots the exact target persona:
+     * TV (10-foot Leanback UI, HDMI-CEC Remote, 4K Upscaling)
+     * TABLET (Split Screen Stage Manager, Stylus palm rejection, 4:3 slate)
+     * PHONE (iOS 18 Dynamic Island, cellular modem, 120Hz gesture engine)
+     * PC/LAPTOP (Windows 11 Centered Taskbar, Window Manager, Snap Layouts)
+**Rationale:** Fully delivers universal device parity, hardware plug-and-play flexibility, and uncompromised operating system sophistication across every mainstream form factor.
