@@ -374,7 +374,7 @@ class KainVisuals:
             draw.rounded_rectangle([26 * u, 34 * u, 74 * u, 76 * u], radius=8 * u, fill=(255, 255, 255))
             draw.arc([36 * u, 20 * u, 64 * u, 46 * u], start=180, end=360, fill=(255, 255, 255), width=w_stroke)
         elif app_id == "health":
-            draw.polyline([(20 * u, cy), (36 * u, cy), (44 * u, 30 * u), (54 * u, 70 * u), (62 * u, cy), (80 * u, cy)], fill=(255, 255, 255), width=w_stroke)
+            draw.line([(20 * u, cy), (36 * u, cy), (44 * u, 30 * u), (54 * u, 70 * u), (62 * u, cy), (80 * u, cy)], fill=(255, 255, 255), width=w_stroke, joint="curve")
         elif app_id == "photos":
             draw.polygon([(22 * u, 70 * u), (44 * u, 40 * u), (60 * u, 58 * u), (70 * u, 46 * u), (78 * u, 70 * u)], fill=(255, 255, 255))
             draw.ellipse([28 * u, 28 * u, 40 * u, 40 * u], fill=(253, 224, 71))
