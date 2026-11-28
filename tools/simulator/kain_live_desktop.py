@@ -39,7 +39,7 @@ import wave
 from datetime import datetime
 from pathlib import Path
 import tkinter as tk
-from tkinter import messagebox
+from tkinter import filedialog, font as tkfont, messagebox
 
 from PIL import Image, ImageDraw, ImageFilter, ImageTk
 
@@ -297,6 +297,12 @@ class KainVisuals:
             "store":      ((59, 130, 246),  (29, 78, 216)),
             "health":     ((236, 72, 153),  (190, 24, 93)),
             "photos":     ((20, 184, 166),  (15, 118, 110)),
+            "docs":       ((37, 99, 235),   (30, 64, 175)),
+            "sheets":     ((22, 163, 74),   (21, 128, 61)),
+            "slides":     ((234, 88, 12),   (194, 65, 12)),
+            "reader":     ((124, 58, 237),  (91, 33, 182)),
+            "mail":       ((14, 165, 233),  (2, 132, 199)),
+            "calendar":   ((225, 29, 72),   (159, 18, 57)),
         }
         c1, c2 = base_palettes.get(app_id, ((100, 116, 139), (51, 65, 85)))
 
@@ -381,6 +387,30 @@ class KainVisuals:
         elif app_id == "photos":
             draw.polygon([(22 * u, 70 * u), (44 * u, 40 * u), (60 * u, 58 * u), (70 * u, 46 * u), (78 * u, 70 * u)], fill=(255, 255, 255))
             draw.ellipse([28 * u, 28 * u, 40 * u, 40 * u], fill=(253, 224, 71))
+        elif app_id == "docs":
+            draw.rounded_rectangle([24 * u, 20 * u, 76 * u, 80 * u], radius=6 * u, fill=(255, 255, 255))
+            for ly in (34, 46, 58, 70):
+                draw.line([(34 * u, ly * u), (66 * u, ly * u)], fill=c1, width=max(2, int(3.5 * u)))
+        elif app_id == "sheets":
+            draw.rounded_rectangle([22 * u, 22 * u, 78 * u, 78 * u], radius=6 * u, outline=(255, 255, 255), width=w_stroke)
+            draw.line([(22 * u, 42 * u), (78 * u, 42 * u)], fill=(255, 255, 255), width=max(2, int(3 * u)))
+            draw.line([(22 * u, 60 * u), (78 * u, 60 * u)], fill=(255, 255, 255), width=max(2, int(3 * u)))
+            draw.line([(48 * u, 22 * u), (48 * u, 78 * u)], fill=(255, 255, 255), width=max(2, int(3 * u)))
+        elif app_id == "slides":
+            draw.rounded_rectangle([20 * u, 26 * u, 80 * u, 66 * u], radius=6 * u, fill=(255, 255, 255))
+            draw.polygon([(44 * u, 36 * u), (44 * u, 56 * u), (62 * u, 46 * u)], fill=c1)
+            draw.line([(cx, 66 * u), (36 * u, 80 * u)], fill=(255, 255, 255), width=w_stroke)
+            draw.line([(cx, 66 * u), (64 * u, 80 * u)], fill=(255, 255, 255), width=w_stroke)
+        elif app_id == "reader":
+            draw.rounded_rectangle([20 * u, 24 * u, 48 * u, 76 * u], radius=5 * u, fill=(255, 255, 255))
+            draw.rounded_rectangle([52 * u, 24 * u, 80 * u, 76 * u], radius=5 * u, fill=(255, 255, 255))
+        elif app_id == "mail":
+            draw.rounded_rectangle([20 * u, 30 * u, 80 * u, 70 * u], radius=6 * u, fill=(255, 255, 255))
+            draw.line([(22 * u, 32 * u), (cx, 54 * u), (78 * u, 32 * u)], fill=c2, width=w_stroke)
+        elif app_id == "calendar":
+            draw.rounded_rectangle([22 * u, 24 * u, 78 * u, 78 * u], radius=6 * u, fill=(255, 255, 255))
+            draw.rectangle([22 * u, 24 * u, 78 * u, 40 * u], fill=(225, 29, 72))
+            draw.ellipse([42 * u, 50 * u, 58 * u, 66 * u], fill=c2)
 
         im = im.resize((size, size), Image.Resampling.LANCZOS)
         photo = ImageTk.PhotoImage(im)
@@ -462,9 +492,15 @@ class KainMasterOSApp:
         # Laptop Windows
         self.active_window = "explorer"
         self.laptop_windows = {
-            "explorer": {"title": "KAIN Explorer", "x": 150, "y": 92, "w": 760, "h": 490, "minimized": False},
+            "explorer": {"title": "KAIN Explorer", "x": 110, "y": 86, "w": 680, "h": 490, "minimized": False},
         }
         self.control_center_open = False
+        self.cmd_palette_open = False
+        self.cmd_query = ""
+        self.snap_ghost_zone = None  # None | "LEFT" | "RIGHT" | "MAX"
+        self.hover_smooth_x = -1.0
+        self.hover_wave_amt = 0.0
+        self.cpu_history = [12.0] * 18
 
         # Mobile State
         self.capsule_state = 0
@@ -505,12 +541,18 @@ class KainMasterOSApp:
         self.app_defs = [
             ("explorer",   "Explorer"),
             ("web",        "KAIN Web"),
+            ("docs",       "KAIN Docs"),
+            ("sheets",     "KAIN Sheets"),
+            ("slides",     "KAIN Slides"),
+            ("reader",     "Reader"),
             ("music",      "Studio"),
             ("terminal",   "Shell"),
             ("notes",      "Notes"),
             ("calculator", "Calc"),
             ("phone",      "Dialer"),
             ("messages",   "KAIN Chat"),
+            ("mail",       "Mail"),
+            ("calendar",   "Calendar"),
             ("settings",   "Settings"),
             ("camera",     "Lens"),
             ("weather",    "Sky"),
@@ -522,6 +564,28 @@ class KainMasterOSApp:
         ]
         self.windows = {}
 
+        # Workspace / Office Suite State
+        self.docs_file = str(ROOT_DIR / "README.md")
+        try:
+            self.docs_text = Path(self.docs_file).read_text(encoding="utf-8", errors="ignore")[:8000]
+        except Exception:
+            self.docs_text = "KAIN Docs — Rich Document Reader & Editor\n\nStart typing or click Open File."
+        self.sheets_data = [
+            ["Item", "Q1", "Q2", "Total"],
+            ["KAIN Core", "120", "180", "=SUM(B2:C2)"],
+            ["Pulse Mobile", "240", "310", "=SUM(B3:C3)"],
+            ["Slate Tab", "95", "145", "=SUM(B4:C4)"],
+            ["Total", "455", "635", "1090"],
+        ]
+        self.slides_data = [
+            ("KAIN_OS Universal Architecture", "• Original Horizon, Pulse & Slate interfaces\n• Zero-leak eBPF Stealth Firewall\n• Kyber-768 Post-Quantum Comms"),
+            ("Hardware-Aware Runtime", "• Live Win32/CIM & Linux /proc probes\n• Real-time CPU, RAM, GPU, Battery, USB\n• 120Hz Spring Physics UI"),
+            ("KAIN Workspace Suite", "• KAIN Docs: Document Reader & Editor\n• KAIN Sheets: Formula Spreadsheets\n• KAIN Slides: Deck Presenter"),
+        ]
+        self.slide_idx = 0
+        self.top_pill_bounds: list[tuple[int, int, str]] = []
+        self._font_cache: dict = {}
+
         # Real Hardware Probe on Boot
         self.hw_info = HardwareProbe.probe_all_hardware()
         self.live_hw = self.hw_info["live"]
@@ -532,6 +596,8 @@ class KainMasterOSApp:
         self.canvas.bind("<ButtonRelease-1>", self.on_canvas_release)
         self.canvas.bind("<Motion>", self.on_canvas_motion)
         self.canvas.bind("<Configure>", self.on_canvas_resize)
+        self.root.bind("<Control-k>", lambda e: self._toggle_cmd_palette())
+        self.root.bind("<Escape>", lambda e: self._close_overlays())
 
         if self.test_mode:
             self.run_automated_test()
@@ -662,6 +728,20 @@ class KainMasterOSApp:
         self._embedded_widgets.clear()
         self._embedded_context = None
 
+    def _toggle_cmd_palette(self):
+        self.cmd_palette_open = not self.cmd_palette_open
+        self.control_center_open = False
+        self._clear_embedded()
+        play_sound(UI_POP)
+        self.render_screen()
+
+    def _close_overlays(self):
+        if self.cmd_palette_open or self.control_center_open:
+            self.cmd_palette_open = False
+            self.control_center_open = False
+            self._clear_embedded()
+            self.render_screen()
+
     def _animation_tick(self):
         dirty = False
         if self.anim_app_zoom < 1.0:
@@ -677,7 +757,21 @@ class KainMasterOSApp:
             self.anim_capsule_t = min(1.0, self.anim_capsule_t + 0.2)
             dirty = True
 
-        if dirty and self.state != "BOOT":
+        # Smooth spring interpolation for Dock Magnification Wave
+        if self.device_mode == "LAPTOP" and self.state == "DESKTOP":
+            in_dock = (self.h - 90 <= self.hover_y <= self.h)
+            target_wave = 1.0 if in_dock else 0.0
+            if abs(self.hover_wave_amt - target_wave) > 0.02:
+                self.hover_wave_amt += (target_wave - self.hover_wave_amt) * 0.28
+                dirty = True
+            if in_dock and self.hover_x >= 0:
+                if self.hover_smooth_x < 0:
+                    self.hover_smooth_x = float(self.hover_x)
+                elif abs(self.hover_smooth_x - self.hover_x) > 1.5:
+                    self.hover_smooth_x += (self.hover_x - self.hover_smooth_x) * 0.35
+                    dirty = True
+
+        if dirty and self.state != "BOOT" and not self._embedded_widgets:
             self.render_screen()
         self.root.after(16, self._animation_tick)
 
@@ -686,6 +780,7 @@ class KainMasterOSApp:
         if self.capsule_state == 3:
             self.call_seconds += 1
         self.live_hw = HardwareProbe.get_live_metrics()
+        self.cpu_history = (self.cpu_history + [self.live_hw["cpu_pct"]])[-18:]
         # Only re-render on tick when no text input widget has keyboard focus
         focused = self.root.focus_get()
         is_typing = isinstance(focused, (tk.Entry, tk.Text))
@@ -750,24 +845,40 @@ class KainMasterOSApp:
         elif self.device_mode == "TABLET":
             self.render_tablet_slate(th)
 
+    def _text_w(self, text: str, size: int = 9, weight: str = "bold", family: str = "Segoe UI") -> int:
+        key = (family, size, weight)
+        if key not in self._font_cache:
+            self._font_cache[key] = tkfont.Font(family=family, size=size, weight=weight)
+        return int(self._font_cache[key].measure(text))
+
     def render_top_bar(self, th: dict):
         self.canvas.create_rectangle(0, 0, self.w, 38, fill="#090A12" if th["dark"] else "#DCE4F0", outline="")
-        devs = [("💻 KAIN Horizon (Laptop)", "LAPTOP"), ("📱 KAIN Pulse (Mobile)", "MOBILE"), ("📟 KAIN Slate (Tablet)", "TABLET")]
-        sx = 16
+        devs = [("💻 Horizon", "LAPTOP"), ("📱 Pulse", "MOBILE"), ("📟 Slate", "TABLET")]
+        self.top_pill_bounds = []
+        sx = 14
         for lbl, dm in devs:
             active = (self.device_mode == dm)
-            bw = len(lbl) * 7 + 26
+            bw = self._text_w(lbl, 9, "bold") + 28
             fill = (37, 99, 235, 255) if active else th["glass"]
             self.draw_glass(sx, 6, bw, 26, radius=13, fill=fill, tags=f"dev_{dm}")
             self.canvas.create_text(sx + bw // 2, 19, text=lbl, fill="#FFFFFF" if active else th["muted"], font=("Segoe UI", 9, "bold"), tags=f"dev_{dm}")
-            sx += bw + 8
+            self.top_pill_bounds.append((sx, sx + bw, f"dev_{dm}"))
+            sx += bw + 10
 
-        # Theme Cycle Pill on Top Right
-        theme_lbl = f"🎨 Theme: {self.theme_name}"
-        tw = len(theme_lbl) * 7 + 26
-        tx = self.w - tw - 16
+        # Theme Cycle Pill + Search Pill on Top Right (measured widths, zero overlap)
+        theme_lbl = f"🎨 {self.theme_name}"
+        tw = self._text_w(theme_lbl, 9, "bold") + 28
+        tx = self.w - tw - 14
         self.draw_glass(tx, 6, tw, 26, radius=13, fill=th["glass_hi"], tags="cycle_theme")
         self.canvas.create_text(tx + tw // 2, 19, text=theme_lbl, fill=th["accent"], font=("Segoe UI", 9, "bold"), tags="cycle_theme")
+        self.top_pill_bounds.append((tx, tx + tw, "cycle_theme"))
+
+        search_lbl = "🔍 Search (Ctrl+K)"
+        sw_pill = self._text_w(search_lbl, 8, "bold") + 24
+        sx_pill = tx - sw_pill - 10
+        self.draw_glass(sx_pill, 6, sw_pill, 26, radius=13, fill=th["glass"], tags="open_cmd_pal")
+        self.canvas.create_text(sx_pill + sw_pill // 2, 19, text=search_lbl, fill=th["muted"], font=("Segoe UI", 8, "bold"), tags="open_cmd_pal")
+        self.top_pill_bounds.append((sx_pill, sx_pill + sw_pill, "open_cmd_pal"))
 
     # =========================================================================
     # 1. 💻 KAIN HORIZON (LAPTOP)
@@ -776,16 +887,23 @@ class KainMasterOSApp:
         wp = KainVisuals.get_wallpaper(self.theme_name, "LAPTOP", self.w, self.h - 38)
         self.canvas.create_image(0, 38, image=wp, anchor="nw")
 
-        # Horizon Status Strip (28px)
+        # Horizon Status Strip (28px) with exact measured offsets + Center KAIN Capsule Notch
         mb_y = 38
         self.draw_glass(12, mb_y + 4, self.w - 24, 26, radius=13, fill=th["glass"])
-        self.canvas.create_text(30, mb_y + 17, text="◆ KAIN_OS", fill=th["accent"], font=("Segoe UI", 9, "bold"), anchor="w")
-        self.canvas.create_text(118, mb_y + 17, text=f"Active: {self.active_window.title()}", fill=th["text"], font=("Segoe UI", 9, "bold"), anchor="w")
-        now_str = datetime.now().strftime("%a %b %d   %H:%M")
+        k_txt = "◆ KAIN_OS"
+        k_w = self._text_w(k_txt, 9, "bold")
+        self.canvas.create_text(28, mb_y + 17, text=k_txt, fill=th["accent"], font=("Segoe UI", 9, "bold"), anchor="w")
+        app_lbl = dict(self.app_defs).get(self.active_window, self.active_window.title())
+        self.canvas.create_text(28 + k_w + 22, mb_y + 17, text=f"Active: {app_lbl}", fill=th["text"], font=("Segoe UI", 9, "bold"), anchor="w")
+
+        # Center KAIN Capsule Notch on Laptop too!
+        self.render_kain_capsule(self.w // 2, mb_y + 4, th)
+
+        now_str = datetime.now().strftime("%a %b %d  %H:%M")
         bat = self.live_hw["battery_pct"]
         ac = "⚡" if self.live_hw["ac_connected"] else "🔋"
         cpu_pct = self.live_hw["cpu_pct"]
-        self.canvas.create_text(self.w - 28, mb_y + 17, text=f"CPU {cpu_pct}%   RAM {self.live_hw['ram_used_pct']}%   {bat}% {ac}   {now_str}", fill=th["text"], font=("Segoe UI", 9, "bold"), anchor="e", tags="lap_cc")
+        self.canvas.create_text(self.w - 26, mb_y + 17, text=f"CPU {cpu_pct}%  RAM {self.live_hw['ram_used_pct']}%  {bat}% {ac}  {now_str}", fill=th["text"], font=("Segoe UI", 9, "bold"), anchor="e", tags="lap_cc")
 
         # Left Workspace Quick Rail
         rail_apps = ["explorer", "web", "music", "terminal", "notes", "settings"]
@@ -797,6 +915,43 @@ class KainMasterOSApp:
             self.canvas.create_image(52, ry + 24, image=ic, tags=f"lrail_{app_id}")
             lbl = dict(self.app_defs).get(app_id, app_id.title())
             self.canvas.create_text(52, ry + 50, text=lbl[:9], fill=th["text"], font=("Segoe UI", 7, "bold"), tags=f"lrail_{app_id}")
+
+        # Desktop HUD Widgets (Right Edge)
+        if self.w >= 1040:
+            hx = self.w - 266
+            # Widget 1: Live CPU Sparkline & Hardware Telemetry
+            self.draw_glass(hx, 86, 250, 146, radius=18, fill=th["glass"], tags="mapp_health")
+            sys_i = self.hw_info.get("system", {})
+            self.canvas.create_text(hx + 16, 106, text=f"⚡ {sys_i.get('manufacturer', 'KAIN')} {sys_i.get('model', 'Host')}", fill=th["accent"], font=("Segoe UI", 9, "bold"), anchor="w")
+            self.canvas.create_text(hx + 16, 128, text=f"CPU {self.live_hw['cpu_pct']}% · RAM {self.live_hw['ram_used_pct']}% ({self.live_hw['ram_total_gb']}GB)", fill=th["text"], font=("Segoe UI", 8, "bold"), anchor="w")
+            # Sparkline graph
+            pts = []
+            for si, val in enumerate(self.cpu_history):
+                sx = hx + 16 + si * 12
+                sy = 198 - int(min(100.0, max(0.0, val)) * 0.45)
+                pts.extend([sx, sy])
+            if len(pts) >= 4:
+                self.canvas.create_line(*pts, fill=th["accent2"], width=2, smooth=True)
+            self.canvas.create_text(hx + 16, 214, text=f"Disk Free: {self.live_hw['disk_free_gb']} GB · {self.live_hw['touch_points']}pt Touch", fill=th["muted"], font=("Segoe UI", 8), anchor="w")
+
+            # Widget 2: Studio Now Playing Mini-Card
+            trk = self.audio_tracks[self.current_track_idx % len(self.audio_tracks)]
+            self.draw_glass(hx, 246, 250, 96, radius=18, fill=th["glass"])
+            self.canvas.create_text(hx + 16, 266, text="♪ KAIN Studio Audio", fill=th["muted"], font=("Segoe UI", 8, "bold"), anchor="w")
+            self.canvas.create_text(hx + 16, 288, text=trk["name"][:24], fill=th["text"], font=("Segoe UI", 10, "bold"), anchor="w")
+            for bi in range(14):
+                bh = 3 + int(9 * abs(math.sin((self.eq_frame + bi) * 0.7))) if self.music_playing else 3
+                self.canvas.create_rectangle(hx + 16 + bi * 10, 320 - bh, hx + 22 + bi * 10, 320 + bh, fill=th["accent"], outline="")
+
+        # Snap Ghost Preview during Window Drag
+        if self.snap_ghost_zone:
+            if self.snap_ghost_zone == "LEFT":
+                self.draw_glass(104, 78, (self.w - 120) // 2, self.h - 166, radius=18, fill=(56, 189, 248, 55), outline=(56, 189, 248, 190), outline_width=2)
+            elif self.snap_ghost_zone == "RIGHT":
+                hw = (self.w - 120) // 2
+                self.draw_glass(104 + hw + 8, 78, hw, self.h - 166, radius=18, fill=(56, 189, 248, 55), outline=(56, 189, 248, 190), outline_width=2)
+            elif self.snap_ghost_zone == "MAX":
+                self.draw_glass(104, 78, self.w - 118, self.h - 166, radius=18, fill=(56, 189, 248, 55), outline=(56, 189, 248, 190), outline_width=2)
 
         # Windows
         ordered = [k for k in self.laptop_windows if k != self.active_window]
@@ -821,9 +976,9 @@ class KainMasterOSApp:
 
             self.render_real_app_body(app_id, wx + 14, wy + 44, ww - 28, wh - 58, th, embed=(app_id == self.active_window))
 
-        # Bottom Floating Dock with Hover Wave
-        dock_apps = ["explorer", "web", "music", "terminal", "notes", "calculator", "phone", "messages", "security", "settings"]
-        base_sz, sp = 44, 54
+        # Bottom Floating Dock with Hover Wave (Full Laptop Productivity Suite)
+        dock_apps = ["explorer", "web", "docs", "sheets", "slides", "music", "terminal", "notes", "calculator", "settings"]
+        base_sz, sp = 42, 52
         dw = len(dock_apps) * sp + 32
         dx, dy = (self.w - dw) // 2, self.h - 76
         self.draw_glass(dx, dy, dw, 64, radius=20, fill=th["glass"])
@@ -831,12 +986,12 @@ class KainMasterOSApp:
             ax = dx + 18 + i * sp + base_sz // 2
             ay = dy + 31
             sz, lift = base_sz, 0
-            if dy - 10 <= self.hover_y <= self.h and dx <= self.hover_x <= dx + dw:
-                dist = abs(self.hover_x - ax)
-                if dist < 90:
-                    f = math.cos((dist / 90.0) * (math.pi / 2.0))
-                    sz = int(base_sz + 16 * f)
-                    lift = int(8 * f)
+            if self.hover_wave_amt > 0.02 and self.hover_smooth_x >= 0:
+                dist = abs(self.hover_smooth_x - ax)
+                if dist < 96:
+                    f = math.cos((dist / 96.0) * (math.pi / 2.0)) * self.hover_wave_amt
+                    sz = int(base_sz + 18 * f)
+                    lift = int(10 * f)
             ic = KainVisuals.get_icon(app_id, self.theme_name, sz)
             self.canvas.create_image(ax, ay - lift, image=ic, tags=f"ldock_{app_id}")
             if app_id in self.laptop_windows and not self.laptop_windows[app_id].get("minimized"):
@@ -844,6 +999,60 @@ class KainMasterOSApp:
 
         if self.anim_cc_slide > 0.02:
             self.render_control_center_panel(self.w - 330, int(lerp(30, 74, ease_out_cubic(self.anim_cc_slide))), 314, 300, th)
+
+        if self.cmd_palette_open:
+            self.render_command_palette(th)
+
+    def render_kain_capsule(self, cx: int, top_y: int, th: dict):
+        """6-State Morphing KAIN Dynamic Capsule / Notch."""
+        t = ease_out_cubic(self.anim_capsule_t)
+        dims = {
+            0: (116, 26, 13),
+            1: (184, 28, 14),
+            2: (310, 128, 24),
+            3: (300, 88, 22),
+            4: (280, 78, 22),
+            5: (210, 48, 20),
+        }
+        tw, th_h, tr = dims.get(self.capsule_state, (116, 26, 13))
+        cw = int(lerp(116, tw, t))
+        ch = int(lerp(26, th_h, t))
+        self.draw_glass(cx - cw // 2, top_y, cw, ch, radius=tr, fill=(8, 10, 16, 252), outline=(124, 92, 255, 160), tags="kain_capsule")
+
+        if self.capsule_state == 0:
+            self.canvas.create_oval(cx - 38, top_y + 8, cx - 28, top_y + 18, fill="#16192C", outline="", tags="kain_capsule")
+            self.canvas.create_text(cx + 4, top_y + 13, text="◆ KAIN", fill=th["accent"], font=("Segoe UI", 8, "bold"), tags="kain_capsule")
+        elif self.capsule_state == 1:
+            ic = KainVisuals.get_icon("music", self.theme_name, 18)
+            self.canvas.create_image(cx - 72, top_y + 14, image=ic, tags="kain_capsule")
+            self.canvas.create_text(cx - 4, top_y + 14, text="Studio", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="kain_capsule")
+            for b in range(4):
+                bh = 3 + int(5 * abs(math.sin((self.eq_frame + b) * 0.9)))
+                self.canvas.create_rectangle(cx + 44 + b * 6, top_y + 14 - bh, cx + 47 + b * 6, top_y + 14 + bh, fill="#10B981", outline="", tags="kain_capsule")
+        elif self.capsule_state == 2 and t > 0.65:
+            trk = self.audio_tracks[self.current_track_idx % len(self.audio_tracks)]
+            ic = KainVisuals.get_icon("music", self.theme_name, 44)
+            self.canvas.create_image(cx - 108, top_y + 44, image=ic, tags="kain_capsule")
+            self.canvas.create_text(cx - 72, top_y + 34, text=trk["name"][:20], fill="#FFFFFF", font=("Segoe UI", 10, "bold"), anchor="w", tags="kain_capsule")
+            self.canvas.create_text(cx - 72, top_y + 52, text=f"{trk['rate']} Hz Lossless WAV", fill="#9499B8", font=("Segoe UI", 8), anchor="w", tags="kain_capsule")
+            for b in range(10):
+                bh = 4 + int(10 * abs(math.sin((self.eq_frame + b) * 0.8)))
+                self.canvas.create_rectangle(cx - 80 + b * 16, top_y + 84 - bh, cx - 72 + b * 16, top_y + 84 + bh, fill=th["accent2"], outline="", tags="kain_capsule")
+            self.canvas.create_text(cx, top_y + 108, text="⏮   ▶ / ⏸   ⏭   (Click Notch to Cycle)", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="kain_capsule")
+        elif self.capsule_state == 3 and t > 0.65:
+            mins, secs = divmod(self.call_seconds, 60)
+            self.canvas.create_text(cx - 112, top_y + 42, text="📞", font=("Segoe UI", 16), tags="kain_capsule")
+            self.canvas.create_text(cx - 82, top_y + 32, text="Encrypted 5G Call", fill="#FFFFFF", font=("Segoe UI", 10, "bold"), anchor="w", tags="kain_capsule")
+            self.canvas.create_text(cx - 82, top_y + 52, text=f"Kyber-768 SRTP ({mins:02d}:{secs:02d})", fill="#10B981", font=("Segoe UI", 8, "bold"), anchor="w", tags="kain_capsule")
+            self.draw_glass(cx + 68, top_y + 28, 66, 28, radius=14, fill=(239, 68, 68, 255), tags="cap_end_call")
+            self.canvas.create_text(cx + 101, top_y + 42, text="End", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="cap_end_call")
+        elif self.capsule_state == 4 and t > 0.65:
+            self.canvas.create_text(cx - 98, top_y + 38, text="✨", font=("Segoe UI", 16), tags="kain_capsule")
+            self.canvas.create_text(cx - 66, top_y + 30, text="KAIN Neural Assistant", fill="#FFFFFF", font=("Segoe UI", 10, "bold"), anchor="w", tags="kain_capsule")
+            self.canvas.create_text(cx - 66, top_y + 48, text="Listening · Press Ctrl+K to Search", fill=th["accent2"], font=("Segoe UI", 8), anchor="w", tags="kain_capsule")
+        elif self.capsule_state == 5 and t > 0.65:
+            self.canvas.create_text(cx - 68, top_y + 24, text="✓", fill="#10B981", font=("Segoe UI", 14, "bold"), tags="kain_capsule")
+            self.canvas.create_text(cx - 42, top_y + 24, text="Biometric Shield Verified", fill="#FFFFFF", font=("Segoe UI", 10, "bold"), anchor="w", tags="kain_capsule")
 
     # =========================================================================
     # REAL FUNCTIONAL APP RENDERER (SHARED ACROSS ALL 3 DEVICES)
@@ -854,13 +1063,16 @@ class KainMasterOSApp:
         accent = th["accent"]
 
         if app_id == "explorer":
-            # Real File & Folder Browser
+            # Real File & Folder Browser (Clean spacing + Scrollable preview)
             self.draw_glass(cx, cy, cw, 34, radius=10, fill=th["glass"])
-            self.draw_glass(cx + 6, cy + 5, 52, 24, radius=8, fill=(37, 99, 235, 220), tags="exp_up")
-            self.canvas.create_text(cx + 32, cy + 17, text="⬆ Up", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="exp_up")
-            self.canvas.create_text(cx + 68, cy + 17, text=self.explorer_cwd[-55:], fill=fg, font=("Consolas", 8), anchor="w")
+            self.draw_glass(cx + 6, cy + 5, 54, 24, radius=8, fill=(37, 99, 235, 220), tags="exp_up")
+            self.canvas.create_text(cx + 33, cy + 17, text="⬆ Up", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="exp_up")
+            max_path = max(24, int((cw - 84) / 7))
+            cwd_disp = ("..." + self.explorer_cwd[-(max_path - 3):]) if len(self.explorer_cwd) > max_path else self.explorer_cwd
+            self.canvas.create_text(cx + 70, cy + 17, text=cwd_disp, fill=fg, font=("Consolas", 8), anchor="w")
 
-            list_w = cw // 2 if self.explorer_preview_text and cw > 460 else cw
+            list_w = int(cw * 0.46) if self.explorer_preview_text and cw > 440 else cw
+            max_name = max(10, int((list_w - 115) / 8))
             try:
                 entries = sorted(os.scandir(self.explorer_cwd), key=lambda e: (not e.is_dir(), e.name.lower()))[:11]
             except Exception:
@@ -872,14 +1084,90 @@ class KainMasterOSApp:
                 self.draw_glass(cx, ey, list_w - 4, 28, radius=8, fill=th["glass"], tags=f"exp_item_{idx}")
                 icon = "📁" if ent.is_dir() else "📄"
                 sz_str = "<DIR>" if ent.is_dir() else f"{ent.stat().st_size} B"
-                self.canvas.create_text(cx + 12, ey + 14, text=f"{icon}  {ent.name[:30]}", fill=fg, font=("Segoe UI", 9), anchor="w", tags=f"exp_item_{idx}")
-                self.canvas.create_text(cx + list_w - 16, ey + 14, text=sz_str, fill=muted, font=("Consolas", 8), anchor="e", tags=f"exp_item_{idx}")
+                disp_name = ent.name if len(ent.name) <= max_name else ent.name[:max_name - 2] + ".."
+                self.canvas.create_text(cx + 10, ey + 14, text=f"{icon} {disp_name}", fill=fg, font=("Segoe UI", 9), anchor="w", tags=f"exp_item_{idx}")
+                self.canvas.create_text(cx + list_w - 14, ey + 14, text=sz_str, fill=muted, font=("Consolas", 8), anchor="e", tags=f"exp_item_{idx}")
 
-            if self.explorer_preview_text and cw > 460:
+            if self.explorer_preview_text and cw > 440:
                 px = cx + list_w + 8
-                self.draw_glass(px, cy + 42, cw - list_w - 8, ch - 44, radius=10, fill=th["glass"])
-                self.canvas.create_text(px + 12, cy + 58, text=self.explorer_preview_title, fill=accent, font=("Segoe UI", 9, "bold"), anchor="w")
-                self.canvas.create_text(px + 12, cy + 80, text=self.explorer_preview_text[:1100], fill=fg, font=("Consolas", 8), anchor="nw", width=cw - list_w - 30)
+                pw_box = cw - list_w - 8
+                self.draw_glass(px, cy + 42, pw_box, ch - 44, radius=10, fill=th["glass"])
+                self.canvas.create_text(px + 12, cy + 58, text=self.explorer_preview_title[:24], fill=accent, font=("Segoe UI", 9, "bold"), anchor="w")
+                self.draw_glass(px + pw_box - 92, cy + 47, 82, 22, radius=7, fill=(37, 99, 235, 220), tags="exp_open_docs")
+                self.canvas.create_text(px + pw_box - 51, cy + 58, text="Edit in Docs", fill="#FFFFFF", font=("Segoe UI", 7, "bold"), tags="exp_open_docs")
+                if embed and not self.test_mode and not self._embedded_widgets:
+                    prev_box = tk.Text(self.canvas, font=("Consolas", 8), bg="#10121C", fg="#E5E7EB", bd=0, wrap="word")
+                    prev_box.insert("1.0", self.explorer_preview_text)
+                    prev_box.configure(state="disabled")
+                    self.canvas.create_window(px + 10, cy + 74, window=prev_box, width=max(80, pw_box - 20), height=max(60, ch - 84), anchor="nw")
+                    self._embedded_widgets.append(prev_box)
+
+        elif app_id in ("docs", "reader"):
+            # KAIN Docs / Universal File Reader & Editor
+            self.draw_glass(cx, cy, cw, 34, radius=10, fill=th["glass"])
+            fname = Path(self.docs_file).name if self.docs_file else "Untitled.md"
+            words = len(self.docs_text.split())
+            self.canvas.create_text(cx + 12, cy + 17, text=f"📄 {fname}  ({words} words)", fill=fg, font=("Segoe UI", 9, "bold"), anchor="w")
+            if embed and not self.test_mode and not self._embedded_widgets:
+                doc_txt = tk.Text(self.canvas, font=("Segoe UI", 10), bg="#121420", fg="#F4F6FF", insertbackground="#FFFFFF", bd=0, wrap="word")
+                doc_txt.insert("1.0", self.docs_text)
+
+                def _open_doc():
+                    p = filedialog.askopenfilename(initialdir=self.explorer_cwd, title="Open Document in KAIN Docs")
+                    if p:
+                        self.docs_file = p
+                        self.docs_text = Path(p).read_text(encoding="utf-8", errors="ignore")[:24000]
+                        self._clear_embedded()
+                        self.render_screen()
+
+                def _save_doc():
+                    self.docs_text = doc_txt.get("1.0", "end-1c")
+                    if self.docs_file:
+                        Path(self.docs_file).write_text(self.docs_text, encoding="utf-8")
+                        messagebox.showinfo("KAIN Docs", f"Saved {Path(self.docs_file).name}")
+
+                b_open = tk.Button(self.canvas, text="Open", font=("Segoe UI", 8, "bold"), bg="#334155", fg="#FFFFFF", bd=0, command=_open_doc)
+                b_save = tk.Button(self.canvas, text="Save", font=("Segoe UI", 8, "bold"), bg=accent, fg="#FFFFFF", bd=0, command=_save_doc)
+                self.canvas.create_window(cx + cw - 118, cy + 5, window=b_open, width=52, height=24, anchor="nw")
+                self.canvas.create_window(cx + cw - 58, cy + 5, window=b_save, width=52, height=24, anchor="nw")
+                self.canvas.create_window(cx, cy + 40, window=doc_txt, width=cw, height=max(80, ch - 42), anchor="nw")
+                self._embedded_widgets.extend([b_open, b_save, doc_txt])
+            else:
+                self.draw_glass(cx, cy + 40, cw, ch - 42, radius=10, fill=th["glass"])
+                self.canvas.create_text(cx + 12, cy + 54, text=self.docs_text[:600], fill=fg, font=("Segoe UI", 9), anchor="nw", width=cw - 24)
+
+        elif app_id == "sheets":
+            # KAIN Sheets — Real Interactive Spreadsheet Grid
+            self.draw_glass(cx, cy, cw, 32, radius=10, fill=th["glass"])
+            self.canvas.create_text(cx + 12, cy + 16, text="📊 KAIN Sheets — Interactive Formula Grid", fill="#22C55E", font=("Segoe UI", 9, "bold"), anchor="w")
+            if embed and not self.test_mode and not self._embedded_widgets:
+                col_w = max(60, (cw - 16) // 4)
+                for r in range(5):
+                    for c in range(4):
+                        val = self.sheets_data[r][c]
+                        e = tk.Entry(self.canvas, font=("Segoe UI", 9, "bold" if r == 0 else "normal"),
+                                     bg="#1E293B" if r == 0 else "#101420", fg="#FFFFFF", insertbackground="#FFFFFF", bd=1, justify="center")
+                        e.insert(0, val)
+                        def _on_cell(evt, rr=r, cc=c, ent=e):
+                            self.sheets_data[rr][cc] = ent.get()
+                        e.bind("<FocusOut>", _on_cell)
+                        e.bind("<Return>", _on_cell)
+                        self.canvas.create_window(cx + 8 + c * col_w, cy + 42 + r * 36, window=e, width=col_w - 4, height=32, anchor="nw")
+                        self._embedded_widgets.append(e)
+
+        elif app_id == "slides":
+            # KAIN Slides — Presentation Deck Viewer & Editor
+            title_s, body_s = self.slides_data[self.slide_idx % len(self.slides_data)]
+            self.draw_glass(cx, cy, cw, 34, radius=10, fill=th["glass"])
+            self.canvas.create_text(cx + 12, cy + 17, text=f"📽️ Slide {self.slide_idx + 1} / {len(self.slides_data)}", fill=fg, font=("Segoe UI", 9, "bold"), anchor="w")
+            self.draw_glass(cx + cw - 130, cy + 5, 58, 24, radius=8, fill=th["glass_hi"], tags="sld_prev")
+            self.canvas.create_text(cx + cw - 101, cy + 17, text="◀ Prev", fill=fg, font=("Segoe UI", 8, "bold"), tags="sld_prev")
+            self.draw_glass(cx + cw - 66, cy + 5, 58, 24, radius=8, fill=(234, 88, 12, 230), tags="sld_next")
+            self.canvas.create_text(cx + cw - 37, cy + 17, text="Next ▶", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="sld_next")
+
+            self.draw_glass(cx, cy + 44, cw, ch - 46, radius=14, fill=(18, 22, 36, 240))
+            self.canvas.create_text(cx + cw // 2, cy + 92, text=title_s, fill=accent, font=("Segoe UI", 15, "bold"), width=cw - 40)
+            self.canvas.create_text(cx + 28, cy + 138, text=body_s, fill=fg, font=("Segoe UI", 11), anchor="nw", width=cw - 56)
 
         elif app_id == "web":
             # Real Web Browser with Live Address Bar & Bookmarks
@@ -1094,19 +1382,11 @@ class KainMasterOSApp:
                 ic = KainVisuals.get_icon(app_id, self.theme_name, 46)
                 self.canvas.create_image(dx, py + ph - 56, image=ic, tags=f"mapp_{app_id}")
 
-        # Status Bar + KAIN Capsule
+        # Status Bar + Full 6-State KAIN Capsule Notch
         self.canvas.create_text(px + 34, py + 22, text=datetime.now().strftime("%H:%M"), fill=th["text"], font=("Segoe UI", 10, "bold"))
         bat = self.live_hw["battery_pct"]
         self.canvas.create_text(px + pw - 34, py + 22, text=f"5G {bat}%", fill=th["text"], font=("Segoe UI", 8, "bold"), anchor="e", tags="mob_cc")
-        cw_cap = 114 if self.capsule_state == 0 else 280
-        ch_cap = 26 if self.capsule_state == 0 else 66
-        self.draw_glass(cx - cw_cap // 2, py + 10, cw_cap, ch_cap, radius=14, fill=(8, 10, 16, 250), tags="mob_cap")
-        if self.capsule_state == 0:
-            self.canvas.create_text(cx, py + 23, text="◆ KAIN", fill=th["accent"], font=("Segoe UI", 8, "bold"), tags="mob_cap")
-        else:
-            trk = self.audio_tracks[self.current_track_idx % len(self.audio_tracks)]
-            self.canvas.create_text(cx, py + 32, text=f"♪ {trk['name'][:22]}", fill="#FFFFFF", font=("Segoe UI", 9, "bold"), tags="mob_cap")
-            self.canvas.create_text(cx, py + 52, text="Kyber-768 E2EE Active", fill="#10B981", font=("Segoe UI", 8), tags="mob_cap")
+        self.render_kain_capsule(cx, py + 10, th)
 
         # Bottom Pill Bar
         self.draw_glass(cx - 56, py + ph - 14, 112, 5, radius=3, fill=(255, 255, 255, 220), tags="mob_home")
@@ -1131,7 +1411,7 @@ class KainMasterOSApp:
         self.canvas.create_text(px + pw - 24, py + 18, text=f"CPU {self.live_hw['cpu_pct']}%   {bat}% {ac}", fill=th["text"], font=("Segoe UI", 9, "bold"), anchor="e")
 
         # Left Stage Rail
-        for i, app_id in enumerate(["explorer", "web", "music", "notes"]):
+        for i, app_id in enumerate(["explorer", "docs", "sheets", "web"]):
             sy = py + 44 + i * 92
             cur = (app_id == self.tablet_active_app)
             self.draw_glass(px + 14, sy, 82, 76, radius=14, fill=th["glass_hi"] if cur else th["glass"], outline_width=2 if cur else 1, tags=f"tstage_{app_id}")
@@ -1170,12 +1450,12 @@ class KainMasterOSApp:
             self.canvas.create_oval(sx - 6, pal_y + 15, sx + 6, pal_y + 27, fill=col, outline="#FFFFFF" if self.stylus_color == col else "", width=2, tags=f"scol_{col}")
 
         # Slate Dock
-        dock_apps = ["explorer", "web", "music", "terminal", "notes", "calculator", "settings"]
-        dw = len(dock_apps) * 54 + 30
+        dock_apps = ["explorer", "web", "docs", "sheets", "slides", "music", "terminal", "notes", "settings"]
+        dw = len(dock_apps) * 52 + 30
         dx, dy = cx - dw // 2, py + ph - 76
         self.draw_glass(dx, dy, dw, 60, radius=20, fill=th["glass"])
         for i, app_id in enumerate(dock_apps):
-            ax = dx + 18 + i * 54 + 22
+            ax = dx + 18 + i * 52 + 21
             ic = KainVisuals.get_icon(app_id, self.theme_name, 42)
             self.canvas.create_image(ax, dy + 30, image=ic, tags=f"tdock_{app_id}")
 
@@ -1203,19 +1483,59 @@ class KainMasterOSApp:
             self.draw_glass(tx, ty, tw, 30, radius=10, fill=(37, 99, 235, 240) if sel else th["glass"], tags=f"cc_thm_{tname}")
             self.canvas.create_text(tx + tw // 2, ty + 15, text=tname, fill="#FFFFFF" if sel else th["text"], font=("Segoe UI", 8, "bold"), tags=f"cc_thm_{tname}")
 
+    def render_command_palette(self, th: dict):
+        pw, ph = 520, 300
+        px, py = (self.w - pw) // 2, 130
+        self.draw_glass(px, py, pw, ph, radius=20, fill=th["glass_hi"], outline=(124, 92, 255, 190), outline_width=2)
+        self.canvas.create_text(px + 22, py + 24, text="🔍 KAIN Command Palette (Type app name & press Enter)", fill=th["accent"], font=("Segoe UI", 9, "bold"), anchor="w")
+
+        if not self.test_mode and not self._embedded_widgets:
+            q_var = tk.StringVar(value=self.cmd_query)
+            ent = tk.Entry(self.canvas, textvariable=q_var, font=("Segoe UI", 12), bg="#121420", fg="#FFFFFF", insertbackground="#FFFFFF", bd=0)
+            def _launch_match(evt=None):
+                q = q_var.get().strip().lower()
+                self.cmd_palette_open = False
+                self._clear_embedded()
+                for aid, aname in self.app_defs:
+                    if q in aid or q in aname.lower():
+                        self.launch_app(aid)
+                        return
+                self.render_screen()
+            ent.bind("<Return>", _launch_match)
+            self.canvas.create_window(px + 20, py + 42, window=ent, width=pw - 40, height=32, anchor="nw")
+            ent.focus_set()
+            self._embedded_widgets.append(ent)
+
+        # Quick-launch app grid inside palette
+        for i, (aid, aname) in enumerate(self.app_defs[:8]):
+            col, row = i % 4, i // 4
+            bx = px + 20 + col * 122
+            by = py + 92 + row * 94
+            self.draw_glass(bx, by, 112, 82, radius=14, fill=th["glass"], tags=f"pal_{aid}")
+            ic = KainVisuals.get_icon(aid, self.theme_name, 38)
+            self.canvas.create_image(bx + 56, by + 30, image=ic, tags=f"pal_{aid}")
+            self.canvas.create_text(bx + 56, by + 64, text=aname, fill=th["text"], font=("Segoe UI", 8, "bold"), tags=f"pal_{aid}")
+
     # =========================================================================
     # INTERACTION HANDLERS
     # =========================================================================
     def on_canvas_motion(self, event):
         self.hover_x, self.hover_y = event.x, event.y
-        if self.device_mode == "LAPTOP" and event.y >= self.h - 86 and not self._embedded_widgets:
-            self.render_screen()
 
     def on_canvas_drag(self, event):
         if self.device_mode == "LAPTOP" and self.drag_win_id and self.drag_win_id in self.laptop_windows:
             win = self.laptop_windows[self.drag_win_id]
             win["x"] = max(100, min(self.w - win["w"] - 10, event.x - self.drag_offset[0]))
             win["y"] = max(72, min(self.h - 140, event.y - self.drag_offset[1]))
+            # Edge Snap Detection
+            if event.x < 120:
+                self.snap_ghost_zone = "LEFT"
+            elif event.x > self.w - 40:
+                self.snap_ghost_zone = "RIGHT"
+            elif event.y <= 78:
+                self.snap_ghost_zone = "MAX"
+            else:
+                self.snap_ghost_zone = None
             self._clear_embedded()
             self.render_screen()
             return
@@ -1234,18 +1554,40 @@ class KainMasterOSApp:
                 self.render_screen()
 
     def on_canvas_release(self, event):
+        if self.device_mode == "LAPTOP" and self.drag_win_id and self.drag_win_id in self.laptop_windows and self.snap_ghost_zone:
+            win = self.laptop_windows[self.drag_win_id]
+            hw = (self.w - 120) // 2
+            if self.snap_ghost_zone == "LEFT":
+                win["x"], win["y"], win["w"], win["h"] = 104, 78, hw, self.h - 166
+            elif self.snap_ghost_zone == "RIGHT":
+                win["x"], win["y"], win["w"], win["h"] = 104 + hw + 8, 78, hw, self.h - 166
+            elif self.snap_ghost_zone == "MAX":
+                win["x"], win["y"], win["w"], win["h"] = 104, 78, self.w - 118, self.h - 166
+            self.snap_ghost_zone = None
+            play_sound(UI_POP)
+            self.render_screen()
         self.drag_win_id = None
         self.last_scribble_pt = None
 
     def _handle_real_app_click(self, app_id: str, cx: int, cy: int, cw: int, ch: int, x: int, y: int) -> bool:
         if app_id == "explorer":
-            if cx + 6 <= x <= cx + 58 and cy + 5 <= y <= cy + 29:
+            if cx + 6 <= x <= cx + 60 and cy + 5 <= y <= cy + 29:
                 self.explorer_cwd = str(Path(self.explorer_cwd).parent)
                 self.explorer_preview_text = ""
+                self._clear_embedded()
                 play_sound(UI_CLICK)
                 self.render_screen()
                 return True
-            list_w = cw // 2 if self.explorer_preview_text and cw > 460 else cw
+            list_w = int(cw * 0.46) if self.explorer_preview_text and cw > 440 else cw
+            if self.explorer_preview_text and cw > 440:
+                px = cx + list_w + 8
+                pw_box = cw - list_w - 8
+                if px + pw_box - 92 <= x <= px + pw_box - 10 and cy + 47 <= y <= cy + 69:
+                    self.docs_file = str(Path(self.explorer_cwd) / self.explorer_preview_title)
+                    self.docs_text = self.explorer_preview_text
+                    play_sound(UI_POP)
+                    self.launch_app("docs")
+                    return True
             try:
                 entries = sorted(os.scandir(self.explorer_cwd), key=lambda e: (not e.is_dir(), e.name.lower()))[:11]
             except Exception:
@@ -1260,11 +1602,24 @@ class KainMasterOSApp:
                     else:
                         self.explorer_preview_title = ent.name
                         try:
-                            self.explorer_preview_text = Path(ent.path).read_text(encoding="utf-8", errors="ignore")[:1200]
+                            self.explorer_preview_text = Path(ent.path).read_text(encoding="utf-8", errors="ignore")[:12000]
                         except Exception as exc:
                             self.explorer_preview_text = f"Cannot preview binary/file: {exc}"
+                    self._clear_embedded()
                     self.render_screen()
                     return True
+
+        elif app_id == "slides":
+            if cx + cw - 130 <= x <= cx + cw - 72 and cy + 5 <= y <= cy + 29:
+                self.slide_idx = (self.slide_idx - 1) % len(self.slides_data)
+                play_sound(UI_CLICK)
+                self.render_screen()
+                return True
+            if cx + cw - 66 <= x <= cx + cw - 8 and cy + 5 <= y <= cy + 29:
+                self.slide_idx = (self.slide_idx + 1) % len(self.slides_data)
+                play_sound(UI_CLICK)
+                self.render_screen()
+                return True
 
         elif app_id == "web":
             bms = ["https://example.com", "https://en.wikipedia.org", "https://html.duckduckgo.com/html/?q=KAIN_OS"]
@@ -1354,23 +1709,45 @@ class KainMasterOSApp:
     def on_canvas_click(self, event):
         x, y = event.x, event.y
         if y <= 38:
-            for x1, x2, dm in [(16, 210, "LAPTOP"), (218, 412, "MOBILE"), (420, 610, "TABLET")]:
+            for x1, x2, tag in self.top_pill_bounds:
                 if x1 <= x <= x2:
-                    play_sound(UI_CLICK)
-                    self.device_mode = dm
-                    self.persona = dm
-                    self.control_center_open = False
-                    self._clear_embedded()
-                    self.state = "DESKTOP" if dm == "LAPTOP" else "HOME"
-                    self.render_screen()
-                    return
-            if x >= self.w - 260:
-                names = list(THEMES.keys())
-                self.theme_name = names[(names.index(self.theme_name) + 1) % len(names)]
-                play_sound(UI_POP)
-                self._clear_embedded()
-                self.render_screen()
+                    if tag.startswith("dev_"):
+                        dm = tag.split("_", 1)[1]
+                        play_sound(UI_CLICK)
+                        self.device_mode = dm
+                        self.persona = dm
+                        self.control_center_open = False
+                        self.cmd_palette_open = False
+                        self._clear_embedded()
+                        self.state = "DESKTOP" if dm == "LAPTOP" else "HOME"
+                        self.render_screen()
+                        return
+                    elif tag == "cycle_theme":
+                        names = list(THEMES.keys())
+                        self.theme_name = names[(names.index(self.theme_name) + 1) % len(names)]
+                        play_sound(UI_POP)
+                        self._clear_embedded()
+                        self.render_screen()
+                        return
+                    elif tag == "open_cmd_pal":
+                        self._toggle_cmd_palette()
+                        return
+
+        if self.cmd_palette_open:
+            pw, ph = 520, 300
+            px, py = (self.w - pw) // 2, 130
+            if not (px <= x <= px + pw and py <= y <= py + ph):
+                self._close_overlays()
                 return
+            for i, (aid, _) in enumerate(self.app_defs[:8]):
+                bx, by = px + 20 + (i % 4) * 122, py + 92 + (i // 4) * 94
+                if bx <= x <= bx + 112 and by <= y <= by + 82:
+                    self.cmd_palette_open = False
+                    self._clear_embedded()
+                    play_sound(UI_POP)
+                    self.launch_app(aid)
+                    return
+            return
 
         if self.control_center_open:
             # Handle Control Center theme/toggle clicks
@@ -1395,7 +1772,16 @@ class KainMasterOSApp:
                 return
 
         if self.device_mode == "LAPTOP":
-            if 42 <= y <= 68 and x >= self.w - 220:
+            # KAIN Capsule Notch on Laptop top center
+            if 40 <= y <= 170 and (self.w // 2 - 155 <= x <= self.w // 2 + 155):
+                if self.capsule_state == 3 and (self.w // 2 + 68 <= x <= self.w // 2 + 134):
+                    self.capsule_state = 0
+                elif y <= 70 or self.capsule_state > 0:
+                    self.capsule_state = (self.capsule_state + 1) % 6
+                    self.anim_capsule_t = 0.1
+                    play_sound(UI_POP)
+                    return
+            if 42 <= y <= 68 and x >= self.w - 260:
                 self.control_center_open = not self.control_center_open
                 play_sound(UI_CLICK)
                 return
@@ -1442,12 +1828,12 @@ class KainMasterOSApp:
                     self.render_screen()
                     return
 
-            dock_apps = ["explorer", "web", "music", "terminal", "notes", "calculator", "phone", "messages", "security", "settings"]
-            dw = len(dock_apps) * 54 + 32
+            dock_apps = ["explorer", "web", "docs", "sheets", "slides", "music", "terminal", "notes", "calculator", "settings"]
+            dw = len(dock_apps) * 52 + 32
             dx, dy = (self.w - dw) // 2, self.h - 76
             if dy <= y <= dy + 64:
                 for i, app_id in enumerate(dock_apps):
-                    ax = dx + 18 + i * 54 + 22
+                    ax = dx + 18 + i * 52 + 21
                     if ax - 24 <= x <= ax + 24:
                         play_sound(UI_POP)
                         self.launch_app(app_id)
@@ -1465,11 +1851,14 @@ class KainMasterOSApp:
                 self.control_center_open = not self.control_center_open
                 play_sound(UI_CLICK)
                 return
-            if cx - 100 <= x <= cx + 100 and py + 8 <= y <= py + 68:
-                self.capsule_state = (self.capsule_state + 1) % 2
-                play_sound(UI_POP)
-                self.render_screen()
-                return
+            if cx - 155 <= x <= cx + 155 and py + 8 <= y <= py + 140:
+                if self.capsule_state == 3 and cx + 68 <= x <= cx + 134:
+                    self.capsule_state = 0
+                elif y <= py + 40 or self.capsule_state > 0:
+                    self.capsule_state = (self.capsule_state + 1) % 6
+                    self.anim_capsule_t = 0.1
+                    play_sound(UI_POP)
+                    return
             if cx - 60 <= x <= cx + 60 and py + ph - 24 <= y <= py + ph:
                 self.state = "HOME"
                 self.active_mobile_app = None
@@ -1505,7 +1894,7 @@ class KainMasterOSApp:
 
         elif self.device_mode == "TABLET":
             px, py, pw, ph = self.pad_x, self.pad_y, self.pad_w, self.pad_h
-            for i, app_id in enumerate(["explorer", "web", "music", "notes"]):
+            for i, app_id in enumerate(["explorer", "docs", "sheets", "web"]):
                 sy = py + 44 + i * 92
                 if px + 14 <= x <= px + 96 and sy <= y <= sy + 76:
                     self.tablet_active_app = app_id
@@ -1542,12 +1931,12 @@ class KainMasterOSApp:
                         play_sound(UI_CLICK)
                         self.render_screen()
                         return
-            dock_apps = ["explorer", "web", "music", "terminal", "notes", "calculator", "settings"]
-            dw = len(dock_apps) * 54 + 30
+            dock_apps = ["explorer", "web", "docs", "sheets", "slides", "music", "terminal", "notes", "settings"]
+            dw = len(dock_apps) * 52 + 30
             dx, dy = (px + pw // 2) - dw // 2, py + ph - 76
             if dy <= y <= dy + 60:
                 for i, app_id in enumerate(dock_apps):
-                    ax = dx + 18 + i * 54 + 22
+                    ax = dx + 18 + i * 52 + 21
                     if ax - 24 <= x <= ax + 24:
                         self.tablet_active_app = app_id
                         self._clear_embedded()
