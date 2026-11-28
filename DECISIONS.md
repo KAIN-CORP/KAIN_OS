@@ -322,3 +322,35 @@ Format: `DEC-NNN | Date | Title | Decision | Rationale`
    - **Notification Cover Sheet**: Accessible by tapping top-left time, featuring grouped cards with relative timestamps.
    - **Multitasking App Switcher**: Accessible by tapping/swiping the bottom Home Indicator bar, displaying horizontal app preview cards.
 **Rationale:** Fully delivers a true, authentic, high-tech iPhone OS experience satisfying the user's desire for an identical look and feel to modern iPhone operating systems.
+
+
+---
+
+## DEC-033 | 2026-11-28 | Tri-Device Apple Ecosystem UI & Transitions (macOS Sequoia Laptop, iOS 18 iPhone, iPadOS 18 iPad)
+**Context:** User requested delivering genuine Apple ecosystem designs across all three personal form-factors:
+- Laptop: macOS Sequoia design with Menu Bar, 3D Glass Dock, Traffic Lights, and Stage Manager.
+- Mobile: iPhone iOS 18 design with Dynamic Island, 4-column Springboard, and native in-phone apps.
+- Tablet: iPadOS 18 design with Split View, Slide Over, Extended Dock, and Apple Pencil markup.
+- Smooth UI transitions across all devices.
+**Decision:**
+1. Built Tri-Device Runtime Switching in `tools/simulator/kain_live_desktop.py`:
+   - Global Device Switcher toolbar allowing 1-click toggling between `💻 Laptop (macOS Sequoia)`, `📱 Phone (iPhone iOS 18)`, `📟 Tablet (iPadOS 18)`, and `🪟 Windows 11`.
+2. **macOS Sequoia Laptop Persona**:
+   - Frosted Glass Menu Bar with  Apple/KAIN logo, active app menus (File, Edit, View, Go, Window, Help), right-side status indicators (Wi-Fi, Battery, Spotlight 🔍, Control Center 🎛️, Siri ✨, and Date/Time).
+   - 3D Glass Floating Dock with frosted reflection platter, running app indicator dots, and vertical separator before Trash.
+   - Draggable acrylic windows with genuine Traffic Lights (🔴 Close, 🟡 Minimize, 🟢 Zoom/Fullscreen) on top left.
+   - Stage Manager: Live left-edge thumbnail strip allowing 1-click fluid window group switching.
+   - macOS Spotlight Search (`⌘ Space`) and macOS Control Center dropdown.
+3. **iPhone iOS 18 Mobile Persona**:
+   - Centered titanium iPhone 16 Pro Max chassis with physical Action Button, Volume rocker, Power button, and curved OLED screen.
+   - Dynamic Island with 6 spring-animated states (Music, 5G Call, AI Siri, Face ID, Compact pill).
+   - Springboard 4-column squircle grid with live 2x2 widgets (Weather & Batteries).
+   - Frosted Glass Floating Dock holding Phone, Safari, Messages, Music.
+   - Native In-Phone app views with `< Back` chevron navigation.
+4. **iPadOS 18 Tablet Persona**:
+   - Slate bezel with centered landscape front camera.
+   - Stage Manager multi-window layout with left stage strip of active app groups.
+   - Split View (Side-by-Side 50/50) and center divider bar.
+   - Extended iPadOS Dock with pinned apps, separator, and recents.
+   - Floating Apple Pencil Tool Palette with Pen, Pencil, Highlighter, Eraser, Ruler, and real-time canvas scribble support.
+**Rationale:** Gives the user complete, authentic, high-tech Apple parity across their Laptop, Phone, and Tablet in a single unified OS environment.
