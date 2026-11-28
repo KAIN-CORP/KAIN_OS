@@ -75,40 +75,36 @@ class UniversalDeviceProber:
             except Exception:
                 pass
 
-        # 3. Screen metrics probing (Tkinter or fallback)
-        screen_w, screen_h = 1920, 1080
-        is_touch = False
-        try:
-            import tkinter as tk
-            root = tk.Tk()
-            root.withdraw()
-            screen_w = root.winfo_screenwidth()
-            screen_h = root.winfo_screenheight()
-            root.destroy()
-        except Exception:
-            pass
+        # 3. Real Hardware & Screen probing via HardwareProbe
+        from services.hardware.kain_hardware_probe import HardwareProbe
+        hw = HardwareProbe.probe_all_hardware()
+        live = hw["live"]
+        gpus = hw.get("gpus") or []
+        screen_w = gpus[0]["width"] if gpus and gpus[0]["width"] else 1920
+        screen_h = gpus[0]["height"] if gpus and gpus[0]["height"] else 1080
+        is_touch = live["touch_points"] > 0
 
         # 4. Aspect ratio calculation
         aspect = screen_w / max(1, screen_h)
 
         # 5. Form factor classification
-        if is_tv or (screen_w >= 3840 and aspect >= 1.7) or "tv" in platform.node().lower():
+        if is_tv or (screen_w >= 3840 and aspect >= 1.7 and not live["has_battery"]) or "tv" in platform.node().lower():
             dev_class = "TV"
             persona = "TV"
             override_cap = "DIRECT_BOOT"
         elif aspect < 0.8:  # Vertical portrait orientation (phone)
             dev_class = "PHONE"
-            persona = "IPHONE"
+            persona = "MOBILE"
             override_cap = "FASTBOOT_FLASH"
             is_touch = True
-        elif 0.8 <= aspect <= 1.4 and (screen_w <= 2560 and screen_h <= 1800):  # Tablet ratio
+        elif hw.get("detected_form_factor") == "TABLET" or (0.8 <= aspect <= 1.4 and is_touch):
             dev_class = "TABLET"
             persona = "TABLET"
             override_cap = "FASTBOOT_FLASH"
             is_touch = True
         else:  # Laptop / Desktop PC
             dev_class = "PC_LAPTOP"
-            persona = "WINDOWS11"
+            persona = "LAPTOP"
             override_cap = "UEFI_BCD"
 
         return HardwareFingerprint(
@@ -117,7 +113,7 @@ class UniversalDeviceProber:
             architecture="aarch64" if "arm" in machine or "aarch" in machine else "x86_64",
             screen_resolution=f"{screen_w}x{screen_h}",
             is_touchscreen=is_touch,
-            has_battery=(dev_class in ("PHONE", "TABLET")),
+            has_battery=live["has_battery"],
             recommended_persona=persona,
             override_capability=override_cap,
         )
