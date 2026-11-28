@@ -372,11 +372,18 @@ class KainMasterOSApp:
         self.test_mode = test_mode
         self.root.title("KAIN_OS — Apple Ecosystem Experience (macOS · iPhone · iPad)")
 
-        self.w = 1200
-        self.h = 800
-        self.root.geometry(f"{self.w}x{self.h}+40+20")
+        # Screen-aware responsive resolution & centered placement
+        sw = self.root.winfo_screenwidth()
+        sh = self.root.winfo_screenheight()
+        self.w = min(1280, max(1040, int(sw * 0.88)))
+        self.h = min(840, max(680, int(sh * 0.86)))
+        pos_x = max(0, (sw - self.w) // 2)
+        pos_y = max(0, (sh - self.h) // 2 - 10)
+
+        self.root.geometry(f"{self.w}x{self.h}+{pos_x}+{pos_y}")
+        self.root.minsize(980, 660)
         self.root.configure(bg="#050508")
-        self.root.resizable(False, False)
+        self.root.resizable(True, True)
 
         self.canvas = tk.Canvas(self.root, width=self.w, height=self.h, bg="#050508", highlightthickness=0)
         self.canvas.pack(fill="both", expand=True)
@@ -504,10 +511,13 @@ class KainMasterOSApp:
         self.windows = {}
 
         # Mouse & Keyboard Bindings
+        # Mouse, Resize & Keyboard Bindings
+        self.recompute_layout()
         self.canvas.bind("<Button-1>", self.on_canvas_click)
         self.canvas.bind("<B1-Motion>", self.on_canvas_drag)
         self.canvas.bind("<ButtonRelease-1>", self.on_canvas_release)
         self.canvas.bind("<Motion>", self.on_canvas_motion)
+        self.canvas.bind("<Configure>", self.on_canvas_resize)
 
         if self.test_mode:
             self.run_automated_test()
@@ -515,6 +525,31 @@ class KainMasterOSApp:
             self.root.after(16, self._animation_tick)
             self.root.after(1000, self._metrics_tick)
             self.run_boot_animation()
+
+    def recompute_layout(self):
+        """Mathematically centers and scales Phone and iPad chassis to fit current window."""
+        avail_h = max(560, self.h - 68)
+        avail_w = max(860, self.w - 48)
+
+        # iPhone chassis (9:17.2 aspect ratio, capped cleanly)
+        self.phone_h = min(736, max(580, avail_h - 14))
+        self.phone_w = int(self.phone_h * 0.525)
+        self.phone_x = (self.w - self.phone_w) // 2
+        self.phone_y = 38 + max(14, (avail_h - self.phone_h) // 2)
+
+        # iPad chassis (16:11 landscape aspect ratio)
+        self.pad_h = min(680, max(520, avail_h - 16))
+        self.pad_w = min(avail_w - 20, int(self.pad_h * 1.45))
+        self.pad_x = (self.w - self.pad_w) // 2
+        self.pad_y = 38 + max(16, (avail_h - self.pad_h) // 2)
+
+    def on_canvas_resize(self, event):
+        if event.width > 200 and event.height > 200 and (event.width != self.w or event.height != self.h):
+            self.w = event.width
+            self.h = event.height
+            self.recompute_layout()
+            if self.state != "BOOT":
+                self.render_screen()
 
     # =========================================================================
     # 60FPS SPRING ANIMATION & METRICS LOOP
@@ -1037,31 +1072,34 @@ class KainMasterOSApp:
     def render_iphone_springboard(self):
         px, py, pw, ph = self.phone_x, self.phone_y, self.phone_w, self.phone_h
         cx = px + pw // 2
+        pad = 18
+        w_w = (pw - pad * 2 - 12) // 2
 
-        # 2x2 Widgets Row
-        self.draw_glass(px + 20, py + 64, 162, 108, radius=22, fill=(18, 34, 68, 220), tags="phone_app_weather")
-        self.canvas.create_text(px + 36, py + 82, text="Cupertino", fill="#FFFFFF", font=("Segoe UI", 10, "bold"), anchor="w", tags="phone_app_weather")
-        self.canvas.create_text(px + 36, py + 114, text="22°", fill="#FFFFFF", font=("Segoe UI Variable Display", 28, "bold"), anchor="w", tags="phone_app_weather")
-        self.canvas.create_text(px + 36, py + 150, text="Sunny · H:26° L:16°", fill="#A0C4FF", font=("Segoe UI", 8), anchor="w", tags="phone_app_weather")
+        # 2x2 Widgets Row (symmetric left/right margins)
+        self.draw_glass(px + pad, py + 58, w_w, 102, radius=22, fill=(18, 34, 68, 220), tags="phone_app_weather")
+        self.canvas.create_text(px + pad + 14, py + 76, text="Cupertino", fill="#FFFFFF", font=("Segoe UI", 10, "bold"), anchor="w", tags="phone_app_weather")
+        self.canvas.create_text(px + pad + 14, py + 108, text="22°", fill="#FFFFFF", font=("Segoe UI Variable Display", 26, "bold"), anchor="w", tags="phone_app_weather")
+        self.canvas.create_text(px + pad + 14, py + 142, text="Sunny · H:26° L:16°", fill="#A0C4FF", font=("Segoe UI", 8), anchor="w", tags="phone_app_weather")
 
-        self.draw_glass(px + pw - 182, py + 64, 162, 108, radius=22, fill=(22, 24, 38, 220), tags="phone_app_security")
-        self.canvas.create_text(px + pw - 166, py + 82, text="Batteries & Shield", fill="#FFFFFF", font=("Segoe UI", 10, "bold"), anchor="w", tags="phone_app_security")
-        self.canvas.create_text(px + pw - 166, py + 114, text="📱 iPhone  100%", fill="#34C759", font=("Segoe UI", 9, "bold"), anchor="w", tags="phone_app_security")
-        self.canvas.create_text(px + pw - 166, py + 142, text="🛡️ Tor E2EE Active", fill="#0A84FF", font=("Segoe UI", 9, "bold"), anchor="w", tags="phone_app_security")
+        rx = px + pw - pad - w_w
+        self.draw_glass(rx, py + 58, w_w, 102, radius=22, fill=(22, 24, 38, 220), tags="phone_app_security")
+        self.canvas.create_text(rx + 14, py + 76, text="Batteries & Shield", fill="#FFFFFF", font=("Segoe UI", 10, "bold"), anchor="w", tags="phone_app_security")
+        self.canvas.create_text(rx + 14, py + 108, text="📱 iPhone  100%", fill="#34C759", font=("Segoe UI", 9, "bold"), anchor="w", tags="phone_app_security")
+        self.canvas.create_text(rx + 14, py + 136, text="🛡️ Tor E2EE Active", fill="#0A84FF", font=("Segoe UI", 9, "bold"), anchor="w", tags="phone_app_security")
 
-        # 4-Column Vector Squircle App Grid
-        grid_y = py + 216
+        # 4-Column Vector Squircle App Grid (responsive vertical spacing)
+        grid_y = py + 202
         cols = 4
-        icon_sz = 52
-        h_sp = (pw - 44 - cols * icon_sz) // (cols - 1)
-        v_sp = 74
+        icon_sz = 50
+        h_sp = (pw - pad * 2 - cols * icon_sz) // (cols - 1)
+        v_sp = max(62, min(76, (ph - 330) // 4))
         for i, (app_id, name, _) in enumerate(self.app_defs[:16]):
             c, r = i % cols, i // cols
-            ax = px + 22 + c * (icon_sz + h_sp) + icon_sz // 2
+            ax = px + pad + c * (icon_sz + h_sp) + icon_sz // 2
             ay = grid_y + r * v_sp
             ic = VisualAssets.get_app_icon(app_id, icon_sz)
             self.canvas.create_image(ax, ay, image=ic, tags=f"phone_app_{app_id}")
-            self.canvas.create_text(ax, ay + 36, text=name, fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags=f"phone_app_{app_id}")
+            self.canvas.create_text(ax, ay + 34, text=name, fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags=f"phone_app_{app_id}")
 
         # Search Pill
         self.draw_glass(cx - 40, py + ph - 122, 80, 22, radius=11, fill=(28, 30, 44, 210))
@@ -1145,15 +1183,17 @@ class KainMasterOSApp:
         elif app == "calculator":
             self.canvas.create_text(px + pw - 24, cy + 52, text=self.calc_display, fill="#FFFFFF", font=("Segoe UI Variable Display", 42, "bold"), anchor="e")
             grid = [("AC", "±", "%", "÷"), ("7", "8", "9", "×"), ("4", "5", "6", "-"), ("1", "2", "3", "+"), ("0", ".", "=", "")]
+            step_x = max(72, min(86, (pw - 40) // 4))
+            start_bx = cx - int(1.5 * step_x)
             for r, row in enumerate(grid):
                 for c, k in enumerate(row):
                     if not k:
                         continue
-                    bx = px + 54 + c * 88
-                    by = cy + 124 + r * 72
+                    bx = start_bx + c * step_x
+                    by = cy + 124 + r * 68
                     col = "#FF9F0A" if k in ("÷", "×", "-", "+", "=") else ("#A5A5A5" if k in ("AC", "±", "%") else "#333336")
                     fg = "#000000" if k in ("AC", "±", "%") else "#FFFFFF"
-                    self.canvas.create_oval(bx - 28, by - 28, bx + 28, by + 28, fill=col, outline="", tags=f"calc_{k}")
+                    self.canvas.create_oval(bx - 27, by - 27, bx + 27, by + 27, fill=col, outline="", tags=f"calc_{k}")
                     self.canvas.create_text(bx, by, text=k, fill=fg, font=("Segoe UI", 16, "bold"), tags=f"calc_{k}")
 
         elif app == "settings":
@@ -1205,29 +1245,45 @@ class KainMasterOSApp:
         self.canvas.create_text(px + 28, cy + 36, text="Control Center", fill="#FFFFFF", font=("Segoe UI", 13, "bold"), anchor="w")
         self.canvas.create_text(px + pw - 28, cy + 36, text="✕", fill="#8E8E93", font=("Segoe UI", 13, "bold"), anchor="e", tags="phone_cc_close")
 
-        # Connectivity 2x2 Pod
-        self.draw_glass(px + 18, cy + 68, 165, 145, radius=22, fill=(28, 30, 44, 235))
+        # Symmetrical 2-Column Layout
+        col_w = (pw - 48) // 2
+        lx = px + 18
+        rx = px + 30 + col_w
+
+        # Connectivity 2x2 Pod (Left)
+        self.draw_glass(lx, cy + 68, col_w, 145, radius=22, fill=(28, 30, 44, 235))
         for i, (sym, key) in enumerate([("✈️", "airplane"), ("📡", "cellular_5g"), ("📶", "wifi"), ("ᛒ", "bluetooth")]):
-            bx = px + 60 + (i % 2) * 80
+            bx = lx + col_w // 4 + (i % 2) * (col_w // 2)
             by = cy + 106 + (i // 2) * 68
             on = self.settings.get(key, False)
             self.canvas.create_oval(bx - 22, by - 22, bx + 22, by + 22, fill="#0A84FF" if on else "#3A3A48", outline="", tags=f"pset_{key}")
             self.canvas.create_text(bx, by, text=sym, font=("Segoe UI", 13), tags=f"pset_{key}")
 
-        # Now Playing Pod
-        self.draw_glass(px + 195, cy + 68, 165, 145, radius=22, fill=(28, 30, 44, 235))
-        self.canvas.create_text(px + 277, cy + 102, text="Starlight Voyage", fill="#FFFFFF", font=("Segoe UI", 10, "bold"))
-        self.canvas.create_text(px + 277, cy + 124, text="Nova Collective", fill="#8E8E93", font=("Segoe UI", 8))
-        self.canvas.create_text(px + 277, cy + 172, text="⏮   ▶/⏸   ⏭", fill="#FFFFFF", font=("Segoe UI", 12, "bold"), tags="mac_music_play")
+        # Now Playing Pod (Right)
+        self.draw_glass(rx, cy + 68, col_w, 145, radius=22, fill=(28, 30, 44, 235))
+        self.canvas.create_text(rx + col_w // 2, cy + 102, text="Starlight Voyage", fill="#FFFFFF", font=("Segoe UI", 10, "bold"))
+        self.canvas.create_text(rx + col_w // 2, cy + 124, text="Nova Collective", fill="#8E8E93", font=("Segoe UI", 8))
+        self.canvas.create_text(rx + col_w // 2, cy + 172, text="⏮   ▶/⏸   ⏭", fill="#FFFFFF", font=("Segoe UI", 12, "bold"), tags="mac_music_play")
 
-        # Vertical Brightness & Volume Sliders
+        # Vertical Brightness & Volume Sliders (Left Column)
+        sl_w = (col_w - 12) // 2
         for s_idx, (sym, key) in enumerate([("☀️", "brightness"), ("🔊", "volume")]):
-            sx = px + 18 + s_idx * 88
+            sx = lx + s_idx * (sl_w + 12)
             sy = cy + 230
-            self.draw_glass(sx, sy, 76, 150, radius=22, fill=(38, 40, 54, 235), tags=f"p_sl_{key}")
+            self.draw_glass(sx, sy, sl_w, 150, radius=22, fill=(38, 40, 54, 235), tags=f"p_sl_{key}")
             fh = max(32, int(150 * (self.settings[key] / 100.0)))
-            self.draw_glass(sx, sy + 150 - fh, 76, fh, radius=22, fill=(255, 255, 255, 240), tags=f"p_sl_{key}")
-            self.canvas.create_text(sx + 38, sy + 125, text=sym, font=("Segoe UI", 15), tags=f"p_sl_{key}")
+            self.draw_glass(sx, sy + 150 - fh, sl_w, fh, radius=22, fill=(255, 255, 255, 240), tags=f"p_sl_{key}")
+            self.canvas.create_text(sx + sl_w // 2, sy + 125, text=sym, font=("Segoe UI", 15), tags=f"p_sl_{key}")
+
+        # 2x2 Quick Action Tiles (Right Column — symmetric balance!)
+        q_w = (col_w - 12) // 2
+        q_h = 69
+        for qi, (qsym, qlbl, qtag) in enumerate([("🌙", "Focus", "focus"), ("🔦", "Torch", "torch"), ("🧮", "Calc", "calc"), ("📷", "Cam", "cam")]):
+            qx = rx + (qi % 2) * (q_w + 12)
+            qy = cy + 230 + (qi // 2) * (q_h + 12)
+            self.draw_glass(qx, qy, q_w, q_h, radius=18, fill=(28, 30, 44, 235), tags=f"cc_q_{qtag}")
+            self.canvas.create_text(qx + q_w // 2, qy + 26, text=qsym, font=("Segoe UI", 14), tags=f"cc_q_{qtag}")
+            self.canvas.create_text(qx + q_w // 2, qy + 50, text=qlbl, fill="#D1D1D6", font=("Segoe UI", 8, "bold"), tags=f"cc_q_{qtag}")
 
         # Emergency SOS Banner
         self.draw_glass(px + 18, cy + 405, pw - 36, 52, radius=18, fill=(255, 59, 48, 240), tags="p_sos")
@@ -1572,12 +1628,26 @@ class KainMasterOSApp:
                     self.state = "LOCKSCREEN"
                     self.render_screen()
                     return
+                col_w = (pw - 48) // 2
+                lx = px + 18
+                rx = px + 30 + col_w
                 for i, (_, key) in enumerate([("✈️", "airplane"), ("📡", "cellular_5g"), ("📶", "wifi"), ("ᛒ", "bluetooth")]):
-                    bx, by = px + 60 + (i % 2) * 80, py + 106 + (i // 2) * 68
+                    bx = lx + col_w // 4 + (i % 2) * (col_w // 2)
+                    by = py + 106 + (i // 2) * 68
                     if bx - 22 <= x <= bx + 22 and by - 22 <= y <= by + 22:
                         play_sound(UI_CLICK)
                         self.settings[key] = not self.settings[key]
                         self.render_screen()
+                        return
+                # Quick Action Tiles on Right
+                q_w, q_h = (col_w - 12) // 2, 69
+                for qi, qapp in enumerate(["settings", "camera", "calculator", "camera"]):
+                    qx = rx + (qi % 2) * (q_w + 12)
+                    qy = py + 230 + (qi // 2) * (q_h + 12)
+                    if qx <= x <= qx + q_w and qy <= y <= qy + q_h:
+                        play_sound(UI_POP)
+                        self.control_center_open = False
+                        self.launch_app(qapp)
                         return
                 return
 
@@ -1645,12 +1715,14 @@ class KainMasterOSApp:
                         return
                 elif self.active_phone_app == "calculator":
                     grid = [("AC", "±", "%", "÷"), ("7", "8", "9", "×"), ("4", "5", "6", "-"), ("1", "2", "3", "+"), ("0", ".", "=", "")]
+                    step_x = max(72, min(86, (pw - 40) // 4))
+                    start_bx = cx - int(1.5 * step_x)
                     for r, row in enumerate(grid):
                         for c, k in enumerate(row):
                             if not k:
                                 continue
-                            bx, by = px + 54 + c * 88, cy + 124 + r * 72
-                            if bx - 28 <= x <= bx + 28 and by - 28 <= y <= by + 28:
+                            bx, by = start_bx + c * step_x, cy + 124 + r * 68
+                            if bx - 27 <= x <= bx + 27 and by - 27 <= y <= by + 27:
                                 play_sound(UI_CLICK)
                                 self.handle_calc(k)
                                 self.render_screen()
@@ -1685,11 +1757,12 @@ class KainMasterOSApp:
                             return
 
             if self.state == "HOME":
-                grid_y, cols, icon_sz = py + 216, 4, 52
-                h_sp = (pw - 44 - cols * icon_sz) // (cols - 1)
+                pad, grid_y, cols, icon_sz = 18, py + 202, 4, 50
+                h_sp = (pw - pad * 2 - cols * icon_sz) // (cols - 1)
+                v_sp = max(62, min(76, (ph - 330) // 4))
                 for i, (app_id, _, _) in enumerate(self.app_defs[:16]):
-                    ax = px + 22 + (i % cols) * (icon_sz + h_sp) + icon_sz // 2
-                    ay = grid_y + (i // cols) * 74
+                    ax = px + pad + (i % cols) * (icon_sz + h_sp) + icon_sz // 2
+                    ay = grid_y + (i // cols) * v_sp
                     if ax - 28 <= x <= ax + 28 and ay - 28 <= y <= ay + 28:
                         play_sound(UI_POP)
                         self.launch_app(app_id)
