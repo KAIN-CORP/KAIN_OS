@@ -54,6 +54,9 @@ if sys.platform == "win32":
             pass
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT_DIR))
+from services.hardware.kain_hardware_probe import HardwareProbe
+
 AUDIO_DIR = ROOT_DIR / "media" / "audio"
 BOOT_CHIME = AUDIO_DIR / "boot" / "boot_chime.wav"
 UI_UNLOCK = AUDIO_DIR / "ui" / "unlock.wav"
@@ -519,6 +522,10 @@ class KainMasterOSApp:
         ]
         self.windows = {}
 
+        # Real Hardware Probe on Boot
+        self.hw_info = HardwareProbe.probe_all_hardware()
+        self.live_hw = self.hw_info["live"]
+
         self.recompute_layout()
         self.canvas.bind("<Button-1>", self.on_canvas_click)
         self.canvas.bind("<B1-Motion>", self.on_canvas_drag)
@@ -595,11 +602,19 @@ class KainMasterOSApp:
         if cmd in ("clear", "cls"):
             self.terminal_history = ["Cleared."]
             return
-        if cmd == "kainfetch":
+        if cmd in ("kainfetch", "hwinfo"):
+            cpu = self.hw_info.get("cpu", {})
+            sys_i = self.hw_info.get("system", {})
+            gpus = self.hw_info.get("gpus", [])
+            gpu_name = gpus[0]["name"] if gpus else "Integrated GPU"
+            live = self.live_hw
             self.terminal_history.extend([
-                f"  OS: KAIN_OS ({self.theme_name} Theme)",
-                f"  Mode: {self.device_mode} | Resolution: {self.w}x{self.h}",
-                f"  Tracks Loaded: {len(self.audio_tracks)} | Firewall: Stealth",
+                f"  Host: {sys_i.get('manufacturer')} {sys_i.get('model')} (BIOS {sys_i.get('bios')})",
+                f"  CPU:  {cpu.get('name')} ({cpu.get('cores')}C/{cpu.get('threads')}T) [{live['cpu_pct']}%]",
+                f"  GPU:  {gpu_name}",
+                f"  RAM:  {live['ram_total_gb']} GB ({live['ram_used_pct']}% used)",
+                f"  Disk: {live['disk_free_gb']} GB free / {live['disk_total_gb']} GB",
+                f"  Bat:  {live['battery_pct']}% ({'AC' if live['ac_connected'] else 'Battery'}) | Touch: {live['touch_points']} pts",
             ])
             return
         if cmd == "status":
@@ -670,6 +685,7 @@ class KainMasterOSApp:
         self.eq_frame += 1
         if self.capsule_state == 3:
             self.call_seconds += 1
+        self.live_hw = HardwareProbe.get_live_metrics()
         # Only re-render on tick when no text input widget has keyboard focus
         focused = self.root.focus_get()
         is_typing = isinstance(focused, (tk.Entry, tk.Text))
@@ -766,7 +782,10 @@ class KainMasterOSApp:
         self.canvas.create_text(30, mb_y + 17, text="◆ KAIN_OS", fill=th["accent"], font=("Segoe UI", 9, "bold"), anchor="w")
         self.canvas.create_text(118, mb_y + 17, text=f"Active: {self.active_window.title()}", fill=th["text"], font=("Segoe UI", 9, "bold"), anchor="w")
         now_str = datetime.now().strftime("%a %b %d   %H:%M")
-        self.canvas.create_text(self.w - 28, mb_y + 17, text=f"🛡️ Tor   📶   100% 🔋   {now_str}", fill=th["text"], font=("Segoe UI", 9, "bold"), anchor="e", tags="lap_cc")
+        bat = self.live_hw["battery_pct"]
+        ac = "⚡" if self.live_hw["ac_connected"] else "🔋"
+        cpu_pct = self.live_hw["cpu_pct"]
+        self.canvas.create_text(self.w - 28, mb_y + 17, text=f"CPU {cpu_pct}%   RAM {self.live_hw['ram_used_pct']}%   {bat}% {ac}   {now_str}", fill=th["text"], font=("Segoe UI", 9, "bold"), anchor="e", tags="lap_cc")
 
         # Left Workspace Quick Rail
         rail_apps = ["explorer", "web", "music", "terminal", "notes", "settings"]
@@ -988,6 +1007,31 @@ class KainMasterOSApp:
             self.canvas.create_oval(cx + cw // 2 - 24, cy + 310 - 24, cx + cw // 2 + 24, cy + 310 + 24, fill="#22C55E", outline="", tags="pcall_start")
             self.canvas.create_text(cx + cw // 2, cy + 310, text="📞", font=("Segoe UI", 15), tags="pcall_start")
 
+        elif app_id == "health":
+            # Real Hardware Telemetry Dashboard (Pulse)
+            cpu = self.hw_info.get("cpu", {})
+            sys_i = self.hw_info.get("system", {})
+            gpus = self.hw_info.get("gpus", [])
+            nets = [n for n in self.hw_info.get("network", []) if n.get("enabled")]
+            disks = self.hw_info.get("disks", [])
+            audio = self.hw_info.get("audio", [])
+            live = self.live_hw
+
+            lines = [
+                f"System:   {sys_i.get('manufacturer')} {sys_i.get('model')} (BIOS {sys_i.get('bios')})",
+                f"CPU:      {cpu.get('name')} ({cpu.get('cores')}C/{cpu.get('threads')}T) — {live['cpu_pct']}% load",
+                f"Memory:   {live['ram_total_gb']} GB Total ({live['ram_avail_gb']} GB Free, {live['ram_used_pct']}% used)",
+                f"Graphics: {gpus[0]['name']} ({gpus[0]['width']}x{gpus[0]['height']} @ {gpus[0]['hz']}Hz)" if gpus else "Graphics: Integrated",
+                f"Power:    {live['battery_pct']}% ({'AC Plugged In' if live['ac_connected'] else 'On Battery'}) · Touch: {live['touch_points']} pts",
+                f"Storage:  " + (", ".join(f"{d['model'][:24]} ({d['size_gb']}GB)" for d in disks[:2]) or f"{live['disk_total_gb']}GB"),
+                f"Network:  " + (", ".join(f"{n['name'][:26]} [{n['mac']}]" for n in nets[:2]) or "No active NIC"),
+                f"Audio:    " + (", ".join(a[:30] for a in audio[:2]) or "System Audio"),
+            ]
+            self.draw_glass(cx, cy, cw, ch, radius=12, fill=th["glass"])
+            self.canvas.create_text(cx + 16, cy + 20, text="Real Hardware Telemetry (Live CIM/Win32 Probe)", fill=accent, font=("Segoe UI", 10, "bold"), anchor="w")
+            for li, ln in enumerate(lines):
+                self.canvas.create_text(cx + 16, cy + 50 + li * 34, text=ln, fill=fg, font=("Consolas", 8), anchor="w", width=cw - 32)
+
         else:
             ic = KainVisuals.get_icon(app_id, self.theme_name, 72)
             self.canvas.create_image(cx + cw // 2, cy + ch // 2 - 24, image=ic)
@@ -1052,7 +1096,8 @@ class KainMasterOSApp:
 
         # Status Bar + KAIN Capsule
         self.canvas.create_text(px + 34, py + 22, text=datetime.now().strftime("%H:%M"), fill=th["text"], font=("Segoe UI", 10, "bold"))
-        self.canvas.create_text(px + pw - 34, py + 22, text="5G 100%", fill=th["text"], font=("Segoe UI", 8, "bold"), anchor="e", tags="mob_cc")
+        bat = self.live_hw["battery_pct"]
+        self.canvas.create_text(px + pw - 34, py + 22, text=f"5G {bat}%", fill=th["text"], font=("Segoe UI", 8, "bold"), anchor="e", tags="mob_cc")
         cw_cap = 114 if self.capsule_state == 0 else 280
         ch_cap = 26 if self.capsule_state == 0 else 66
         self.draw_glass(cx - cw_cap // 2, py + 10, cw_cap, ch_cap, radius=14, fill=(8, 10, 16, 250), tags="mob_cap")
@@ -1081,7 +1126,9 @@ class KainMasterOSApp:
         self.canvas.create_image(px, py, image=wp, anchor="nw")
 
         self.canvas.create_text(px + 24, py + 18, text=datetime.now().strftime("%a %b %d   %H:%M"), fill=th["text"], font=("Segoe UI", 9, "bold"), anchor="w")
-        self.canvas.create_text(px + pw - 24, py + 18, text="5G   100% 🔋", fill=th["text"], font=("Segoe UI", 9, "bold"), anchor="e")
+        bat = self.live_hw["battery_pct"]
+        ac = "⚡" if self.live_hw["ac_connected"] else "🔋"
+        self.canvas.create_text(px + pw - 24, py + 18, text=f"CPU {self.live_hw['cpu_pct']}%   {bat}% {ac}", fill=th["text"], font=("Segoe UI", 9, "bold"), anchor="e")
 
         # Left Stage Rail
         for i, app_id in enumerate(["explorer", "web", "music", "notes"]):
