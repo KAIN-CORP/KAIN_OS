@@ -295,3 +295,30 @@ Format: `DEC-NNN | Date | Title | Decision | Rationale`
      * PHONE (iOS 18 Dynamic Island, cellular modem, 120Hz gesture engine)
      * PC/LAPTOP (Windows 11 Centered Taskbar, Window Manager, Snap Layouts)
 **Rationale:** Fully delivers universal device parity, hardware plug-and-play flexibility, and uncompromised operating system sophistication across every mainstream form factor.
+
+
+---
+
+## DEC-032 | 2026-11-28 | Authentic iPhone OS 18 Full Experience Overhaul
+**Context:** User requested making KAIN_OS look and operate identically to iPhone OS ("make it like a iphone os ..same like it").
+**Decision:**
+1. Re-engineered `tools/simulator/kain_live_desktop.py` to default directly to an authentic iPhone OS (iOS 18) experience:
+   - **Hardware Chassis**: Natural titanium rounded bezel, speaker slit, physical side action buttons (Action Button, Volume Rocker, Power Button), and authentic 420x760 OLED screen viewport with toggleable Edge-to-Edge and Phone Frame modes.
+   - **iOS 18 Status Bar**: Digital time in SF Pro style (`9:41`), 4-bar cellular signal (`ııl`), 5G VoNR badge, Wi-Fi curve, and battery pill with charge indicator.
+   - **Fluid Dynamic Island**: 6 morphing states (Compact capsule, Now Playing mini, Expanded 16-band spectrum music player, Active 5G call with live timer and red end-call button, KAIN AI neural assistant, and 3D Face ID biometric checkmark).
+   - **iOS 18 Lock Screen**: SF Pro depth clock, date header, lockscreen widgets (Weather, Battery, E2EE Shield), frosted glass flashlight and camera quick triggers, and Home Bar swipe indicator.
+   - **iOS 18 Springboard**: 4-column squircle app grid with continuous curvature superellipses, 2x2 live interactive widgets (Weather & Batteries), search pill with page dots, and bottom frosted glass floating dock holding Phone, Safari, Messages, and Music.
+   - **12 Native In-Phone Applications**: All apps render directly inside the iPhone screen with authentic iOS navigation bar, back chevron (`< Back`), and native touch controls:
+     * Phone (authentic numeric keypad with letters ABC/DEF, green call pill, DTMF tones)
+     * Messages (iMessage blue/gray chat bubbles, contact avatar, automated responses)
+     * Safari (bottom floating address bar, reload button, real web requests)
+     * Settings (Apple ID/KAIN ID profile banner, iOS toggle switches, grouped tables)
+     * Calculator (authentic iOS dark gray, light gray, and orange round button layout)
+     * Music (full player, Sony LDAC lossless badge, live animated audio spectrum)
+     * Camera (4K 60fps HDR viewfinder, shutter button, mode switcher)
+     * Weather (Cupertino weather, hourly temperature pills, condition icons)
+     * Terminal (sandboxed developer CLI with `status`, `firewall`, `kainfetch`)
+   - **iOS 18 Modular Control Center**: Accessible by tapping top-right battery/signal area, featuring 2x2 connectivity platter, Now Playing media card, dual vertical rounded sliders for Display Brightness and Volume, 4 utility quick tiles, and Emergency SOS lockdown.
+   - **Notification Cover Sheet**: Accessible by tapping top-left time, featuring grouped cards with relative timestamps.
+   - **Multitasking App Switcher**: Accessible by tapping/swiping the bottom Home Indicator bar, displaying horizontal app preview cards.
+**Rationale:** Fully delivers a true, authentic, high-tech iPhone OS experience satisfying the user's desire for an identical look and feel to modern iPhone operating systems.
