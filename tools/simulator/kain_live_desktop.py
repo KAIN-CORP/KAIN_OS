@@ -56,6 +56,12 @@ if sys.platform == "win32":
 ROOT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT_DIR))
 from services.hardware.kain_hardware_probe import HardwareProbe
+from tools.setup.kain_boot_setup import (
+    detect_adb_devices,
+    deploy_android_launcher,
+    launch_windows_dualboot_install,
+    launch_windows_dualboot_uninstall,
+)
 
 AUDIO_DIR = ROOT_DIR / "media" / "audio"
 BOOT_CHIME = AUDIO_DIR / "boot" / "boot_chime.wav"
@@ -303,6 +309,7 @@ class KainVisuals:
             "reader":     ((124, 58, 237),  (91, 33, 182)),
             "mail":       ((14, 165, 233),  (2, 132, 199)),
             "calendar":   ((225, 29, 72),   (159, 18, 57)),
+            "setup":      ((16, 185, 129),  (5, 150, 105)),
         }
         c1, c2 = base_palettes.get(app_id, ((100, 116, 139), (51, 65, 85)))
 
@@ -411,6 +418,8 @@ class KainVisuals:
             draw.rounded_rectangle([22 * u, 24 * u, 78 * u, 78 * u], radius=6 * u, fill=(255, 255, 255))
             draw.rectangle([22 * u, 24 * u, 78 * u, 40 * u], fill=(225, 29, 72))
             draw.ellipse([42 * u, 50 * u, 58 * u, 66 * u], fill=c2)
+        elif app_id == "setup":
+            draw.polygon([(cx, 20 * u), (74 * u, 48 * u), (60 * u, 48 * u), (60 * u, 78 * u), (40 * u, 78 * u), (40 * u, 48 * u), (26 * u, 48 * u)], fill=(255, 255, 255))
 
         im = im.resize((size, size), Image.Resampling.LANCZOS)
         photo = ImageTk.PhotoImage(im)
@@ -422,19 +431,24 @@ class KainVisuals:
 # MASTER KAIN_OS INTERACTIVE ENVIRONMENT
 # =============================================================================
 class KainMasterOSApp:
-    def __init__(self, root, test_mode: bool = False):
+    def __init__(self, root, test_mode: bool = False, fullscreen: bool = False):
         self.root = root
         self.test_mode = test_mode
+        self.fullscreen = fullscreen
         self.root.title("KAIN_OS — Horizon · Pulse · Slate")
 
         sw = self.root.winfo_screenwidth()
         sh = self.root.winfo_screenheight()
-        self.w = min(1280, max(1040, int(sw * 0.88)))
-        self.h = min(840, max(680, int(sh * 0.86)))
-        pos_x = max(0, (sw - self.w) // 2)
-        pos_y = max(0, (sh - self.h) // 2 - 10)
-
-        self.root.geometry(f"{self.w}x{self.h}+{pos_x}+{pos_y}")
+        if fullscreen:
+            self.w, self.h = sw, sh
+            self.root.geometry(f"{sw}x{sh}+0+0")
+            self.root.attributes("-fullscreen", True)
+        else:
+            self.w = min(1280, max(1040, int(sw * 0.88)))
+            self.h = min(840, max(680, int(sh * 0.86)))
+            pos_x = max(0, (sw - self.w) // 2)
+            pos_y = max(0, (sh - self.h) // 2 - 10)
+            self.root.geometry(f"{self.w}x{self.h}+{pos_x}+{pos_y}")
         self.root.minsize(980, 660)
         self.root.configure(bg="#070810")
         self.root.resizable(True, True)
@@ -564,6 +578,7 @@ class KainMasterOSApp:
             ("store",      "Store"),
             ("health",     "Pulse"),
             ("photos",     "Gallery"),
+            ("setup",      "Setup OS"),
         ]
         self.windows = {}
 
@@ -977,6 +992,13 @@ class KainMasterOSApp:
         self.draw_glass(sx_pill, 6, sw_pill, 26, radius=13, fill=th["glass"], tags="open_cmd_pal")
         self.canvas.create_text(sx_pill + sw_pill // 2, 19, text=search_lbl, fill=th["muted"], font=("Segoe UI", 8, "bold"), tags="open_cmd_pal")
         self.top_pill_bounds.append((sx_pill, sx_pill + sw_pill, "open_cmd_pal"))
+
+        setup_lbl = "⚡ Setup OS"
+        su_w = self._text_w(setup_lbl, 8, "bold") + 24
+        su_x = sx_pill - su_w - 10
+        self.draw_glass(su_x, 6, su_w, 26, radius=13, fill=(16, 185, 129, 235), tags="open_setup")
+        self.canvas.create_text(su_x + su_w // 2, 19, text=setup_lbl, fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="open_setup")
+        self.top_pill_bounds.append((su_x, su_x + su_w, "open_setup"))
 
     # =========================================================================
     # 1. 💻 KAIN HORIZON (LAPTOP)
@@ -1499,6 +1521,57 @@ class KainMasterOSApp:
             for li, ln in enumerate(lines):
                 self.canvas.create_text(cx + 16, cy + 50 + li * 34, text=ln, fill=fg, font=("Consolas", 8), anchor="w", width=cw - 32)
 
+        elif app_id == "setup":
+            # Real Multi-Device Boot & Launcher Setup
+            self.draw_glass(cx, cy, cw, 118, radius=12, fill=th["glass"])
+            self.canvas.create_text(cx + 14, cy + 20, text="💻 Laptop Dual-Boot (Windows / KAIN_OS)", fill=accent, font=("Segoe UI", 10, "bold"), anchor="w")
+            self.canvas.create_text(cx + 14, cy + 44, text="Registers 'KAIN_OS (Horizon Takeover)' in Windows Boot Manager (bcdedit). On restart, choose Windows or KAIN_OS.", fill=fg, font=("Segoe UI", 8), anchor="w", width=cw - 28)
+
+            adb_devs = detect_adb_devices()
+            adb_msg = f"Connected: {adb_devs[0]['model']} ({adb_devs[0]['serial']})" if adb_devs else "No USB Android device detected (Enable USB Debugging)"
+            self.draw_glass(cx, cy + 128, cw, 128, radius=12, fill=th["glass"])
+            self.canvas.create_text(cx + 14, cy + 148, text="📱 Phone & 📟 Tablet Launcher (KAIN Pulse / KAIN Slate)", fill="#10B981", font=("Segoe UI", 10, "bold"), anchor="w")
+            self.canvas.create_text(cx + 14, cy + 172, text=f"Android HOME Launcher (mobile/kain_launcher_android) — {adb_msg}", fill=fg, font=("Segoe UI", 8), anchor="w", width=cw - 28)
+
+            if embed and not self.test_mode and not self._embedded_widgets:
+                def _do_dualboot():
+                    ok, msg = launch_windows_dualboot_install()
+                    messagebox.showinfo("KAIN_OS Dual-Boot Setup", msg)
+
+                def _do_uninstall():
+                    ok, msg = launch_windows_dualboot_uninstall()
+                    messagebox.showinfo("KAIN_OS Dual-Boot Uninstall", msg)
+
+                def _do_usb():
+                    self.explorer_cwd = str(ROOT_DIR / "tools" / "override")
+                    self.explorer_offset = 0
+                    self.launch_app("explorer")
+
+                def _do_android(ff: str):
+                    ok, msg = deploy_android_launcher(ff)
+                    messagebox.showinfo(f"KAIN_OS {ff.title()} Launcher", msg)
+
+                def _open_android_dir():
+                    self.explorer_cwd = str(ROOT_DIR / "mobile" / "kain_launcher_android")
+                    self.explorer_offset = 0
+                    self.launch_app("explorer")
+
+                b1 = tk.Button(self.canvas, text="Install Dual-Boot", font=("Segoe UI", 8, "bold"), bg="#2563EB", fg="#FFFFFF", bd=0, command=_do_dualboot)
+                b2 = tk.Button(self.canvas, text="Remove Dual-Boot", font=("Segoe UI", 8, "bold"), bg="#475569", fg="#FFFFFF", bd=0, command=_do_uninstall)
+                b3 = tk.Button(self.canvas, text="Bootable USB Tools", font=("Segoe UI", 8, "bold"), bg="#0EA5E9", fg="#FFFFFF", bd=0, command=_do_usb)
+                b4 = tk.Button(self.canvas, text="Deploy Phone Launcher", font=("Segoe UI", 8, "bold"), bg="#10B981", fg="#FFFFFF", bd=0, command=lambda: _do_android("MOBILE"))
+                b5 = tk.Button(self.canvas, text="Deploy Tablet Launcher", font=("Segoe UI", 8, "bold"), bg="#059669", fg="#FFFFFF", bd=0, command=lambda: _do_android("TABLET"))
+                b6 = tk.Button(self.canvas, text="Launcher Source", font=("Segoe UI", 8, "bold"), bg="#334155", fg="#FFFFFF", bd=0, command=_open_android_dir)
+
+                bw = max(110, min(155, (cw - 48) // 3))
+                self.canvas.create_window(cx + 14, cy + 78, window=b1, width=bw, height=28, anchor="nw")
+                self.canvas.create_window(cx + 22 + bw, cy + 78, window=b2, width=bw, height=28, anchor="nw")
+                self.canvas.create_window(cx + 30 + bw * 2, cy + 78, window=b3, width=bw, height=28, anchor="nw")
+                self.canvas.create_window(cx + 14, cy + 210, window=b4, width=bw, height=28, anchor="nw")
+                self.canvas.create_window(cx + 22 + bw, cy + 210, window=b5, width=bw, height=28, anchor="nw")
+                self.canvas.create_window(cx + 30 + bw * 2, cy + 210, window=b6, width=bw, height=28, anchor="nw")
+                self._embedded_widgets.extend([b1, b2, b3, b4, b5, b6])
+
         else:
             ic = KainVisuals.get_icon(app_id, self.theme_name, 72)
             self.canvas.create_image(cx + cw // 2, cy + ch // 2 - 24, image=ic)
@@ -1994,6 +2067,10 @@ class KainMasterOSApp:
                     elif tag == "open_cmd_pal":
                         self._toggle_cmd_palette()
                         return
+                    elif tag == "open_setup":
+                        play_sound(UI_POP)
+                        self.launch_app("setup")
+                        return
 
         if self.cmd_palette_open:
             pw, ph = 520, 300
@@ -2280,10 +2357,11 @@ class KainMasterOSApp:
 def main():
     parser = argparse.ArgumentParser(description="KAIN_OS Original Multi-Device Experience")
     parser.add_argument("--test", action="store_true", help="Run automated self-test and exit")
+    parser.add_argument("--fullscreen", action="store_true", help="Launch in fullscreen OS takeover mode")
     args = parser.parse_args()
 
     root = tk.Tk()
-    KainMasterOSApp(root, test_mode=args.test)
+    KainMasterOSApp(root, test_mode=args.test, fullscreen=args.fullscreen)
     root.mainloop()
 
 
