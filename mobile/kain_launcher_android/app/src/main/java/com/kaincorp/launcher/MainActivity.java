@@ -6,9 +6,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.Uri;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.view.View;
 import android.view.WindowInsets;
@@ -85,9 +90,28 @@ public class MainActivity extends Activity {
                 obj.put("model", Build.MANUFACTURER + " " + Build.MODEL);
                 obj.put("androidVersion", Build.VERSION.RELEASE);
                 obj.put("battery", battery);
+                obj.put("network", getNetworkType());
                 return obj.toString();
             } catch (Exception e) {
-                return "{\"formFactor\":\"PHONE\",\"battery\":100}";
+                return "{\"formFactor\":\"PHONE\",\"battery\":100,\"network\":\"Online\"}";
+            }
+        }
+
+        @JavascriptInterface
+        public String getNetworkType() {
+            try {
+                ConnectivityManager cm = (ConnectivityManager) ctx.getSystemService(Context.CONNECTIVITY_SERVICE);
+                if (cm == null) return "Offline";
+                Network net = cm.getActiveNetwork();
+                if (net == null) return "Offline";
+                NetworkCapabilities caps = cm.getNetworkCapabilities(net);
+                if (caps == null) return "Offline";
+                if (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return "Wi-Fi";
+                if (caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) return "5G/4G";
+                if (caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) return "Ethernet";
+                return "Connected";
+            } catch (Exception e) {
+                return "Unknown";
             }
         }
 
@@ -122,6 +146,47 @@ public class MainActivity extends Activity {
                 return true;
             } catch (Exception e) {
                 return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void makeCall(String number) {
+            try {
+                Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number)));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(intent);
+            } catch (Exception ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public void sendSms(String number, String body) {
+            try {
+                Intent intent = new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(number)));
+                intent.putExtra("sms_body", body);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(intent);
+            } catch (Exception ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public void openCamera() {
+            try {
+                Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(intent);
+            } catch (Exception ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public void openWifiSettings() {
+            try {
+                Intent intent = new Intent(Settings.ACTION_WIFI_SETTINGS);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(intent);
+            } catch (Exception ignored) {
             }
         }
 

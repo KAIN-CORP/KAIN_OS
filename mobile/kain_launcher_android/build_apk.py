@@ -37,6 +37,8 @@ def find_sdk() -> Path:
 
 def main():
     jdk = find_jdk()
+    os.environ["JAVA_HOME"] = str(jdk)
+    os.environ["PATH"] = f"{jdk / 'bin'};" + os.environ.get("PATH", "")
     sdk = find_sdk()
     bt = sdk / "build-tools" / "34.0.0"
     android_jar = sdk / "platforms" / "android-34" / "android.jar"
@@ -53,7 +55,13 @@ def main():
     (BUILD_DIR / "classes").mkdir(parents=True)
     (BUILD_DIR / "dex").mkdir(parents=True)
 
-    # 1. Link manifest + assets into base APK
+    # 1. Compile res/ (icon) & link manifest + assets into base APK
+    res_zip = BUILD_DIR / "res.zip"
+    subprocess.run(
+        [str(aapt2), "compile", "--dir", str(APP_MAIN / "res"), "-o", str(res_zip)],
+        check=True,
+    )
+
     unaligned = BUILD_DIR / "unaligned.apk"
     subprocess.run(
         [
@@ -61,6 +69,7 @@ def main():
             "-I", str(android_jar),
             "--manifest", str(APP_MAIN / "AndroidManifest.xml"),
             "-A", str(APP_MAIN / "assets"),
+            "-R", str(res_zip),
             "-o", str(unaligned),
         ],
         check=True,
