@@ -57,6 +57,8 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT_DIR))
 from services.hardware.kain_hardware_probe import HardwareProbe
 from services.init.kain_boot_manager import KainBootManager
+from services.ipc.kain_bus import KainBus
+from services.settings.settings_store import SettingsStore
 from ui.layout_engine import clamp_laptop_window, compute_mobile_grid, truncate_ellipsis
 from tools.setup.kain_boot_setup import (
     detect_adb_devices,
@@ -460,10 +462,15 @@ class KainMasterOSApp:
         self.canvas = tk.Canvas(self.root, width=self.w, height=self.h, bg="#070810", highlightthickness=0)
         self.canvas.pack(fill="both", expand=True)
 
-        # Original KAIN Device Modes & Themes
+        # Original KAIN Device Modes & Themes (Backed by Persistent SQLite SettingsStore)
+        self.settings_store = SettingsStore()
+        self.ipc_bus = KainBus()
         self.device_mode = "LAPTOP"   # "LAPTOP" | "MOBILE" | "TABLET"
         self.persona = "LAPTOP"
-        self.theme_name = "Obsidian Neon"
+        saved_theme = self.settings_store.get("system.theme", "Obsidian Neon")
+        self.theme_name = saved_theme if saved_theme in THEMES else "Obsidian Neon"
+        self.language = self.settings_store.get("system.language", "en")
+        self.settings_query = ""
         self.state = "BOOT"           # "BOOT" | "LOCKSCREEN" | "DESKTOP" | "HOME" | "IN_APP"
         self.boot_step = 0
 
@@ -545,18 +552,18 @@ class KainMasterOSApp:
         self.scribble_lines = []
         self.last_scribble_pt = None
 
-        # System Metrics & Settings
+        # System Metrics & Settings (Synced with SQLite SettingsStore)
         self.eq_frame = 0
         self.call_seconds = 95
         self.settings = {
-            "wifi": True,
-            "bluetooth": True,
-            "cellular_5g": True,
-            "stealth_firewall": True,
-            "tor_vpn": True,
-            "refresh_120hz": True,
-            "brightness": 90,
-            "volume": 75,
+            "wifi": bool(self.settings_store.get("network.wifi", True)),
+            "bluetooth": bool(self.settings_store.get("network.bluetooth", True)),
+            "cellular_5g": bool(self.settings_store.get("network.cellular_5g", True)),
+            "stealth_firewall": bool(self.settings_store.get("security.stealth_firewall", True)),
+            "tor_vpn": bool(self.settings_store.get("security.tor_vpn", False)),
+            "refresh_120hz": bool(self.settings_store.get("display.refresh_120hz", True)),
+            "brightness": int(self.settings_store.get("display.brightness", 90)),
+            "volume": int(self.settings_store.get("sound.volume", 75)),
         }
 
         self.app_defs = [
@@ -1472,26 +1479,46 @@ class KainMasterOSApp:
                     self.canvas.create_text(bx, by, text=k, fill="#FFFFFF", font=("Segoe UI", 13, "bold"), tags=f"calc_{k}")
 
         elif app_id == "settings":
-            self.canvas.create_text(cx + 6, cy + 12, text="Design Theme (Instant Switch)", fill=accent, font=("Segoe UI", 9, "bold"), anchor="w")
+            self.canvas.create_text(cx + 6, cy + 10, text="Searchable System Settings (SQLite Persisted)", fill=accent, font=("Segoe UI", 9, "bold"), anchor="w")
+            if embed and not self.test_mode and not self._embedded_widgets:
+                sq_var = tk.StringVar(value=self.settings_query)
+                s_ent = tk.Entry(self.canvas, textvariable=sq_var, font=("Segoe UI", 9), bg="#121420", fg="#FFFFFF", insertbackground="#FFFFFF", bd=0)
+                def _apply_search(evt=None):
+                    self.settings_query = sq_var.get()
+                    self._clear_embedded()
+                    self.render_screen()
+                s_ent.bind("<Return>", _apply_search)
+                b_s = tk.Button(self.canvas, text="Filter", font=("Segoe UI", 8, "bold"), bg=accent, fg="#FFFFFF", bd=0, command=_apply_search)
+                self.canvas.create_window(cx + 6, cy + 26, window=s_ent, width=max(120, cw - 78), height=24, anchor="nw")
+                self.canvas.create_window(cx + cw - 66, cy + 26, window=b_s, width=60, height=24, anchor="nw")
+                self._embedded_widgets.extend([s_ent, b_s])
+
+            # Theme Switcher Row
             for ti, tname in enumerate(THEMES.keys()):
                 tw = (cw - 18) // 2
                 tx = cx + (ti % 2) * (tw + 10)
-                ty = cy + 28 + (ti // 2) * 34
+                ty = cy + 58 + (ti // 2) * 32
                 sel = (tname == self.theme_name)
-                self.draw_glass(tx, ty, tw, 28, radius=10, fill=(37, 99, 235, 240) if sel else th["glass"], tags=f"set_theme_{tname}")
-                self.canvas.create_text(tx + tw // 2, ty + 14, text=tname, fill="#FFFFFF" if sel else fg, font=("Segoe UI", 8, "bold"), tags=f"set_theme_{tname}")
+                self.draw_glass(tx, ty, tw, 26, radius=9, fill=(37, 99, 235, 240) if sel else th["glass"], tags=f"set_theme_{tname}")
+                self.canvas.create_text(tx + tw // 2, ty + 13, text=tname, fill="#FFFFFF" if sel else fg, font=("Segoe UI", 8, "bold"), tags=f"set_theme_{tname}")
 
-            rows = [("Wi-Fi 6E", "wifi"), ("Bluetooth LDAC", "bluetooth"), ("5G VoNR", "cellular_5g"), ("Stealth Firewall", "stealth_firewall"), ("Tor 3-Hop", "tor_vpn")]
-            for ri, (lbl, key) in enumerate(rows):
-                ry = cy + 106 + ri * 40
+            # Searchable Settings List (persisted to SQLite)
+            matches = self.settings_store.search(self.settings_query)
+            self._settings_visible = matches[:6]
+            for ri, item in enumerate(self._settings_visible):
+                ry = cy + 128 + ri * 38
                 if ry + 34 > cy + ch:
                     break
                 self.draw_glass(cx, ry, cw, 34, radius=10, fill=th["glass"])
-                self.canvas.create_text(cx + 12, ry + 17, text=lbl, fill=fg, font=("Segoe UI", 9, "bold"), anchor="w")
-                on = self.settings.get(key, False)
-                self.draw_glass(cx + cw - 52, ry + 7, 40, 20, radius=10, fill=(16, 185, 129, 255) if on else (71, 85, 105, 255), tags=f"tog_{key}")
-                kx = cx + cw - 22 if on else cx + cw - 42
-                self.canvas.create_oval(kx - 7, ry + 10, kx + 7, ry + 24, fill="#FFFFFF", outline="", tags=f"tog_{key}")
+                lbl = f"[{item['category']}] {item['description']}"
+                self.canvas.create_text(cx + 12, ry + 17, text=truncate_ellipsis(lbl, cw - 74, lambda s: self._text_w(s, 8, "bold")), fill=fg, font=("Segoe UI", 8, "bold"), anchor="w")
+                val = item["value"]
+                if isinstance(val, bool):
+                    self.draw_glass(cx + cw - 52, ry + 7, 40, 20, radius=10, fill=(16, 185, 129, 255) if val else (71, 85, 105, 255), tags=f"stog_{ri}")
+                    kx = cx + cw - 22 if val else cx + cw - 42
+                    self.canvas.create_oval(kx - 7, ry + 10, kx + 7, ry + 24, fill="#FFFFFF", outline="", tags=f"stog_{ri}")
+                else:
+                    self.canvas.create_text(cx + cw - 12, ry + 17, text=str(val)[:16], fill=accent, font=("Consolas", 8, "bold"), anchor="e", tags=f"stog_{ri}")
 
         elif app_id == "phone":
             self.canvas.create_text(cx + cw // 2, cy + 24, text=self.dial_number or "+1-555-0199", fill=fg, font=("Segoe UI", 20, "bold"))
@@ -2021,18 +2048,35 @@ class KainMasterOSApp:
             for ti, tname in enumerate(THEMES.keys()):
                 tw = (cw - 18) // 2
                 tx = cx + (ti % 2) * (tw + 10)
-                ty = cy + 28 + (ti // 2) * 34
-                if tx <= x <= tx + tw and ty <= y <= ty + 28:
+                ty = cy + 58 + (ti // 2) * 32
+                if tx <= x <= tx + tw and ty <= y <= ty + 26:
                     play_sound(UI_POP)
                     self.theme_name = tname
+                    self.settings_store.set("system.theme", tname)
                     self._clear_embedded()
                     self.render_screen()
                     return True
-            for ri, key in enumerate(["wifi", "bluetooth", "cellular_5g", "stealth_firewall", "tor_vpn"]):
-                ry = cy + 106 + ri * 40
-                if cx + cw - 54 <= x <= cx + cw - 10 and ry + 5 <= y <= ry + 29:
+            for ri, item in enumerate(getattr(self, "_settings_visible", [])):
+                ry = cy + 128 + ri * 38
+                if cx + cw - 80 <= x <= cx + cw - 6 and ry + 4 <= y <= ry + 30:
                     play_sound(UI_CLICK)
-                    self.settings[key] = not self.settings[key]
+                    k = item["key"]
+                    v = item["value"]
+                    if isinstance(v, bool):
+                        nv = not v
+                        self.settings_store.set(k, nv)
+                        short_k = k.split(".")[-1]
+                        if short_k in self.settings:
+                            self.settings[short_k] = nv
+                    elif k == "system.language":
+                        langs = ["en", "ta", "hi"]
+                        nv = langs[(langs.index(v) + 1) % len(langs)] if v in langs else "en"
+                        self.settings_store.set(k, nv)
+                        self.language = nv
+                    elif k == "power.profile":
+                        profs = ["Power Saver", "Balanced", "Performance"]
+                        nv = profs[(profs.index(v) + 1) % len(profs)] if v in profs else "Balanced"
+                        self.settings_store.set(k, nv)
                     self.render_screen()
                     return True
 
@@ -2070,6 +2114,7 @@ class KainMasterOSApp:
                     elif tag == "cycle_theme":
                         names = list(THEMES.keys())
                         self.theme_name = names[(names.index(self.theme_name) + 1) % len(names)]
+                        self.settings_store.set("system.theme", self.theme_name)
                         play_sound(UI_POP)
                         self._clear_embedded()
                         self.render_screen()
@@ -2122,6 +2167,7 @@ class KainMasterOSApp:
                 ty = cc_y + 188 + (ti // 2) * 38
                 if tx <= x <= tx + tw and ty <= y <= ty + 30:
                     self.theme_name = tname
+                    self.settings_store.set("system.theme", tname)
                     play_sound(UI_POP)
                     self.render_screen()
                     return
