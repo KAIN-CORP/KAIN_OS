@@ -1048,7 +1048,10 @@ class KainMasterOSApp:
         bat = self.live_hw["battery_pct"]
         ac = "⚡" if self.live_hw["ac_connected"] else "🔋"
         cpu_pct = self.live_hw["cpu_pct"]
-        self.canvas.create_text(self.w - 26, mb_y + 17, text=f"CPU {cpu_pct}%  RAM {self.live_hw['ram_used_pct']}%  {bat}% {ac}  {now_str}", fill=th["text"], font=("Segoe UI", 9, "bold"), anchor="e", tags="lap_cc")
+        tel_txt = f"CPU {cpu_pct}%  {bat}% {ac}  {now_str}"
+        max_tel_w = max(140, self.w // 2 - 175)
+        tel_txt = truncate_ellipsis(tel_txt, max_tel_w, lambda s: self._text_w(s, 8, "bold"))
+        self.canvas.create_text(self.w - 24, mb_y + 17, text=tel_txt, fill=th["text"], font=("Segoe UI", 8, "bold"), anchor="e", tags="lap_cc")
 
         # Left Workspace Quick Rail
         rail_apps = ["explorer", "web", "music", "terminal", "notes", "settings"]
@@ -1067,23 +1070,26 @@ class KainMasterOSApp:
             # Widget 1: Live CPU Sparkline & Hardware Telemetry
             self.draw_glass(hx, 86, 250, 146, radius=18, fill=th["glass"], tags="mapp_health")
             sys_i = self.hw_info.get("system", {})
-            self.canvas.create_text(hx + 16, 106, text=f"⚡ {sys_i.get('manufacturer', 'KAIN')} {sys_i.get('model', 'Host')}", fill=th["accent"], font=("Segoe UI", 9, "bold"), anchor="w")
-            self.canvas.create_text(hx + 16, 128, text=f"CPU {self.live_hw['cpu_pct']}% · RAM {self.live_hw['ram_used_pct']}% ({self.live_hw['ram_total_gb']}GB)", fill=th["text"], font=("Segoe UI", 8, "bold"), anchor="w")
+            hw_title = truncate_ellipsis(f"⚡ {sys_i.get('manufacturer', 'KAIN')} {sys_i.get('model', 'Host')}", 220, lambda s: self._text_w(s, 8, "bold"))
+            hw_sub = truncate_ellipsis(f"CPU {self.live_hw['cpu_pct']}% · RAM {self.live_hw['ram_used_pct']}%", 220, lambda s: self._text_w(s, 8, "bold"))
+            self.canvas.create_text(hx + 16, 104, text=hw_title, fill=th["accent"], font=("Segoe UI", 8, "bold"), anchor="w")
+            self.canvas.create_text(hx + 16, 134, text=hw_sub, fill=th["text"], font=("Segoe UI", 8, "bold"), anchor="w")
             # Sparkline graph
             pts = []
             for si, val in enumerate(self.cpu_history):
                 sx = hx + 16 + si * 12
-                sy = 198 - int(min(100.0, max(0.0, val)) * 0.45)
+                sy = 198 - int(min(100.0, max(0.0, val)) * 0.40)
                 pts.extend([sx, sy])
             if len(pts) >= 4:
                 self.canvas.create_line(*pts, fill=th["accent2"], width=2, smooth=True)
-            self.canvas.create_text(hx + 16, 214, text=f"Disk Free: {self.live_hw['disk_free_gb']} GB · {self.live_hw['touch_points']}pt Touch", fill=th["muted"], font=("Segoe UI", 8), anchor="w")
+            disk_txt = truncate_ellipsis(f"Free: {self.live_hw['disk_free_gb']}GB · {self.live_hw['touch_points']}pt", 220, lambda s: self._text_w(s, 8, "normal"))
+            self.canvas.create_text(hx + 16, 214, text=disk_txt, fill=th["muted"], font=("Segoe UI", 8), anchor="w")
 
             # Widget 2: Studio Now Playing Mini-Card
             trk = self.audio_tracks[self.current_track_idx % len(self.audio_tracks)]
             self.draw_glass(hx, 246, 250, 96, radius=18, fill=th["glass"])
-            self.canvas.create_text(hx + 16, 266, text="♪ KAIN Studio Audio", fill=th["muted"], font=("Segoe UI", 8, "bold"), anchor="w")
-            self.canvas.create_text(hx + 16, 288, text=trk["name"][:24], fill=th["text"], font=("Segoe UI", 10, "bold"), anchor="w")
+            self.canvas.create_text(hx + 16, 264, text="♪ KAIN Studio Audio", fill=th["muted"], font=("Segoe UI", 8, "bold"), anchor="w")
+            self.canvas.create_text(hx + 16, 294, text=truncate_ellipsis(trk["name"], 218, lambda s: self._text_w(s, 9, "bold")), fill=th["text"], font=("Segoe UI", 9, "bold"), anchor="w")
             for bi in range(14):
                 bh = 3 + int(9 * abs(math.sin((self.eq_frame + bi) * 0.7))) if self.music_playing else 3
                 self.canvas.create_rectangle(hx + 16 + bi * 10, 320 - bh, hx + 22 + bi * 10, 320 + bh, fill=th["accent"], outline="")
@@ -1340,14 +1346,14 @@ class KainMasterOSApp:
             title_s, body_s = self.slides_data[self.slide_idx % len(self.slides_data)]
             self.draw_glass(cx, cy, cw, 34, radius=10, fill=th["glass"])
             self.canvas.create_text(cx + 12, cy + 17, text=f"📽️ Slide {self.slide_idx + 1} / {len(self.slides_data)}", fill=fg, font=("Segoe UI", 9, "bold"), anchor="w")
-            self.draw_glass(cx + cw - 246, cy + 5, 56, 24, radius=8, fill=th["glass_hi"], tags="sld_add")
-            self.canvas.create_text(cx + cw - 218, cy + 17, text="+ New", fill="#34D399", font=("Segoe UI", 8, "bold"), tags="sld_add")
-            self.draw_glass(cx + cw - 184, cy + 5, 50, 24, radius=8, fill=(37, 99, 235, 220) if self.slide_editing else th["glass_hi"], tags="sld_edit")
-            self.canvas.create_text(cx + cw - 159, cy + 17, text="Done" if self.slide_editing else "Edit", fill="#FFFFFF" if self.slide_editing else fg, font=("Segoe UI", 8, "bold"), tags="sld_edit")
-            self.draw_glass(cx + cw - 128, cy + 5, 56, 24, radius=8, fill=th["glass_hi"], tags="sld_prev")
-            self.canvas.create_text(cx + cw - 100, cy + 17, text="◀ Prev", fill=fg, font=("Segoe UI", 8, "bold"), tags="sld_prev")
-            self.draw_glass(cx + cw - 66, cy + 5, 58, 24, radius=8, fill=(234, 88, 12, 230), tags="sld_next")
-            self.canvas.create_text(cx + cw - 37, cy + 17, text="Next ▶", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="sld_next")
+            self.draw_glass(cx + cw - 284, cy + 5, 56, 24, radius=8, fill=th["glass_hi"], tags="sld_add")
+            self.canvas.create_text(cx + cw - 256, cy + 17, text="+ New", fill="#34D399", font=("Segoe UI", 8, "bold"), tags="sld_add")
+            self.draw_glass(cx + cw - 222, cy + 5, 50, 24, radius=8, fill=(37, 99, 235, 220) if self.slide_editing else th["glass_hi"], tags="sld_edit")
+            self.canvas.create_text(cx + cw - 197, cy + 17, text="Done" if self.slide_editing else "Edit", fill="#FFFFFF" if self.slide_editing else fg, font=("Segoe UI", 8, "bold"), tags="sld_edit")
+            self.draw_glass(cx + cw - 166, cy + 5, 74, 24, radius=8, fill=th["glass_hi"], tags="sld_prev")
+            self.canvas.create_text(cx + cw - 129, cy + 17, text="◀ Prev", fill=fg, font=("Segoe UI", 8, "bold"), tags="sld_prev")
+            self.draw_glass(cx + cw - 84, cy + 5, 76, 24, radius=8, fill=(234, 88, 12, 230), tags="sld_next")
+            self.canvas.create_text(cx + cw - 46, cy + 17, text="Next ▶", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="sld_next")
 
             self.draw_glass(cx, cy + 44, cw, ch - 46, radius=14, fill=(18, 22, 36, 240))
             if self.slide_editing and embed and not self.test_mode and not self._embedded_widgets:
@@ -1372,12 +1378,12 @@ class KainMasterOSApp:
         elif app_id == "web":
             # Real Web Browser with Back/Forward/Reload, Measured Bookmarks & Scrollable Page View
             self.draw_glass(cx, cy, cw, 38, radius=10, fill=th["glass"])
-            self.draw_glass(cx + 6, cy + 7, 24, 24, radius=7, fill=th["glass_hi"], tags="web_back")
-            self.canvas.create_text(cx + 18, cy + 19, text="◀", fill=fg if self.web_hist_idx > 0 else muted, font=("Segoe UI", 8, "bold"), tags="web_back")
-            self.draw_glass(cx + 34, cy + 7, 24, 24, radius=7, fill=th["glass_hi"], tags="web_fwd")
-            self.canvas.create_text(cx + 46, cy + 19, text="▶", fill=fg if self.web_hist_idx < len(self.web_history) - 1 else muted, font=("Segoe UI", 8, "bold"), tags="web_fwd")
-            self.draw_glass(cx + 62, cy + 7, 24, 24, radius=7, fill=th["glass_hi"], tags="web_reload")
-            self.canvas.create_text(cx + 74, cy + 19, text="⟳", fill=fg, font=("Segoe UI", 9, "bold"), tags="web_reload")
+            self.draw_glass(cx + 6, cy + 7, 26, 24, radius=7, fill=th["glass_hi"], tags="web_back")
+            self.canvas.create_text(cx + 19, cy + 19, text="◀", fill=fg if self.web_hist_idx > 0 else muted, font=("Segoe UI", 8, "bold"), tags="web_back")
+            self.draw_glass(cx + 38, cy + 7, 26, 24, radius=7, fill=th["glass_hi"], tags="web_fwd")
+            self.canvas.create_text(cx + 51, cy + 19, text="▶", fill=fg if self.web_hist_idx < len(self.web_history) - 1 else muted, font=("Segoe UI", 8, "bold"), tags="web_fwd")
+            self.draw_glass(cx + 70, cy + 7, 26, 24, radius=7, fill=th["glass_hi"], tags="web_reload")
+            self.canvas.create_text(cx + 83, cy + 19, text="⟳", fill=fg, font=("Segoe UI", 9, "bold"), tags="web_reload")
 
             bms = [("Example.com", "https://example.com"), ("Wikipedia", "https://en.wikipedia.org/wiki/Operating_system"), ("Python.org", "https://www.python.org"), ("Search: KAIN", "Operating system")]
             self._web_bm_bounds = []
@@ -1402,7 +1408,7 @@ class KainMasterOSApp:
                 page_box = tk.Text(self.canvas, font=("Segoe UI", 9), bg="#10121C", fg="#E5E7EB", bd=0, wrap="word")
                 page_box.insert("1.0", self.web_body)
                 page_box.configure(state="disabled")
-                self.canvas.create_window(cx + 94, cy + 7, window=ent, width=max(90, cw - 158), height=24, anchor="nw")
+                self.canvas.create_window(cx + 102, cy + 7, window=ent, width=max(90, cw - 166), height=24, anchor="nw")
                 self.canvas.create_window(cx + cw - 58, cy + 7, window=go_btn, width=50, height=24, anchor="nw")
                 self.canvas.create_window(cx + 10, cy + 102, window=page_box, width=max(100, cw - 20), height=max(60, ch - 112), anchor="nw")
                 self._embedded_widgets.extend([ent, go_btn, page_box])
@@ -1416,15 +1422,15 @@ class KainMasterOSApp:
             self.draw_glass(cx, cy, cw, 118, radius=14, fill=th["glass"])
             ic = KainVisuals.get_icon("music", self.theme_name, 56)
             self.canvas.create_image(cx + 40, cy + 58, image=ic)
-            self.canvas.create_text(cx + 80, cy + 30, text=trk["name"][:26], fill=fg, font=("Segoe UI", 12, "bold"), anchor="w")
+            self.canvas.create_text(cx + 80, cy + 20, text=trk["name"][:26], fill=fg, font=("Segoe UI", 11, "bold"), anchor="w")
             status_s = "Playing" if self.music_playing else "Ready"
-            self.canvas.create_text(cx + 80, cy + 52, text=f"{status_s} · {trk['duration']:.1f}s · {trk['rate']} Hz WAV", fill=muted, font=("Segoe UI", 8), anchor="w")
-            self.draw_glass(cx + 80, cy + 72, 54, 28, radius=10, fill=th["glass_hi"], tags="mus_prev")
-            self.canvas.create_text(cx + 107, cy + 86, text="⏮ Prev", fill=fg, font=("Segoe UI", 8, "bold"), tags="mus_prev")
-            self.draw_glass(cx + 140, cy + 72, 68, 28, radius=10, fill=(244, 63, 94, 240), tags="mus_play")
-            self.canvas.create_text(cx + 174, cy + 86, text="⏸ Stop" if self.music_playing else "▶ Play", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="mus_play")
-            self.draw_glass(cx + 214, cy + 72, 54, 28, radius=10, fill=th["glass_hi"], tags="mus_next")
-            self.canvas.create_text(cx + 241, cy + 86, text="⏭ Next", fill=fg, font=("Segoe UI", 8, "bold"), tags="mus_next")
+            self.canvas.create_text(cx + 80, cy + 58, text=f"{status_s} · {trk['duration']:.1f}s · {trk['rate']} Hz WAV", fill=muted, font=("Segoe UI", 8), anchor="w")
+            self.draw_glass(cx + 76, cy + 78, 72, 28, radius=10, fill=th["glass_hi"], tags="mus_prev")
+            self.canvas.create_text(cx + 112, cy + 92, text="⏮ Prev", fill=fg, font=("Segoe UI", 8, "bold"), tags="mus_prev")
+            self.draw_glass(cx + 158, cy + 78, 76, 28, radius=10, fill=(244, 63, 94, 240), tags="mus_play")
+            self.canvas.create_text(cx + 196, cy + 92, text="⏸ Stop" if self.music_playing else "▶ Play", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="mus_play")
+            self.draw_glass(cx + 244, cy + 78, 74, 28, radius=10, fill=th["glass_hi"], tags="mus_next")
+            self.canvas.create_text(cx + 281, cy + 92, text="⏭ Next", fill=fg, font=("Segoe UI", 8, "bold"), tags="mus_next")
             if cw >= 350:
                 self.draw_glass(cx + cw - 72, cy + 72, 62, 28, radius=10, fill=(37, 99, 235, 220), tags="mus_open")
                 self.canvas.create_text(cx + cw - 41, cy + 86, text="📂 Open", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="mus_open")
@@ -1476,7 +1482,7 @@ class KainMasterOSApp:
 
         elif app_id == "calculator":
             self.draw_glass(cx, cy, cw, 64, radius=12, fill=th["glass"])
-            self.canvas.create_text(cx + cw - 16, cy + 32, text=self.calc_display, fill=fg, font=("Segoe UI Variable Display", 28, "bold"), anchor="e")
+            self.canvas.create_text(cx + cw - 16, cy + 34, text=self.calc_display, fill=fg, font=("Segoe UI Variable Display", 20, "bold"), anchor="e")
             grid = [("AC", "±", "%", "÷"), ("7", "8", "9", "×"), ("4", "5", "6", "-"), ("1", "2", "3", "+"), ("0", ".", "=", "")]
             step_x = max(56, min(82, (cw - 20) // 4))
             start_bx = cx + cw // 2 - int(1.5 * step_x)
@@ -1522,7 +1528,7 @@ class KainMasterOSApp:
                     break
                 self.draw_glass(cx, ry, cw, 34, radius=10, fill=th["glass"])
                 lbl = f"[{item['category']}] {item['description']}"
-                self.canvas.create_text(cx + 12, ry + 17, text=truncate_ellipsis(lbl, cw - 74, lambda s: self._text_w(s, 8, "bold")), fill=fg, font=("Segoe UI", 8, "bold"), anchor="w")
+                self.canvas.create_text(cx + 12, ry + 17, text=truncate_ellipsis(lbl, cw - 130, lambda s: self._text_w(s, 8, "bold")), fill=fg, font=("Segoe UI", 8, "bold"), anchor="w")
                 val = item["value"]
                 if isinstance(val, bool):
                     self.draw_glass(cx + cw - 52, ry + 7, 40, 20, radius=10, fill=(16, 185, 129, 255) if val else (71, 85, 105, 255), tags=f"stog_{ri}")
@@ -1532,14 +1538,14 @@ class KainMasterOSApp:
                     self.canvas.create_text(cx + cw - 12, ry + 17, text=str(val)[:16], fill=accent, font=("Consolas", 8, "bold"), anchor="e", tags=f"stog_{ri}")
 
         elif app_id == "phone":
-            self.canvas.create_text(cx + cw // 2, cy + 24, text=self.dial_number or "+1-555-0199", fill=fg, font=("Segoe UI", 20, "bold"))
+            self.canvas.create_text(cx + cw // 2, cy + 26, text=self.dial_number or "+1-555-0199", fill=fg, font=("Segoe UI", 18, "bold"))
             keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"]
             for i, d in enumerate(keys):
-                bx, by = cx + cw // 2 - 76 + (i % 3) * 76, cy + 78 + (i // 3) * 58
+                bx, by = cx + cw // 2 - 76 + (i % 3) * 76, cy + 92 + (i // 3) * 54
                 self.canvas.create_oval(bx - 22, by - 22, bx + 22, by + 22, fill="#1E293B", outline="", tags=f"pkey_{d}")
                 self.canvas.create_text(bx, by, text=d, fill="#FFFFFF", font=("Segoe UI", 14, "bold"), tags=f"pkey_{d}")
-            self.canvas.create_oval(cx + cw // 2 - 24, cy + 310 - 24, cx + cw // 2 + 24, cy + 310 + 24, fill="#22C55E", outline="", tags="pcall_start")
-            self.canvas.create_text(cx + cw // 2, cy + 310, text="📞", font=("Segoe UI", 15), tags="pcall_start")
+            self.canvas.create_oval(cx + cw // 2 - 24, cy + 322 - 24, cx + cw // 2 + 24, cy + 322 + 24, fill="#22C55E", outline="", tags="pcall_start")
+            self.canvas.create_text(cx + cw // 2, cy + 322, text="📞", font=("Segoe UI", 15), tags="pcall_start")
 
         elif app_id == "health":
             # Real Hardware Telemetry Dashboard (Pulse)
@@ -1568,15 +1574,15 @@ class KainMasterOSApp:
 
         elif app_id == "setup":
             # Real Multi-Device Boot & Launcher Setup
-            self.draw_glass(cx, cy, cw, 118, radius=12, fill=th["glass"])
-            self.canvas.create_text(cx + 14, cy + 20, text="💻 Laptop Dual-Boot (Windows / KAIN_OS)", fill=accent, font=("Segoe UI", 10, "bold"), anchor="w")
-            self.canvas.create_text(cx + 14, cy + 44, text="Registers 'KAIN_OS (Horizon Takeover)' in Windows Boot Manager (bcdedit). On restart, choose Windows or KAIN_OS.", fill=fg, font=("Segoe UI", 8), anchor="w", width=cw - 28)
+            self.draw_glass(cx, cy, cw, 128, radius=12, fill=th["glass"])
+            self.canvas.create_text(cx + 14, cy + 12, text="💻 Laptop Dual-Boot (Windows / KAIN_OS)", fill=accent, font=("Segoe UI", 9, "bold"), anchor="nw")
+            self.canvas.create_text(cx + 14, cy + 48, text="Registers 'KAIN_OS (Horizon Takeover)' in Windows Boot Manager (bcdedit). On restart, choose Windows or KAIN_OS.", fill=fg, font=("Segoe UI", 8), anchor="nw", width=cw - 28)
 
             adb_devs = detect_adb_devices()
             adb_msg = f"Connected: {adb_devs[0]['model']} ({adb_devs[0]['serial']})" if adb_devs else "No USB Android device detected (Enable USB Debugging)"
-            self.draw_glass(cx, cy + 128, cw, 128, radius=12, fill=th["glass"])
-            self.canvas.create_text(cx + 14, cy + 148, text="📱 Phone & 📟 Tablet Launcher (KAIN Pulse / KAIN Slate)", fill="#10B981", font=("Segoe UI", 10, "bold"), anchor="w")
-            self.canvas.create_text(cx + 14, cy + 172, text=f"Android HOME Launcher (mobile/kain_launcher_android) — {adb_msg}", fill=fg, font=("Segoe UI", 8), anchor="w", width=cw - 28)
+            self.draw_glass(cx, cy + 136, cw, 132, radius=12, fill=th["glass"])
+            self.canvas.create_text(cx + 14, cy + 148, text="📱 Phone & 📟 Tablet Launcher (KAIN Pulse / KAIN Slate)", fill="#10B981", font=("Segoe UI", 9, "bold"), anchor="nw")
+            self.canvas.create_text(cx + 14, cy + 184, text=f"Android HOME Launcher (mobile/kain_launcher_android) — {adb_msg}", fill=fg, font=("Segoe UI", 8), anchor="nw", width=cw - 28)
 
             if embed and not self.test_mode and not self._embedded_widgets:
                 def _do_dualboot():
@@ -1609,43 +1615,43 @@ class KainMasterOSApp:
                 b6 = tk.Button(self.canvas, text="Launcher Source", font=("Segoe UI", 8, "bold"), bg="#334155", fg="#FFFFFF", bd=0, command=_open_android_dir)
 
                 bw = max(110, min(155, (cw - 48) // 3))
-                self.canvas.create_window(cx + 14, cy + 78, window=b1, width=bw, height=28, anchor="nw")
-                self.canvas.create_window(cx + 22 + bw, cy + 78, window=b2, width=bw, height=28, anchor="nw")
-                self.canvas.create_window(cx + 30 + bw * 2, cy + 78, window=b3, width=bw, height=28, anchor="nw")
-                self.canvas.create_window(cx + 14, cy + 210, window=b4, width=bw, height=28, anchor="nw")
-                self.canvas.create_window(cx + 22 + bw, cy + 210, window=b5, width=bw, height=28, anchor="nw")
-                self.canvas.create_window(cx + 30 + bw * 2, cy + 210, window=b6, width=bw, height=28, anchor="nw")
+                self.canvas.create_window(cx + 14, cy + 90, window=b1, width=bw, height=28, anchor="nw")
+                self.canvas.create_window(cx + 22 + bw, cy + 90, window=b2, width=bw, height=28, anchor="nw")
+                self.canvas.create_window(cx + 30 + bw * 2, cy + 90, window=b3, width=bw, height=28, anchor="nw")
+                self.canvas.create_window(cx + 14, cy + 228, window=b4, width=bw, height=28, anchor="nw")
+                self.canvas.create_window(cx + 22 + bw, cy + 228, window=b5, width=bw, height=28, anchor="nw")
+                self.canvas.create_window(cx + 30 + bw * 2, cy + 228, window=b6, width=bw, height=28, anchor="nw")
                 self._embedded_widgets.extend([b1, b2, b3, b4, b5, b6])
 
         elif app_id == "clock":
             # Chronos — Real Live Clock + Stopwatch
             self.draw_glass(cx, cy, cw, ch, radius=12, fill=th["glass"])
-            self.canvas.create_text(cx + cw // 2, cy + 52, text=datetime.now().strftime("%H:%M:%S"), fill=fg, font=("Segoe UI Variable Display", 34, "bold"))
-            self.canvas.create_text(cx + cw // 2, cy + 88, text=datetime.now().strftime("%A, %B %d, %Y"), fill=muted, font=("Segoe UI", 10))
+            self.canvas.create_text(cx + cw // 2, cy + 54, text=datetime.now().strftime("%H:%M:%S"), fill=fg, font=("Segoe UI Variable Display", 24, "bold"))
+            self.canvas.create_text(cx + cw // 2, cy + 122, text=datetime.now().strftime("%A, %B %d, %Y"), fill=muted, font=("Segoe UI", 10))
             mins, secs = divmod(self.stopwatch_sec, 60)
-            self.canvas.create_text(cx + cw // 2, cy + 148, text=f"Stopwatch: {mins:02d}:{secs:02d}", fill=accent, font=("Consolas", 18, "bold"))
-            self.draw_glass(cx + cw // 2 - 96, cy + 184, 88, 30, radius=10, fill=(16, 185, 129, 230) if not self.stopwatch_running else (244, 63, 94, 230), tags="clk_sw_tog")
-            self.canvas.create_text(cx + cw // 2 - 52, cy + 199, text="Stop" if self.stopwatch_running else "Start", fill="#FFFFFF", font=("Segoe UI", 9, "bold"), tags="clk_sw_tog")
-            self.draw_glass(cx + cw // 2 + 8, cy + 184, 88, 30, radius=10, fill=th["glass_hi"], tags="clk_sw_rst")
-            self.canvas.create_text(cx + cw // 2 + 52, cy + 199, text="Reset", fill=fg, font=("Segoe UI", 9, "bold"), tags="clk_sw_rst")
+            self.canvas.create_text(cx + cw // 2, cy + 168, text=f"Stopwatch: {mins:02d}:{secs:02d}", fill=accent, font=("Consolas", 16, "bold"))
+            self.draw_glass(cx + cw // 2 - 96, cy + 202, 88, 30, radius=10, fill=(16, 185, 129, 230) if not self.stopwatch_running else (244, 63, 94, 230), tags="clk_sw_tog")
+            self.canvas.create_text(cx + cw // 2 - 52, cy + 217, text="Stop" if self.stopwatch_running else "Start", fill="#FFFFFF", font=("Segoe UI", 9, "bold"), tags="clk_sw_tog")
+            self.draw_glass(cx + cw // 2 + 8, cy + 202, 88, 30, radius=10, fill=th["glass_hi"], tags="clk_sw_rst")
+            self.canvas.create_text(cx + cw // 2 + 52, cy + 217, text="Reset", fill=fg, font=("Segoe UI", 9, "bold"), tags="clk_sw_rst")
 
         elif app_id == "calendar":
             # Real Current-Month Calendar
             import calendar as _cal
             now = datetime.now()
             self.draw_glass(cx, cy, cw, ch, radius=12, fill=th["glass"])
-            self.canvas.create_text(cx + cw // 2, cy + 24, text=now.strftime("%B %Y"), fill=accent, font=("Segoe UI", 13, "bold"))
+            self.canvas.create_text(cx + cw // 2, cy + 24, text=now.strftime("%B %Y"), fill=accent, font=("Segoe UI", 12, "bold"))
             days = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
             col_w = max(32, (cw - 24) // 7)
             for di, dn in enumerate(days):
-                self.canvas.create_text(cx + 12 + di * col_w + col_w // 2, cy + 54, text=dn, fill=muted, font=("Segoe UI", 8, "bold"))
+                self.canvas.create_text(cx + 12 + di * col_w + col_w // 2, cy + 60, text=dn, fill=muted, font=("Segoe UI", 8, "bold"))
             cal_rows = _cal.monthcalendar(now.year, now.month)
             for ri, row in enumerate(cal_rows):
                 for di, dnum in enumerate(row):
                     if dnum == 0:
                         continue
                     dx = cx + 12 + di * col_w + col_w // 2
-                    dy = cy + 82 + ri * 34
+                    dy = cy + 92 + ri * 34
                     if dnum == now.day:
                         self.canvas.create_oval(dx - 13, dy - 13, dx + 13, dy + 13, fill=accent, outline="")
                     self.canvas.create_text(dx, dy, text=str(dnum), fill="#FFFFFF" if dnum == now.day else fg, font=("Segoe UI", 9, "bold" if dnum == now.day else "normal"))
@@ -1654,12 +1660,12 @@ class KainMasterOSApp:
             # KAIN Sky — Live Weather via wttr.in JSON API
             wd = self.weather_data
             self.draw_glass(cx, cy, cw, ch, radius=12, fill=th["glass"])
-            self.canvas.create_text(cx + 18, cy + 28, text=f"☁️ KAIN Sky — {wd['city']}", fill=accent, font=("Segoe UI", 12, "bold"), anchor="w")
+            self.canvas.create_text(cx + 18, cy + 26, text=f"☁️ KAIN Sky — {wd['city']}", fill=accent, font=("Segoe UI", 11, "bold"), anchor="w")
             self.draw_glass(cx + cw - 92, cy + 14, 78, 26, radius=8, fill=(37, 99, 235, 225), tags="sky_refresh")
             self.canvas.create_text(cx + cw - 53, cy + 27, text="⟳ Refresh", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="sky_refresh")
-            self.canvas.create_text(cx + cw // 2, cy + 94, text=f"{wd['temp_c']}°C", fill=fg, font=("Segoe UI Variable Display", 36, "bold"))
-            self.canvas.create_text(cx + cw // 2, cy + 138, text=wd["desc"], fill=th["accent2"], font=("Segoe UI", 11, "bold"))
-            self.canvas.create_text(cx + cw // 2, cy + 172, text=f"Humidity: {wd['humidity']}%   ·   Wind: {wd['wind_kmph']} km/h", fill=muted, font=("Segoe UI", 9))
+            self.canvas.create_text(cx + cw // 2, cy + 94, text=f"{wd['temp_c']}°C", fill=fg, font=("Segoe UI Variable Display", 24, "bold"))
+            self.canvas.create_text(cx + cw // 2, cy + 164, text=wd["desc"], fill=th["accent2"], font=("Segoe UI", 10, "bold"))
+            self.canvas.create_text(cx + cw // 2, cy + 198, text=f"Humidity: {wd['humidity']}%   ·   Wind: {wd['wind_kmph']} km/h", fill=muted, font=("Segoe UI", 9))
 
         elif app_id == "security":
             # Shield — Real Security & Package Integrity Audit
@@ -1703,8 +1709,8 @@ class KainMasterOSApp:
         elif app_id == "camera":
             # Lens — Hardware Camera Status & Viewport Capture
             self.draw_glass(cx, cy, cw, ch, radius=12, fill=th["glass"])
-            self.canvas.create_text(cx + cw // 2, cy + 44, text="📷 KAIN Lens", fill=fg, font=("Segoe UI", 14, "bold"))
-            self.canvas.create_text(cx + cw // 2, cy + 78, text="Captures real PNG snapshots to media/photos/", fill=muted, font=("Segoe UI", 9))
+            self.canvas.create_text(cx + cw // 2, cy + 40, text="📷 KAIN Lens", fill=fg, font=("Segoe UI", 12, "bold"))
+            self.canvas.create_text(cx + cw // 2, cy + 84, text="Captures real PNG snapshots to media/photos/", fill=muted, font=("Segoe UI", 9))
             self.draw_glass(cx + cw // 2 - 74, cy + 122, 148, 36, radius=18, fill=(239, 68, 68, 235), tags="cam_snap")
             self.canvas.create_text(cx + cw // 2, cy + 140, text="📸 Capture Snapshot", fill="#FFFFFF", font=("Segoe UI", 9, "bold"), tags="cam_snap")
 
@@ -1739,12 +1745,12 @@ class KainMasterOSApp:
             self.draw_glass(cx, cy, cw, ch, radius=12, fill=th["glass"])
             self.canvas.create_text(cx + 14, cy + 22, text="✉️ KAIN Mail — Inbox", fill=accent, font=("Segoe UI", 11, "bold"), anchor="w")
             for mi, (frm, subj, snippet) in enumerate(self.mail_items):
-                my = cy + 48 + mi * 72
-                if my + 62 > cy + ch:
+                my = cy + 48 + mi * 78
+                if my + 68 > cy + ch:
                     break
-                self.draw_glass(cx + 10, my, cw - 20, 62, radius=10, fill=th["glass_hi"])
+                self.draw_glass(cx + 10, my, cw - 20, 68, radius=10, fill=th["glass_hi"])
                 self.canvas.create_text(cx + 22, my + 18, text=f"{frm} — {subj}", fill=fg, font=("Segoe UI", 9, "bold"), anchor="w", width=cw - 48)
-                self.canvas.create_text(cx + 22, my + 40, text=snippet, fill=muted, font=("Segoe UI", 8), anchor="w", width=cw - 48)
+                self.canvas.create_text(cx + 22, my + 46, text=snippet, fill=muted, font=("Segoe UI", 8), anchor="w", width=cw - 48)
 
         elif app_id == "store":
             # Store — Real .kaip Package Repository Browser
@@ -1797,13 +1803,13 @@ class KainMasterOSApp:
             lay = compute_mobile_grid(px, py, pw, ph, cols=4, rows=4)
             w0, w1 = lay["widgets"]
             self.draw_glass(w0.x, w0.y, w0.w, w0.h, radius=20, fill=th["glass"], tags="mapp_weather")
-            self.canvas.create_text(w0.x + 12, w0.y + 24, text="KAIN Sky", fill=th["text"], font=("Segoe UI", 10, "bold"), anchor="w", tags="mapp_weather")
-            self.canvas.create_text(w0.x + 12, w0.y + 52, text=truncate_ellipsis("Live Weather · 120Hz", w0.w - 20, lambda s: self._text_w(s, 8, "normal")), fill=th["muted"], font=("Segoe UI", 8), anchor="w", tags="mapp_weather")
+            self.canvas.create_text(w0.x + 12, w0.y + 22, text="KAIN Sky", fill=th["text"], font=("Segoe UI", 9, "bold"), anchor="w", tags="mapp_weather")
+            self.canvas.create_text(w0.x + 12, w0.y + 60, text=truncate_ellipsis("Live Weather · 120Hz", w0.w - 20, lambda s: self._text_w(s, 8, "normal")), fill=th["muted"], font=("Segoe UI", 8), anchor="w", tags="mapp_weather")
 
             self.draw_glass(w1.x, w1.y, w1.w, w1.h, radius=20, fill=th["glass"], tags="mapp_security")
             fw_lbl = "Shield · Active" if self.settings.get("stealth_firewall") else "Shield · Off"
-            self.canvas.create_text(w1.x + 12, w1.y + 24, text=truncate_ellipsis(fw_lbl, w1.w - 20, lambda s: self._text_w(s, 9, "bold")), fill="#10B981" if self.settings.get("stealth_firewall") else "#F59E0B", font=("Segoe UI", 9, "bold"), anchor="w", tags="mapp_security")
-            self.canvas.create_text(w1.x + 12, w1.y + 52, text=f"Battery {self.live_hw['battery_pct']}%", fill=th["text"], font=("Segoe UI", 8), anchor="w", tags="mapp_security")
+            self.canvas.create_text(w1.x + 12, w1.y + 22, text=truncate_ellipsis(fw_lbl, w1.w - 20, lambda s: self._text_w(s, 9, "bold")), fill="#10B981" if self.settings.get("stealth_firewall") else "#F59E0B", font=("Segoe UI", 9, "bold"), anchor="w", tags="mapp_security")
+            self.canvas.create_text(w1.x + 12, w1.y + 60, text=f"Battery {self.live_hw['battery_pct']}%", fill=th["text"], font=("Segoe UI", 8), anchor="w", tags="mapp_security")
 
             icon_sz = lay["icon_sz"]
             for i, ir in enumerate(lay["icons"]):
@@ -1880,16 +1886,16 @@ class KainMasterOSApp:
             self.canvas.create_line(x1, y1, x2, y2, fill=col, width=w, capstyle=tk.ROUND)
 
         # Stylus Palette
-        pal_w, pal_h = 260, 42
+        pal_w, pal_h = 280, 42
         pal_x, pal_y = px + pw - pal_w - 20, py + ph - pal_h - 92
         self.draw_glass(pal_x, pal_y, pal_w, pal_h, radius=21, fill=th["glass_hi"])
-        for i, (sym, t) in enumerate([("🖊️", "pen"), ("🖍️", "highlighter"), ("🧹", "eraser"), ("🗑️", "clear")]):
-            tx = pal_x + 28 + i * 38
+        for i, (sym, t) in enumerate([("Pen", "pen"), ("Hi", "highlighter"), ("Era", "eraser"), ("Clr", "clear")]):
+            tx = pal_x + 28 + i * 42
             if self.stylus_tool == t:
-                self.canvas.create_oval(tx - 14, pal_y + 7, tx + 14, pal_y + 35, fill=th["accent"], outline="", tags=f"styl_{t}")
-            self.canvas.create_text(tx, pal_y + 21, text=sym, font=("Segoe UI", 11), tags=f"styl_{t}")
+                self.canvas.create_oval(tx - 16, pal_y + 7, tx + 16, pal_y + 35, fill=th["accent"], outline="", tags=f"styl_{t}")
+            self.canvas.create_text(tx, pal_y + 21, text=sym, fill="#FFFFFF" if self.stylus_tool == t else th["text"], font=("Segoe UI", 8, "bold"), tags=f"styl_{t}")
         for ci, col in enumerate(["#FFFFFF", "#38BDF8", "#FACC15", "#F43F5E"]):
-            sx = pal_x + 188 + ci * 17
+            sx = pal_x + 204 + ci * 18
             self.canvas.create_oval(sx - 6, pal_y + 15, sx + 6, pal_y + 27, fill=col, outline="#FFFFFF" if self.stylus_color == col else "", width=2, tags=f"scol_{col}")
 
         # Slate Dock
@@ -2077,7 +2083,7 @@ class KainMasterOSApp:
                     return True
 
         elif app_id == "slides":
-            if cx + cw - 246 <= x <= cx + cw - 190 and cy + 5 <= y <= cy + 29:
+            if cx + cw - 270 <= x <= cx + cw - 214 and cy + 5 <= y <= cy + 29:
                 self.slides_data.append((f"New Slide {len(self.slides_data) + 1}", "• Click Edit to customize this slide"))
                 self.slide_idx = len(self.slides_data) - 1
                 self.slide_editing = True
@@ -2085,20 +2091,20 @@ class KainMasterOSApp:
                 play_sound(UI_POP)
                 self.render_screen()
                 return True
-            if cx + cw - 184 <= x <= cx + cw - 134 and cy + 5 <= y <= cy + 29:
+            if cx + cw - 208 <= x <= cx + cw - 158 and cy + 5 <= y <= cy + 29:
                 self.slide_editing = not self.slide_editing
                 self._clear_embedded()
                 play_sound(UI_CLICK)
                 self.render_screen()
                 return True
-            if cx + cw - 128 <= x <= cx + cw - 72 and cy + 5 <= y <= cy + 29:
+            if cx + cw - 152 <= x <= cx + cw - 84 and cy + 5 <= y <= cy + 29:
                 self.slide_idx = (self.slide_idx - 1) % len(self.slides_data)
                 self.slide_editing = False
                 self._clear_embedded()
                 play_sound(UI_CLICK)
                 self.render_screen()
                 return True
-            if cx + cw - 66 <= x <= cx + cw - 8 and cy + 5 <= y <= cy + 29:
+            if cx + cw - 78 <= x <= cx + cw - 8 and cy + 5 <= y <= cy + 29:
                 self.slide_idx = (self.slide_idx + 1) % len(self.slides_data)
                 self.slide_editing = False
                 self._clear_embedded()
@@ -2107,21 +2113,21 @@ class KainMasterOSApp:
                 return True
 
         elif app_id == "web":
-            if cx + 6 <= x <= cx + 30 and cy + 7 <= y <= cy + 31 and self.web_hist_idx > 0:
+            if cx + 6 <= x <= cx + 32 and cy + 7 <= y <= cy + 31 and self.web_hist_idx > 0:
                 self.web_hist_idx -= 1
                 play_sound(UI_CLICK)
                 self._fetch_web_url(self.web_history[self.web_hist_idx], push_history=False)
                 self._clear_embedded()
                 self.render_screen()
                 return True
-            if cx + 34 <= x <= cx + 58 and cy + 7 <= y <= cy + 31 and self.web_hist_idx < len(self.web_history) - 1:
+            if cx + 38 <= x <= cx + 64 and cy + 7 <= y <= cy + 31 and self.web_hist_idx < len(self.web_history) - 1:
                 self.web_hist_idx += 1
                 play_sound(UI_CLICK)
                 self._fetch_web_url(self.web_history[self.web_hist_idx], push_history=False)
                 self._clear_embedded()
                 self.render_screen()
                 return True
-            if cx + 62 <= x <= cx + 86 and cy + 7 <= y <= cy + 31:
+            if cx + 70 <= x <= cx + 96 and cy + 7 <= y <= cy + 31:
                 play_sound(UI_CLICK)
                 self._fetch_web_url(self.web_url, push_history=False)
                 self._clear_embedded()
@@ -2136,13 +2142,13 @@ class KainMasterOSApp:
                     return True
 
         elif app_id == "music":
-            if cx + 80 <= x <= cx + 134 and cy + 72 <= y <= cy + 100:
+            if cx + 76 <= x <= cx + 138 and cy + 74 <= y <= cy + 102:
                 self.current_track_idx = (self.current_track_idx - 1) % len(self.audio_tracks)
                 play_sound(self.audio_tracks[self.current_track_idx]["path"])
                 self.music_playing = True
                 self.render_screen()
                 return True
-            if cx + 140 <= x <= cx + 208 and cy + 72 <= y <= cy + 100:
+            if cx + 146 <= x <= cx + 218 and cy + 74 <= y <= cy + 102:
                 if self.music_playing:
                     stop_sound()
                     self.music_playing = False
@@ -2151,7 +2157,7 @@ class KainMasterOSApp:
                     self.music_playing = True
                 self.render_screen()
                 return True
-            if cx + 214 <= x <= cx + 268 and cy + 72 <= y <= cy + 100:
+            if cx + 226 <= x <= cx + 290 and cy + 74 <= y <= cy + 102:
                 self.current_track_idx = (self.current_track_idx + 1) % len(self.audio_tracks)
                 play_sound(self.audio_tracks[self.current_track_idx]["path"])
                 self.music_playing = True
@@ -2509,11 +2515,11 @@ class KainMasterOSApp:
             if not self.tablet_split and ws_x <= x <= ws_x + ws_w and ws_y + 34 < y <= ws_y + ws_h:
                 self._handle_real_app_click(self.tablet_active_app, ws_x + 14, ws_y + 20, ws_w - 28, ws_h - 30, x, y)
                 return
-            pal_w, pal_h = 260, 42
+            pal_w, pal_h = 280, 42
             pal_x, pal_y = px + pw - pal_w - 20, py + ph - pal_h - 92
             if pal_x <= x <= pal_x + pal_w and pal_y <= y <= pal_y + pal_h:
                 for i, t in enumerate(["pen", "highlighter", "eraser", "clear"]):
-                    tx = pal_x + 28 + i * 38
+                    tx = pal_x + 28 + i * 42
                     if tx - 16 <= x <= tx + 16:
                         if t == "clear":
                             self.scribble_lines.clear()
@@ -2523,7 +2529,7 @@ class KainMasterOSApp:
                         self.render_screen()
                         return
                 for ci, col in enumerate(["#FFFFFF", "#38BDF8", "#FACC15", "#F43F5E"]):
-                    sx = pal_x + 188 + ci * 17
+                    sx = pal_x + 204 + ci * 18
                     if sx - 8 <= x <= sx + 8:
                         self.stylus_color = col
                         play_sound(UI_CLICK)
