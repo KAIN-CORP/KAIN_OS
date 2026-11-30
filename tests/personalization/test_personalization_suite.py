@@ -351,12 +351,22 @@ print(f"  KAIN_OS Personalization Suite — Section 32")
 print(f"  Results: {passed}/{total} passed  ({failed} failed)")
 print(f"{'═' * 60}\n")
 
-if failed:
-    print("Failed tests:")
-    for name, ok in results:
-        if not ok:
-            print(f"  ✗ {name}")
-    sys.exit(1)
-else:
-    print("All tests passed! 🎉")
-    sys.exit(0)
+import unittest
+
+
+class TestPersonalizationSuite(unittest.TestCase):
+    def test_all_personalization_checks(self):
+        failed_checks = [name for name, ok in results if not ok]
+        self.assertEqual(failed_checks, [], f"Failed personalization checks: {failed_checks}")
+
+
+if __name__ == "__main__":
+    if failed:
+        print("Failed tests:")
+        for name, ok in results:
+            if not ok:
+                print(f"  ✗ {name}")
+        sys.exit(1)
+    else:
+        print("All tests passed! 🎉")
+        sys.exit(0)

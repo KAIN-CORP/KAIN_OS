@@ -56,6 +56,7 @@ if sys.platform == "win32":
 ROOT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT_DIR))
 from services.hardware.kain_hardware_probe import HardwareProbe
+from services.init.kain_boot_manager import KainBootManager
 from tools.setup.kain_boot_setup import (
     detect_adb_devices,
     deploy_android_launcher,
@@ -431,10 +432,12 @@ class KainVisuals:
 # MASTER KAIN_OS INTERACTIVE ENVIRONMENT
 # =============================================================================
 class KainMasterOSApp:
-    def __init__(self, root, test_mode: bool = False, fullscreen: bool = False):
+    def __init__(self, root, test_mode: bool = False, fullscreen: bool = False, safe_mode: bool = False, recovery: bool = False):
         self.root = root
         self.test_mode = test_mode
         self.fullscreen = fullscreen
+        self.boot_mgr = KainBootManager()
+        self.boot_state = self.boot_mgr.begin_boot(safe_mode=safe_mode, recovery=recovery)
         self.root.title("KAIN_OS — Horizon · Pulse · Slate")
 
         sw = self.root.winfo_screenwidth()
@@ -925,6 +928,7 @@ class KainMasterOSApp:
             self.root.after(500, self.show_lockscreen)
 
     def show_lockscreen(self):
+        self.boot_mgr.mark_boot_healthy()
         self.state = "DESKTOP" if self.device_mode == "LAPTOP" else ("LOCKSCREEN" if self.device_mode == "MOBILE" else "HOME")
         self.render_screen()
 
@@ -2358,10 +2362,12 @@ def main():
     parser = argparse.ArgumentParser(description="KAIN_OS Original Multi-Device Experience")
     parser.add_argument("--test", action="store_true", help="Run automated self-test and exit")
     parser.add_argument("--fullscreen", action="store_true", help="Launch in fullscreen OS takeover mode")
+    parser.add_argument("--safe-mode", action="store_true", help="Boot into Safe Mode")
+    parser.add_argument("--recovery", action="store_true", help="Boot into Recovery Mode")
     args = parser.parse_args()
 
     root = tk.Tk()
-    KainMasterOSApp(root, test_mode=args.test, fullscreen=args.fullscreen)
+    KainMasterOSApp(root, test_mode=args.test, fullscreen=args.fullscreen, safe_mode=args.safe_mode, recovery=args.recovery)
     root.mainloop()
 
 
