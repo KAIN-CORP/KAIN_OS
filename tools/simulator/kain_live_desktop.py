@@ -57,6 +57,7 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT_DIR))
 from services.hardware.kain_hardware_probe import HardwareProbe
 from services.init.kain_boot_manager import KainBootManager
+from ui.layout_engine import clamp_laptop_window, compute_mobile_grid, truncate_ellipsis
 from tools.setup.kain_boot_setup import (
     detect_adb_devices,
     deploy_android_launcher,
@@ -982,24 +983,26 @@ class KainMasterOSApp:
             self.top_pill_bounds.append((sx, sx + bw, f"dev_{dm}"))
             sx += bw + 10
 
-        # Theme Cycle Pill + Search Pill on Top Right (measured widths, zero overlap)
+        # Theme Cycle Pill + Search Pill + Setup Pill on Top Right (zero overlap at all widths >= 980)
+        compact = (self.w < 1120)
+        pad_p = 18 if compact else 24
         theme_lbl = f"🎨 {self.theme_name}"
-        tw = self._text_w(theme_lbl, 9, "bold") + 28
-        tx = self.w - tw - 14
+        tw = self._text_w(theme_lbl, 8 if compact else 9, "bold") + pad_p
+        tx = self.w - tw - 12
         self.draw_glass(tx, 6, tw, 26, radius=13, fill=th["glass_hi"], tags="cycle_theme")
-        self.canvas.create_text(tx + tw // 2, 19, text=theme_lbl, fill=th["accent"], font=("Segoe UI", 9, "bold"), tags="cycle_theme")
+        self.canvas.create_text(tx + tw // 2, 19, text=theme_lbl, fill=th["accent"], font=("Segoe UI", 8 if compact else 9, "bold"), tags="cycle_theme")
         self.top_pill_bounds.append((tx, tx + tw, "cycle_theme"))
 
-        search_lbl = "🔍 Search (Ctrl+K)"
-        sw_pill = self._text_w(search_lbl, 8, "bold") + 24
-        sx_pill = tx - sw_pill - 10
+        search_lbl = "🔍 Search" if compact else "🔍 Search (Ctrl+K)"
+        sw_pill = self._text_w(search_lbl, 8, "bold") + pad_p
+        sx_pill = tx - sw_pill - 8
         self.draw_glass(sx_pill, 6, sw_pill, 26, radius=13, fill=th["glass"], tags="open_cmd_pal")
         self.canvas.create_text(sx_pill + sw_pill // 2, 19, text=search_lbl, fill=th["muted"], font=("Segoe UI", 8, "bold"), tags="open_cmd_pal")
         self.top_pill_bounds.append((sx_pill, sx_pill + sw_pill, "open_cmd_pal"))
 
-        setup_lbl = "⚡ Setup OS"
-        su_w = self._text_w(setup_lbl, 8, "bold") + 24
-        su_x = sx_pill - su_w - 10
+        setup_lbl = "⚡ Setup" if compact else "⚡ Setup OS"
+        su_w = self._text_w(setup_lbl, 8, "bold") + pad_p
+        su_x = sx_pill - su_w - 8
         self.draw_glass(su_x, 6, su_w, 26, radius=13, fill=(16, 185, 129, 235), tags="open_setup")
         self.canvas.create_text(su_x + su_w // 2, 19, text=setup_lbl, fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="open_setup")
         self.top_pill_bounds.append((su_x, su_x + su_w, "open_setup"))
@@ -1610,33 +1613,36 @@ class KainMasterOSApp:
             self.canvas.create_text(cx, py + 66, text=title, fill=th["text"], font=("Segoe UI", 11, "bold"))
             self.render_real_app_body(self.active_mobile_app, px + 14, py + 92, pw - 28, ph - 124, th, embed=True)
         else:
-            pad = 18
-            w_w = (pw - pad * 2 - 12) // 2
-            self.draw_glass(px + pad, py + 58, w_w, 96, radius=20, fill=th["glass"], tags="mapp_weather")
-            self.canvas.create_text(px + pad + 14, py + 82, text="KAIN Sky · 22°", fill=th["text"], font=("Segoe UI", 11, "bold"), anchor="w", tags="mapp_weather")
-            self.canvas.create_text(px + pad + 14, py + 114, text="Clear · 120Hz", fill=th["muted"], font=("Segoe UI", 9), anchor="w", tags="mapp_weather")
+            lay = compute_mobile_grid(px, py, pw, ph, cols=4, rows=4)
+            w0, w1 = lay["widgets"]
+            self.draw_glass(w0.x, w0.y, w0.w, w0.h, radius=20, fill=th["glass"], tags="mapp_weather")
+            self.canvas.create_text(w0.x + 12, w0.y + 24, text="KAIN Sky", fill=th["text"], font=("Segoe UI", 10, "bold"), anchor="w", tags="mapp_weather")
+            self.canvas.create_text(w0.x + 12, w0.y + 52, text=truncate_ellipsis("Live Weather · 120Hz", w0.w - 20, lambda s: self._text_w(s, 8, "normal")), fill=th["muted"], font=("Segoe UI", 8), anchor="w", tags="mapp_weather")
 
-            rx = px + pw - pad - w_w
-            self.draw_glass(rx, py + 58, w_w, 96, radius=20, fill=th["glass"], tags="mapp_security")
-            self.canvas.create_text(rx + 14, py + 82, text="Shield · 0 Leaks", fill="#10B981", font=("Segoe UI", 10, "bold"), anchor="w", tags="mapp_security")
-            self.canvas.create_text(rx + 14, py + 114, text=f"Battery {self.live_hw['battery_pct']}%", fill=th["text"], font=("Segoe UI", 9), anchor="w", tags="mapp_security")
+            self.draw_glass(w1.x, w1.y, w1.w, w1.h, radius=20, fill=th["glass"], tags="mapp_security")
+            fw_lbl = "Shield · Active" if self.settings.get("stealth_firewall") else "Shield · Off"
+            self.canvas.create_text(w1.x + 12, w1.y + 24, text=truncate_ellipsis(fw_lbl, w1.w - 20, lambda s: self._text_w(s, 9, "bold")), fill="#10B981" if self.settings.get("stealth_firewall") else "#F59E0B", font=("Segoe UI", 9, "bold"), anchor="w", tags="mapp_security")
+            self.canvas.create_text(w1.x + 12, w1.y + 52, text=f"Battery {self.live_hw['battery_pct']}%", fill=th["text"], font=("Segoe UI", 8), anchor="w", tags="mapp_security")
 
-            cols, icon_sz, grid_y = 4, 48, py + 196
-            h_sp = (pw - pad * 2 - cols * icon_sz) // (cols - 1)
-            v_sp = max(60, min(74, (ph - 320) // 4))
-            for i, (app_id, name) in enumerate(self.app_defs[:16]):
-                ax = px + pad + (i % cols) * (icon_sz + h_sp) + icon_sz // 2
-                ay = grid_y + (i // cols) * v_sp
+            icon_sz = lay["icon_sz"]
+            for i, ir in enumerate(lay["icons"]):
+                if i >= len(self.app_defs):
+                    break
+                app_id, name = self.app_defs[i]
+                ax = ir.x + ir.w // 2
+                ay = ir.y + icon_sz // 2 + 2
                 ic = KainVisuals.get_icon(app_id, self.theme_name, icon_sz)
                 self.canvas.create_image(ax, ay, image=ic, tags=f"mapp_{app_id}")
-                self.canvas.create_text(ax, ay + 34, text=name, fill=th["text"], font=("Segoe UI", 8, "bold"), tags=f"mapp_{app_id}")
+                lbl = truncate_ellipsis(name, ir.w - 4, lambda s: self._text_w(s, 8, "bold"))
+                self.canvas.create_text(ax, ay + icon_sz // 2 + 12, text=lbl, fill=th["text"], font=("Segoe UI", 8, "bold"), tags=f"mapp_{app_id}")
 
             # Dock
-            self.draw_glass(px + 14, py + ph - 90, pw - 28, 68, radius=24, fill=th["glass"])
+            dk = lay["dock"]
+            self.draw_glass(dk.x, dk.y, dk.w, dk.h, radius=24, fill=th["glass"])
             for i, app_id in enumerate(["explorer", "web", "music", "terminal"]):
-                dx = px + 14 + i * ((pw - 28) // 4) + ((pw - 28) // 8)
-                ic = KainVisuals.get_icon(app_id, self.theme_name, 46)
-                self.canvas.create_image(dx, py + ph - 56, image=ic, tags=f"mapp_{app_id}")
+                dx = dk.x + i * (dk.w // 4) + (dk.w // 8)
+                ic = KainVisuals.get_icon(app_id, self.theme_name, 44)
+                self.canvas.create_image(dx, dk.y + dk.h // 2, image=ic, tags=f"mapp_{app_id}")
 
         # Status Bar + Full 6-State KAIN Capsule Notch
         self.canvas.create_text(px + 34, py + 22, text=datetime.now().strftime("%H:%M"), fill=th["text"], font=("Segoe UI", 10, "bold"))
@@ -1781,8 +1787,8 @@ class KainMasterOSApp:
     def on_canvas_drag(self, event):
         if self.device_mode == "LAPTOP" and self.drag_win_id and self.drag_win_id in self.laptop_windows:
             win = self.laptop_windows[self.drag_win_id]
-            win["x"] = max(100, min(self.w - win["w"] - 10, event.x - self.drag_offset[0]))
-            win["y"] = max(72, min(self.h - 140, event.y - self.drag_offset[1]))
+            clamped = clamp_laptop_window(event.x - self.drag_offset[0], event.y - self.drag_offset[1], win["w"], win["h"], self.w, self.h)
+            win["x"], win["y"] = clamped.x, clamped.y
             # Edge Snap Detection
             if event.x < 120:
                 self.snap_ghost_zone = "LEFT"
@@ -2227,19 +2233,19 @@ class KainMasterOSApp:
                 self._handle_real_app_click(self.active_mobile_app, px + 14, py + 92, pw - 28, ph - 124, x, y)
                 return
             if self.state == "HOME":
-                pad, cols, icon_sz, grid_y = 18, 4, 48, py + 196
-                h_sp = (pw - pad * 2 - cols * icon_sz) // (cols - 1)
-                v_sp = max(60, min(74, (ph - 320) // 4))
-                for i, (app_id, _) in enumerate(self.app_defs[:16]):
-                    ax = px + pad + (i % cols) * (icon_sz + h_sp) + icon_sz // 2
-                    ay = grid_y + (i // cols) * v_sp
-                    if ax - 26 <= x <= ax + 26 and ay - 26 <= y <= ay + 26:
+                lay = compute_mobile_grid(px, py, pw, ph, cols=4, rows=4)
+                for i, ir in enumerate(lay["icons"]):
+                    if i >= len(self.app_defs):
+                        break
+                    app_id, _ = self.app_defs[i]
+                    if ir.x <= x <= ir.x2 and ir.y <= y <= ir.y2:
                         play_sound(UI_POP)
                         self.launch_app(app_id)
                         return
+                dk = lay["dock"]
                 for i, app_id in enumerate(["explorer", "web", "music", "terminal"]):
-                    dx = px + 14 + i * ((pw - 28) // 4) + ((pw - 28) // 8)
-                    if dx - 26 <= x <= dx + 26 and py + ph - 84 <= y <= py + ph - 28:
+                    dx = dk.x + i * (dk.w // 4) + (dk.w // 8)
+                    if dx - 26 <= x <= dx + 26 and dk.y <= y <= dk.y2:
                         play_sound(UI_POP)
                         self.launch_app(app_id)
                         return
