@@ -1341,8 +1341,8 @@ class KainMasterOSApp:
                                 w.writerow([self._eval_sheet_cell(v) for v in row])
                         messagebox.showinfo("KAIN Sheets", f"Exported to {Path(p).name}")
 
-                b_csv = tk.Button(self.canvas, text="Export CSV", font=("Segoe UI", 8, "bold"), bg="#16A34A", fg="#FFFFFF", bd=0, command=_export_csv)
-                self.canvas.create_window(cx + cw - 82, cy + 5, window=b_csv, width=76, height=24, anchor="nw")
+                b_csv = tk.Button(self.canvas, text="CSV", font=("Segoe UI", 8, "bold"), bg="#16A34A", fg="#FFFFFF", bd=0, command=_export_csv)
+                self.canvas.create_window(cx + cw - 66, cy + 5, window=b_csv, width=60, height=24, anchor="nw")
                 self._embedded_widgets.append(b_csv)
 
                 col_w = max(60, (cw - 16) // 4)
@@ -1467,9 +1467,9 @@ class KainMasterOSApp:
             self.canvas.create_text(cx + 196, cy + 92, text="⏸ Stop" if self.music_playing else "▶ Play", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="mus_play")
             self.draw_glass(cx + 244, cy + 78, 74, 28, radius=10, fill=th["glass_hi"], tags="mus_next")
             self.canvas.create_text(cx + 281, cy + 92, text="⏭ Next", fill=fg, font=("Segoe UI", 8, "bold"), tags="mus_next")
-            if cw >= 350:
-                self.draw_glass(cx + cw - 72, cy + 72, 62, 28, radius=10, fill=(37, 99, 235, 220), tags="mus_open")
-                self.canvas.create_text(cx + cw - 41, cy + 86, text="📂 Open", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="mus_open")
+            if cw >= 390:
+                self.draw_glass(cx + cw - 92, cy + 78, 82, 28, radius=10, fill=(37, 99, 235, 220), tags="mus_open")
+                self.canvas.create_text(cx + cw - 51, cy + 92, text="📂 Open", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="mus_open")
 
             # Playlist of real WAV files
             for ti, t_info in enumerate(self.audio_tracks[:7]):
@@ -1610,15 +1610,15 @@ class KainMasterOSApp:
 
         elif app_id == "setup":
             # Real Multi-Device Boot & Launcher Setup
-            self.draw_glass(cx, cy, cw, 128, radius=12, fill=th["glass"])
+            self.draw_glass(cx, cy, cw, 138, radius=12, fill=th["glass"])
             self.canvas.create_text(cx + 14, cy + 12, text="💻 Laptop Dual-Boot (Windows / KAIN_OS)", fill=accent, font=("Segoe UI", 9, "bold"), anchor="nw")
-            self.canvas.create_text(cx + 14, cy + 48, text="Registers 'KAIN_OS (Horizon Takeover)' in Windows Boot Manager (bcdedit). On restart, choose Windows or KAIN_OS.", fill=fg, font=("Segoe UI", 8), anchor="nw", width=cw - 28)
+            self.canvas.create_text(cx + 14, cy + 44, text="Registers 'KAIN_OS (Horizon Takeover)' in Windows Boot Manager (bcdedit). On restart, choose Windows or KAIN_OS.", fill=fg, font=("Segoe UI", 8), anchor="nw", width=cw - 28)
 
             adb_devs = detect_adb_devices()
             adb_msg = f"Connected: {adb_devs[0]['model']} ({adb_devs[0]['serial']})" if adb_devs else "No USB Android device detected (Enable USB Debugging)"
-            self.draw_glass(cx, cy + 136, cw, 132, radius=12, fill=th["glass"])
-            self.canvas.create_text(cx + 14, cy + 148, text="📱 Phone & 📟 Tablet Launcher (KAIN Pulse / KAIN Slate)", fill="#10B981", font=("Segoe UI", 9, "bold"), anchor="nw")
-            self.canvas.create_text(cx + 14, cy + 184, text=f"Android HOME Launcher (mobile/kain_launcher_android) — {adb_msg}", fill=fg, font=("Segoe UI", 8), anchor="nw", width=cw - 28)
+            self.draw_glass(cx, cy + 148, cw, 138, radius=12, fill=th["glass"])
+            self.canvas.create_text(cx + 14, cy + 160, text="📱 Phone & 📟 Tablet Launcher (KAIN Pulse / KAIN Slate)", fill="#10B981", font=("Segoe UI", 9, "bold"), anchor="nw")
+            self.canvas.create_text(cx + 14, cy + 192, text=f"Android HOME Launcher (mobile/kain_launcher_android) — {adb_msg}", fill=fg, font=("Segoe UI", 8), anchor="nw", width=cw - 28)
 
             if embed and not self.test_mode and not self._embedded_widgets:
                 def _do_dualboot():
@@ -1643,20 +1643,20 @@ class KainMasterOSApp:
                     self.explorer_offset = 0
                     self.launch_app("explorer")
 
-                b1 = tk.Button(self.canvas, text="Install Dual-Boot", font=("Segoe UI", 8, "bold"), bg="#2563EB", fg="#FFFFFF", bd=0, command=_do_dualboot)
-                b2 = tk.Button(self.canvas, text="Remove Dual-Boot", font=("Segoe UI", 8, "bold"), bg="#475569", fg="#FFFFFF", bd=0, command=_do_uninstall)
-                b3 = tk.Button(self.canvas, text="Bootable USB Tools", font=("Segoe UI", 8, "bold"), bg="#0EA5E9", fg="#FFFFFF", bd=0, command=_do_usb)
-                b4 = tk.Button(self.canvas, text="Deploy Phone Launcher", font=("Segoe UI", 8, "bold"), bg="#10B981", fg="#FFFFFF", bd=0, command=lambda: _do_android("MOBILE"))
-                b5 = tk.Button(self.canvas, text="Deploy Tablet Launcher", font=("Segoe UI", 8, "bold"), bg="#059669", fg="#FFFFFF", bd=0, command=lambda: _do_android("TABLET"))
-                b6 = tk.Button(self.canvas, text="Launcher Source", font=("Segoe UI", 8, "bold"), bg="#334155", fg="#FFFFFF", bd=0, command=_open_android_dir)
+                b1 = tk.Button(self.canvas, text="Install Boot", font=("Segoe UI", 8, "bold"), bg="#2563EB", fg="#FFFFFF", bd=0, command=_do_dualboot)
+                b2 = tk.Button(self.canvas, text="Remove Boot", font=("Segoe UI", 8, "bold"), bg="#475569", fg="#FFFFFF", bd=0, command=_do_uninstall)
+                b3 = tk.Button(self.canvas, text="USB Tools", font=("Segoe UI", 8, "bold"), bg="#0EA5E9", fg="#FFFFFF", bd=0, command=_do_usb)
+                b4 = tk.Button(self.canvas, text="Phone APK", font=("Segoe UI", 8, "bold"), bg="#10B981", fg="#FFFFFF", bd=0, command=lambda: _do_android("MOBILE"))
+                b5 = tk.Button(self.canvas, text="Tablet APK", font=("Segoe UI", 8, "bold"), bg="#059669", fg="#FFFFFF", bd=0, command=lambda: _do_android("TABLET"))
+                b6 = tk.Button(self.canvas, text="APK Source", font=("Segoe UI", 8, "bold"), bg="#334155", fg="#FFFFFF", bd=0, command=_open_android_dir)
 
-                bw = max(110, min(155, (cw - 48) // 3))
-                self.canvas.create_window(cx + 14, cy + 90, window=b1, width=bw, height=28, anchor="nw")
-                self.canvas.create_window(cx + 22 + bw, cy + 90, window=b2, width=bw, height=28, anchor="nw")
-                self.canvas.create_window(cx + 30 + bw * 2, cy + 90, window=b3, width=bw, height=28, anchor="nw")
-                self.canvas.create_window(cx + 14, cy + 228, window=b4, width=bw, height=28, anchor="nw")
-                self.canvas.create_window(cx + 22 + bw, cy + 228, window=b5, width=bw, height=28, anchor="nw")
-                self.canvas.create_window(cx + 30 + bw * 2, cy + 228, window=b6, width=bw, height=28, anchor="nw")
+                bw = max(110, (cw - 48) // 3)
+                self.canvas.create_window(cx + 14, cy + 98, window=b1, width=bw, height=28, anchor="nw")
+                self.canvas.create_window(cx + 24 + bw, cy + 98, window=b2, width=bw, height=28, anchor="nw")
+                self.canvas.create_window(cx + 34 + bw * 2, cy + 98, window=b3, width=bw, height=28, anchor="nw")
+                self.canvas.create_window(cx + 14, cy + 246, window=b4, width=bw, height=28, anchor="nw")
+                self.canvas.create_window(cx + 24 + bw, cy + 246, window=b5, width=bw, height=28, anchor="nw")
+                self.canvas.create_window(cx + 34 + bw * 2, cy + 246, window=b6, width=bw, height=28, anchor="nw")
                 self._embedded_widgets.extend([b1, b2, b3, b4, b5, b6])
 
         elif app_id == "clock":
@@ -2205,7 +2205,7 @@ class KainMasterOSApp:
                 self.music_playing = True
                 self.render_screen()
                 return True
-            if cw >= 350 and cx + cw - 72 <= x <= cx + cw - 10 and cy + 72 <= y <= cy + 100:
+            if cw >= 390 and cx + cw - 92 <= x <= cx + cw - 10 and cy + 78 <= y <= cy + 106:
                 p_str = filedialog.askopenfilename(title="Open WAV Audio in KAIN Studio", filetypes=[("WAV Audio", "*.wav")])
                 if p_str:
                     p = Path(p_str)
