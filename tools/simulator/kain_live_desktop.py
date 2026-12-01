@@ -632,13 +632,12 @@ class KainMasterOSApp:
         self.slide_idx = 0
         self.slide_editing = False
         self.sheets_sel = (1, 3)
-        self.weather_data = {"online": False, "city": "Click Refresh", "temp_c": "--", "desc": "Tap Refresh for live weather", "humidity": "--", "wind_kmph": "--"}
+        self.weather_data = {"online": False, "city": "Loading...", "temp_c": "--", "desc": "Fetching live weather...", "humidity": "--", "wind_kmph": "--"}
         self.stopwatch_running = False
         self.stopwatch_sec = 0
-        self.mail_items = [
-            ("KAIN Security Team", "Verified Boot & Shield Report", "All .kaip packages verified. Zero leaks detected."),
-            ("KAIN Release", "KAIN_OS v1.2 Multi-Device", "Horizon, Pulse, and Slate are ready for deployment."),
-        ]
+        self.mail_file = ROOT_DIR / "services" / "app_data" / "mail" / "mailbox.json"
+        self.mail_items = self._load_mail()
+        self.mail_composing = False
         self.photo_idx = 0
         self.top_pill_bounds: list[tuple[int, int, str]] = []
         self._font_cache: dict = {}
@@ -661,6 +660,7 @@ class KainMasterOSApp:
         elif screenshot_path:
             self.root.after(150, lambda: self._capture_and_exit(screenshot_path, open_app))
         else:
+            self._fetch_weather_async()
             self.root.after(16, self._animation_tick)
             self.root.after(800, self._metrics_tick)
             self.run_boot_animation()
@@ -691,6 +691,32 @@ class KainMasterOSApp:
         if not tracks:
             tracks.append({"name": "KAIN Boot Chime", "path": BOOT_CHIME, "duration": 1.2, "rate": 44100})
         return tracks
+
+    def _load_mail(self) -> list[tuple[str, str, str]]:
+        try:
+            if self.mail_file.exists():
+                import json as _json
+                return [tuple(x) for x in _json.loads(self.mail_file.read_text(encoding="utf-8"))]
+        except Exception:
+            pass
+        return [
+            ("KAIN Security Team", "Verified Boot & Shield Report", "All .kaip packages verified. Zero leaks detected."),
+            ("KAIN Release", "KAIN_OS v1.2 Multi-Device", "Horizon, Pulse, and Slate are ready for deployment."),
+        ]
+
+    def _save_mail(self):
+        try:
+            import json as _json
+            self.mail_file.parent.mkdir(parents=True, exist_ok=True)
+            self.mail_file.write_text(_json.dumps(self.mail_items, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+
+    def _fetch_weather_async(self):
+        import threading
+        def _bg():
+            self.weather_data = fetch_live_weather()
+        threading.Thread(target=_bg, daemon=True).start()
 
     def _load_notes(self) -> str:
         try:
@@ -1743,12 +1769,14 @@ class KainMasterOSApp:
                 self._embedded_widgets.extend([ent, b_send])
 
         elif app_id == "camera":
-            # Lens — Hardware Camera Status & Viewport Capture
+            # Lens — Real Live Screen Snapshot + System Physical Camera Launcher
             self.draw_glass(cx, cy, cw, ch, radius=12, fill=th["glass"])
             self.canvas.create_text(cx + cw // 2, cy + 40, text="📷 KAIN Lens", fill=fg, font=("Segoe UI", 12, "bold"))
-            self.canvas.create_text(cx + cw // 2, cy + 84, text="Captures real PNG snapshots to media/photos/", fill=muted, font=("Segoe UI", 9))
-            self.draw_glass(cx + cw // 2 - 74, cy + 122, 148, 36, radius=18, fill=(239, 68, 68, 235), tags="cam_snap")
-            self.canvas.create_text(cx + cw // 2, cy + 140, text="📸 Capture Snapshot", fill="#FFFFFF", font=("Segoe UI", 9, "bold"), tags="cam_snap")
+            self.canvas.create_text(cx + cw // 2, cy + 80, text="Capture live screen PNG or open physical webcam", fill=muted, font=("Segoe UI", 9))
+            self.draw_glass(cx + cw // 2 - 156, cy + 124, 146, 36, radius=18, fill=(239, 68, 68, 235), tags="cam_snap")
+            self.canvas.create_text(cx + cw // 2 - 83, cy + 142, text="📸 Capture Screen", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="cam_snap")
+            self.draw_glass(cx + cw // 2 + 10, cy + 124, 146, 36, radius=18, fill=(37, 99, 235, 235), tags="cam_sys")
+            self.canvas.create_text(cx + cw // 2 + 83, cy + 142, text="🎥 System Camera", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="cam_sys")
 
         elif app_id == "photos":
             # Gallery — Real Image Browser scanning media/ & evidence/
@@ -1777,16 +1805,42 @@ class KainMasterOSApp:
                     self.canvas.create_text(cx + cw // 2, cy + ch // 2, text=f"Preview error: {exc}", fill=muted)
 
         elif app_id == "mail":
-            # Mail — Real Inbox & Local Drafts
+            # Mail — Real Persistent Inbox & Compose
             self.draw_glass(cx, cy, cw, ch, radius=12, fill=th["glass"])
-            self.canvas.create_text(cx + 14, cy + 22, text="✉️ KAIN Mail — Inbox", fill=accent, font=("Segoe UI", 11, "bold"), anchor="w")
-            for mi, (frm, subj, snippet) in enumerate(self.mail_items):
-                my = cy + 48 + mi * 78
-                if my + 68 > cy + ch:
-                    break
-                self.draw_glass(cx + 10, my, cw - 20, 68, radius=10, fill=th["glass_hi"])
-                self.canvas.create_text(cx + 22, my + 18, text=f"{frm} — {subj}", fill=fg, font=("Segoe UI", 9, "bold"), anchor="w", width=cw - 48)
-                self.canvas.create_text(cx + 22, my + 46, text=snippet, fill=muted, font=("Segoe UI", 8), anchor="w", width=cw - 48)
+            self.canvas.create_text(cx + 14, cy + 22, text="✉️ KAIN Mail", fill=accent, font=("Segoe UI", 11, "bold"), anchor="w")
+            self.draw_glass(cx + cw - 104, cy + 9, 92, 26, radius=8, fill=(37, 99, 235, 230), tags="mail_comp")
+            self.canvas.create_text(cx + cw - 58, cy + 22, text="Inbox" if self.mail_composing else "+ Compose", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="mail_comp")
+            if self.mail_composing and embed and not self.test_mode and not self._embedded_widgets:
+                to_var = tk.StringVar()
+                sub_var = tk.StringVar()
+                e_to = tk.Entry(self.canvas, textvariable=to_var, font=("Segoe UI", 9), bg="#121420", fg="#FFFFFF", insertbackground="#FFFFFF", bd=0)
+                e_sub = tk.Entry(self.canvas, textvariable=sub_var, font=("Segoe UI", 9), bg="#121420", fg="#FFFFFF", insertbackground="#FFFFFF", bd=0)
+                e_body = tk.Text(self.canvas, font=("Segoe UI", 9), bg="#10121C", fg="#F4F6FF", insertbackground="#FFFFFF", bd=0, wrap="word")
+                self.canvas.create_text(cx + 14, cy + 56, text="To:", fill=muted, font=("Segoe UI", 8, "bold"), anchor="w")
+                self.canvas.create_text(cx + 14, cy + 90, text="Subject:", fill=muted, font=("Segoe UI", 8, "bold"), anchor="w")
+                def _send_mail():
+                    to_s = to_var.get().strip() or "user@kaincorp.local"
+                    sub_s = sub_var.get().strip() or "(No Subject)"
+                    body_s = e_body.get("1.0", "end-1c").strip()
+                    self.mail_items.insert(0, (f"Sent → {to_s}", sub_s, body_s[:140]))
+                    self._save_mail()
+                    self.mail_composing = False
+                    self._clear_embedded()
+                    self.render_screen()
+                b_send = tk.Button(self.canvas, text="Send Mail", font=("Segoe UI", 8, "bold"), bg="#10B981", fg="#FFFFFF", bd=0, command=_send_mail)
+                self.canvas.create_window(cx + 76, cy + 44, window=e_to, width=max(120, cw - 92), height=24, anchor="nw")
+                self.canvas.create_window(cx + 76, cy + 78, window=e_sub, width=max(120, cw - 92), height=24, anchor="nw")
+                self.canvas.create_window(cx + 14, cy + 114, window=e_body, width=max(120, cw - 28), height=max(60, ch - 162), anchor="nw")
+                self.canvas.create_window(cx + 14, cy + ch - 38, window=b_send, width=100, height=26, anchor="nw")
+                self._embedded_widgets.extend([e_to, e_sub, e_body, b_send])
+            else:
+                for mi, (frm, subj, snippet) in enumerate(self.mail_items[:4]):
+                    my = cy + 48 + mi * 78
+                    if my + 68 > cy + ch:
+                        break
+                    self.draw_glass(cx + 10, my, cw - 20, 68, radius=10, fill=th["glass_hi"])
+                    self.canvas.create_text(cx + 22, my + 18, text=truncate_ellipsis(f"{frm} — {subj}", cw - 48, lambda s: self._text_w(s, 9, "bold")), fill=fg, font=("Segoe UI", 9, "bold"), anchor="w")
+                    self.canvas.create_text(cx + 22, my + 46, text=truncate_ellipsis(snippet, cw - 48, lambda s: self._text_w(s, 8, "normal")), fill=muted, font=("Segoe UI", 8), anchor="w")
 
         elif app_id == "store":
             # Store — Real .kaip Package Repository Browser
@@ -1839,8 +1893,10 @@ class KainMasterOSApp:
             lay = compute_mobile_grid(px, py, pw, ph, cols=4, rows=4)
             w0, w1 = lay["widgets"]
             self.draw_glass(w0.x, w0.y, w0.w, w0.h, radius=20, fill=th["glass"], tags="mapp_weather")
-            self.canvas.create_text(w0.x + 12, w0.y + 22, text="KAIN Sky", fill=th["text"], font=("Segoe UI", 9, "bold"), anchor="w", tags="mapp_weather")
-            self.canvas.create_text(w0.x + 12, w0.y + 60, text=truncate_ellipsis("Live Weather", w0.w - 20, lambda s: self._text_w(s, 8, "normal")), fill=th["muted"], font=("Segoe UI", 8), anchor="w", tags="mapp_weather")
+            sky_title = f"Sky · {self.weather_data['temp_c']}°C" if self.weather_data.get("online") else "KAIN Sky"
+            sky_sub = self.weather_data.get("city", "Live Weather") if self.weather_data.get("online") else "Live Weather"
+            self.canvas.create_text(w0.x + 12, w0.y + 22, text=sky_title, fill=th["text"], font=("Segoe UI", 9, "bold"), anchor="w", tags="mapp_weather")
+            self.canvas.create_text(w0.x + 12, w0.y + 60, text=truncate_ellipsis(sky_sub, w0.w - 20, lambda s: self._text_w(s, 8, "normal")), fill=th["muted"], font=("Segoe UI", 8), anchor="w", tags="mapp_weather")
 
             self.draw_glass(w1.x, w1.y, w1.w, w1.h, radius=20, fill=th["glass"], tags="mapp_security")
             fw_lbl = "Shield: OK" if self.settings.get("stealth_firewall") else "Shield: Off"
@@ -2290,9 +2346,17 @@ class KainMasterOSApp:
                     self.dial_number += d
                     self.render_screen()
                     return True
-            if cx + cw // 2 - 24 <= x <= cx + cw // 2 + 24 and cy + 286 <= y <= cy + 334:
+            if cx + cw // 2 - 24 <= x <= cx + cw // 2 + 24 and cy + 298 <= y <= cy + 346:
                 play_sound(UI_POP)
-                self.capsule_state = 1
+                self.capsule_state = 3
+                num = self.dial_number or "+1-555-0199"
+                # If an Android phone is connected via ADB, open real dialer on phone too
+                devs = detect_adb_devices()
+                if devs:
+                    from tools.setup.kain_boot_setup import _find_adb
+                    adb = _find_adb()
+                    if adb:
+                        subprocess.Popen([adb, "-s", devs[0]["serial"], "shell", "am", "start", "-a", "android.intent.action.DIAL", "-d", f"tel:{num}"])
                 self.render_screen()
                 return True
 
@@ -2317,13 +2381,26 @@ class KainMasterOSApp:
                 return True
 
         elif app_id == "camera":
-            if cx + cw // 2 - 74 <= x <= cx + cw // 2 + 74 and cy + 122 <= y <= cy + 158:
+            if cx + cw // 2 - 156 <= x <= cx + cw // 2 - 10 and cy + 124 <= y <= cy + 160:
                 pdir = ROOT_DIR / "media" / "photos"
                 pdir.mkdir(parents=True, exist_ok=True)
                 snap_path = pdir / f"kain_snap_{datetime.now().strftime('%Y%m%d_%H%M%S')}.png"
-                Image.new("RGB", (640, 360), (14, 18, 34)).save(snap_path)
+                self._grab_canvas_image().save(snap_path)
                 play_sound(UI_POP)
-                messagebox.showinfo("KAIN Lens", f"Snapshot saved to {snap_path.relative_to(ROOT_DIR)}")
+                messagebox.showinfo("KAIN Lens", f"Real screen snapshot saved to {snap_path.relative_to(ROOT_DIR)}")
+                return True
+            if cx + cw // 2 + 10 <= x <= cx + cw // 2 + 156 and cy + 124 <= y <= cy + 160:
+                play_sound(UI_POP)
+                if sys.platform == "win32":
+                    os.startfile("microsoft.windows.camera:")
+                return True
+
+        elif app_id == "mail":
+            if cx + cw - 104 <= x <= cx + cw - 12 and cy + 9 <= y <= cy + 35:
+                self.mail_composing = not self.mail_composing
+                self._clear_embedded()
+                play_sound(UI_CLICK)
+                self.render_screen()
                 return True
 
         elif app_id == "photos":
