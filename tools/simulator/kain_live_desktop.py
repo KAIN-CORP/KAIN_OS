@@ -689,6 +689,14 @@ class KainMasterOSApp:
         except Exception:
             pass
 
+    def _launch_edge_webview(self, url: str):
+        edge_script = ROOT_DIR / "tools" / "simulator" / "kain_edge_browser.py"
+        if edge_script.exists():
+            try:
+                subprocess.Popen([sys.executable, str(edge_script), url or "https://www.bing.com"])
+            except Exception as exc:
+                messagebox.showerror("KAIN Web (Edge)", f"Failed to launch Edge WebView2: {exc}")
+
     def _fetch_web_url(self, raw_url: str, push_history: bool = True):
         url = raw_url.strip()
         if not url:
@@ -1385,7 +1393,7 @@ class KainMasterOSApp:
             self.draw_glass(cx + 70, cy + 7, 26, 24, radius=7, fill=th["glass_hi"], tags="web_reload")
             self.canvas.create_text(cx + 83, cy + 19, text="⟳", fill=fg, font=("Segoe UI", 9, "bold"), tags="web_reload")
 
-            bms = [("Example.com", "https://example.com"), ("Wikipedia", "https://en.wikipedia.org/wiki/Operating_system"), ("Python.org", "https://www.python.org"), ("Search: KAIN", "Operating system")]
+            bms = [("Bing", "https://www.bing.com"), ("Wikipedia", "https://en.wikipedia.org/wiki/Operating_system"), ("YouTube", "https://www.youtube.com"), ("GitHub", "https://github.com"), ("Search: KAIN", "Operating system")]
             self._web_bm_bounds = []
             bx = cx
             for bi, (blbl, burl) in enumerate(bms):
@@ -1404,14 +1412,17 @@ class KainMasterOSApp:
                 ent = tk.Entry(self.canvas, textvariable=url_var, font=("Segoe UI", 9), bg="#121420", fg="#FFFFFF", insertbackground="#FFFFFF", bd=0)
                 go_btn = tk.Button(self.canvas, text="Go", font=("Segoe UI", 8, "bold"), bg=accent, fg="#FFFFFF", bd=0,
                                    command=lambda: (self._fetch_web_url(url_var.get()), self._clear_embedded(), self.render_screen()))
+                edge_btn = tk.Button(self.canvas, text="Edge View", font=("Segoe UI", 8, "bold"), bg="#0EA5E9", fg="#FFFFFF", bd=0,
+                                     command=lambda: self._launch_edge_webview(url_var.get()))
                 ent.bind("<Return>", lambda e: (self._fetch_web_url(url_var.get()), self._clear_embedded(), self.render_screen()))
                 page_box = tk.Text(self.canvas, font=("Segoe UI", 9), bg="#10121C", fg="#E5E7EB", bd=0, wrap="word")
                 page_box.insert("1.0", self.web_body)
                 page_box.configure(state="disabled")
-                self.canvas.create_window(cx + 102, cy + 7, window=ent, width=max(90, cw - 166), height=24, anchor="nw")
-                self.canvas.create_window(cx + cw - 58, cy + 7, window=go_btn, width=50, height=24, anchor="nw")
+                self.canvas.create_window(cx + 102, cy + 7, window=ent, width=max(90, cw - 242), height=24, anchor="nw")
+                self.canvas.create_window(cx + cw - 134, cy + 7, window=go_btn, width=46, height=24, anchor="nw")
+                self.canvas.create_window(cx + cw - 82, cy + 7, window=edge_btn, width=74, height=24, anchor="nw")
                 self.canvas.create_window(cx + 10, cy + 102, window=page_box, width=max(100, cw - 20), height=max(60, ch - 112), anchor="nw")
-                self._embedded_widgets.extend([ent, go_btn, page_box])
+                self._embedded_widgets.extend([ent, go_btn, edge_btn, page_box])
             else:
                 self.canvas.create_text(cx + 96, cy + 19, text=self.web_url[:40], fill=fg, font=("Segoe UI", 9), anchor="w")
                 self.canvas.create_text(cx + 12, cy + 108, text=self.web_body[:600], fill=fg, font=("Segoe UI", 9), anchor="nw", width=cw - 24)
