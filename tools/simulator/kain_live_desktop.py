@@ -41,7 +41,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, font as tkfont, messagebox
 
-from PIL import Image, ImageDraw, ImageFilter, ImageTk
+from PIL import Image, ImageDraw, ImageFilter, ImageGrab, ImageTk
 
 if sys.platform == "win32":
     try:
@@ -435,8 +435,17 @@ class KainVisuals:
 # =============================================================================
 # MASTER KAIN_OS INTERACTIVE ENVIRONMENT
 # =============================================================================
+DEVICE_PRESETS = {
+    "phone_390x844": ("MOBILE", 980, 780),
+    "tablet_820x1180": ("TABLET", 1120, 800),
+    "laptop_1920x1080": ("LAPTOP", 1280, 840),
+    "small_laptop_1366x768": ("LAPTOP", 1140, 700),
+}
+
+
 class KainMasterOSApp:
-    def __init__(self, root, test_mode: bool = False, fullscreen: bool = False, safe_mode: bool = False, recovery: bool = False):
+    def __init__(self, root, test_mode: bool = False, fullscreen: bool = False, safe_mode: bool = False, recovery: bool = False,
+                 profile: str | None = None, theme: str | None = None, open_app: str | None = None, screenshot_path: str | None = None):
         self.root = root
         self.test_mode = test_mode
         self.fullscreen = fullscreen
@@ -446,7 +455,15 @@ class KainMasterOSApp:
 
         sw = self.root.winfo_screenwidth()
         sh = self.root.winfo_screenheight()
-        if fullscreen:
+        preset_mode = None
+        if profile and profile in DEVICE_PRESETS:
+            preset_mode, pw, ph = DEVICE_PRESETS[profile]
+            self.w = min(sw - 20, pw)
+            self.h = min(sh - 40, ph)
+            pos_x = max(0, (sw - self.w) // 2)
+            pos_y = max(0, (sh - self.h) // 2 - 10)
+            self.root.geometry(f"{self.w}x{self.h}+{pos_x}+{pos_y}")
+        elif fullscreen:
             self.w, self.h = sw, sh
             self.root.geometry(f"{sw}x{sh}+0+0")
             self.root.attributes("-fullscreen", True)
@@ -466,9 +483,9 @@ class KainMasterOSApp:
         # Original KAIN Device Modes & Themes (Backed by Persistent SQLite SettingsStore)
         self.settings_store = SettingsStore()
         self.ipc_bus = KainBus()
-        self.device_mode = "LAPTOP"   # "LAPTOP" | "MOBILE" | "TABLET"
-        self.persona = "LAPTOP"
-        saved_theme = self.settings_store.get("system.theme", "Obsidian Neon")
+        self.device_mode = preset_mode or "LAPTOP"   # "LAPTOP" | "MOBILE" | "TABLET"
+        self.persona = self.device_mode
+        saved_theme = theme if (theme and theme in THEMES) else self.settings_store.get("system.theme", "Obsidian Neon")
         self.theme_name = saved_theme if saved_theme in THEMES else "Obsidian Neon"
         self.language = self.settings_store.get("system.language", "en")
         self.settings_query = ""
@@ -641,6 +658,8 @@ class KainMasterOSApp:
 
         if self.test_mode:
             self.run_automated_test()
+        elif screenshot_path:
+            self.root.after(150, lambda: self._capture_and_exit(screenshot_path, open_app))
         else:
             self.root.after(16, self._animation_tick)
             self.root.after(800, self._metrics_tick)
@@ -1222,18 +1241,18 @@ class KainMasterOSApp:
         accent = th["accent"]
 
         if app_id == "explorer":
-            # Real File & Folder Browser (Scrollable directory + Scrollable preview)
+            # Explorer: widen Up pill so '⬆ Up' never clips
             self.draw_glass(cx, cy, cw, 34, radius=10, fill=th["glass"])
-            self.draw_glass(cx + 6, cy + 5, 54, 24, radius=8, fill=(37, 99, 235, 220), tags="exp_up")
-            self.canvas.create_text(cx + 33, cy + 17, text="⬆ Up", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="exp_up")
+            self.draw_glass(cx + 6, cy + 5, 64, 24, radius=8, fill=(37, 99, 235, 220), tags="exp_up")
+            self.canvas.create_text(cx + 38, cy + 17, text="⬆ Up", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="exp_up")
             self.draw_glass(cx + cw - 56, cy + 5, 24, 24, radius=7, fill=th["glass_hi"], tags="exp_pg_up")
             self.canvas.create_text(cx + cw - 44, cy + 17, text="▲", fill=fg, font=("Segoe UI", 8, "bold"), tags="exp_pg_up")
             self.draw_glass(cx + cw - 28, cy + 5, 24, 24, radius=7, fill=th["glass_hi"], tags="exp_pg_dn")
             self.canvas.create_text(cx + cw - 16, cy + 17, text="▼", fill=fg, font=("Segoe UI", 8, "bold"), tags="exp_pg_dn")
 
-            max_path = max(18, int((cw - 140) / 7))
+            max_path = max(18, int((cw - 150) / 7))
             cwd_disp = ("..." + self.explorer_cwd[-(max_path - 3):]) if len(self.explorer_cwd) > max_path else self.explorer_cwd
-            self.canvas.create_text(cx + 70, cy + 17, text=cwd_disp, fill=fg, font=("Consolas", 8), anchor="w")
+            self.canvas.create_text(cx + 78, cy + 17, text=cwd_disp, fill=fg, font=("Consolas", 8), anchor="w")
 
             list_w = int(cw * 0.46) if self.explorer_preview_text and cw > 440 else cw
             max_name = max(10, int((list_w - 115) / 8))
@@ -1405,26 +1424,32 @@ class KainMasterOSApp:
                     bx += bw + 8
 
             self.draw_glass(cx, cy + 74, cw, ch - 76, radius=10, fill=th["glass"])
-            self.canvas.create_text(cx + 12, cy + 88, text=self.web_status[:75], fill="#10B981", font=("Segoe UI", 8, "bold"), anchor="w")
+            web_st_disp = truncate_ellipsis(self.web_status, cw - 24, lambda s: self._text_w(s, 8, "bold"))
+            self.canvas.create_text(cx + 12, cy + 88, text=web_st_disp, fill="#10B981", font=("Segoe UI", 8, "bold"), anchor="w")
+
+            in_bg = "#121420" if th["dark"] else "#FFFFFF"
+            in_fg = "#FFFFFF" if th["dark"] else "#0F172A"
+            box_bg = "#10121C" if th["dark"] else "#F8FAFC"
+            box_fg = "#E5E7EB" if th["dark"] else "#0F172A"
 
             if embed and not self.test_mode and not self._embedded_widgets:
                 url_var = tk.StringVar(value=self.web_url)
-                ent = tk.Entry(self.canvas, textvariable=url_var, font=("Segoe UI", 9), bg="#121420", fg="#FFFFFF", insertbackground="#FFFFFF", bd=0)
+                ent = tk.Entry(self.canvas, textvariable=url_var, font=("Segoe UI", 9), bg=in_bg, fg=in_fg, insertbackground=in_fg, bd=0)
                 go_btn = tk.Button(self.canvas, text="Go", font=("Segoe UI", 8, "bold"), bg=accent, fg="#FFFFFF", bd=0,
                                    command=lambda: (self._fetch_web_url(url_var.get()), self._clear_embedded(), self.render_screen()))
-                edge_btn = tk.Button(self.canvas, text="Edge View", font=("Segoe UI", 8, "bold"), bg="#0EA5E9", fg="#FFFFFF", bd=0,
+                edge_btn = tk.Button(self.canvas, text="Edge", font=("Segoe UI", 8, "bold"), bg="#0EA5E9", fg="#FFFFFF", bd=0,
                                      command=lambda: self._launch_edge_webview(url_var.get()))
                 ent.bind("<Return>", lambda e: (self._fetch_web_url(url_var.get()), self._clear_embedded(), self.render_screen()))
-                page_box = tk.Text(self.canvas, font=("Segoe UI", 9), bg="#10121C", fg="#E5E7EB", bd=0, wrap="word")
+                page_box = tk.Text(self.canvas, font=("Segoe UI", 9), bg=box_bg, fg=box_fg, bd=0, wrap="word")
                 page_box.insert("1.0", self.web_body)
                 page_box.configure(state="disabled")
-                self.canvas.create_window(cx + 102, cy + 7, window=ent, width=max(90, cw - 242), height=24, anchor="nw")
-                self.canvas.create_window(cx + cw - 134, cy + 7, window=go_btn, width=46, height=24, anchor="nw")
-                self.canvas.create_window(cx + cw - 82, cy + 7, window=edge_btn, width=74, height=24, anchor="nw")
+                self.canvas.create_window(cx + 102, cy + 7, window=ent, width=max(90, cw - 230), height=24, anchor="nw")
+                self.canvas.create_window(cx + cw - 122, cy + 7, window=go_btn, width=48, height=24, anchor="nw")
+                self.canvas.create_window(cx + cw - 68, cy + 7, window=edge_btn, width=60, height=24, anchor="nw")
                 self.canvas.create_window(cx + 10, cy + 102, window=page_box, width=max(100, cw - 20), height=max(60, ch - 112), anchor="nw")
                 self._embedded_widgets.extend([ent, go_btn, edge_btn, page_box])
             else:
-                self.canvas.create_text(cx + 96, cy + 19, text=self.web_url[:40], fill=fg, font=("Segoe UI", 9), anchor="w")
+                self.canvas.create_text(cx + 104, cy + 19, text=truncate_ellipsis(self.web_url, max(60, cw - 116), lambda s: self._text_w(s, 9, "normal")), fill=fg, font=("Segoe UI", 9), anchor="w")
                 self.canvas.create_text(cx + 12, cy + 108, text=self.web_body[:600], fill=fg, font=("Segoe UI", 9), anchor="nw", width=cw - 24)
 
         elif app_id == "music":
@@ -1815,13 +1840,17 @@ class KainMasterOSApp:
             w0, w1 = lay["widgets"]
             self.draw_glass(w0.x, w0.y, w0.w, w0.h, radius=20, fill=th["glass"], tags="mapp_weather")
             self.canvas.create_text(w0.x + 12, w0.y + 22, text="KAIN Sky", fill=th["text"], font=("Segoe UI", 9, "bold"), anchor="w", tags="mapp_weather")
-            self.canvas.create_text(w0.x + 12, w0.y + 60, text=truncate_ellipsis("Live Weather · 120Hz", w0.w - 20, lambda s: self._text_w(s, 8, "normal")), fill=th["muted"], font=("Segoe UI", 8), anchor="w", tags="mapp_weather")
+            self.canvas.create_text(w0.x + 12, w0.y + 60, text=truncate_ellipsis("Live Weather", w0.w - 20, lambda s: self._text_w(s, 8, "normal")), fill=th["muted"], font=("Segoe UI", 8), anchor="w", tags="mapp_weather")
 
             self.draw_glass(w1.x, w1.y, w1.w, w1.h, radius=20, fill=th["glass"], tags="mapp_security")
-            fw_lbl = "Shield · Active" if self.settings.get("stealth_firewall") else "Shield · Off"
-            self.canvas.create_text(w1.x + 12, w1.y + 22, text=truncate_ellipsis(fw_lbl, w1.w - 20, lambda s: self._text_w(s, 9, "bold")), fill="#10B981" if self.settings.get("stealth_firewall") else "#F59E0B", font=("Segoe UI", 9, "bold"), anchor="w", tags="mapp_security")
+            fw_lbl = "Shield: OK" if self.settings.get("stealth_firewall") else "Shield: Off"
+            self.canvas.create_text(w1.x + 12, w1.y + 22, text=fw_lbl, fill="#10B981" if self.settings.get("stealth_firewall") else "#F59E0B", font=("Segoe UI", 9, "bold"), anchor="w", tags="mapp_security")
             self.canvas.create_text(w1.x + 12, w1.y + 60, text=f"Battery {self.live_hw['battery_pct']}%", fill=th["text"], font=("Segoe UI", 8), anchor="w", tags="mapp_security")
 
+            short_mob_names = {
+                "explorer": "Files", "web": "Web", "docs": "Docs", "sheets": "Sheets",
+                "slides": "Slides", "messages": "Chat", "calendar": "Cal", "settings": "Settings",
+            }
             icon_sz = lay["icon_sz"]
             for i, ir in enumerate(lay["icons"]):
                 if i >= len(self.app_defs):
@@ -1831,8 +1860,9 @@ class KainMasterOSApp:
                 ay = ir.y + icon_sz // 2 + 2
                 ic = KainVisuals.get_icon(app_id, self.theme_name, icon_sz)
                 self.canvas.create_image(ax, ay, image=ic, tags=f"mapp_{app_id}")
-                lbl = truncate_ellipsis(name, ir.w - 4, lambda s: self._text_w(s, 8, "bold"))
-                self.canvas.create_text(ax, ay + icon_sz // 2 + 12, text=lbl, fill=th["text"], font=("Segoe UI", 8, "bold"), tags=f"mapp_{app_id}")
+                disp_nm = short_mob_names.get(app_id, name)
+                lbl = truncate_ellipsis(disp_nm, ir.w + 8, lambda s: self._text_w(s, 7, "bold"))
+                self.canvas.create_text(ax, ay + icon_sz // 2 + 12, text=lbl, fill=th["text"], font=("Segoe UI", 7, "bold"), tags=f"mapp_{app_id}")
 
             # Dock
             dk = lay["dock"]
@@ -1877,7 +1907,8 @@ class KainMasterOSApp:
             self.draw_glass(px + 14, sy, 82, 76, radius=14, fill=th["glass_hi"] if cur else th["glass"], outline_width=2 if cur else 1, tags=f"tstage_{app_id}")
             ic = KainVisuals.get_icon(app_id, self.theme_name, 36)
             self.canvas.create_image(px + 55, sy + 28, image=ic, tags=f"tstage_{app_id}")
-            self.canvas.create_text(px + 55, sy + 60, text=dict(self.app_defs).get(app_id, app_id), fill=th["text"], font=("Segoe UI", 8, "bold"), tags=f"tstage_{app_id}")
+            t_lbl = truncate_ellipsis(dict(self.app_defs).get(app_id, app_id), 72, lambda s: self._text_w(s, 7, "bold"))
+            self.canvas.create_text(px + 55, sy + 60, text=t_lbl, fill=th["text"], font=("Segoe UI", 7, "bold"), tags=f"tstage_{app_id}")
 
         ws_x, ws_y, ws_w, ws_h = px + 112, py + 42, pw - 128, ph - 138
         if self.tablet_split:
@@ -1888,7 +1919,7 @@ class KainMasterOSApp:
 
             rx = ws_x + lw + 12
             self.draw_glass(rx, ws_y, lw, ws_h, radius=16, fill=th["glass_hi"])
-            self.canvas.create_text(rx + lw // 2, ws_y + 20, text="KAIN Stylus Canvas (Drag to Draw)", fill=th["accent"], font=("Segoe UI", 10, "bold"), tags="tsplit")
+            self.canvas.create_text(rx + lw // 2, ws_y + 20, text="Stylus Pad (Drag to Draw)", fill=th["accent"], font=("Segoe UI", 9, "bold"), tags="tsplit")
         else:
             self.draw_glass(ws_x, ws_y, ws_w, ws_h, radius=16, fill=th["glass_hi"])
             self.render_real_app_body(self.tablet_active_app, ws_x + 14, ws_y + 20, ws_w - 28, ws_h - 30, th, embed=True)
@@ -2592,7 +2623,8 @@ class KainMasterOSApp:
                 self.laptop_windows[app_id]["minimized"] = False
             else:
                 off = (len(self.laptop_windows) % 4) * 28
-                self.laptop_windows[app_id] = {"title": win_title, "x": 140 + off, "y": 88 + off, "w": 760, "h": 490, "minimized": False}
+                max_win_w = max(560, min(760, self.w - 410 - off))
+                self.laptop_windows[app_id] = {"title": win_title, "x": 140 + off, "y": 88 + off, "w": max_win_w, "h": min(490, self.h - 190), "minimized": False}
         elif self.device_mode == "MOBILE":
             self.state = "IN_APP"
             self.active_mobile_app = app_id
@@ -2601,6 +2633,64 @@ class KainMasterOSApp:
             self.tablet_active_app = app_id
         self.windows[app_id] = {"title": app_id.title(), "app_id": app_id}
         self.render_screen()
+
+    def _grab_canvas_image(self) -> Image.Image:
+        """Captures the live Tkinter canvas pixels reliably via Win32 PrintWindow (or ImageGrab)."""
+        if sys.platform == "win32":
+            import ctypes
+            from ctypes import wintypes
+            hwnd = self.canvas.winfo_id()
+            w = max(1, self.canvas.winfo_width())
+            h = max(1, self.canvas.winfo_height())
+            user32 = ctypes.windll.user32
+            gdi32 = ctypes.windll.gdi32
+            hdc = user32.GetWindowDC(hwnd)
+            memdc = gdi32.CreateCompatibleDC(hdc)
+            bmp = gdi32.CreateCompatibleBitmap(hdc, w, h)
+            gdi32.SelectObject(memdc, bmp)
+            user32.PrintWindow(hwnd, memdc, 2)
+
+            class _BMIH(ctypes.Structure):
+                _fields_ = [
+                    ("biSize", wintypes.DWORD), ("biWidth", wintypes.LONG), ("biHeight", wintypes.LONG),
+                    ("biPlanes", wintypes.WORD), ("biBitCount", wintypes.WORD), ("biCompression", wintypes.DWORD),
+                    ("biSizeImage", wintypes.DWORD), ("biXPelsPerMeter", wintypes.LONG), ("biYPelsPerMeter", wintypes.LONG),
+                    ("biClrUsed", wintypes.DWORD), ("biClrImportant", wintypes.DWORD),
+                ]
+
+            bmi = _BMIH()
+            bmi.biSize = ctypes.sizeof(_BMIH)
+            bmi.biWidth = w
+            bmi.biHeight = -h
+            bmi.biPlanes = 1
+            bmi.biBitCount = 32
+            buf = ctypes.create_string_buffer(w * h * 4)
+            gdi32.GetDIBits(memdc, bmp, 0, h, buf, ctypes.byref(bmi), 0)
+            img = Image.frombuffer("RGBA", (w, h), buf, "raw", "BGRA", 0, 1).convert("RGB")
+            gdi32.DeleteObject(bmp)
+            gdi32.DeleteDC(memdc)
+            user32.ReleaseDC(hwnd, hdc)
+            return img
+        rx, ry = self.canvas.winfo_rootx(), self.canvas.winfo_rooty()
+        rw, rh = self.canvas.winfo_width(), self.canvas.winfo_height()
+        return ImageGrab.grab(bbox=(rx, ry, rx + rw, ry + rh))
+
+    def _capture_and_exit(self, out_path: str, open_app: str | None = None):
+        self.show_lockscreen()
+        if self.device_mode == "MOBILE" and self.state == "LOCKSCREEN":
+            self.state = "HOME"
+        if open_app:
+            self.launch_app(open_app)
+        else:
+            self.render_screen()
+        self.root.update_idletasks()
+        self.root.update()
+        out = Path(out_path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        img = self._grab_canvas_image()
+        img.save(out)
+        print(f"[SHOT] Saved screenshot: {out} ({img.width}x{img.height})")
+        self.root.after(80, self.root.destroy)
 
     def run_automated_test(self):
         self.run_boot_animation()
@@ -2624,10 +2714,24 @@ def main():
     parser.add_argument("--fullscreen", action="store_true", help="Launch in fullscreen OS takeover mode")
     parser.add_argument("--safe-mode", action="store_true", help="Boot into Safe Mode")
     parser.add_argument("--recovery", action="store_true", help="Boot into Recovery Mode")
+    parser.add_argument("--profile", choices=list(DEVICE_PRESETS.keys()), default=None, help="Device preset")
+    parser.add_argument("--theme", default=None, help="Theme name")
+    parser.add_argument("--open-app", default=None, help="App ID to open immediately")
+    parser.add_argument("--screenshot", default=None, help="Capture screenshot to path and exit")
     args = parser.parse_args()
 
     root = tk.Tk()
-    KainMasterOSApp(root, test_mode=args.test, fullscreen=args.fullscreen, safe_mode=args.safe_mode, recovery=args.recovery)
+    KainMasterOSApp(
+        root,
+        test_mode=args.test,
+        fullscreen=args.fullscreen,
+        safe_mode=args.safe_mode,
+        recovery=args.recovery,
+        profile=args.profile,
+        theme=args.theme,
+        open_app=args.open_app,
+        screenshot_path=args.screenshot,
+    )
     root.mainloop()
 
 
