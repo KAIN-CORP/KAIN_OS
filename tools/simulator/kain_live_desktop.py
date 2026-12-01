@@ -1773,10 +1773,10 @@ class KainMasterOSApp:
             self.draw_glass(cx, cy, cw, ch, radius=12, fill=th["glass"])
             self.canvas.create_text(cx + cw // 2, cy + 40, text="📷 KAIN Lens", fill=fg, font=("Segoe UI", 12, "bold"))
             self.canvas.create_text(cx + cw // 2, cy + 80, text="Capture live screen PNG or open physical webcam", fill=muted, font=("Segoe UI", 9))
-            self.draw_glass(cx + cw // 2 - 156, cy + 124, 146, 36, radius=18, fill=(239, 68, 68, 235), tags="cam_snap")
-            self.canvas.create_text(cx + cw // 2 - 83, cy + 142, text="📸 Capture Screen", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="cam_snap")
-            self.draw_glass(cx + cw // 2 + 10, cy + 124, 146, 36, radius=18, fill=(37, 99, 235, 235), tags="cam_sys")
-            self.canvas.create_text(cx + cw // 2 + 83, cy + 142, text="🎥 System Camera", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="cam_sys")
+            self.draw_glass(cx + cw // 2 - 196, cy + 124, 186, 36, radius=18, fill=(239, 68, 68, 235), tags="cam_snap")
+            self.canvas.create_text(cx + cw // 2 - 103, cy + 142, text="Capture Screen", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="cam_snap")
+            self.draw_glass(cx + cw // 2 + 10, cy + 124, 186, 36, radius=18, fill=(37, 99, 235, 235), tags="cam_sys")
+            self.canvas.create_text(cx + cw // 2 + 103, cy + 142, text="System Camera", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="cam_sys")
 
         elif app_id == "photos":
             # Gallery — Real Image Browser scanning media/ & evidence/
@@ -1808,8 +1808,8 @@ class KainMasterOSApp:
             # Mail — Real Persistent Inbox & Compose
             self.draw_glass(cx, cy, cw, ch, radius=12, fill=th["glass"])
             self.canvas.create_text(cx + 14, cy + 22, text="✉️ KAIN Mail", fill=accent, font=("Segoe UI", 11, "bold"), anchor="w")
-            self.draw_glass(cx + cw - 104, cy + 9, 92, 26, radius=8, fill=(37, 99, 235, 230), tags="mail_comp")
-            self.canvas.create_text(cx + cw - 58, cy + 22, text="Inbox" if self.mail_composing else "+ Compose", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="mail_comp")
+            self.draw_glass(cx + cw - 120, cy + 9, 108, 26, radius=8, fill=(37, 99, 235, 230), tags="mail_comp")
+            self.canvas.create_text(cx + cw - 66, cy + 22, text="Inbox" if self.mail_composing else "+ Compose", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="mail_comp")
             if self.mail_composing and embed and not self.test_mode and not self._embedded_widgets:
                 to_var = tk.StringVar()
                 sub_var = tk.StringVar()
@@ -2381,7 +2381,7 @@ class KainMasterOSApp:
                 return True
 
         elif app_id == "camera":
-            if cx + cw // 2 - 156 <= x <= cx + cw // 2 - 10 and cy + 124 <= y <= cy + 160:
+            if cx + cw // 2 - 196 <= x <= cx + cw // 2 - 10 and cy + 124 <= y <= cy + 160:
                 pdir = ROOT_DIR / "media" / "photos"
                 pdir.mkdir(parents=True, exist_ok=True)
                 snap_path = pdir / f"kain_snap_{datetime.now().strftime('%Y%m%d_%H%M%S')}.png"
@@ -2389,14 +2389,14 @@ class KainMasterOSApp:
                 play_sound(UI_POP)
                 messagebox.showinfo("KAIN Lens", f"Real screen snapshot saved to {snap_path.relative_to(ROOT_DIR)}")
                 return True
-            if cx + cw // 2 + 10 <= x <= cx + cw // 2 + 156 and cy + 124 <= y <= cy + 160:
+            if cx + cw // 2 + 10 <= x <= cx + cw // 2 + 196 and cy + 124 <= y <= cy + 160:
                 play_sound(UI_POP)
                 if sys.platform == "win32":
                     os.startfile("microsoft.windows.camera:")
                 return True
 
         elif app_id == "mail":
-            if cx + cw - 104 <= x <= cx + cw - 12 and cy + 9 <= y <= cy + 35:
+            if cx + cw - 120 <= x <= cx + cw - 12 and cy + 9 <= y <= cy + 35:
                 self.mail_composing = not self.mail_composing
                 self._clear_embedded()
                 play_sound(UI_CLICK)
