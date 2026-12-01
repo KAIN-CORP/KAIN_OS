@@ -1373,14 +1373,14 @@ class KainMasterOSApp:
             title_s, body_s = self.slides_data[self.slide_idx % len(self.slides_data)]
             self.draw_glass(cx, cy, cw, 34, radius=10, fill=th["glass"])
             self.canvas.create_text(cx + 12, cy + 17, text=f"📽️ Slide {self.slide_idx + 1} / {len(self.slides_data)}", fill=fg, font=("Segoe UI", 9, "bold"), anchor="w")
-            self.draw_glass(cx + cw - 284, cy + 5, 56, 24, radius=8, fill=th["glass_hi"], tags="sld_add")
-            self.canvas.create_text(cx + cw - 256, cy + 17, text="+ New", fill="#34D399", font=("Segoe UI", 8, "bold"), tags="sld_add")
-            self.draw_glass(cx + cw - 222, cy + 5, 50, 24, radius=8, fill=(37, 99, 235, 220) if self.slide_editing else th["glass_hi"], tags="sld_edit")
-            self.canvas.create_text(cx + cw - 197, cy + 17, text="Done" if self.slide_editing else "Edit", fill="#FFFFFF" if self.slide_editing else fg, font=("Segoe UI", 8, "bold"), tags="sld_edit")
-            self.draw_glass(cx + cw - 166, cy + 5, 74, 24, radius=8, fill=th["glass_hi"], tags="sld_prev")
-            self.canvas.create_text(cx + cw - 129, cy + 17, text="◀ Prev", fill=fg, font=("Segoe UI", 8, "bold"), tags="sld_prev")
-            self.draw_glass(cx + cw - 84, cy + 5, 76, 24, radius=8, fill=(234, 88, 12, 230), tags="sld_next")
-            self.canvas.create_text(cx + cw - 46, cy + 17, text="Next ▶", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="sld_next")
+            self.draw_glass(cx + cw - 304, cy + 5, 56, 24, radius=8, fill=th["glass_hi"], tags="sld_add")
+            self.canvas.create_text(cx + cw - 276, cy + 17, text="+ New", fill="#34D399", font=("Segoe UI", 8, "bold"), tags="sld_add")
+            self.draw_glass(cx + cw - 242, cy + 5, 50, 24, radius=8, fill=(37, 99, 235, 220) if self.slide_editing else th["glass_hi"], tags="sld_edit")
+            self.canvas.create_text(cx + cw - 217, cy + 17, text="Done" if self.slide_editing else "Edit", fill="#FFFFFF" if self.slide_editing else fg, font=("Segoe UI", 8, "bold"), tags="sld_edit")
+            self.draw_glass(cx + cw - 186, cy + 5, 80, 24, radius=8, fill=th["glass_hi"], tags="sld_prev")
+            self.canvas.create_text(cx + cw - 146, cy + 17, text="◀ Prev", fill=fg, font=("Segoe UI", 8, "bold"), tags="sld_prev")
+            self.draw_glass(cx + cw - 98, cy + 5, 86, 24, radius=8, fill=(234, 88, 12, 230), tags="sld_next")
+            self.canvas.create_text(cx + cw - 55, cy + 17, text="Next ▶", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="sld_next")
 
             self.draw_glass(cx, cy + 44, cw, ch - 46, radius=14, fill=(18, 22, 36, 240))
             if self.slide_editing and embed and not self.test_mode and not self._embedded_widgets:
@@ -1697,8 +1697,8 @@ class KainMasterOSApp:
             wd = self.weather_data
             self.draw_glass(cx, cy, cw, ch, radius=12, fill=th["glass"])
             self.canvas.create_text(cx + 18, cy + 26, text=f"☁️ KAIN Sky — {wd['city']}", fill=accent, font=("Segoe UI", 11, "bold"), anchor="w")
-            self.draw_glass(cx + cw - 92, cy + 14, 78, 26, radius=8, fill=(37, 99, 235, 225), tags="sky_refresh")
-            self.canvas.create_text(cx + cw - 53, cy + 27, text="⟳ Refresh", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="sky_refresh")
+            self.draw_glass(cx + cw - 106, cy + 14, 92, 26, radius=8, fill=(37, 99, 235, 225), tags="sky_refresh")
+            self.canvas.create_text(cx + cw - 60, cy + 27, text="⟳ Refresh", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="sky_refresh")
             self.canvas.create_text(cx + cw // 2, cy + 94, text=f"{wd['temp_c']}°C", fill=fg, font=("Segoe UI Variable Display", 24, "bold"))
             self.canvas.create_text(cx + cw // 2, cy + 164, text=wd["desc"], fill=th["accent2"], font=("Segoe UI", 10, "bold"))
             self.canvas.create_text(cx + cw // 2, cy + 198, text=f"Humidity: {wd['humidity']}%   ·   Wind: {wd['wind_kmph']} km/h", fill=muted, font=("Segoe UI", 9))
@@ -2125,7 +2125,7 @@ class KainMasterOSApp:
                     return True
 
         elif app_id == "slides":
-            if cx + cw - 270 <= x <= cx + cw - 214 and cy + 5 <= y <= cy + 29:
+            if cx + cw - 304 <= x <= cx + cw - 248 and cy + 5 <= y <= cy + 29:
                 self.slides_data.append((f"New Slide {len(self.slides_data) + 1}", "• Click Edit to customize this slide"))
                 self.slide_idx = len(self.slides_data) - 1
                 self.slide_editing = True
@@ -2133,20 +2133,20 @@ class KainMasterOSApp:
                 play_sound(UI_POP)
                 self.render_screen()
                 return True
-            if cx + cw - 208 <= x <= cx + cw - 158 and cy + 5 <= y <= cy + 29:
+            if cx + cw - 242 <= x <= cx + cw - 192 and cy + 5 <= y <= cy + 29:
                 self.slide_editing = not self.slide_editing
                 self._clear_embedded()
                 play_sound(UI_CLICK)
                 self.render_screen()
                 return True
-            if cx + cw - 152 <= x <= cx + cw - 84 and cy + 5 <= y <= cy + 29:
+            if cx + cw - 186 <= x <= cx + cw - 106 and cy + 5 <= y <= cy + 29:
                 self.slide_idx = (self.slide_idx - 1) % len(self.slides_data)
                 self.slide_editing = False
                 self._clear_embedded()
                 play_sound(UI_CLICK)
                 self.render_screen()
                 return True
-            if cx + cw - 78 <= x <= cx + cw - 8 and cy + 5 <= y <= cy + 29:
+            if cx + cw - 98 <= x <= cx + cw - 12 and cy + 5 <= y <= cy + 29:
                 self.slide_idx = (self.slide_idx + 1) % len(self.slides_data)
                 self.slide_editing = False
                 self._clear_embedded()
@@ -2310,7 +2310,7 @@ class KainMasterOSApp:
                 return True
 
         elif app_id == "weather":
-            if cx + cw - 92 <= x <= cx + cw - 14 and cy + 14 <= y <= cy + 40:
+            if cx + cw - 106 <= x <= cx + cw - 14 and cy + 14 <= y <= cy + 40:
                 play_sound(UI_CLICK)
                 self.weather_data = fetch_live_weather()
                 self.render_screen()
