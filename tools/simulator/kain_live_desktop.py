@@ -1573,7 +1573,7 @@ class KainMasterOSApp:
                 ent = tk.Entry(self.canvas, textvariable=url_var, font=("Segoe UI", 9), bg=in_bg, fg=in_fg, insertbackground=in_fg, bd=0)
                 go_btn = tk.Button(self.canvas, text="Go", font=("Segoe UI", 8, "bold"), bg=accent, fg="#FFFFFF", bd=0,
                                    command=lambda: (self._fetch_web_url(url_var.get()), self._clear_embedded(), self.render_screen()))
-                edge_btn = tk.Button(self.canvas, text="Edge", font=("Segoe UI", 8, "bold"), bg="#0EA5E9", fg="#FFFFFF", bd=0,
+                edge_btn = tk.Button(self.canvas, text="Chrome", font=("Segoe UI", 8, "bold"), bg="#2563EB", fg="#FFFFFF", bd=0,
                                      command=lambda: self._launch_edge_webview(url_var.get()))
                 ent.bind("<Return>", lambda e: (self._fetch_web_url(url_var.get()), self._clear_embedded(), self.render_screen()))
                 page_box = tk.Text(self.canvas, font=("Segoe UI", 9), bg=box_bg, fg=box_fg, bd=0, wrap="word")
