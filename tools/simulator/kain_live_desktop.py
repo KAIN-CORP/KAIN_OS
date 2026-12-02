@@ -437,10 +437,10 @@ class KainVisuals:
 # MASTER KAIN_OS INTERACTIVE ENVIRONMENT
 # =============================================================================
 DEVICE_PRESETS = {
-    "phone_390x844": ("MOBILE", 980, 780),
-    "tablet_820x1180": ("TABLET", 1120, 800),
-    "laptop_1920x1080": ("LAPTOP", 1280, 840),
-    "small_laptop_1366x768": ("LAPTOP", 1140, 700),
+    "phone_390x844": ("MOBILE", 390, 844),
+    "tablet_820x1180": ("TABLET", 820, 1180),
+    "laptop_1920x1080": ("LAPTOP", 1920, 1080),
+    "small_laptop_1366x768": ("LAPTOP", 1366, 768),
 }
 
 
@@ -474,7 +474,7 @@ class KainMasterOSApp:
             pos_x = max(0, (sw - self.w) // 2)
             pos_y = max(0, (sh - self.h) // 2 - 10)
             self.root.geometry(f"{self.w}x{self.h}+{pos_x}+{pos_y}")
-        self.root.minsize(980, 660)
+        self.root.minsize(320, 480)
         self.root.configure(bg="#070810")
         self.root.resizable(True, True)
 
@@ -988,25 +988,98 @@ class KainMasterOSApp:
     # =========================================================================
     # BOOT & GLASS HELPERS
     # =========================================================================
+
+    def set_boot_theme(self, name: str) -> None:
+        """Settings → Personalization → Boot Animation. Persist selection."""
+        from boot.kain_boot import BOOT_THEMES
+        name = name if name in BOOT_THEMES else "neon_pulse"
+        try:
+            self.settings_store.set("personalization.boot_animation", name)
+        except Exception:
+            pass
+        self.boot_theme = name
+
+    def set_reduced_motion(self, enabled: bool) -> None:
+        try:
+            self.settings_store.set("accessibility.reduced_motion", bool(enabled))
+        except Exception:
+            pass
+        self.reduced_motion = bool(enabled)
     def run_boot_animation(self):
-        self.canvas.delete("all")
-        cx, cy = self.w // 2, self.h // 2
-        if self.boot_step == 0:
-            self.canvas.create_oval(cx - 3, cy - 3, cx + 3, cy + 3, fill="#FFFFFF", outline="")
-            self.boot_step += 1
-            self.root.after(260, self.run_boot_animation)
-        elif 1 <= self.boot_step <= 7:
-            text_map = ["k", "ka", "kai", "kain", "kain_", "kain_o", "kain_os"]
-            play_sound(UI_CLICK)
-            self.canvas.create_text(cx, cy - 10, text=text_map[self.boot_step - 1], fill="#FFFFFF", font=("Consolas", 42, "bold"))
-            self.boot_step += 1
-            self.root.after(95, self.run_boot_animation)
-        elif self.boot_step == 8:
-            self.canvas.create_text(cx, cy - 10, text="kain_os", fill="#7C5CFF", font=("Consolas", 44, "bold"))
-            self.canvas.create_text(cx, cy + 40, text="by KAIN CORP", fill="#9499B8", font=("Segoe UI", 13))
+        """KAIN_OS cinematic boot (Obsidian Neon), tied to REAL boot progress.
+
+        See boot/kain_boot.py + /boot/themes. Reduced-motion aware; holding
+        'l' (or Space) reveals the detailed boot log; min ~2.5s logo reveal;
+        ends instantly when the system is truly ready; startup chime.
+        """
+        from boot.kain_boot import BootDirector
+
+        cx, cy = self.w // 2, self.h // 2  # noqa: F841
+        device = {"LAPTOP": "laptop", "MOBILE": "phone", "TABLET": "tablet"}.get(self.device_mode, "laptop")
+        try:
+            theme_name = self.settings_store.get("personalization.boot_animation", "neon_pulse")
+        except Exception:
+            theme_name = "neon_pulse"
+        if theme_name in ("typewriter", "simple", "plain", ""):
+            theme_name = "neon_pulse"
+        try:
+            reduced_motion = bool(self.settings_store.get("accessibility.reduced_motion", False))
+        except Exception:
+            reduced_motion = False
+        # Windows High Contrast / OS reduced-motion signal
+        try:
+            import os as _os
+            reduced_motion = reduced_motion or _os.environ.get("KAIN_REDUCED_MOTION", "").lower() in ("1", "true", "yes")
+        except Exception:
+            pass
+
+        def _progress() -> float:
+            try:
+                logs = len(getattr(self.boot_mgr, "boot_logs", []) or [])
+            except Exception:
+                logs = 0
+            base = 0.15  # firmware verified
+            svc = min(0.55, logs / 8.0)
+            ready_bonus = 0.30 if getattr(self, "_shell_ready", False) else 0.0
+            return min(1.0, base + svc + ready_bonus)
+
+        def _status() -> str:
+            prog = _progress()
+            if prog < 0.34:
+                return "Starting services…"
+            if prog < 0.67:
+                return "Connecting network…"
+            if prog < 0.97:
+                return "Loading apps…"
+            return "Ready"
+
+        def _logs() -> list:
+            try:
+                return list(self.boot_mgr.read_boot_logs(50))
+            except Exception:
+                return list(getattr(self.boot_mgr, "boot_logs", []) or [])
+
+        def _done() -> None:
+            self.show_lockscreen()
+
+        def _chime() -> None:
             play_sound(BOOT_CHIME)
-            self.boot_step += 1
-            self.root.after(500, self.show_lockscreen)
+
+        self._shell_ready = True
+        self._boot_director = BootDirector(
+            self.root, self.canvas, width=self.w, height=self.h,
+            theme_name=theme_name, reduced_motion=reduced_motion, device=device,
+            progress_provider=_progress,
+            ready_provider=lambda: bool(getattr(self, "_shell_ready", False)),
+            status_provider=_status, log_provider=_logs,
+            on_done=_done, on_chime=_chime,
+        )
+        try:
+            self.root.bind("<KeyPress-l>", lambda e: self._boot_director.toggle_log())
+            self.root.bind("<KeyPress-space>", lambda e: self._boot_director.toggle_log())
+        except Exception:
+            pass
+        self._boot_director.start()
 
     def show_lockscreen(self):
         self.boot_mgr.mark_boot_healthy()

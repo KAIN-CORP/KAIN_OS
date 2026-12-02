@@ -1,0 +1,13 @@
+{
+  "name": "neon_pulse",
+  "label": "Neon Pulse",
+  "background": "#000000",
+  "accent": "#7C5CFF",
+  "secondary": "#00D2FF",
+  "bloom": true,
+  "particles": false,
+  "aurora": false,
+  "progress_style": "arc",
+  "shimmer": true,
+  "letter_spacing": true
+}

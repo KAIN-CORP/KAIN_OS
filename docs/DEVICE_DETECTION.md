@@ -1,18 +1,40 @@
-# KAIN_OS Adaptive Device Detection (`docs/DEVICE_DETECTION.md`)
+# KAIN_OS Device Detection (`docs/DEVICE_DETECTION.md`)
 
-## 1. Weighted Scoring Pipeline (`services/hardware/device_detector.py`)
+`services/hardware/kain_device_detect.py`. Detects device class at every boot
+and on hardware change; <1 s target (scoring is sub-ms; first real probe can
+exceed 1 s on Windows due to WMI — see KNOWN_LIMITS); deterministic; logged;
+safe fallback; manual override; re-detect; **simulator**.
 
-At boot and on hardware hot-plug events, `DeviceDetector.detect_and_score(signals)` evaluates:
-- **Display**: diagonal inches (`diagonal_in`), resolution, touch support (`has_touch`), stylus (`has_stylus`), external display count.
-- **Input**: physical keyboard (`has_keyboard`), mouse/touchpad (`has_pointer`), remote/gamepad.
-- **Connectivity & Sensors**: cellular modem (`has_cellular`), hinge/fold state (`hinge_mode`), vehicle CAN bus (`has_can_bus`), wrist sensors (`has_wrist_sensors`).
+## Signals
+screen physical size (inches from px + DPI), resolution, DPI/scale, aspect,
+refresh, notch/rounded, hinge/foldable, touchscreen `touch_points`, stylus,
+keyboard, touchpad, mouse, gamepad, remote, cellular modem/SIM, NFC, GPS,
+sensors, battery, lid sensor, CPU arch, RAM, VM vs hardware. Sourced from
+`kain_hardware_probe.probe_all_hardware()`; failures are caught.
 
-### Profile Scoring Rules
-- **MOBILE**: `+50` if `has_cellular`, `+30` if `has_touch`, `+35` if `diagonal_in <= 7.0`, `-40` if `has_keyboard and not has_cellular`.
-- **TABLET**: `+35` if `has_touch`, `+35` if `7.0 < diagonal_in <= 13.5`, `+20` if `has_stylus`, `-25` if `has_keyboard and not detachable_keyboard`.
-- **LAPTOP**: `+40` if `has_keyboard`, `+30` if `has_pointer`, `+25` if `diagonal_in >= 11.0`, `+20` if `external_displays > 0 and has_cellular` (DeX-style desktop dock).
-- **WATCH**: `+70` if `diagonal_in <= 2.5 and has_wrist_sensors`.
-- **TV**: `+70` if `diagonal_in >= 32.0 and not has_touch and not has_keyboard`.
-- **AUTO**: `+80` if `has_can_bus`.
+## Scoring (weights in `WEIGHTS`)
+Weighted sum per profile `PHONE / TABLET / LAPTOP / WATCH / TV`. Examples:
+- cellular modem + touch + diagonal <7" + no keyboard → **PHONE**
+- touch + 7–13" + no keyboard → **TABLET**
+- keyboard + pointer + lid + ≥13" or non-touch → **LAPTOP**
+- explicit form `WATCH` or tiny square touch → **WATCH**
+- explicit `TV` form or huge non-touch + no keyboard → **TV**
 
-If confidence margin `< 15`, `needs_user_choice = True` so first-boot can confirm and persist the user's choice.
+Ties / low confidence (`confidence < 0.15`): keep best, `reason=low_confidence`
+(shell can ask once at first boot, remember, allow override). Probe failure →
+`LAPTOP` + `safe_mode=true`. Safe mode + recovery from `KainBootManager`.
+
+## Live switching (modeled; verify on hardware)
+tablet + keyboard dock → Laptop; tablet − keyboard → Tablet; phone + external
+monitor → desktop mode; foldable open/close → phone/tablet; hinge flip →
+tablet/laptop; open apps preserved; animated transition. Simulator entries:
+`tablet_kb`, `convertible`, `foldable`, `phone`, `tablet`, `laptop`, `watch`,
+`tv`, `vm`, `headless`.
+
+## Simulator
+`detect_simulated(name)` / `SIMULATED_DEVICES`. `manual_override="PHONE"` etc.
+Persisted result `services/init/device_profile.json` (`load_persisted()`).
+
+## Status per profile (see OS_REQUIREMENTS_MATRIX.md)
+Real detection on this Windows Lenovo = `LAPTOP`. Phone/Tablet/Watch/TV =
+**SIMULATED** here (no such hardware). **Not visually verified.**
