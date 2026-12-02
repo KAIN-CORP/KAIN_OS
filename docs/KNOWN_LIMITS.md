@@ -47,3 +47,15 @@ KAIN_OS never fakes hardware silently. Where a host platform lacks physical hard
     on Windows "transitional mode" they are labeled simulated. See
     `docs/OS_REQUIREMENTS_MATRIX.md`.
 
+## KAIN Web inbuilt Chromium/Chrome browser (user-requested)
+- Real rendering engine embed via `kain_chrome_browser.py`: installed
+  Chrome/Chromium executable, else WebView2 Chromium, else honest real-HTTP
+  fallback. **No Chrome/Google logo or trademarked name.** App = KAIN Web.
+- **On this host standalone Chrome is NOT installed;** WebView2 Chromium
+  (`msedge.exe`) is present and `--test` passes. Real rendering inside the
+  embedded engine is **not visually verified** (no image input). The KAIN Web
+  app shell renders content + launches the real engine; not every Chrome
+  feature (tabs/groups/extensions/DevTools/sync/passwords/etc. from Part 1 #3)
+  is implemented. See `docs/KAIN_WEB.md`.
+- **Default quick links**: Example, Wikipedia, Python, Search KAIN.
+

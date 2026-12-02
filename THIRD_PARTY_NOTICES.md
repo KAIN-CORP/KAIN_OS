@@ -35,10 +35,23 @@ third-party component library bundled.
   `SBOM.json`, `LICENSE`, project `NOTICES`. These run as separate system
   components; KAIN_OS code remains Apache-2.0.
 
-## KAIN Web rendering engine
-Real rendering engine embed (Chromium/CEF, WebView2, WebKit, Gecko) where
-available on host; **not bundled** on this Windows host; falls back to real
-HTTP(S) fetch. No engine source copied.
+## KAIN Web rendering engine (inbuilt browser, user-requested Chrome/Chromium)
+- **Engine**: real **Chromium/Chrome** rendering engine embed, NOT a text
+  results list. Launcher `tools/simulator/kain_chrome_browser.py` prefers an
+  installed `chrome`/`chromium`/`google-chrome` executable (app-mode
+  `--app=URL`), then **pywebview WebView2 Chromium** (`edgechromium`,
+  `kain_edge_browser.py`), then honest **real-HTTP(S) fetch** fallback. On
+  this host `msedge.exe` (Chromium) is found; standalone Chrome is not
+  installed; WebView2 Chromium verified `--test`. **No Chrome/Google source,
+  logo, icon, trademarked name, or proprietary asset is copied.**
+- **Branding**: app name is **KAIN Web**; no Chrome/Google logo or trademarked
+  name. `chrome` app id aliases the inbuilt browser. Using a Chromium engine
+  does not make this "Google Chrome".
+- **Default quick links**: Example, Wikipedia, Python, Search KAIN.
+- **Engine license**: Chromium (BSD-3-Clause + others), Chrome (proprietary
+  binary, separate process; not relicensed), WebView2 (Microsoft runtime,
+  separate), **not relicensed**; KAIN_OS code remains Apache-2.0. Verify before
+  redistribution. No engine source copied. See `SBOM.json`.
 
 ## Full SBOM
 See `SBOM.json`.

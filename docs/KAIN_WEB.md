@@ -24,3 +24,6 @@ KAIN Web Edition provides an instant, zero-install interactive preview of KAIN_O
 - **Compositor Demo:** WebGPU canvas renderer matching Obsidian v3 design tokens.
 - **Runtime:** Python WebAssembly (Pyodide) / Rust WebAssembly module.
 - **Networking:** WebRTC for simulated KAIN Connect / Continuum pairing with local devices.
+
+## KAIN Web inbuilt browser (Chromium/Chrome engine)
+The **KAIN Web** app is the inbuilt browser on a **real Chromium/Chrome rendering engine** (	ools/simulator/kain_chrome_browser.py, pywebview WebView2 Chromium kain_edge_browser.py, installed Chrome/Chromium executable app-mode, honest real-HTTP fallback). NOT a text results list. **Branding KAIN Web; no Chrome/Google logo or trademarked name.** Default quick links: Example, Wikipedia, Python, Search KAIN. chrome app id aliases inbuilt browser. On this host standalone Chrome is not installed; WebView2 Chromium verified --test. Not all Chrome features implemented; see KNOWN_LIMITS.md.

@@ -749,12 +749,33 @@ class KainMasterOSApp:
             pass
 
     def _launch_edge_webview(self, url: str):
+        """KAIN Web inbuilt browser on a REAL Chromium/Chrome engine.
+
+        Branding stays KAIN Web (no Chrome/Google logo/trademarked name).
+        Engine: installed Chrome/Chromium, else WebView2 Chromium, else honest
+        real-HTTP fallback. See tools/simulator/kain_chrome_browser.py.
+        """
+        return self._launch_chrome_webview(url)
+
+    def _launch_chrome_webview(self, url: str):
+        chrome_script = ROOT_DIR / "tools" / "simulator" / "kain_chrome_browser.py"
+        # real engine embed; never a fake/text-only page
+        if chrome_script.exists():
+            try:
+                subprocess.Popen([sys.executable, str(chrome_script), url or "kain://newtab"])
+                return True
+            except Exception as exc:
+                messagebox.showerror("KAIN Web", f"Failed to launch Chromium engine: {exc}")
+                return False
+        # fallback to WebView2 chromium launcher if present
         edge_script = ROOT_DIR / "tools" / "simulator" / "kain_edge_browser.py"
         if edge_script.exists():
             try:
-                subprocess.Popen([sys.executable, str(edge_script), url or "https://www.bing.com"])
+                subprocess.Popen([sys.executable, str(edge_script), url or "kain://newtab"])
+                return True
             except Exception as exc:
-                messagebox.showerror("KAIN Web (Edge)", f"Failed to launch Edge WebView2: {exc}")
+                messagebox.showerror("KAIN Web", f"Failed to launch Chromium engine: {exc}")
+        return False
 
     def _fetch_web_url(self, raw_url: str, push_history: bool = True):
         url = raw_url.strip()
@@ -1527,7 +1548,7 @@ class KainMasterOSApp:
             self.draw_glass(cx + 70, cy + 7, 26, 24, radius=7, fill=th["glass_hi"], tags="web_reload")
             self.canvas.create_text(cx + 83, cy + 19, text="⟳", fill=fg, font=("Segoe UI", 9, "bold"), tags="web_reload")
 
-            bms = [("Bing", "https://www.bing.com"), ("Wikipedia", "https://en.wikipedia.org/wiki/Operating_system"), ("YouTube", "https://www.youtube.com"), ("GitHub", "https://github.com"), ("Search: KAIN", "Operating system")]
+            bms = [("Example", "https://example.com"), ("Wikipedia", "https://en.wikipedia.org/wiki/Operating_system"), ("Python", "https://www.python.org"), ("Search KAIN", "Operating system")]
             self._web_bm_bounds = []
             bx = cx
             for bi, (blbl, burl) in enumerate(bms):
@@ -2811,6 +2832,8 @@ class KainMasterOSApp:
                 self.calc_expr += k
 
     def launch_app(self, app_id: str):
+        if app_id == "chrome":
+            app_id = "web"  # KAIN Web inbuilt Chromium engine; no trademarked branding
         self._clear_embedded()
         if self.device_mode == "LAPTOP":
             self.active_window = app_id
