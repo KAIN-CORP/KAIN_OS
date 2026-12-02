@@ -316,6 +316,7 @@ class KainVisuals:
             "mail":       ((14, 165, 233),  (2, 132, 199)),
             "calendar":   ((225, 29, 72),   (159, 18, 57)),
             "setup":      ((16, 185, 129),  (5, 150, 105)),
+            "viewer":     ((14, 165, 233),  (124, 58, 237)),
         }
         c1, c2 = base_palettes.get(app_id, ((100, 116, 139), (51, 65, 85)))
 
@@ -426,6 +427,9 @@ class KainVisuals:
             draw.ellipse([42 * u, 50 * u, 58 * u, 66 * u], fill=c2)
         elif app_id == "setup":
             draw.polygon([(cx, 20 * u), (74 * u, 48 * u), (60 * u, 48 * u), (60 * u, 78 * u), (40 * u, 78 * u), (40 * u, 48 * u), (26 * u, 48 * u)], fill=(255, 255, 255))
+        elif app_id == "viewer":
+            draw.rounded_rectangle([20 * u, 24 * u, 80 * u, 76 * u], radius=8 * u, outline=(255, 255, 255), width=w_stroke)
+            draw.polygon([(42 * u, 38 * u), (42 * u, 62 * u), (64 * u, 50 * u)], fill=(255, 255, 255))
 
         im = im.resize((size, size), Image.Resampling.LANCZOS)
         photo = ImageTk.PhotoImage(im)
@@ -608,6 +612,7 @@ class KainMasterOSApp:
             ("store",      "Store"),
             ("health",     "Pulse"),
             ("photos",     "Gallery"),
+            ("viewer",     "OmniViewer"),
             ("setup",      "Setup OS"),
         ]
         self.windows = {}
@@ -1263,7 +1268,7 @@ class KainMasterOSApp:
             self.render_real_app_body(app_id, wx + 14, wy + 44, ww - 28, wh - 58, th, embed=(app_id == self.active_window))
 
         # Bottom Floating Dock with Hover Wave (Full Laptop Productivity Suite)
-        dock_apps = ["explorer", "web", "docs", "sheets", "slides", "music", "terminal", "notes", "calculator", "settings"]
+        dock_apps = ["explorer", "web", "viewer", "docs", "sheets", "slides", "music", "terminal", "notes", "calculator", "settings"]
         base_sz, sp = 42, 52
         dw = len(dock_apps) * sp + 32
         dx, dy = (self.w - dw) // 2, self.h - 76
@@ -1387,6 +1392,8 @@ class KainMasterOSApp:
                 pw_box = cw - list_w - 8
                 self.draw_glass(px, cy + 42, pw_box, ch - 44, radius=10, fill=th["glass"])
                 self.canvas.create_text(px + 12, cy + 58, text=self.explorer_preview_title[:24], fill=accent, font=("Segoe UI", 9, "bold"), anchor="w")
+                self.draw_glass(px + pw_box - 170, cy + 47, 74, 22, radius=7, fill=(124, 58, 237, 230), tags="exp_open_viewer")
+                self.canvas.create_text(px + pw_box - 133, cy + 58, text="OmniView", fill="#FFFFFF", font=("Segoe UI", 7, "bold"), tags="exp_open_viewer")
                 self.draw_glass(px + pw_box - 92, cy + 47, 82, 22, radius=7, fill=(37, 99, 235, 220), tags="exp_open_docs")
                 self.canvas.create_text(px + pw_box - 51, cy + 58, text="Edit in Docs", fill="#FFFFFF", font=("Segoe UI", 7, "bold"), tags="exp_open_docs")
                 if embed and not self.test_mode and not self._embedded_widgets:
@@ -1938,6 +1945,14 @@ class KainMasterOSApp:
                 self.canvas.create_text(cx + 20, py_row + 15, text=pk.name, fill=fg, font=("Consolas", 8, "bold"), anchor="w")
                 self.canvas.create_text(cx + cw - 22, py_row + 15, text="Verified ✓", fill="#10B981", font=("Segoe UI", 8, "bold"), anchor="e")
 
+        elif app_id == "viewer":
+            # KAIN OmniViewer (WPS Office + VLC + VS Code Fusion)
+            self.draw_glass(cx, cy, cw, ch, radius=12, fill=th["glass"])
+            self.canvas.create_text(cx + cw // 2, cy + 42, text="KAIN OmniViewer (WPS · VLC · VS Code)", fill=accent, font=("Segoe UI", 12, "bold"))
+            self.canvas.create_text(cx + cw // 2, cy + 80, text="Open & edit Code (.py/.js/.json), Office (.docx/.xlsx/.csv/.pdf), Media (.wav/.mp4/images), Archives & Hex", fill=muted, font=("Segoe UI", 9), width=cw - 40)
+            self.draw_glass(cx + cw // 2 - 140, cy + 132, 280, 38, radius=19, fill=(124, 58, 237, 235), tags="open_omniviewer")
+            self.canvas.create_text(cx + cw // 2, cy + 151, text="Launch OmniViewer Window", fill="#FFFFFF", font=("Segoe UI", 9, "bold"), tags="open_omniviewer")
+
         else:
             ic = KainVisuals.get_icon(app_id, self.theme_name, 72)
             self.canvas.create_image(cx + cw // 2, cy + ch // 2 - 24, image=ic)
@@ -2224,6 +2239,11 @@ class KainMasterOSApp:
             if self.explorer_preview_text and cw > 440:
                 px = cx + list_w + 8
                 pw_box = cw - list_w - 8
+                if px + pw_box - 170 <= x <= px + pw_box - 96 and cy + 47 <= y <= cy + 69:
+                    fpath = str(Path(self.explorer_cwd) / self.explorer_preview_title)
+                    subprocess.Popen([sys.executable, str(ROOT_DIR / "tools" / "simulator" / "kain_omniviewer.py"), fpath])
+                    play_sound(UI_POP)
+                    return True
                 if px + pw_box - 92 <= x <= px + pw_box - 10 and cy + 47 <= y <= cy + 69:
                     self.docs_file = str(Path(self.explorer_cwd) / self.explorer_preview_title)
                     self.docs_text = self.explorer_preview_text
@@ -2491,6 +2511,12 @@ class KainMasterOSApp:
                 play_sound(UI_CLICK)
                 self.render_screen()
                 return True
+        elif app_id == "viewer":
+            if cx + cw // 2 - 140 <= x <= cx + cw // 2 + 140 and cy + 132 <= y <= cy + 170:
+                fpath = str(Path(self.explorer_cwd) / self.explorer_preview_title) if self.explorer_preview_title else str(ROOT_DIR / "README.md")
+                subprocess.Popen([sys.executable, str(ROOT_DIR / "tools" / "simulator" / "kain_omniviewer.py"), fpath])
+                play_sound(UI_POP)
+                return True
         return False
 
     def on_canvas_click(self, event):
@@ -2642,7 +2668,7 @@ class KainMasterOSApp:
                     self.render_screen()
                     return
 
-            dock_apps = ["explorer", "web", "docs", "sheets", "slides", "music", "terminal", "notes", "calculator", "settings"]
+            dock_apps = ["explorer", "web", "viewer", "docs", "sheets", "slides", "music", "terminal", "notes", "calculator", "settings"]
             dw = len(dock_apps) * 52 + 32
             dx, dy = (self.w - dw) // 2, self.h - 76
             if dy <= y <= dy + 64:
