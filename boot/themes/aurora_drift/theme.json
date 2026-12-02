@@ -1,0 +1,13 @@
+{
+  "name": "aurora_drift",
+  "label": "Aurora Drift",
+  "background": "#000000",
+  "accent": "#7C5CFF",
+  "secondary": "#00D2FF",
+  "bloom": true,
+  "particles": false,
+  "aurora": true,
+  "progress_style": "arc",
+  "shimmer": true,
+  "letter_spacing": true
+}

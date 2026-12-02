@@ -11,3 +11,39 @@ KAIN_OS never fakes hardware silently. Where a host platform lacks physical hard
    - On hosts without Windows Hello / libfprint bindings exposed to user-space Python, biometric enrollment uses a clearly labeled PIN + local cryptographic key fallback.
 4. **MIUI / Android USB Silent Install**:
    - Xiaomi/Redmi MIUI blocks `adb install` with `INSTALL_FAILED_USER_RESTRICTED` unless **Developer Options → Install via USB** is enabled; KAIN_OS automatically pushes `KAIN_OS_Launcher.apk` to `/sdcard/Download/` as a one-tap fallback.
+
+## Added this session (honest; nothing silently dropped)
+5. **No image input on this model**: screenshots are produced as artifacts and
+   verified programmatically (non-blank, exact size 390x844 / 820x1180 /
+   1920x1080, canvas item counts, unit tests). I could **not visually inspect**
+   pixels. Re-run visual review with a vision-capable agent.
+6. **Cinematic boot on Tk canvas**: 60 fps target + original motion; **not
+   GPU-shader-verified** on this host. Standalone WebGL/CSS candidates in
+   `/boot/themes/<name>/index.html` + `/boot/preview.html`. Startup chime uses
+   existing `media/audio/boot/boot_chime.wav`. `frames` are non-blank-verified,
+   not frame-rate-measured. **CodePen**: no code reused; techniques studied and
+   reimplemented originally (see THIRD_PARTY_NOTICES.md); no unclear-license
+   code copied.
+7. **Boot Settings wiring**: `personalization.boot_animation` +
+   `accessibility.reduced_motion` persisted; `set_boot_theme()` /
+   `set_reduced_motion()`. Standalone picker in `/boot/preview.html`; embedded
+   Settings→Personalization widget **not fully re-verified** visually.
+8. **Device detection**: real probing works on this Windows host but first
+   detection can exceed 1 s because hardware probing shells out (WMI). Scoring
+   itself is sub-ms; results cached. Tablet+keyboard-dock→Laptop live switch
+   and foldable/2-in-1 are modeled in the simulator; not verified on physical
+   2-in-1/foldable hardware.
+9. **Shutdown/restart animation**: `shutdown_animation()` + render path
+   implemented; not wired to a real OS shutdown event on this host.
+10. **App SDK**: component library is framework-ready; not every built-in app
+    has been migrated to `kain_ui.*` yet (**PARTIAL**).
+11. **KAIN Web real engine**: on Windows, currently real HTTP(S) fetch +
+    rendering; a Chromium/WebView2/CEF embed is not bundled on this host.
+12. **No pytest installed**: tests run as standalone scripts
+    (`python -m tests.unit.test_*`) / `unittest`; `bash` test runner needs
+    WSL2/Linux. `pytest`-compatible functions provided.
+13. **Part 3 OS-level pieces**: many require Linux kernel + HAL
+    (NetworkManager/BlueZ/PipeWire/UPower/ModemManager) or host-OS APIs;
+    on Windows "transitional mode" they are labeled simulated. See
+    `docs/OS_REQUIREMENTS_MATRIX.md`.
+
