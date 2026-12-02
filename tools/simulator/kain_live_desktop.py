@@ -55,6 +55,7 @@ if sys.platform == "win32":
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT_DIR))
+from services.hardware.device_detector import DeviceDetector
 from services.hardware.kain_hardware_probe import HardwareProbe
 from services.init.kain_boot_manager import KainBootManager
 from services.ipc.kain_bus import KainBus
@@ -642,9 +643,17 @@ class KainMasterOSApp:
         self.top_pill_bounds: list[tuple[int, int, str]] = []
         self._font_cache: dict = {}
 
-        # Real Hardware Probe on Boot
+        # Real Hardware Probe & Adaptive Device Detection on Boot
         self.hw_info = HardwareProbe.probe_all_hardware()
         self.live_hw = self.hw_info["live"]
+        self.detection_result = DeviceDetector.from_host_hw(self.hw_info)
+        self.boot_mgr.log_event(
+            "DETECT",
+            f"Profile={self.detection_result['profile']} margin={self.detection_result['margin']} time={self.detection_result['elapsed_ms']}ms scores={self.detection_result['scores']}",
+        )
+        if not preset_mode and self.detection_result["profile"] in ("LAPTOP", "MOBILE", "TABLET"):
+            self.device_mode = self.detection_result["profile"]
+            self.persona = self.device_mode
 
         self.recompute_layout()
         self.canvas.bind("<Button-1>", self.on_canvas_click)
@@ -2419,13 +2428,25 @@ class KainMasterOSApp:
                     if tag.startswith("dev_"):
                         dm = tag.split("_", 1)[1]
                         play_sound(UI_CLICK)
+                        cur_app = (
+                            self.active_window if self.device_mode == "LAPTOP"
+                            else (self.active_mobile_app if self.device_mode == "MOBILE" else self.tablet_active_app)
+                        ) or "explorer"
                         self.device_mode = dm
                         self.persona = dm
                         self.control_center_open = False
                         self.cmd_palette_open = False
                         self._clear_embedded()
-                        self.state = "DESKTOP" if dm == "LAPTOP" else "HOME"
-                        self.render_screen()
+                        if dm == "LAPTOP":
+                            self.state = "DESKTOP"
+                            self.launch_app(cur_app)
+                        elif dm == "TABLET":
+                            self.state = "HOME"
+                            self.tablet_active_app = cur_app
+                            self.render_screen()
+                        else:
+                            self.state = "HOME"
+                            self.render_screen()
                         return
                     elif tag == "cycle_theme":
                         names = list(THEMES.keys())
