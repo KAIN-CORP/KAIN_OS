@@ -1548,7 +1548,7 @@ class KainMasterOSApp:
             self.draw_glass(cx + 70, cy + 7, 26, 24, radius=7, fill=th["glass_hi"], tags="web_reload")
             self.canvas.create_text(cx + 83, cy + 19, text="⟳", fill=fg, font=("Segoe UI", 9, "bold"), tags="web_reload")
 
-            bms = [("Example", "https://example.com"), ("Wikipedia", "https://en.wikipedia.org/wiki/Operating_system"), ("Python", "https://www.python.org"), ("Search KAIN", "Operating system")]
+            bms = [("Google", "https://www.google.com"), ("YouTube", "https://www.youtube.com"), ("Wikipedia", "https://en.wikipedia.org/wiki/Operating_system"), ("GitHub", "https://github.com")]
             self._web_bm_bounds = []
             bx = cx
             for bi, (blbl, burl) in enumerate(bms):
@@ -1579,9 +1579,9 @@ class KainMasterOSApp:
                 page_box = tk.Text(self.canvas, font=("Segoe UI", 9), bg=box_bg, fg=box_fg, bd=0, wrap="word")
                 page_box.insert("1.0", self.web_body)
                 page_box.configure(state="disabled")
-                self.canvas.create_window(cx + 102, cy + 7, window=ent, width=max(90, cw - 230), height=24, anchor="nw")
-                self.canvas.create_window(cx + cw - 122, cy + 7, window=go_btn, width=48, height=24, anchor="nw")
-                self.canvas.create_window(cx + cw - 68, cy + 7, window=edge_btn, width=60, height=24, anchor="nw")
+                self.canvas.create_window(cx + 102, cy + 7, window=ent, width=max(90, cw - 246), height=24, anchor="nw")
+                self.canvas.create_window(cx + cw - 138, cy + 7, window=go_btn, width=48, height=24, anchor="nw")
+                self.canvas.create_window(cx + cw - 84, cy + 7, window=edge_btn, width=76, height=24, anchor="nw")
                 self.canvas.create_window(cx + 10, cy + 102, window=page_box, width=max(100, cw - 20), height=max(60, ch - 112), anchor="nw")
                 self._embedded_widgets.extend([ent, go_btn, edge_btn, page_box])
             else:
