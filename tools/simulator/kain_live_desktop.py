@@ -1010,10 +1010,10 @@ class KainMasterOSApp:
             self.stopwatch_sec += 1
         self.live_hw = HardwareProbe.get_live_metrics()
         self.cpu_history = (self.cpu_history + [self.live_hw["cpu_pct"]])[-18:]
-        # Only re-render on tick when no text input widget has keyboard focus
+        # Only re-render on tick when no interactive embedded widgets are active
         focused = self.root.focus_get()
         is_typing = isinstance(focused, (tk.Entry, tk.Text))
-        if self.state in ("DESKTOP", "HOME", "IN_APP") and not self.test_mode and not is_typing:
+        if self.state in ("DESKTOP", "HOME", "IN_APP") and not self.test_mode and not is_typing and not self._embedded_widgets:
             self.render_screen()
         self.root.after(800, self._metrics_tick)
 
@@ -1135,11 +1135,10 @@ class KainMasterOSApp:
     # =========================================================================
     def render_screen(self):
         th = THEMES[self.theme_name]
-        # Check if embedded context changed; if so, destroy old widgets cleanly
-        ctx = (self.device_mode, self.state, self.active_window if self.device_mode == "LAPTOP" else self.active_mobile_app, self.control_center_open)
-        if ctx != self._embedded_context:
+        # Always clear embedded widgets before canvas.delete("all") so canvas windows never vanish out-of-sync
+        if self._embedded_widgets:
             self._clear_embedded()
-            self._embedded_context = ctx
+        self._embedded_context = (self.device_mode, self.state, self.active_window if self.device_mode == "LAPTOP" else self.active_mobile_app, self.control_center_open)
 
         self.canvas.delete("all")
         self.render_top_bar(th)
@@ -2396,7 +2395,9 @@ class KainMasterOSApp:
             for bx1, bx2, burl in getattr(self, "_web_bm_bounds", []):
                 if bx1 <= x <= bx2 and cy + 44 <= y <= cy + 68:
                     play_sound(UI_CLICK)
-                    self._fetch_web_url(burl)
+                    self.web_url = burl
+                    self.web_status = f"Opening {burl} in KAIN Chrome (Chromium WebView2)..."
+                    self._launch_chrome_webview(burl)
                     self._clear_embedded()
                     self.render_screen()
                     return True
