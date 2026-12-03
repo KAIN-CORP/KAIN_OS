@@ -463,17 +463,17 @@ class KainMasterOSApp:
         sw = self.root.winfo_screenwidth()
         sh = self.root.winfo_screenheight()
         preset_mode = None
-        if profile and profile in DEVICE_PRESETS:
+        if fullscreen:
+            self.w, self.h = sw, sh
+            self.root.geometry(f"{sw}x{sh}+0+0")
+            self.root.attributes("-fullscreen", True)
+        elif profile and profile in DEVICE_PRESETS:
             preset_mode, pw, ph = DEVICE_PRESETS[profile]
             self.w = min(sw - 20, pw)
             self.h = min(sh - 40, ph)
             pos_x = max(0, (sw - self.w) // 2)
             pos_y = max(0, (sh - self.h) // 2 - 10)
             self.root.geometry(f"{self.w}x{self.h}+{pos_x}+{pos_y}")
-        elif fullscreen:
-            self.w, self.h = sw, sh
-            self.root.geometry(f"{sw}x{sh}+0+0")
-            self.root.attributes("-fullscreen", True)
         else:
             self.w = min(1280, max(1040, int(sw * 0.88)))
             self.h = min(840, max(680, int(sh * 0.86)))
@@ -483,6 +483,12 @@ class KainMasterOSApp:
         self.root.minsize(320, 480)
         self.root.configure(bg="#070810")
         self.root.resizable(True, True)
+        if not test_mode and not screenshot_path:
+            self.root.deiconify()
+            self.root.lift()
+            self.root.attributes("-topmost", True)
+            self.root.after(500, lambda: self.root.attributes("-topmost", False))
+            self.root.focus_force()
 
         self.canvas = tk.Canvas(self.root, width=self.w, height=self.h, bg="#070810", highlightthickness=0)
         self.canvas.pack(fill="both", expand=True)
