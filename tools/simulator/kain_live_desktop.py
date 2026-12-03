@@ -60,6 +60,7 @@ from services.hardware.kain_hardware_probe import HardwareProbe
 from services.init.kain_boot_manager import KainBootManager
 from services.ipc.kain_bus import KainBus
 from services.settings.settings_store import SettingsStore
+from services.store.kain_app_catalog import APP_CATALOG, KainAppCatalog
 from sdk.kain_app_sdk import fetch_live_weather, run_shield_scan, tr
 from ui.layout_engine import clamp_laptop_window, compute_mobile_grid, truncate_ellipsis
 from tools.setup.kain_boot_setup import (
@@ -488,6 +489,10 @@ class KainMasterOSApp:
 
         # Original KAIN Device Modes & Themes (Backed by Persistent SQLite SettingsStore)
         self.settings_store = SettingsStore()
+        self.app_catalog = KainAppCatalog()
+        self.app_catalog.install_all()
+        self.store_query = ""
+        self.store_offset = 0
         self.ipc_bus = KainBus()
         self.device_mode = preset_mode or "LAPTOP"   # "LAPTOP" | "MOBILE" | "TABLET"
         self.persona = self.device_mode
@@ -1957,18 +1962,43 @@ class KainMasterOSApp:
                     self.canvas.create_text(cx + 22, my + 46, text=truncate_ellipsis(snippet, cw - 48, lambda s: self._text_w(s, 8, "normal")), fill=muted, font=("Segoe UI", 8), anchor="w")
 
         elif app_id == "store":
-            # Store — Real .kaip Package Repository Browser
-            pkg_dir = ROOT_DIR / "images" / "packages"
-            pkgs = sorted(pkg_dir.glob("*.kaip")) if pkg_dir.exists() else []
+            # KAIN App Store — 105+ Real Installable Apps (WhatsApp, YouTube, etc.)
             self.draw_glass(cx, cy, cw, ch, radius=12, fill=th["glass"])
-            self.canvas.create_text(cx + 14, cy + 22, text=f"🛍️ KAIN Package Store ({len(pkgs)} signed .kaip)", fill=accent, font=("Segoe UI", 10, "bold"), anchor="w")
-            for pi, pk in enumerate(pkgs[:8]):
-                py_row = cy + 46 + pi * 36
-                if py_row + 30 > cy + ch:
+            inst_cnt = len(self.app_catalog.installed)
+            self.canvas.create_text(cx + 14, cy + 18, text=f"🛍️ KAIN App Store ({inst_cnt}/{len(APP_CATALOG)} Installed)", fill=accent, font=("Segoe UI", 9, "bold"), anchor="w")
+            self.draw_glass(cx + cw - 62, cy + 6, 24, 24, radius=7, fill=th["glass_hi"], tags="str_pg_up")
+            self.canvas.create_text(cx + cw - 50, cy + 18, text="▲", fill=fg, font=("Segoe UI", 8, "bold"), tags="str_pg_up")
+            self.draw_glass(cx + cw - 34, cy + 6, 24, 24, radius=7, fill=th["glass_hi"], tags="str_pg_dn")
+            self.canvas.create_text(cx + cw - 22, cy + 18, text="▼", fill=fg, font=("Segoe UI", 8, "bold"), tags="str_pg_dn")
+
+            if embed and not self.test_mode and not self._embedded_widgets:
+                sq_var = tk.StringVar(value=self.store_query)
+                s_ent = tk.Entry(self.canvas, textvariable=sq_var, font=("Segoe UI", 9), bg="#121420", fg="#FFFFFF", insertbackground="#FFFFFF", bd=0)
+                def _filter_store(evt=None):
+                    self.store_query = sq_var.get()
+                    self.store_offset = 0
+                    self._clear_embedded()
+                    self.render_screen()
+                s_ent.bind("<Return>", _filter_store)
+                b_f = tk.Button(self.canvas, text="Find", font=("Segoe UI", 8, "bold"), bg=accent, fg="#FFFFFF", bd=0, command=_filter_store)
+                self.canvas.create_window(cx + 12, cy + 36, window=s_ent, width=max(120, cw - 88), height=24, anchor="nw")
+                self.canvas.create_window(cx + cw - 68, cy + 36, window=b_f, width=56, height=24, anchor="nw")
+                self._embedded_widgets.extend([s_ent, b_f])
+
+            matches = self.app_catalog.search(self.store_query)
+            max_rows = max(4, (ch - 76) // 36)
+            self.store_offset = max(0, min(self.store_offset, max(0, len(matches) - max_rows)))
+            self._store_visible = matches[self.store_offset : self.store_offset + max_rows]
+            for pi, app_item in enumerate(self._store_visible):
+                py_row = cy + 68 + pi * 36
+                if py_row + 32 > cy + ch:
                     break
-                self.draw_glass(cx + 10, py_row, cw - 20, 30, radius=8, fill=th["glass_hi"])
-                self.canvas.create_text(cx + 20, py_row + 15, text=pk.name, fill=fg, font=("Consolas", 8, "bold"), anchor="w")
-                self.canvas.create_text(cx + cw - 22, py_row + 15, text="Verified ✓", fill="#10B981", font=("Segoe UI", 8, "bold"), anchor="e")
+                self.draw_glass(cx + 10, py_row, cw - 20, 32, radius=8, fill=th["glass_hi"])
+                lbl = f"[{app_item['cat']}] {app_item['name']}"
+                self.canvas.create_text(cx + 20, py_row + 16, text=truncate_ellipsis(lbl, cw - 130, lambda s: self._text_w(s, 8, "bold")), fill=fg, font=("Segoe UI", 8, "bold"), anchor="w")
+                is_inst = app_item["id"] in self.app_catalog.installed
+                self.draw_glass(cx + cw - 86, py_row + 4, 66, 24, radius=7, fill=(16, 185, 129, 230) if is_inst else (37, 99, 235, 230), tags=f"str_open_{pi}")
+                self.canvas.create_text(cx + cw - 53, py_row + 16, text="Open" if is_inst else "Install", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags=f"str_open_{pi}")
 
         elif app_id == "viewer":
             # KAIN OmniViewer (WPS Office + VLC + VS Code Fusion)
@@ -2169,6 +2199,11 @@ class KainMasterOSApp:
                     if q in aid or q in aname.lower():
                         self.launch_app(aid)
                         return
+                cat_matches = self.app_catalog.search(q)
+                if cat_matches:
+                    self.app_catalog.launch(cat_matches[0]["id"])
+                    self.render_screen()
+                    return
                 self.render_screen()
             ent.bind("<Return>", _launch_match)
             self.canvas.create_window(px + 20, py + 42, window=ent, width=pw - 40, height=32, anchor="nw")
@@ -2536,6 +2571,25 @@ class KainMasterOSApp:
                 play_sound(UI_CLICK)
                 self.render_screen()
                 return True
+        elif app_id == "store":
+            if cx + cw - 62 <= x <= cx + cw - 38 and cy + 6 <= y <= cy + 30:
+                self.store_offset = max(0, self.store_offset - 6)
+                play_sound(UI_CLICK)
+                self.render_screen()
+                return True
+            if cx + cw - 34 <= x <= cx + cw - 10 and cy + 6 <= y <= cy + 30:
+                self.store_offset += 6
+                play_sound(UI_CLICK)
+                self.render_screen()
+                return True
+            for pi, app_item in enumerate(getattr(self, "_store_visible", [])):
+                py_row = cy + 68 + pi * 36
+                if cx + cw - 86 <= x <= cx + cw - 20 and py_row + 4 <= y <= py_row + 28:
+                    play_sound(UI_POP)
+                    self.app_catalog.launch(app_item["id"])
+                    self.render_screen()
+                    return True
+
         elif app_id == "viewer":
             if cx + cw // 2 - 140 <= x <= cx + cw // 2 + 140 and cy + 132 <= y <= cy + 170:
                 fpath = str(Path(self.explorer_cwd) / self.explorer_preview_title) if self.explorer_preview_title else str(ROOT_DIR / "README.md")
