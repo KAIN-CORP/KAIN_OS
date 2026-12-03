@@ -75,6 +75,7 @@ UI_UNLOCK = AUDIO_DIR / "ui" / "unlock.wav"
 UI_POP = AUDIO_DIR / "ui" / "pop.wav"
 UI_NOTIF = AUDIO_DIR / "ui" / "notification.wav"
 UI_CLICK = AUDIO_DIR / "ui" / "click.wav"
+CLING = AUDIO_DIR / "ui" / "cling.wav"
 NOTES_FILE = ROOT_DIR / "services" / "settings" / "kain_notes.txt"
 
 try:
@@ -1032,80 +1033,83 @@ class KainMasterOSApp:
             pass
         self.reduced_motion = bool(enabled)
     def run_boot_animation(self):
-        """KAIN_OS cinematic boot (Obsidian Neon), tied to REAL boot progress.
+        """KAIN_OS boot — SIMPLE, DARK, word-typing "kain_os" + `cling` sound.
 
-        See boot/kain_boot.py + /boot/themes. Reduced-motion aware; holding
-        'l' (or Space) reveals the detailed boot log; min ~2.5s logo reveal;
-        ends instantly when the system is truly ready; startup chime.
+        User-selected simple boot (overrides cinematic). Single neon accent on
+        pure black; reduced-motion safe; short (~1.1s); then handoff to lock
+        screen. The cinematic engine (`boot.kain_boot.BootDirector`) remains
+        available (`personalization.boot_animation`=`cinematic_*`); `l`/space
+        not needed. Startup also plays a short `cling`.
         """
-        from boot.kain_boot import BootDirector
-
-        cx, cy = self.w // 2, self.h // 2  # noqa: F841
-        device = {"LAPTOP": "laptop", "MOBILE": "phone", "TABLET": "tablet"}.get(self.device_mode, "laptop")
-        try:
-            theme_name = self.settings_store.get("personalization.boot_animation", "neon_pulse")
-        except Exception:
-            theme_name = "neon_pulse"
-        if theme_name in ("typewriter", "simple", "plain", ""):
-            theme_name = "neon_pulse"
+        canvas = self.canvas
+        canvas.delete("all")
+        cx, cy = self.w // 2, self.h // 2
         try:
             reduced_motion = bool(self.settings_store.get("accessibility.reduced_motion", False))
         except Exception:
             reduced_motion = False
-        # Windows High Contrast / OS reduced-motion signal
+        import os as _os
+        reduced_motion = reduced_motion or _os.environ.get("KAIN_REDUCED_MOTION", "").lower() in ("1", "true", "yes")
+
+        accent = "#7C5CFF"
         try:
-            import os as _os
-            reduced_motion = reduced_motion or _os.environ.get("KAIN_REDUCED_MOTION", "").lower() in ("1", "true", "yes")
+            _mode = (self.settings_store.get("personalization.boot_animation", "simple") or "simple").lower()
         except Exception:
-            pass
+            _mode = "simple"
+        cinematic = _mode.startswith("cinematic") or _mode in ("neon_pulse", "particle_bloom", "aurora_drift")
+        if cinematic and not reduced_motion:
+            # delegate to cinematic engine if explicitly selected
+            from boot.kain_boot import BootDirector
+            name = _mode.replace("cinematic_", "").replace("cinematic", "neon_pulse") or "neon_pulse"
+            self._shell_ready = True
+            self._boot_director = BootDirector(
+                self.root, canvas, width=self.w, height=self.h, theme_name=name,
+                reduced_motion=reduced_motion,
+                device={"LAPTOP": "laptop", "MOBILE": "phone", "TABLET": "tablet"}.get(self.device_mode, "laptop"),
+                progress_provider=lambda: 1.0, ready_provider=lambda: True,
+                status_provider=lambda: "Ready", log_provider=lambda: list(getattr(self.boot_mgr, "boot_logs", []) or []),
+                on_done=self.show_lockscreen, on_chime=lambda: play_sound(BOOT_CHIME),
+            )
+            self._boot_director.start(); return
 
-        def _progress() -> float:
-            try:
-                logs = len(getattr(self.boot_mgr, "boot_logs", []) or [])
-            except Exception:
-                logs = 0
-            base = 0.15  # firmware verified
-            svc = min(0.55, logs / 8.0)
-            ready_bonus = 0.30 if getattr(self, "_shell_ready", False) else 0.0
-            return min(1.0, base + svc + ready_bonus)
+        WORD = "kain_os"
+        canvas.create_rectangle(0, 0, self.w, self.h, fill="#000000", outline="")  # pure dark
 
-        def _status() -> str:
-            prog = _progress()
-            if prog < 0.34:
-                return "Starting services…"
-            if prog < 0.67:
-                return "Connecting network…"
-            if prog < 0.97:
-                return "Loading apps…"
-            return "Ready"
+        if reduced_motion:
+            # reduced motion: no per-letter cling storm; show word + single cling
+            canvas.create_text(cx, cy, text=WORD, fill=accent, font=("Consolas", 44, "bold"))
+            play_sound(CLING)
+            self.root.after(450, self.show_lockscreen)
+            return
 
-        def _logs() -> list:
-            try:
-                return list(self.boot_mgr.read_boot_logs(50))
-            except Exception:
-                return list(getattr(self.boot_mgr, "boot_logs", []) or [])
+        # typewriter per-letter reveal + cling per keystroke
+        step_ms = 95
+        start_ms = 180
 
-        def _done() -> None:
-            self.show_lockscreen()
+        def _type(step: int):
+            canvas.delete("all")
+            canvas.create_rectangle(0, 0, self.w, self.h, fill="#000000", outline="")
+            shown = WORD[:step]
+            canvas.create_text(cx, cy, text=shown, fill=accent, font=("Consolas", 44, "bold"))
+            # subtle caret
+            canvas.create_line(cx + len(shown) * 13 + 4, cy - 18, cx + len(shown) * 13 + 4, cy + 18, fill="#FFFFFF")
+            if 1 <= step <= len(WORD):
+                play_sound(CLING)
+            if step < len(WORD):
+                self.root.after(step_ms, lambda: _type(step + 1))
+            else:
+                # final word + stronger cling + handoff
+                canvas.delete("all")
+                canvas.create_rectangle(0, 0, self.w, self.h, fill="#000000", outline="")
+                canvas.create_text(cx, cy, text=WORD, fill=accent, font=("Consolas", 44, "bold"))
+                play_sound(CLING)
+                try:
+                    self.boot_mgr.mark_boot_healthy()
+                except Exception:
+                    pass
+                self.root.after(420, self.show_lockscreen)
 
-        def _chime() -> None:
-            play_sound(BOOT_CHIME)
-
-        self._shell_ready = True
-        self._boot_director = BootDirector(
-            self.root, self.canvas, width=self.w, height=self.h,
-            theme_name=theme_name, reduced_motion=reduced_motion, device=device,
-            progress_provider=_progress,
-            ready_provider=lambda: bool(getattr(self, "_shell_ready", False)),
-            status_provider=_status, log_provider=_logs,
-            on_done=_done, on_chime=_chime,
-        )
-        try:
-            self.root.bind("<KeyPress-l>", lambda e: self._boot_director.toggle_log())
-            self.root.bind("<KeyPress-space>", lambda e: self._boot_director.toggle_log())
-        except Exception:
-            pass
-        self._boot_director.start()
+        self.root.after(start_ms, lambda: _type(0))
 
     def show_lockscreen(self):
         self.boot_mgr.mark_boot_healthy()
