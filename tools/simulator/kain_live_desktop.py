@@ -489,6 +489,15 @@ class KainMasterOSApp:
             self.root.attributes("-topmost", True)
             self.root.after(500, lambda: self.root.attributes("-topmost", False))
             self.root.focus_force()
+            if sys.platform == "win32":
+                try:
+                    import ctypes as _ct
+                    self.root.update_idletasks()
+                    hwnd = _ct.windll.user32.GetParent(self.root.winfo_id()) or self.root.winfo_id()
+                    _ct.windll.user32.ShowWindow(hwnd, 5)
+                    _ct.windll.user32.SetForegroundWindow(hwnd)
+                except Exception:
+                    pass
 
         self.canvas = tk.Canvas(self.root, width=self.w, height=self.h, bg="#070810", highlightthickness=0)
         self.canvas.pack(fill="both", expand=True)
