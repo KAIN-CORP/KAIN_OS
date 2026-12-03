@@ -1194,6 +1194,14 @@ class KainMasterOSApp:
         self.canvas.create_text(su_x + su_w // 2, 19, text=setup_lbl, fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="open_setup")
         self.top_pill_bounds.append((su_x, su_x + su_w, "open_setup"))
 
+        if self.fullscreen:
+            ex_lbl = "⏻ Exit"
+            ex_w = self._text_w(ex_lbl, 8, "bold") + pad_p
+            ex_x = su_x - ex_w - 8
+            self.draw_glass(ex_x, 6, ex_w, 26, radius=13, fill=(239, 68, 68, 235), tags="exit_os")
+            self.canvas.create_text(ex_x + ex_w // 2, 19, text=ex_lbl, fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="exit_os")
+            self.top_pill_bounds.append((ex_x, ex_x + ex_w, "exit_os"))
+
     # =========================================================================
     # 1. 💻 KAIN HORIZON (LAPTOP)
     # =========================================================================
@@ -2641,6 +2649,9 @@ class KainMasterOSApp:
                     elif tag == "open_setup":
                         play_sound(UI_POP)
                         self.launch_app("setup")
+                        return
+                    elif tag == "exit_os":
+                        self.root.destroy()
                         return
 
         if self.cmd_palette_open:
