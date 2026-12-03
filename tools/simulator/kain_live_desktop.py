@@ -319,6 +319,7 @@ class KainVisuals:
             "calendar":   ((225, 29, 72),   (159, 18, 57)),
             "setup":      ((16, 185, 129),  (5, 150, 105)),
             "viewer":     ((14, 165, 233),  (124, 58, 237)),
+            "firefox":    ((255, 113, 57),  (220, 38, 38)),
         }
         c1, c2 = base_palettes.get(app_id, ((100, 116, 139), (51, 65, 85)))
 
@@ -432,6 +433,10 @@ class KainVisuals:
         elif app_id == "viewer":
             draw.rounded_rectangle([20 * u, 24 * u, 80 * u, 76 * u], radius=8 * u, outline=(255, 255, 255), width=w_stroke)
             draw.polygon([(42 * u, 38 * u), (42 * u, 62 * u), (64 * u, 50 * u)], fill=(255, 255, 255))
+        elif app_id == "firefox":
+            draw.ellipse([20 * u, 20 * u, 80 * u, 80 * u], outline=(255, 255, 255), width=w_stroke)
+            draw.arc([24 * u, 24 * u, 76 * u, 76 * u], start=210, end=50, fill=(255, 220, 140), width=max(3, w_stroke + 1))
+            draw.ellipse([38 * u, 38 * u, 62 * u, 62 * u], fill=(255, 255, 255))
 
         im = im.resize((size, size), Image.Resampling.LANCZOS)
         photo = ImageTk.PhotoImage(im)
@@ -634,6 +639,7 @@ class KainMasterOSApp:
             ("health",     "Pulse"),
             ("photos",     "Gallery"),
             ("viewer",     "OmniViewer"),
+            ("firefox",    "Firefox"),
             ("setup",      "Setup OS"),
         ]
         self.windows = {}
@@ -2030,6 +2036,13 @@ class KainMasterOSApp:
             self.draw_glass(cx + cw // 2 - 140, cy + 132, 280, 38, radius=19, fill=(124, 58, 237, 235), tags="open_omniviewer")
             self.canvas.create_text(cx + cw // 2, cy + 151, text="Launch OmniViewer Window", fill="#FFFFFF", font=("Segoe UI", 9, "bold"), tags="open_omniviewer")
 
+        elif app_id == "firefox":
+            self.draw_glass(cx, cy, cw, ch, radius=12, fill=th["glass"])
+            self.canvas.create_text(cx + cw // 2, cy + 42, text="Mozilla Firefox", fill="#FF7139", font=("Segoe UI", 13, "bold"))
+            self.canvas.create_text(cx + cw // 2, cy + 80, text="Real Mozilla Firefox browser installed in KAIN_OS. Click below to open Firefox.", fill=muted, font=("Segoe UI", 9), width=cw - 40)
+            self.draw_glass(cx + cw // 2 - 140, cy + 132, 280, 38, radius=19, fill=(255, 113, 57, 235), tags="open_firefox")
+            self.canvas.create_text(cx + cw // 2, cy + 151, text="Launch Firefox Browser", fill="#FFFFFF", font=("Segoe UI", 9, "bold"), tags="open_firefox")
+
         else:
             ic = KainVisuals.get_icon(app_id, self.theme_name, 72)
             self.canvas.create_image(cx + cw // 2, cy + ch // 2 - 24, image=ic)
@@ -2618,6 +2631,11 @@ class KainMasterOSApp:
             if cx + cw // 2 - 140 <= x <= cx + cw // 2 + 140 and cy + 132 <= y <= cy + 170:
                 fpath = str(Path(self.explorer_cwd) / self.explorer_preview_title) if self.explorer_preview_title else str(ROOT_DIR / "README.md")
                 subprocess.Popen([sys.executable, str(ROOT_DIR / "tools" / "simulator" / "kain_omniviewer.py"), fpath])
+                play_sound(UI_POP)
+                return True
+        elif app_id == "firefox":
+            if cx + cw // 2 - 140 <= x <= cx + cw // 2 + 140 and cy + 132 <= y <= cy + 170:
+                subprocess.Popen([sys.executable, str(ROOT_DIR / "tools" / "simulator" / "kain_firefox_browser.py"), "https://www.mozilla.org"])
                 play_sound(UI_POP)
                 return True
         return False

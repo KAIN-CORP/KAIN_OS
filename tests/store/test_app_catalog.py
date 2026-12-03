@@ -37,6 +37,7 @@ class TestAppCatalog(unittest.TestCase):
             self.assertEqual(len(cat2.installed), len(APP_CATALOG))
             self.assertTrue(any(a["id"] == "whatsapp" for a in cat2.search("whats")))
             self.assertTrue(any(a["id"] == "youtube" for a in cat2.search("tube")))
+            self.assertTrue(any(a["id"] == "firefox" for a in cat2.search("firefox")))
             self.assertTrue(cat2.uninstall("chess"))
             self.assertNotIn("chess", cat2.installed)
 
