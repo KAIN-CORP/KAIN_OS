@@ -136,6 +136,7 @@ APP_CATALOG: list[dict[str, str]] = [
     {"id": "chess", "name": "Chess.com", "cat": "Games", "url": "https://www.chess.com", "color": "#7FA650"},
     {"id": "lichess", "name": "Lichess", "cat": "Games", "url": "https://lichess.org", "color": "#334155"},
     {"id": "geforce_now", "name": "GeForce NOW", "cat": "Games", "url": "https://play.geforcenow.com", "color": "#76B900"},
+    {"id": "firefox", "name": "Firefox", "cat": "Web", "url": "https://www.mozilla.org", "color": "#FF7139"},
 ]
 
 
@@ -199,6 +200,10 @@ class KainAppCatalog:
         if not app:
             return False
         self.install(app_id)
+        if app_id == "firefox":
+            firefox_script = ROOT_DIR / "tools" / "simulator" / "kain_firefox_browser.py"
+            subprocess.Popen([sys.executable, str(firefox_script), app["url"]])
+            return True
         chrome_script = ROOT_DIR / "tools" / "simulator" / "kain_chrome_browser.py"
         subprocess.Popen([sys.executable, str(chrome_script), app["url"]])
         return True
