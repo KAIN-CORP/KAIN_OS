@@ -94,36 +94,55 @@ def build_zip():
 
     # Copy files into zip
     with zipfile.ZipFile(ZIP_OUTPUT, "w", compression=zipfile.ZIP_DEFLATED) as z:
-        # 1. Root launchers
-        z.write(ROOT_DIR / "setup.bat", arcname="setup.bat")
-        z.write(ROOT_DIR / "setup.sh", arcname="setup.sh")
+        # 1. Root launchers & release docs
+        for root_f in ("setup.bat", "setup.sh", "boot_kain_fullscreen.bat", "run_kain_os.bat", "LICENSE", "CHANGELOG.md", "THIRD_PARTY_NOTICES.md"):
+            fp = ROOT_DIR / root_f
+            if fp.exists():
+                z.write(fp, arcname=root_f)
         z.write(readme_file, arcname="README_SETUP.txt")
 
-        # 2. Tools
-        tools_to_pack = [
-            ("tools/override/kain_override_protocol.py", "tools/override/kain_override_protocol.py"),
-            ("tools/setup_wizard/kain_setup_wizard.py", "tools/setup_wizard/kain_setup_wizard.py"),
-            ("tools/setup/kain_setup.py", "tools/setup/kain_setup.py"),
+        # 2. Core OS runtime, bootloaders, services, security, SDK, UI & tools
+        pack_dirs = [
+            "boot/bootloader",
+            "services",
+            "security",
+            "sdk",
+            "tools/override",
+            "tools/setup_wizard",
+            "tools/setup",
+            "tools/simulator",
         ]
-        for src, arc in tools_to_pack:
-            p = ROOT_DIR / src
-            if p.exists():
-                z.write(p, arcname=arc)
+        for rel_dir in pack_dirs:
+            dpath = ROOT_DIR / rel_dir
+            if not dpath.exists():
+                continue
+            for p in dpath.rglob("*"):
+                if p.is_file() and "__pycache__" not in p.parts and not p.name.endswith((".db", ".pyc")):
+                    z.write(p, arcname=str(p.relative_to(ROOT_DIR)).replace("\\", "/"))
+        for p in ("boot/kain_boot.py", "ui/layout_engine.py"):
+            fp = ROOT_DIR / p
+            if fp.exists():
+                z.write(fp, arcname=p)
 
-        # 3. Documentation
+        # 3. Documentation & Android Launcher APK
         docs_to_pack = [
             "docs/OS_OVERRIDE_PROTOCOL.md",
             "docs/KAIN_SETUP.md",
+            "docs/BUILD_AND_FLASH.md",
+            "docs/MOBILE_FASTBOOT_INSTALL.md",
             "docs/APPS.md",
             "docs/SCORECARD.md",
-            "docs/COMPARISON.md"
+            "docs/COMPARISON.md",
         ]
         for d in docs_to_pack:
             p = ROOT_DIR / d
             if p.exists():
                 z.write(p, arcname=d)
+        apk = DIST_DIR / "KAIN_OS_Launcher.apk"
+        if apk.exists():
+            z.write(apk, arcname="KAIN_OS_Launcher.apk")
 
-        # 4. First-party .kaip packages (all 33 apps including Chrome)
+        # 4. First-party .kaip packages (all signed apps)
         pkg_dir = ROOT_DIR / "images" / "packages"
         kaip_files = list(pkg_dir.glob("*.kaip"))
         print(f"  Adding {len(kaip_files)} signed app packages...")

@@ -57,7 +57,7 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT_DIR))
 from services.hardware.device_detector import DeviceDetector
 from services.hardware.kain_hardware_probe import HardwareProbe
-from services.fusion import KainFusionEngine
+from services.fusion import KAIN_OS_VERSION, KainFusionEngine, generate_bug_report_bundle
 from services.init.kain_boot_manager import KainBootManager
 from services.ipc.kain_bus import KainBus
 from services.settings.settings_store import SettingsStore
@@ -1087,8 +1087,12 @@ class KainMasterOSApp:
         if cmd == "status":
             s = self.fusion.summary()
             self.terminal_history.append(
-                f"  Healthy | Theme: {self.theme_name} | 0 Leaks | FW: {s['firewall_mode']} | Health: {s['health_score']}%"
+                f"  Healthy | KAIN_OS v{KAIN_OS_VERSION} | Theme: {self.theme_name} | 0 Leaks | FW: {s['firewall_mode']} | Health: {s['health_score']}%"
             )
+            return
+        if cmd == "bugreport":
+            bp = generate_bug_report_bundle(ROOT_DIR / "evidence" / "diagnostics", extra_state=self.fusion.summary())
+            self.terminal_history.append(f"  [Diagnostics] Bug report bundle saved -> {bp.name}")
             return
         if cmd.startswith("kainctl"):
             parts = cmd.split()

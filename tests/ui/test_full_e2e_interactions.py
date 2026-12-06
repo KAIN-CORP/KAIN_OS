@@ -53,15 +53,16 @@ class TestFullE2EInteractions(unittest.TestCase):
                 self.assertEqual(w.winfo_exists(), 1, f"{aid} widget destroyed after _metrics_tick()")
 
     def test_02_typing_and_actions_work_in_web_shell_settings_store(self):
-        # 1. Shell command execution via Entry + Return
+        # 1. Shell command execution via Entry + Run button
         self.app.laptop_windows.clear()
         self.app.launch_app("terminal")
         self.root.update()
         entries = [w for w in self.app._embedded_widgets if isinstance(w, tk.Entry)]
+        btns = [w for w in self.app._embedded_widgets if isinstance(w, tk.Button)]
         self.assertEqual(len(entries), 1)
-        entries[0].focus_set()
+        self.assertEqual(len(btns), 1)
         entries[0].insert(0, "status")
-        entries[0].event_generate("<Return>")
+        btns[0].invoke()
         self.root.update()
         self.assertTrue(any("Healthy" in ln for ln in self.app.terminal_history))
 
@@ -69,11 +70,11 @@ class TestFullE2EInteractions(unittest.TestCase):
         self.app.launch_app("store")
         self.root.update()
         s_entries = [w for w in self.app._embedded_widgets if isinstance(w, tk.Entry)]
+        s_btns = [w for w in self.app._embedded_widgets if isinstance(w, tk.Button)]
         self.assertEqual(len(s_entries), 1)
-        s_entries[0].focus_set()
         s_entries[0].delete(0, "end")
         s_entries[0].insert(0, "youtube")
-        s_entries[0].event_generate("<Return>")
+        s_btns[0].invoke()
         self.root.update()
         self.assertTrue(any(it["id"] == "youtube" for it in self.app._store_visible))
 
@@ -81,11 +82,11 @@ class TestFullE2EInteractions(unittest.TestCase):
         self.app.launch_app("settings")
         self.root.update()
         set_entries = [w for w in self.app._embedded_widgets if isinstance(w, tk.Entry)]
+        set_btns = [w for w in self.app._embedded_widgets if isinstance(w, tk.Button)]
         self.assertEqual(len(set_entries), 1)
-        set_entries[0].focus_set()
         set_entries[0].delete(0, "end")
         set_entries[0].insert(0, "wi-fi")
-        set_entries[0].event_generate("<Return>")
+        set_btns[0].invoke()
         self.root.update()
         self.assertTrue(any(it["key"] == "network.wifi" for it in self.app._settings_visible))
 
