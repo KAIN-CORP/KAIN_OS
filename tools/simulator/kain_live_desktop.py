@@ -1714,11 +1714,12 @@ class KainMasterOSApp:
                     px = cx + list_w + 8
                     pw_box = cw - list_w - 8
                     self.draw_glass(px, cy + 66, pw_box, ch - 68, radius=10, fill=th["glass"])
-                    self.canvas.create_text(px + 12, cy + 82, text=self.explorer_preview_title[:24], fill=accent, font=("Segoe UI", 9, "bold"), anchor="w")
-                    self.draw_glass(px + pw_box - 170, cy + 71, 74, 22, radius=7, fill=(124, 58, 237, 230), tags="exp_open_viewer")
-                    self.canvas.create_text(px + pw_box - 133, cy + 82, text="WPS View", fill="#FFFFFF", font=("Segoe UI", 7, "bold"), tags="exp_open_viewer")
-                    self.draw_glass(px + pw_box - 92, cy + 71, 82, 22, radius=7, fill=(37, 99, 235, 220), tags="exp_open_docs")
-                    self.canvas.create_text(px + pw_box - 51, cy + 82, text="Edit in Docs", fill="#FFFFFF", font=("Segoe UI", 7, "bold"), tags="exp_open_docs")
+                    prev_hdr = truncate_ellipsis(self.explorer_preview_title, max(48, pw_box - 192), lambda s: self._text_w(s, 9, "bold"))
+                    self.canvas.create_text(px + 12, cy + 82, text=prev_hdr, fill=accent, font=("Segoe UI", 9, "bold"), anchor="w")
+                    self.draw_glass(px + pw_box - 174, cy + 71, 74, 22, radius=7, fill=(124, 58, 237, 230), tags="exp_open_viewer")
+                    self.canvas.create_text(px + pw_box - 137, cy + 82, text="WPS View", fill="#FFFFFF", font=("Segoe UI", 7, "bold"), tags="exp_open_viewer")
+                    self.draw_glass(px + pw_box - 94, cy + 71, 84, 22, radius=7, fill=(37, 99, 235, 220), tags="exp_open_docs")
+                    self.canvas.create_text(px + pw_box - 52, cy + 82, text="Edit in Docs", fill="#FFFFFF", font=("Segoe UI", 7, "bold"), tags="exp_open_docs")
                     if embed and not self.test_mode and not self._embedded_widgets:
                         prev_box = tk.Text(self.canvas, font=("Consolas", 8), bg="#10121C", fg="#E5E7EB", bd=0, wrap="word")
                         prev_box.insert("1.0", self.explorer_preview_text)
@@ -2590,7 +2591,8 @@ class KainMasterOSApp:
         pw, ph = 520, 300
         px, py = (self.w - pw) // 2, 130
         self.draw_glass(px, py, pw, ph, radius=20, fill=th["glass_hi"], outline=(124, 92, 255, 190), outline_width=2)
-        self.canvas.create_text(px + 22, py + 24, text="🔍 KAIN Command Palette (Type app name & press Enter)", fill=th["accent"], font=("Segoe UI", 9, "bold"), anchor="w")
+        pal_hdr = truncate_ellipsis("🔍 KAIN Universal Search — Apps, Files & Web (Ctrl+K)", pw - 44, lambda s: self._text_w(s, 9, "bold"))
+        self.canvas.create_text(px + 22, py + 24, text=pal_hdr, fill=th["accent"], font=("Segoe UI", 9, "bold"), anchor="w")
 
         if not self.test_mode and not self._embedded_widgets:
             q_var = tk.StringVar(value=self.cmd_query)
@@ -3416,6 +3418,20 @@ class KainMasterOSApp:
             else:
                 self.calc_display += k
                 self.calc_expr += k
+
+    def share_item(self, title: str, content: str, target: str = "messages"):
+        """OS-level Share Sheet handoff between KAIN_OS apps."""
+        if target == "messages":
+            snippet = content.strip().splitlines()[0][:80] if content.strip() else title
+            self.msg_threads.setdefault(self.msg_active_thread, []).append(("You", f"[Shared: {title}] {snippet}"))
+            self.launch_app("messages")
+        elif target == "docs":
+            self.docs_file = title
+            self.docs_text = content
+            self.launch_app("docs")
+        elif target == "web":
+            self._fetch_web_url(title, launch_browser=False)
+            self.launch_app("web")
 
     def launch_app(self, app_id: str):
         if app_id == "chrome":
