@@ -95,12 +95,13 @@ class TestLaunchReadyE2E(unittest.TestCase):
         btns = [w for w in self.app._embedded_widgets if isinstance(w, tk.Button)]
         self.assertEqual([b.cget("text") for b in btns], ["Go", "Edge"])
 
-        # Verify smart URL resolution: 'youtube' -> real YouTube URL (never search://youtube)
+        # Verify smart URL resolution + in-browser search (never jumps out to external browser)
         self.assertEqual(self.app._resolve_web_target("youtube"), "https://www.youtube.com")
         self.assertEqual(self.app._resolve_web_target("whatsapp"), "https://web.whatsapp.com")
         self.assertEqual(self.app._resolve_web_target("kain os"), "https://www.google.com/search?q=kain+os")
         self.app._fetch_web_url("youtube", launch_browser=False)
-        self.assertEqual(self.app.web_url, "https://www.youtube.com")
+        self.assertIn("In-Browser", self.app.web_status)
+        self.assertIn("https://www.youtube.com", self.app.web_body)
         self.assertFalse(self.app.web_url.startswith("search://"))
 
     def test_04_google_phone_keypad_call_and_tabs(self):
@@ -205,6 +206,30 @@ class TestLaunchReadyE2E(unittest.TestCase):
         s_btns[0].invoke()
         self.root.update()
         self.assertTrue(any(a["id"] == "edge" for a in self.app._store_visible))
+
+    def test_07_fullscreen_toggle_and_lenovo_tablet_zui_mode(self):
+        self.app.device_mode = "LAPTOP"
+        self.app.state = "DESKTOP"
+        self.app.render_screen()
+        self.root.update()
+        fs_b = [b for b in self.app.top_pill_bounds if b[2] == "toggle_fs"]
+        self.assertEqual(len(fs_b), 1)
+        was_fs = self.app.fullscreen
+        self.app.on_canvas_click(_Evt((fs_b[0][0] + fs_b[0][1]) // 2, 19))
+        self.assertEqual(self.app.fullscreen, not was_fs)
+        self.app.toggle_fullscreen()
+        self.assertEqual(self.app.fullscreen, was_fs)
+
+        # Switch to Lenovo Tablet (ZUI 16 PC Mode)
+        self.app.device_mode = "TABLET"
+        self.app.state = "HOME"
+        self.app.tablet_split = True
+        self.app.render_screen()
+        self.root.update()
+        px, py, pw, ph = self.app.pad_x, self.app.pad_y, self.app.pad_w, self.app.pad_h
+        tb_x, tb_y = px + 10, py + ph - 58
+        self.app.on_canvas_click(_Evt(tb_x + 96, tb_y + 25))
+        self.assertFalse(self.app.tablet_split)
 
 
 if __name__ == "__main__":
