@@ -1304,12 +1304,12 @@ class KainMasterOSApp:
 
         accent = "#7C5CFF"
         try:
-            _mode = (self.settings_store.get("personalization.boot_animation", "simple") or "simple").lower()
+            _mode = (self.settings_store.get("personalization.boot_animation", "cinematic_neon_pulse") or "cinematic_neon_pulse").lower()
         except Exception:
-            _mode = "simple"
+            _mode = "cinematic_neon_pulse"
         cinematic = _mode.startswith("cinematic") or _mode in ("neon_pulse", "particle_bloom", "aurora_drift")
-        if cinematic and not reduced_motion:
-            # delegate to cinematic engine if explicitly selected
+        if cinematic:
+            # Main Linux Obsidian Neon BootDirector (reduced-motion safe, single boot chime)
             from boot.kain_boot import BootDirector
             name = _mode.replace("cinematic_", "").replace("cinematic", "neon_pulse") or "neon_pulse"
             self._shell_ready = True
@@ -1318,7 +1318,8 @@ class KainMasterOSApp:
                 reduced_motion=reduced_motion,
                 device={"LAPTOP": "laptop", "MOBILE": "phone", "TABLET": "tablet"}.get(self.device_mode, "laptop"),
                 progress_provider=lambda: 1.0, ready_provider=lambda: True,
-                status_provider=lambda: "Ready", log_provider=lambda: list(getattr(self.boot_mgr, "boot_logs", []) or []),
+                status_provider=lambda: f"KAIN_OS Ready ({self.boot_state.get('boot_mode', 'NORMAL')})",
+                log_provider=lambda: list(getattr(self.boot_mgr, "boot_logs", []) or []),
                 on_done=self.show_lockscreen, on_chime=lambda: play_sound(BOOT_CHIME),
             )
             self._boot_director.start(); return
