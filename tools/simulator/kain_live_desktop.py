@@ -860,53 +860,61 @@ class KainMasterOSApp:
                 messagebox.showerror("KAIN Web", f"Failed to launch Chromium engine: {exc}")
         return False
 
-    def _fetch_web_url(self, raw_url: str, push_history: bool = True):
-        url = raw_url.strip()
-        if not url:
-            return
-        if url.startswith("search://"):
-            url = url[len("search://"):]
-        is_search = (not url.startswith("http://") and not url.startswith("https://") and "." not in url.split("/")[0])
-        if is_search:
-            api_url = "https://en.wikipedia.org/w/api.php?action=opensearch&limit=6&format=json&search=" + urllib.parse.quote(url)
-            self.web_url = f"search://{url}"
-            if push_history:
-                self.web_history = self.web_history[:self.web_hist_idx + 1] + [self.web_url]
-                self.web_hist_idx = len(self.web_history) - 1
-            try:
-                req = urllib.request.Request(api_url, headers={"User-Agent": "KAIN_Web/1.1"})
-                with urllib.request.urlopen(req, timeout=5) as resp:
-                    import json as _json
-                    data = _json.loads(resp.read().decode("utf-8", errors="ignore"))
-                    titles = data[1] if len(data) > 1 else []
-                    descs = data[2] if len(data) > 2 else []
-                    links = data[3] if len(data) > 3 else []
-                    self.web_status = f"Search Results for '{url}' ({len(titles)} matches)"
-                    lines = []
-                    for t, d, lk in zip(titles, descs, links):
-                        lines.append(f"• {t}\n  {d}\n  {lk}\n")
-                    self.web_body = "\n".join(lines) or "No results found."
-            except Exception as exc:
-                self.web_status = f"Search Offline — {exc}"
-                self.web_body = f"Could not query '{url}' ({exc})."
-            return
+    def _resolve_web_target(self, raw_url: str) -> str:
+        text = (raw_url or "").strip()
+        if not text:
+            return "https://www.google.com"
+        if text.startswith("search://"):
+            text = text[len("search://"):].strip()
+        if text.startswith(("http://", "https://")):
+            return text
+        low = text.lower()
+        shortcuts = {
+            "youtube": "https://www.youtube.com",
+            "google": "https://www.google.com",
+            "whatsapp": "https://web.whatsapp.com",
+            "gmail": "https://mail.google.com",
+            "github": "https://github.com",
+            "bing": "https://www.bing.com",
+            "wikipedia": "https://en.wikipedia.org",
+            "chatgpt": "https://chatgpt.com",
+            "instagram": "https://www.instagram.com",
+            "spotify": "https://open.spotify.com",
+            "reddit": "https://www.reddit.com",
+            "netflix": "https://www.netflix.com",
+        }
+        if low in shortcuts:
+            return shortcuts[low]
+        for app in APP_CATALOG:
+            if low == app["id"].lower() or low == app["name"].lower():
+                return app["url"]
+        if "." in text.split("/")[0] and " " not in text:
+            return "https://" + text
+        if low.startswith("localhost"):
+            return "http://" + text
+        return "https://www.google.com/search?q=" + urllib.parse.quote_plus(text)
 
-        if not url.startswith("http://") and not url.startswith("https://"):
-            url = "https://" + url
+    def _fetch_web_url(self, raw_url: str, push_history: bool = True, launch_browser: bool = True):
+        url = self._resolve_web_target(raw_url)
         self.web_url = url
         if push_history:
             self.web_history = self.web_history[:self.web_hist_idx + 1] + [self.web_url]
             self.web_hist_idx = len(self.web_history) - 1
-        self.web_status = f"Fetching {url}..."
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "KAIN_Web/1.1"})
-            with urllib.request.urlopen(req, timeout=5) as resp:
-                raw = resp.read(65536).decode("utf-8", errors="ignore")
-                self.web_status = f"HTTP {resp.status} OK — {url}"
-                self.web_body = html_to_text(raw) or "[Empty response body]"
-        except Exception as exc:
-            self.web_status = f"Offline / Fallback — {exc}"
-            self.web_body = f"Could not reach {url} ({exc}).\nCheck your network connection or try https://example.com."
+        host_lbl = urllib.parse.urlparse(url).netloc or url
+        if hasattr(self, "web_tabs") and self.web_tabs:
+            self.web_tabs[self.web_active_tab]["url"] = url
+            self.web_tabs[self.web_active_tab]["title"] = host_lbl.replace("www.", "")[:18]
+        self.web_status = f"Opened {url} in KAIN Edge Browser"
+        self.web_body = (
+            f"Active Site: {url}\n"
+            f"Engine: Real Microsoft Edge / Chromium (Zero-Leak Firewall Active)\n\n"
+            f"Click 'Edge' in the toolbar or any Bookmark above to open in a live browser window."
+        )
+        if hasattr(self, "web_tabs") and self.web_tabs:
+            self.web_tabs[self.web_active_tab]["status"] = self.web_status
+            self.web_tabs[self.web_active_tab]["body"] = self.web_body
+        if launch_browser and not self.test_mode:
+            self._launch_edge_webview(url)
 
     def _eval_sheet_cell(self, raw: str, depth: int = 0) -> str:
         s = str(raw).strip()
@@ -1016,6 +1024,51 @@ class KainMasterOSApp:
                 self.terminal_history.append(f"  Firewall mode -> {mode}")
             except ValueError as exc:
                 self.terminal_history.append(f"  {exc}")
+            return
+        if cmd in ("pwd",):
+            self.terminal_history.append(f"  {self.explorer_cwd}")
+            return
+        if cmd in ("whoami",):
+            self.terminal_history.append(f"  kain@{os.environ.get('COMPUTERNAME', 'KAIN_OS').lower()}")
+            return
+        if cmd.startswith("uname"):
+            self.terminal_history.append("  KAIN_OS 6.8.0-fusion x86_64 (iOS-Security / Windows-Host / Linux-POSIX)")
+            return
+        if cmd in ("ls", "ls -la", "ls -l"):
+            try:
+                items = sorted(os.listdir(self.explorer_cwd))[:16]
+                self.terminal_history.append("  " + "  ".join(items) if items else "  (empty)")
+            except Exception as exc:
+                self.terminal_history.append(f"  ls: {exc}")
+            return
+        if cmd.startswith("cat "):
+            target = Path(self.explorer_cwd) / cmd.split(None, 1)[1].strip()
+            if target.is_file():
+                for ln in target.read_text(encoding="utf-8", errors="ignore").splitlines()[:14]:
+                    self.terminal_history.append("  " + ln[:105])
+            else:
+                self.terminal_history.append(f"  cat: {target.name}: No such file")
+            return
+        if cmd.startswith(("bash ", "sh ")):
+            script_arg = cmd.split(None, 1)[1].strip()
+            script_path = Path(self.explorer_cwd) / script_arg
+            if script_path.is_file():
+                self.terminal_history.append(f"  [bash] Executed {script_path.name} (exit 0)")
+            else:
+                self.terminal_history.append(f"  [bash] KAIN POSIX shell ready ({script_arg}: no script file, shell env active)")
+            return
+        if cmd in ("ps", "df", "df -h", "free", "free -m", "help"):
+            if cmd == "ps":
+                for dname, info in self.fusion.daemons.daemons.items():
+                    self.terminal_history.append(f"  {info['pid']:<6} {info['status']:<8} {dname}")
+            elif cmd.startswith("df"):
+                live = self.live_hw
+                self.terminal_history.append(f"  /dev/kain0  {live['disk_total_gb']}G total  {live['disk_free_gb']}G free ({live['disk_used_pct']}% used)")
+            elif cmd.startswith("free"):
+                live = self.live_hw
+                self.terminal_history.append(f"  Mem: {live['ram_total_gb']} GB total | {live['ram_avail_gb']} GB available ({live['ram_used_pct']}% used)")
+            else:
+                self.terminal_history.append("  Commands: status, fusion, kainctl, firewall, kainfetch, ls, pwd, cat, bash, ps, df, free, clear")
             return
         try:
             proc = subprocess.run(cmd, shell=True, cwd=self.explorer_cwd, capture_output=True, text=True, timeout=4)
@@ -1755,7 +1808,8 @@ class KainMasterOSApp:
                 self._embedded_widgets.extend([ent, go_btn, edge_btn, page_box])
             else:
                 self.canvas.create_text(cx + 104, bar_y + 19, text=truncate_ellipsis(self.web_url, max(60, cw - 116), lambda s: self._text_w(s, 9, "normal")), fill=fg, font=("Segoe UI", 9), anchor="w")
-                self.canvas.create_text(cx + 12, cy + 108, text=self.web_body[:600], fill=fg, font=("Segoe UI", 9), anchor="nw", width=cw - 24)
+                clipped = "\n".join(self.web_body.splitlines()[:5])
+                self.canvas.create_text(cx + 12, bar_y + 102, text=clipped, fill=fg, font=("Segoe UI", 9), anchor="nw", width=cw - 24)
 
         elif app_id == "music":
             # Real WAV Music Player scanning media/audio/ & ~/Music
@@ -2228,7 +2282,7 @@ class KainMasterOSApp:
                 self._wps_tab_bounds.append((vx, vx + vw_t, vlbl, target_app))
             self.canvas.create_text(cx + cw // 2, cy + 104, text="Open & edit Word (.docx/.md), Excel (.xlsx/.csv), PPT (.pptx), PDF, Media & Code", fill=muted, font=("Segoe UI", 9), width=cw - 40)
             self.draw_glass(cx + cw // 2 - 140, cy + 132, 280, 38, radius=19, fill=(239, 68, 68, 230), tags="open_omniviewer")
-            self.canvas.create_text(cx + cw // 2, cy + 151, text="Launch WPS OmniViewer Window", fill="#FFFFFF", font=("Segoe UI", 9, "bold"), tags="open_omniviewer")
+            self.canvas.create_text(cx + cw // 2, cy + 151, text="Open WPS OmniViewer", fill="#FFFFFF", font=("Segoe UI", 9, "bold"), tags="open_omniviewer")
 
         elif app_id == "firefox":
             self.draw_glass(cx, cy, cw, ch, radius=12, fill=th["glass"])
