@@ -95,6 +95,14 @@ class TestLaunchReadyE2E(unittest.TestCase):
         btns = [w for w in self.app._embedded_widgets if isinstance(w, tk.Button)]
         self.assertEqual([b.cget("text") for b in btns], ["Go", "Edge"])
 
+        # Verify smart URL resolution: 'youtube' -> real YouTube URL (never search://youtube)
+        self.assertEqual(self.app._resolve_web_target("youtube"), "https://www.youtube.com")
+        self.assertEqual(self.app._resolve_web_target("whatsapp"), "https://web.whatsapp.com")
+        self.assertEqual(self.app._resolve_web_target("kain os"), "https://www.google.com/search?q=kain+os")
+        self.app._fetch_web_url("youtube", launch_browser=False)
+        self.assertEqual(self.app.web_url, "https://www.youtube.com")
+        self.assertFalse(self.app.web_url.startswith("search://"))
+
     def test_04_google_phone_keypad_call_and_tabs(self):
         self.app.device_mode = "LAPTOP"
         self.app.state = "DESKTOP"
@@ -172,6 +180,12 @@ class TestLaunchReadyE2E(unittest.TestCase):
         btns[0].invoke()
         self.root.update()
         self.assertTrue(any("kain-firewalld" in ln for ln in self.app.terminal_history))
+
+        # Native Linux POSIX commands (bash, uname, ps)
+        self.app._run_shell_command("bash temp")
+        self.assertTrue(any("[bash]" in ln for ln in self.app.terminal_history))
+        self.app._run_shell_command("uname -a")
+        self.assertTrue(any("6.8.0-fusion" in ln for ln in self.app.terminal_history))
 
         # Snap Left & Snap Right titlebar buttons
         win = self.app.laptop_windows["terminal"]
