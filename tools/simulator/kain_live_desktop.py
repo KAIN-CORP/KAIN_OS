@@ -472,7 +472,13 @@ class KainMasterOSApp:
         if fullscreen:
             self.w, self.h = sw, sh
             self.root.geometry(f"{sw}x{sh}+0+0")
+            self.root.update_idletasks()
             self.root.attributes("-fullscreen", True)
+            if sys.platform == "win32":
+                try:
+                    self.root.state("zoomed")
+                except Exception:
+                    pass
         elif profile and profile in DEVICE_PRESETS:
             preset_mode, pw, ph = DEVICE_PRESETS[profile]
             self.w = min(sw - 20, pw)
@@ -723,7 +729,8 @@ class KainMasterOSApp:
         self.canvas.bind("<Motion>", self.on_canvas_motion)
         self.canvas.bind("<Configure>", self.on_canvas_resize)
         self.root.bind("<Control-k>", lambda e: self._toggle_cmd_palette())
-        self.root.bind("<Escape>", lambda e: self._close_overlays())
+        self.root.bind("<F11>", lambda e: self.toggle_fullscreen())
+        self.root.bind("<Escape>", lambda e: (self.toggle_fullscreen() if (self.fullscreen and not self.cmd_palette_open and not self.control_center_open) else self._close_overlays()))
 
         if self.test_mode:
             self.run_automated_test()
@@ -894,8 +901,87 @@ class KainMasterOSApp:
             return "http://" + text
         return "https://www.google.com/search?q=" + urllib.parse.quote_plus(text)
 
-    def _fetch_web_url(self, raw_url: str, push_history: bool = True, launch_browser: bool = True):
-        url = self._resolve_web_target(raw_url)
+    def toggle_fullscreen(self):
+        self.fullscreen = not self.fullscreen
+        sw = self.root.winfo_screenwidth()
+        sh = self.root.winfo_screenheight()
+        self.root.attributes("-fullscreen", self.fullscreen)
+        if self.fullscreen:
+            self.w, self.h = sw, sh
+            self.root.geometry(f"{sw}x{sh}+0+0")
+            if sys.platform == "win32":
+                try:
+                    self.root.state("zoomed")
+                except Exception:
+                    pass
+        else:
+            if sys.platform == "win32":
+                try:
+                    self.root.state("normal")
+                except Exception:
+                    pass
+            self.w = min(1280, max(1040, int(sw * 0.88)))
+            self.h = min(840, max(680, int(sh * 0.86)))
+            pos_x = max(0, (sw - self.w) // 2)
+            pos_y = max(0, (sh - self.h) // 2 - 10)
+            self.root.geometry(f"{self.w}x{self.h}+{pos_x}+{pos_y}")
+        self.recompute_layout()
+        self._clear_embedded()
+        self.render_screen()
+
+    def _fetch_web_url(self, raw_url: str, push_history: bool = True, launch_browser: bool = False):
+        raw = (raw_url or "").strip()
+        if not raw:
+            return
+        if raw.startswith("search://"):
+            raw = raw[len("search://"):].strip()
+        is_explicit_url = raw.startswith(("http://", "https://")) or ("." in raw.split("/")[0] and " " not in raw) or raw.lower().startswith("localhost")
+        if not is_explicit_url:
+            # In-browser web search (DuckDuckGo Instant Answer + Wikipedia) directly inside KAIN Web
+            query = raw
+            self.web_url = f"https://www.google.com/search?q={urllib.parse.quote_plus(query)}"
+            if push_history:
+                self.web_history = self.web_history[:self.web_hist_idx + 1] + [self.web_url]
+                self.web_hist_idx = len(self.web_history) - 1
+            results: list[str] = []
+            direct_url = self._resolve_web_target(query)
+            if not direct_url.startswith("https://www.google.com/search"):
+                results.append(f"• {query.title()} — Official Site\n  {direct_url}\n")
+            try:
+                import json as _json
+                ddg_url = "https://api.duckduckgo.com/?q=" + urllib.parse.quote_plus(query) + "&format=json&no_html=1"
+                req = urllib.request.Request(ddg_url, headers={"User-Agent": "KAIN_Edge/2.0"})
+                with urllib.request.urlopen(req, timeout=4) as resp:
+                    ddg = _json.loads(resp.read().decode("utf-8", errors="ignore"))
+                    if ddg.get("AbstractText"):
+                        results.append(f"• {ddg.get('Heading', query)}\n  {ddg['AbstractText'][:220]}\n  {ddg.get('AbstractURL', '')}\n")
+                    for topic in (ddg.get("RelatedTopics") or [])[:4]:
+                        if isinstance(topic, dict) and topic.get("Text") and topic.get("FirstURL"):
+                            results.append(f"• {topic['Text'][:120]}\n  {topic['FirstURL']}\n")
+            except Exception:
+                pass
+            try:
+                import json as _json
+                wiki_api = "https://en.wikipedia.org/w/api.php?action=opensearch&limit=5&format=json&search=" + urllib.parse.quote(query)
+                req = urllib.request.Request(wiki_api, headers={"User-Agent": "KAIN_Edge/2.0"})
+                with urllib.request.urlopen(req, timeout=4) as resp:
+                    data = _json.loads(resp.read().decode("utf-8", errors="ignore"))
+                    for t, lk in zip((data[1] if len(data) > 1 else []), (data[3] if len(data) > 3 else [])):
+                        results.append(f"• {t}\n  {lk}\n")
+            except Exception:
+                pass
+            self.web_status = f"Search Results for '{query}' (In-Browser)"
+            self.web_body = "\n".join(results) if results else f"Search ready for '{query}'. Click 'Edge' to open in full external browser."
+            if hasattr(self, "web_tabs") and self.web_tabs:
+                self.web_tabs[self.web_active_tab]["url"] = self.web_url
+                self.web_tabs[self.web_active_tab]["title"] = query[:16]
+                self.web_tabs[self.web_active_tab]["status"] = self.web_status
+                self.web_tabs[self.web_active_tab]["body"] = self.web_body
+            if launch_browser and not self.test_mode:
+                self._launch_edge_webview(direct_url)
+            return
+
+        url = self._resolve_web_target(raw)
         self.web_url = url
         if push_history:
             self.web_history = self.web_history[:self.web_hist_idx + 1] + [self.web_url]
@@ -904,12 +990,15 @@ class KainMasterOSApp:
         if hasattr(self, "web_tabs") and self.web_tabs:
             self.web_tabs[self.web_active_tab]["url"] = url
             self.web_tabs[self.web_active_tab]["title"] = host_lbl.replace("www.", "")[:18]
-        self.web_status = f"Opened {url} in KAIN Edge Browser"
-        self.web_body = (
-            f"Active Site: {url}\n"
-            f"Engine: Real Microsoft Edge / Chromium (Zero-Leak Firewall Active)\n\n"
-            f"Click 'Edge' in the toolbar or any Bookmark above to open in a live browser window."
-        )
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 KAIN_Edge/2.0"})
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                raw_html = resp.read(65536).decode("utf-8", errors="ignore")
+                self.web_status = f"HTTP {resp.status} OK — {url} (In-Browser)"
+                self.web_body = html_to_text(raw_html) or f"Loaded {url} (HTTP {resp.status})."
+        except Exception as exc:
+            self.web_status = f"Loaded {url} (Offline/Fallback)"
+            self.web_body = f"Could not fetch live HTML from {url} ({exc}).\nClick 'Edge' in the toolbar to open in external Edge."
         if hasattr(self, "web_tabs") and self.web_tabs:
             self.web_tabs[self.web_active_tab]["status"] = self.web_status
             self.web_tabs[self.web_active_tab]["body"] = self.web_body
@@ -1328,7 +1417,7 @@ class KainMasterOSApp:
             sx += bw + 10
 
         # Theme Cycle Pill + Search Pill + Setup Pill on Top Right (zero overlap at all widths >= 980)
-        compact = (self.w < 1120)
+        compact = (self.w < 1320)
         pad_p = 18 if compact else 24
         theme_lbl = f"🎨 {self.theme_name}"
         tw = self._text_w(theme_lbl, 8 if compact else 9, "bold") + pad_p
@@ -1370,6 +1459,13 @@ class KainMasterOSApp:
             self.draw_glass(sh_x, 6, sh_w, 26, radius=13, fill=sh_fill, tags="fusion_shield")
             self.canvas.create_text(sh_x + sh_w // 2, 19, text=fw_lbl, fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="fusion_shield")
             self.top_pill_bounds.append((sh_x, sh_x + sh_w, "fusion_shield"))
+            fs_lbl = "⛶ Win" if self.fullscreen else "⛶ Full"
+            fs_w = self._text_w(fs_lbl, 8, "bold") + (12 if compact else 18)
+            fs_x = sh_x - fs_w - 8
+            if fs_x > sx + 8:
+                self.draw_glass(fs_x, 6, fs_w, 26, radius=13, fill=th["glass_hi"], tags="toggle_fs")
+                self.canvas.create_text(fs_x + fs_w // 2, 19, text=fs_lbl, fill=th["text"], font=("Segoe UI", 8, "bold"), tags="toggle_fs")
+                self.top_pill_bounds.append((fs_x, fs_x + fs_w, "toggle_fs"))
 
     # =========================================================================
     # 1. 💻 KAIN HORIZON (LAPTOP)
@@ -1798,8 +1894,22 @@ class KainMasterOSApp:
                 edge_btn = tk.Button(self.canvas, text="Edge", font=("Segoe UI", 8, "bold"), bg="#0078D4", fg="#FFFFFF", bd=0,
                                      command=lambda: self._launch_edge_webview(url_var.get()))
                 ent.bind("<Return>", lambda e: (self._fetch_web_url(url_var.get()), self._clear_embedded(), self.render_screen()))
-                page_box = tk.Text(self.canvas, font=("Segoe UI", 9), bg=box_bg, fg=box_fg, bd=0, wrap="word")
-                page_box.insert("1.0", self.web_body)
+                page_box = tk.Text(self.canvas, font=("Segoe UI", 9), bg=box_bg, fg=box_fg, bd=0, wrap="word", cursor="arrow")
+                import re as _re
+                link_idx = 0
+                for line in self.web_body.splitlines():
+                    pos = 0
+                    for m in _re.finditer(r"https?://[^\s]+", line):
+                        if m.start() > pos:
+                            page_box.insert("end", line[pos:m.start()])
+                        u_txt = m.group(0)
+                        tag = f"link_{link_idx}"
+                        link_idx += 1
+                        page_box.insert("end", u_txt, (tag,))
+                        page_box.tag_config(tag, foreground="#38BDF8", underline=True)
+                        page_box.tag_bind(tag, "<Button-1>", lambda e, target=u_txt: (self._fetch_web_url(target, launch_browser=False), self._clear_embedded(), self.render_screen()))
+                        pos = m.end()
+                    page_box.insert("end", line[pos:] + "\n")
                 page_box.configure(state="disabled")
                 self.canvas.create_window(cx + 102, bar_y + 7, window=ent, width=max(90, cw - 246), height=24, anchor="nw")
                 self.canvas.create_window(cx + cw - 138, bar_y + 7, window=go_btn, width=48, height=24, anchor="nw")
@@ -2379,67 +2489,78 @@ class KainMasterOSApp:
     # 3. 📟 KAIN SLATE (TABLET)
     # =========================================================================
     def render_tablet_slate(self, th: dict):
+        # Lenovo Latest Flagship Tablet (Tab Extreme / Yoga Tab Plus · ZUI 16 PC Mode)
         px, py, pw, ph = self.pad_x, self.pad_y, self.pad_w, self.pad_h
         cx = px + pw // 2
 
-        self.draw_glass(px - 12, py - 12, pw + 24, ph + 24, radius=28, fill=(22, 24, 34, 255), outline=(100, 116, 139, 140), outline_width=2)
+        # Brushed graphite aluminum chassis + centered landscape camera island
+        self.draw_glass(px - 12, py - 12, pw + 24, ph + 24, radius=24, fill=(24, 27, 36, 255), outline=(110, 124, 148, 165), outline_width=2)
+        self.canvas.create_oval(cx - 24, py - 9, cx + 24, py - 2, fill="#0B0D14", outline="#334155")
+        self.canvas.create_oval(cx - 4, py - 8, cx + 4, py - 3, fill="#1E3A8A", outline="#60A5FA")
         wp = KainVisuals.get_wallpaper(self.theme_name, "IPAD", pw, ph)
         self.canvas.create_image(px, py, image=wp, anchor="nw")
 
-        self.canvas.create_text(px + 24, py + 18, text=datetime.now().strftime("%a %b %d   %H:%M"), fill=th["text"], font=("Segoe UI", 9, "bold"), anchor="w")
+        # ZUI 16 Status Bar
+        self.canvas.create_text(px + 18, py + 16, text="Lenovo Tab · ZUI 16", fill=th["text"], font=("Segoe UI", 9, "bold"), anchor="w")
+        self.draw_glass(px + 148, py + 6, 72, 20, radius=10, fill=(37, 99, 235, 220), tags="tsplit_top")
+        self.canvas.create_text(px + 184, py + 16, text="PC Mode", fill="#FFFFFF", font=("Segoe UI", 7, "bold"), tags="tsplit_top")
         bat = self.live_hw["battery_pct"]
         ac = "⚡" if self.live_hw["ac_connected"] else "🔋"
-        self.canvas.create_text(px + pw - 24, py + 18, text=f"CPU {self.live_hw['cpu_pct']}%   {bat}% {ac}", fill=th["text"], font=("Segoe UI", 9, "bold"), anchor="e")
+        self.canvas.create_text(px + pw - 18, py + 16, text=f"Wi-Fi  ·  {bat}% {ac}  ·  {datetime.now().strftime('%H:%M')}", fill=th["text"], font=("Segoe UI", 8, "bold"), anchor="e")
 
-        # Left Stage Rail
-        for i, app_id in enumerate(["explorer", "docs", "sheets", "web"]):
-            sy = py + 44 + i * 92
-            cur = (app_id == self.tablet_active_app)
-            self.draw_glass(px + 14, sy, 82, 76, radius=14, fill=th["glass_hi"] if cur else th["glass"], outline_width=2 if cur else 1, tags=f"tstage_{app_id}")
-            ic = KainVisuals.get_icon(app_id, self.theme_name, 36)
-            self.canvas.create_image(px + 55, sy + 28, image=ic, tags=f"tstage_{app_id}")
-            t_lbl = truncate_ellipsis(dict(self.app_defs).get(app_id, app_id), 72, lambda s: self._text_w(s, 7, "bold"))
-            self.canvas.create_text(px + 55, sy + 60, text=t_lbl, fill=th["text"], font=("Segoe UI", 7, "bold"), tags=f"tstage_{app_id}")
-
-        ws_x, ws_y, ws_w, ws_h = px + 112, py + 42, pw - 128, ph - 138
+        # Full-Width Lenovo PC Mode Workspace
+        ws_x, ws_y, ws_w, ws_h = px + 14, py + 36, pw - 28, ph - 102
         if self.tablet_split:
-            lw = (ws_w - 12) // 2
-            self.draw_glass(ws_x, ws_y, lw, ws_h, radius=16, fill=th["glass_hi"])
-            self.canvas.create_text(ws_x + lw // 2, ws_y + 20, text=f"{dict(self.app_defs).get(self.tablet_active_app, '')} (Split)", fill=th["text"], font=("Segoe UI", 10, "bold"), tags="tsplit")
-            self.render_real_app_body(self.tablet_active_app, ws_x + 12, ws_y + 38, lw - 24, ws_h - 48, th, embed=True)
+            lw = (ws_w - 14) // 2
+            self.draw_glass(ws_x, ws_y, lw, ws_h, radius=14, fill=th["glass_hi"])
+            self.canvas.create_text(ws_x + lw // 2, ws_y + 18, text=f"{dict(self.app_defs).get(self.tablet_active_app, '')} · Split View", fill=th["text"], font=("Segoe UI", 9, "bold"), tags="tsplit")
+            self.render_real_app_body(self.tablet_active_app, ws_x + 12, ws_y + 34, lw - 24, ws_h - 44, th, embed=True)
 
-            rx = ws_x + lw + 12
-            self.draw_glass(rx, ws_y, lw, ws_h, radius=16, fill=th["glass_hi"])
-            self.canvas.create_text(rx + lw // 2, ws_y + 20, text="Stylus Pad (Drag to Draw)", fill=th["accent"], font=("Segoe UI", 9, "bold"), tags="tsplit")
+            # Lenovo Split Divider Pill
+            self.draw_glass(ws_x + lw + 3, ws_y + ws_h // 2 - 22, 8, 44, radius=4, fill=(148, 163, 184, 180), tags="tsplit")
+
+            rx = ws_x + lw + 14
+            self.draw_glass(rx, ws_y, lw, ws_h, radius=14, fill=th["glass_hi"])
+            self.canvas.create_text(rx + lw // 2, ws_y + 18, text="Lenovo Tab Pen Plus · Notes Pad", fill=th["accent"], font=("Segoe UI", 9, "bold"), tags="tsplit")
         else:
-            self.draw_glass(ws_x, ws_y, ws_w, ws_h, radius=16, fill=th["glass_hi"])
-            self.render_real_app_body(self.tablet_active_app, ws_x + 14, ws_y + 20, ws_w - 28, ws_h - 30, th, embed=True)
+            self.draw_glass(ws_x, ws_y, ws_w, ws_h, radius=14, fill=th["glass_hi"])
+            self.render_real_app_body(self.tablet_active_app, ws_x + 14, ws_y + 14, ws_w - 28, ws_h - 24, th, embed=True)
 
         for x1, y1, x2, y2, col, w in self.scribble_lines:
             self.canvas.create_line(x1, y1, x2, y2, fill=col, width=w, capstyle=tk.ROUND)
 
-        # Stylus Palette
-        pal_w, pal_h = 280, 42
-        pal_x, pal_y = px + pw - pal_w - 20, py + ph - pal_h - 92
-        self.draw_glass(pal_x, pal_y, pal_w, pal_h, radius=21, fill=th["glass_hi"])
+        # Floating Tab Pen Plus Palette
+        pal_w, pal_h = 280, 40
+        pal_x, pal_y = px + pw - pal_w - 22, py + ph - pal_h - 68
+        self.draw_glass(pal_x, pal_y, pal_w, pal_h, radius=20, fill=th["glass_hi"])
         for i, (sym, t) in enumerate([("Pen", "pen"), ("Hi", "highlighter"), ("Era", "eraser"), ("Clr", "clear")]):
             tx = pal_x + 28 + i * 42
             if self.stylus_tool == t:
-                self.canvas.create_oval(tx - 16, pal_y + 7, tx + 16, pal_y + 35, fill=th["accent"], outline="", tags=f"styl_{t}")
-            self.canvas.create_text(tx, pal_y + 21, text=sym, fill="#FFFFFF" if self.stylus_tool == t else th["text"], font=("Segoe UI", 8, "bold"), tags=f"styl_{t}")
+                self.canvas.create_oval(tx - 16, pal_y + 6, tx + 16, pal_y + 34, fill=th["accent"], outline="", tags=f"styl_{t}")
+            self.canvas.create_text(tx, pal_y + 20, text=sym, fill="#FFFFFF" if self.stylus_tool == t else th["text"], font=("Segoe UI", 8, "bold"), tags=f"styl_{t}")
         for ci, col in enumerate(["#FFFFFF", "#38BDF8", "#FACC15", "#F43F5E"]):
             sx = pal_x + 204 + ci * 18
-            self.canvas.create_oval(sx - 6, pal_y + 15, sx + 6, pal_y + 27, fill=col, outline="#FFFFFF" if self.stylus_color == col else "", width=2, tags=f"scol_{col}")
+            self.canvas.create_oval(sx - 6, pal_y + 14, sx + 6, pal_y + 26, fill=col, outline="#FFFFFF" if self.stylus_color == col else "", width=2, tags=f"scol_{col}")
 
-        # Slate Dock
-        dock_apps = ["explorer", "web", "docs", "sheets", "slides", "music", "terminal", "notes", "settings"]
-        dw = len(dock_apps) * 52 + 30
-        dx, dy = cx - dw // 2, py + ph - 76
-        self.draw_glass(dx, dy, dw, 60, radius=20, fill=th["glass"])
+        # Lenovo ZUI PC Mode Bottom Taskbar
+        tb_x, tb_y, tb_w, tb_h = px + 10, py + ph - 58, pw - 20, 50
+        self.draw_glass(tb_x, tb_y, tb_w, tb_h, radius=16, fill=th["glass"])
+        self.draw_glass(tb_x + 10, tb_y + 9, 54, 32, radius=10, fill=(37, 99, 235, 220), tags="t_apps")
+        self.canvas.create_text(tb_x + 37, tb_y + 25, text="⊞ Apps", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="t_apps")
+        self.draw_glass(tb_x + 70, tb_y + 9, 52, 32, radius=10, fill=th["glass_hi"], tags="t_split_btn")
+        self.canvas.create_text(tb_x + 96, tb_y + 25, text="◫ Split", fill=th["text"], font=("Segoe UI", 8, "bold"), tags="t_split_btn")
+
+        dock_apps = ["explorer", "web", "viewer", "docs", "sheets", "notes", "music", "terminal", "settings"]
+        sp = 48
+        apps_w = len(dock_apps) * sp
+        ax0 = cx - apps_w // 2 + 24
         for i, app_id in enumerate(dock_apps):
-            ax = dx + 18 + i * 52 + 21
-            ic = KainVisuals.get_icon(app_id, self.theme_name, 42)
-            self.canvas.create_image(ax, dy + 30, image=ic, tags=f"tdock_{app_id}")
+            ax = ax0 + i * sp
+            ic = KainVisuals.get_icon(app_id, self.theme_name, 36)
+            self.canvas.create_image(ax, tb_y + 24, image=ic, tags=f"tdock_{app_id}")
+            if app_id == self.tablet_active_app:
+                self.canvas.create_rectangle(ax - 10, tb_y + 44, ax + 10, tb_y + 47, fill=th["accent"], outline="")
+        self.canvas.create_text(tb_x + tb_w - 14, tb_y + 25, text=datetime.now().strftime("%a %b %d"), fill=th["muted"], font=("Segoe UI", 8, "bold"), anchor="e")
 
     # =========================================================================
     # CONTROL CENTER PANEL
@@ -2707,9 +2828,7 @@ class KainMasterOSApp:
             for bx1, bx2, burl in getattr(self, "_web_bm_bounds", []):
                 if bx1 <= x <= bx2 and bar_y + 42 <= y <= bar_y + 66:
                     play_sound(UI_CLICK)
-                    self.web_url = burl
-                    self.web_status = f"Opening {burl} in KAIN Edge..."
-                    self._launch_edge_webview(burl)
+                    self._fetch_web_url(burl, launch_browser=False)
                     self._clear_embedded()
                     self.render_screen()
                     return True
@@ -3028,6 +3147,10 @@ class KainMasterOSApp:
                             self.fusion.enable_lockdown("TOP_BAR_SHIELD")
                         self.render_screen()
                         return
+                    elif tag == "toggle_fs":
+                        play_sound(UI_CLICK)
+                        self.toggle_fullscreen()
+                        return
 
         if self.cmd_palette_open:
             pw, ph = 520, 300
@@ -3116,8 +3239,11 @@ class KainMasterOSApp:
                             self.render_screen()
                             return
                         if wx + ww - 64 <= x <= wx + ww - 42:
-                            win["w"] = 960 if win["w"] != 960 else 760
-                            win["h"] = 560 if win["h"] != 560 else 490
+                            max_g = self.fusion.snap.compute("maximize", self.w, self.h)
+                            if win["w"] == max_g["w"] and win["h"] == max_g["h"]:
+                                win.update({"x": 140, "y": 88, "w": min(760, self.w - 220), "h": min(490, self.h - 190)})
+                            else:
+                                win.update(max_g)
                             self._clear_embedded()
                             self.render_screen()
                             return
@@ -3212,28 +3338,21 @@ class KainMasterOSApp:
 
         elif self.device_mode == "TABLET":
             px, py, pw, ph = self.pad_x, self.pad_y, self.pad_w, self.pad_h
-            for i, app_id in enumerate(["explorer", "docs", "sheets", "web"]):
-                sy = py + 44 + i * 92
-                if px + 14 <= x <= px + 96 and sy <= y <= sy + 76:
-                    self.tablet_active_app = app_id
-                    self._clear_embedded()
-                    play_sound(UI_POP)
-                    self.render_screen()
-                    return
-            ws_x, ws_y, ws_w, ws_h = px + 112, py + 42, pw - 128, ph - 138
-            if ws_x <= x <= ws_x + ws_w and ws_y <= y <= ws_y + 34:
+            cx = px + pw // 2
+            ws_x, ws_y, ws_w, ws_h = px + 14, py + 36, pw - 28, ph - 102
+            if ws_x <= x <= ws_x + ws_w and ws_y <= y <= ws_y + 32:
                 self.tablet_split = not self.tablet_split
                 self._clear_embedded()
                 self.render_screen()
                 return
-            if self.tablet_split and ws_x <= x <= ws_x + (ws_w - 12) // 2 and ws_y + 38 <= y <= ws_y + ws_h:
-                self._handle_real_app_click(self.tablet_active_app, ws_x + 12, ws_y + 38, (ws_w - 12) // 2 - 24, ws_h - 48, x, y)
+            if self.tablet_split and ws_x <= x <= ws_x + (ws_w - 14) // 2 and ws_y + 34 <= y <= ws_y + ws_h:
+                self._handle_real_app_click(self.tablet_active_app, ws_x + 12, ws_y + 34, (ws_w - 14) // 2 - 24, ws_h - 44, x, y)
                 return
-            if not self.tablet_split and ws_x <= x <= ws_x + ws_w and ws_y + 34 < y <= ws_y + ws_h:
-                self._handle_real_app_click(self.tablet_active_app, ws_x + 14, ws_y + 20, ws_w - 28, ws_h - 30, x, y)
+            if not self.tablet_split and ws_x <= x <= ws_x + ws_w and ws_y + 32 < y <= ws_y + ws_h:
+                self._handle_real_app_click(self.tablet_active_app, ws_x + 14, ws_y + 14, ws_w - 28, ws_h - 24, x, y)
                 return
-            pal_w, pal_h = 280, 42
-            pal_x, pal_y = px + pw - pal_w - 20, py + ph - pal_h - 92
+            pal_w, pal_h = 280, 40
+            pal_x, pal_y = px + pw - pal_w - 22, py + ph - pal_h - 68
             if pal_x <= x <= pal_x + pal_w and pal_y <= y <= pal_y + pal_h:
                 for i, t in enumerate(["pen", "highlighter", "eraser", "clear"]):
                     tx = pal_x + 28 + i * 42
@@ -3252,13 +3371,23 @@ class KainMasterOSApp:
                         play_sound(UI_CLICK)
                         self.render_screen()
                         return
-            dock_apps = ["explorer", "web", "docs", "sheets", "slides", "music", "terminal", "notes", "settings"]
-            dw = len(dock_apps) * 52 + 30
-            dx, dy = (px + pw // 2) - dw // 2, py + ph - 76
-            if dy <= y <= dy + 60:
+            tb_x, tb_y, tb_w, tb_h = px + 10, py + ph - 58, pw - 20, 50
+            if tb_y <= y <= tb_y + tb_h:
+                if tb_x + 10 <= x <= tb_x + 64:
+                    self._toggle_cmd_palette()
+                    return
+                if tb_x + 70 <= x <= tb_x + 122:
+                    self.tablet_split = not self.tablet_split
+                    self._clear_embedded()
+                    play_sound(UI_CLICK)
+                    self.render_screen()
+                    return
+                dock_apps = ["explorer", "web", "viewer", "docs", "sheets", "notes", "music", "terminal", "settings"]
+                sp = 48
+                ax0 = cx - (len(dock_apps) * sp) // 2 + 24
                 for i, app_id in enumerate(dock_apps):
-                    ax = dx + 18 + i * 52 + 21
-                    if ax - 24 <= x <= ax + 24:
+                    ax = ax0 + i * sp
+                    if ax - 22 <= x <= ax + 22:
                         self.tablet_active_app = app_id
                         self._clear_embedded()
                         play_sound(UI_POP)
