@@ -57,6 +57,7 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT_DIR))
 from services.hardware.device_detector import DeviceDetector
 from services.hardware.kain_hardware_probe import HardwareProbe
+from services.fusion import KainFusionEngine
 from services.init.kain_boot_manager import KainBootManager
 from services.ipc.kain_bus import KainBus
 from services.settings.settings_store import SettingsStore
@@ -509,6 +510,7 @@ class KainMasterOSApp:
 
         # Original KAIN Device Modes & Themes (Backed by Persistent SQLite SettingsStore)
         self.settings_store = SettingsStore()
+        self.fusion = KainFusionEngine()
         self.app_catalog = KainAppCatalog()
         self.app_catalog.install_all()
         self.store_query = ""
@@ -932,7 +934,34 @@ class KainMasterOSApp:
             ])
             return
         if cmd == "status":
-            self.terminal_history.append(f"  Healthy | Theme: {self.theme_name} | 0 Leaks")
+            s = self.fusion.summary()
+            self.terminal_history.append(
+                f"  Healthy | Theme: {self.theme_name} | 0 Leaks | FW: {s['firewall_mode']} | Health: {s['health_score']}%"
+            )
+            return
+        if cmd.startswith("kainctl"):
+            parts = cmd.split()
+            act = parts[1] if len(parts) > 1 else "status"
+            target = parts[2] if len(parts) > 2 else None
+            for ln in self.fusion.daemons.command(act, target).splitlines():
+                self.terminal_history.append("  " + ln)
+            return
+        if cmd.startswith("fusion"):
+            s = self.fusion.summary()
+            self.terminal_history.extend([
+                f"  [iOS Security]   Firewall: {s['firewall_mode']} | Lockdown: {s['lockdown']} | Blocked: {s['blocked_packets']}",
+                f"  [Android Doze]   Battery Saver: {s['battery_saver']} | Active Apps: {len(self.fusion.doze.app_states)}",
+                f"  [Windows Guard]  Health Score: {s['health_score']}% | Quarantined: {len(self.fusion.watchdog.quarantined)}",
+                f"  [Linux Daemons]  Active: {s['active_daemons']}/{s['total_daemons']}",
+            ])
+            return
+        if cmd.startswith("firewall "):
+            mode = cmd.split(None, 1)[1].strip()
+            try:
+                self.fusion.firewall.set_mode(mode)
+                self.terminal_history.append(f"  Firewall mode -> {mode}")
+            except ValueError as exc:
+                self.terminal_history.append(f"  {exc}")
             return
         try:
             proc = subprocess.run(cmd, shell=True, cwd=self.explorer_cwd, capture_output=True, text=True, timeout=4)
@@ -1222,6 +1251,18 @@ class KainMasterOSApp:
             self.draw_glass(ex_x, 6, ex_w, 26, radius=13, fill=(239, 68, 68, 235), tags="exit_os")
             self.canvas.create_text(ex_x + ex_w // 2, 19, text=ex_lbl, fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="exit_os")
             self.top_pill_bounds.append((ex_x, ex_x + ex_w, "exit_os"))
+            sh_right = ex_x
+        else:
+            sh_right = su_x
+
+        fw_lbl = "🔒 Lock" if self.fusion.lockdown.is_locked_down else "🛡 Shield"
+        sh_w = self._text_w(fw_lbl, 8, "bold") + (14 if compact else 20)
+        sh_x = sh_right - sh_w - 8
+        if sh_x > sx + 8:
+            sh_fill = (220, 38, 38, 235) if self.fusion.lockdown.is_locked_down else (37, 99, 235, 210)
+            self.draw_glass(sh_x, 6, sh_w, 26, radius=13, fill=sh_fill, tags="fusion_shield")
+            self.canvas.create_text(sh_x + sh_w // 2, 19, text=fw_lbl, fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="fusion_shield")
+            self.top_pill_bounds.append((sh_x, sh_x + sh_w, "fusion_shield"))
 
     # =========================================================================
     # 1. 💻 KAIN HORIZON (LAPTOP)
@@ -1314,8 +1355,12 @@ class KainMasterOSApp:
             wx, wy, ww, wh = win["x"], win["y"], win["w"], win["h"]
             self.draw_glass(wx, wy, ww, wh, radius=18, fill=th["glass_hi"])
             self.draw_glass(wx, wy, ww, 36, radius=18, fill=th["glass"], tags=f"wdrag_{app_id}")
-            # Original KAIN window controls (Right side chamfer pills: Minimize, Maximize, Close)
+            # Original KAIN window controls (Snap Left/Right + Minimize, Maximize, Close)
             self.canvas.create_text(wx + 20, wy + 18, text=win["title"], fill=th["text"], font=("Segoe UI", 10, "bold"), anchor="w", tags=f"wdrag_{app_id}")
+            self.draw_glass(wx + ww - 148, wy + 7, 22, 22, radius=6, fill=(70, 75, 95, 200), tags=f"wsnapL_{app_id}")
+            self.canvas.create_text(wx + ww - 137, wy + 18, text="◧", fill="#FFFFFF", font=("Segoe UI", 9, "bold"), tags=f"wsnapL_{app_id}")
+            self.draw_glass(wx + ww - 120, wy + 7, 22, 22, radius=6, fill=(70, 75, 95, 200), tags=f"wsnapR_{app_id}")
+            self.canvas.create_text(wx + ww - 109, wy + 18, text="◨", fill="#FFFFFF", font=("Segoe UI", 9, "bold"), tags=f"wsnapR_{app_id}")
             self.draw_glass(wx + ww - 92, wy + 7, 22, 22, radius=6, fill=(70, 75, 95, 220), tags=f"wmin_{app_id}")
             self.canvas.create_text(wx + ww - 81, wy + 18, text="–", fill="#FFFFFF", font=("Segoe UI", 10, "bold"), tags=f"wmin_{app_id}")
             self.draw_glass(wx + ww - 64, wy + 7, 22, 22, radius=6, fill=(70, 75, 95, 220), tags=f"wmax_{app_id}")
@@ -2686,6 +2731,14 @@ class KainMasterOSApp:
                     elif tag == "exit_os":
                         self.root.destroy()
                         return
+                    elif tag == "fusion_shield":
+                        play_sound(UI_POP)
+                        if self.fusion.lockdown.is_locked_down:
+                            self.fusion.disable_lockdown()
+                        else:
+                            self.fusion.enable_lockdown("TOP_BAR_SHIELD")
+                        self.render_screen()
+                        return
 
         if self.cmd_palette_open:
             pw, ph = 520, 300
@@ -2781,6 +2834,18 @@ class KainMasterOSApp:
                             return
                         if wx + ww - 92 <= x <= wx + ww - 70:
                             win["minimized"] = True
+                            self._clear_embedded()
+                            self.render_screen()
+                            return
+                        if wx + ww - 120 <= x <= wx + ww - 98:
+                            g = self.fusion.snap.compute("right", self.w, self.h)
+                            win.update(g)
+                            self._clear_embedded()
+                            self.render_screen()
+                            return
+                        if wx + ww - 148 <= x <= wx + ww - 126:
+                            g = self.fusion.snap.compute("left", self.w, self.h)
+                            win.update(g)
                             self._clear_embedded()
                             self.render_screen()
                             return
@@ -2937,6 +3002,7 @@ class KainMasterOSApp:
     def launch_app(self, app_id: str):
         if app_id == "chrome":
             app_id = "web"  # KAIN Web inbuilt Chromium engine; no trademarked branding
+        self.fusion.doze.mark_foreground(app_id)
         self._clear_embedded()
         if self.device_mode == "LAPTOP":
             self.active_window = app_id
