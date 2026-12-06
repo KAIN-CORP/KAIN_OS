@@ -70,10 +70,10 @@ def build_release_images():
         print(f"  ✓ Built: {target['filename']}")
         print(f"    SHA256: {digest}")
 
-    # Write SHA256SUMS
+    # Write SHA256SUMS (LF newlines across all OSes) and sign exact on-disk bytes
     sha256sums_file = RELEASE_DIR / "SHA256SUMS"
     sha256sums_text = "\n".join(checksum_lines) + "\n"
-    sha256sums_file.write_text(sha256sums_text, encoding="utf-8")
+    sha256sums_file.write_bytes(sha256sums_text.encode("utf-8"))
     print(f"\n[RELEASE] Wrote checksum manifest to: {sha256sums_file.name}")
 
     # Cryptographically sign SHA256SUMS with Ed25519
@@ -81,7 +81,7 @@ def build_release_images():
     from cryptography.hazmat.primitives import serialization
     with open(signer.key_dir / "developer_ed25519.pem", "rb") as f:
         priv_key = serialization.load_pem_private_key(f.read(), password=None)
-    sig = priv_key.sign(sha256sums_text.encode("utf-8"))
+    sig = priv_key.sign(sha256sums_file.read_bytes())
 
     sig_file = RELEASE_DIR / "SHA256SUMS.sig"
     sig_file.write_bytes(sig)

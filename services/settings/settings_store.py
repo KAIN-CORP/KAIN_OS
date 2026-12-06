@@ -14,9 +14,11 @@ from typing import Any
 ROOT_DIR = Path(__file__).resolve().parents[2]
 DB_PATH = ROOT_DIR / "services" / "settings" / "kain_settings.db"
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 DEFAULTS: dict[str, tuple[Any, str, str]] = {
+    "system.version": ("1.0.0", "About & Updates", "KAIN_OS Semantic Version"),
+    "system.release_channel": ("Stable", "About & Updates", "OTA Release Channel (Dev / Beta / Stable)"),
     "system.theme": ("Obsidian Neon", "Appearance", "Active OS visual theme"),
     "system.language": ("en", "Language & Region", "Primary UI language (en, ta, hi)"),
     "system.timezone": ("Local", "Date & Time", "System timezone"),

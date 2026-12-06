@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.0] - 2026-12-06
+### Added
+- **KAIN Fusion Engine (`services/fusion/kain_fusion_engine.py`)**: Zero-Trust Stealth Firewall (`balanced`, `strict_ios`, `stealth_lockdown`), Privacy Indicator Tracker, Lockdown Mode, `kain://` Intent Router, Adaptive Doze Manager, Windows 11-style Snap Layout Engine, Crash-Isolated Watchdog, and `kainctl` Service Daemon Controller.
+- **Unified Multi-Profile Bootloader (`boot/bootloader/`)**: GRUB2 UEFI + Legacy BIOS fallback with kernel auto-detection & post-OTA regeneration, x86 Touch GRUB2 & ARM U-Boot (`boot.cmd`) with `Power + Volume-Up` recovery, and signed AOSP fastboot image builder (`boot.img` + `system.img`).
+- **Complete Built-in Apps & Preloaded Store**: Edge-style multi-tab Browser with in-browser search & clickable links, Google Files-style Explorer, WPS Office OmniViewer, Google Phone dialer, Messenger split-thread Chat, Lenovo ZUI 16 PC-Mode Tablet layout, working `F11` Fullscreen mode, Linux POSIX Shell commands, and 107+ pre-registered Store apps (including Chrome, Edge, Firefox).
+- **1,041 Pre-Launch Tests + Bootloader QA Loop + Launch-Ready E2E Suites** verified across Desktop, Tablet, and Mobile profiles.
+
+---
+
 ## [Unreleased]
 ### Added
 - Obsidian v3 design language integration (True-Black `#000000` base, Nova `#7C5CFF` accent).
