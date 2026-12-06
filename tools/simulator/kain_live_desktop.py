@@ -512,7 +512,7 @@ class KainMasterOSApp:
         self.settings_store = SettingsStore()
         self.fusion = KainFusionEngine()
         self.app_catalog = KainAppCatalog()
-        self.app_catalog.install_all()
+        self.boot_preload_info = self.app_catalog.preload_boot_apps()
         self.store_query = ""
         self.store_offset = 0
         self.ipc_bus = KainBus()
@@ -538,21 +538,28 @@ class KainMasterOSApp:
         self._embedded_widgets: list[tk.Widget] = []
         self._embedded_context: tuple | None = None
 
-        # Real Explorer state
+        # Real Explorer state (Google Files style)
         self.explorer_cwd = str(ROOT_DIR)
         self.explorer_offset = 0
         self.explorer_preview_title = ""
         self.explorer_preview_text = ""
+        self.explorer_category = "All"
+        self.explorer_search = ""
 
-        # Real Web Browser state
+        # Real Web Browser state (Edge style)
         self.web_url = "https://example.com"
         self.web_history = ["https://example.com"]
         self.web_hist_idx = 0
         self.web_status = "Ready — Enter any URL or search term and press Go"
         self.web_body = (
-            "KAIN Web Engine (TLS 1.3 + Tor 3-Hop Circuit)\n"
+            "KAIN Edge Engine (TLS 1.3 + Zero-Leak Firewall)\n"
             "Type a real URL (e.g. https://example.com) or a search query above and click Go."
         )
+        self.web_tabs = [
+            {"title": "New Tab", "url": self.web_url, "status": self.web_status, "body": self.web_body},
+        ]
+        self.web_active_tab = 0
+        self.viewer_mode = "Writer"
 
         # Real Music Player state (scans media/audio/)
         self.audio_tracks = self._scan_audio_tracks()
@@ -581,16 +588,36 @@ class KainMasterOSApp:
         self.hover_wave_amt = 0.0
         self.cpu_history = [12.0] * 18
 
-        # Mobile State
+        # Mobile / Phone / Messenger State
         self.capsule_state = 0
         self.active_mobile_app = None
         self.dial_number = ""
+        self.phone_tab = "Keypad"
+        self.phone_in_call = False
+        self.phone_recents = [
+            ("Alex (Dev)", "+1-555-0142", "2m ago"),
+            ("Mom", "+1-555-0188", "1h ago"),
+            ("KAIN Support", "+1-800-524-6670", "Yesterday"),
+        ]
+        self.phone_contacts = [
+            ("Alex (Dev)", "+1-555-0142", True),
+            ("Mom", "+1-555-0188", True),
+            ("KAIN Support", "+1-800-524-6670", False),
+            ("Sarah", "+1-555-0193", False),
+        ]
         self.flashlight_on = False
         self.camera_flash = False
         self.chat_messages = [
             ("Alex", "KAIN Pulse online. E2EE active."),
             ("You", "Explorer, Web, Studio & Notes are all live!"),
         ]
+        self.msg_threads = {
+            "Alex (Dev)": list(self.chat_messages),
+            "Mom": [("Mom", "Call me when you're free!")],
+            "KAIN Support": [("KAIN Support", "All 107+ pre-apps & Firewall active.")],
+            "Work Group": [("Sarah", "Pre-launch verification ready.")],
+        }
+        self.msg_active_thread = "Alex (Dev)"
         self.calc_display = "0"
         self.calc_expr = ""
         self.calc_reset = True
@@ -778,13 +805,40 @@ class KainMasterOSApp:
             pass
 
     def _launch_edge_webview(self, url: str):
-        """KAIN Web inbuilt browser on a REAL Chromium/Chrome engine.
+        """Launch real Microsoft Edge (msedge.exe) if installed, else KAIN Chromium."""
+        target = (url or "https://www.bing.com").strip()
+        if not target.startswith(("http://", "https://")):
+            target = "https://" + target
+        edge_exe = self.boot_preload_info.get("native_browsers", {}).get("edge")
+        if edge_exe and os.path.isfile(edge_exe):
+            try:
+                subprocess.Popen([edge_exe, target], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                return True
+            except Exception:
+                pass
+        return self._launch_chrome_webview(target)
 
-        Branding stays KAIN Web (no Chrome/Google logo/trademarked name).
-        Engine: installed Chrome/Chromium, else WebView2 Chromium, else honest
-        real-HTTP fallback. See tools/simulator/kain_chrome_browser.py.
-        """
-        return self._launch_chrome_webview(url)
+    def _filter_explorer_entries(self):
+        try:
+            raw = sorted(os.scandir(self.explorer_cwd), key=lambda e: (not e.is_dir(), e.name.lower()))
+        except Exception:
+            return []
+        cat_exts = {
+            "Docs": (".md", ".txt", ".pdf", ".docx", ".xlsx", ".csv", ".pptx"),
+            "Code": (".py", ".js", ".ts", ".json", ".toml", ".yaml", ".yml", ".html", ".css", ".bat", ".sh"),
+            "Audio": (".wav", ".mp3", ".ogg", ".flac"),
+            "Images": (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"),
+        }
+        q = (self.explorer_search or "").strip().lower()
+        out = []
+        for ent in raw:
+            if q and q not in ent.name.lower():
+                continue
+            if self.explorer_category in cat_exts:
+                if ent.is_dir() or not ent.name.lower().endswith(cat_exts[self.explorer_category]):
+                    continue
+            out.append(ent)
+        return out
 
     def _launch_chrome_webview(self, url: str):
         chrome_script = ROOT_DIR / "tools" / "simulator" / "kain_chrome_browser.py"
@@ -1457,7 +1511,7 @@ class KainMasterOSApp:
         accent = th["accent"]
 
         if app_id == "explorer":
-            # Explorer: widen Up pill so '⬆ Up' never clips
+            # Google Files-style Explorer: Path Bar + Category Chips + Real Disk Browser
             self.draw_glass(cx, cy, cw, 34, radius=10, fill=th["glass"])
             self.draw_glass(cx + 6, cy + 5, 64, 24, radius=8, fill=(37, 99, 235, 220), tags="exp_up")
             self.canvas.create_text(cx + 38, cy + 17, text="⬆ Up", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="exp_up")
@@ -1470,41 +1524,58 @@ class KainMasterOSApp:
             cwd_disp = ("..." + self.explorer_cwd[-(max_path - 3):]) if len(self.explorer_cwd) > max_path else self.explorer_cwd
             self.canvas.create_text(cx + 78, cy + 17, text=cwd_disp, fill=fg, font=("Consolas", 8), anchor="w")
 
-            list_w = int(cw * 0.46) if self.explorer_preview_text and cw > 440 else cw
-            max_name = max(10, int((list_w - 115) / 8))
-            try:
-                all_entries = sorted(os.scandir(self.explorer_cwd), key=lambda e: (not e.is_dir(), e.name.lower()))
-            except Exception:
-                all_entries = []
-            max_rows = max(4, (ch - 48) // 32)
-            self.explorer_offset = max(0, min(self.explorer_offset, max(0, len(all_entries) - max_rows)))
-            entries = all_entries[self.explorer_offset : self.explorer_offset + max_rows]
-            for idx, ent in enumerate(entries):
-                ey = cy + 42 + idx * 32
-                if ey + 28 > cy + ch:
-                    break
-                self.draw_glass(cx, ey, list_w - 4, 28, radius=8, fill=th["glass"], tags=f"exp_item_{idx}")
-                icon = "📁" if ent.is_dir() else ("🎵" if ent.name.lower().endswith(".wav") else "📄")
-                sz_str = "<DIR>" if ent.is_dir() else f"{ent.stat().st_size} B"
-                disp_name = ent.name if len(ent.name) <= max_name else ent.name[:max_name - 2] + ".."
-                self.canvas.create_text(cx + 10, ey + 14, text=f"{icon} {disp_name}", fill=fg, font=("Segoe UI", 9), anchor="w", tags=f"exp_item_{idx}")
-                self.canvas.create_text(cx + list_w - 14, ey + 14, text=sz_str, fill=muted, font=("Consolas", 8), anchor="e", tags=f"exp_item_{idx}")
+            # Google Files category filter chips
+            cats = ["All", "Docs", "Code", "Audio", "Images", "Clean"]
+            self._exp_cat_bounds = []
+            fx = cx
+            for ci, cat in enumerate(cats):
+                cw_chip = self._text_w(cat, 8, "bold") + 18
+                if fx + cw_chip <= cx + cw:
+                    sel = (self.explorer_category == cat)
+                    self.draw_glass(fx, cy + 38, cw_chip, 22, radius=8, fill=(37, 99, 235, 235) if sel else th["glass"], tags=f"exp_cat_{ci}")
+                    self.canvas.create_text(fx + cw_chip // 2, cy + 49, text=cat, fill="#FFFFFF" if sel else fg, font=("Segoe UI", 8, "bold"), tags=f"exp_cat_{ci}")
+                    self._exp_cat_bounds.append((fx, fx + cw_chip, cat))
+                    fx += cw_chip + 6
 
-            if self.explorer_preview_text and cw > 440:
-                px = cx + list_w + 8
-                pw_box = cw - list_w - 8
-                self.draw_glass(px, cy + 42, pw_box, ch - 44, radius=10, fill=th["glass"])
-                self.canvas.create_text(px + 12, cy + 58, text=self.explorer_preview_title[:24], fill=accent, font=("Segoe UI", 9, "bold"), anchor="w")
-                self.draw_glass(px + pw_box - 170, cy + 47, 74, 22, radius=7, fill=(124, 58, 237, 230), tags="exp_open_viewer")
-                self.canvas.create_text(px + pw_box - 133, cy + 58, text="OmniView", fill="#FFFFFF", font=("Segoe UI", 7, "bold"), tags="exp_open_viewer")
-                self.draw_glass(px + pw_box - 92, cy + 47, 82, 22, radius=7, fill=(37, 99, 235, 220), tags="exp_open_docs")
-                self.canvas.create_text(px + pw_box - 51, cy + 58, text="Edit in Docs", fill="#FFFFFF", font=("Segoe UI", 7, "bold"), tags="exp_open_docs")
-                if embed and not self.test_mode and not self._embedded_widgets:
-                    prev_box = tk.Text(self.canvas, font=("Consolas", 8), bg="#10121C", fg="#E5E7EB", bd=0, wrap="word")
-                    prev_box.insert("1.0", self.explorer_preview_text)
-                    prev_box.configure(state="disabled")
-                    self.canvas.create_window(px + 10, cy + 74, window=prev_box, width=max(80, pw_box - 20), height=max(60, ch - 84), anchor="nw")
-                    self._embedded_widgets.append(prev_box)
+            if self.explorer_category == "Clean":
+                live = self.live_hw
+                self.draw_glass(cx, cy + 66, cw, ch - 68, radius=12, fill=th["glass"])
+                self.canvas.create_text(cx + 18, cy + 92, text="Google Files — Storage & Clean", fill=accent, font=("Segoe UI", 12, "bold"), anchor="w")
+                self.canvas.create_text(cx + 18, cy + 124, text=f"Disk Free: {live['disk_free_gb']} GB / {live['disk_total_gb']} GB ({live['disk_used_pct']}% used)", fill=fg, font=("Segoe UI", 10), anchor="w")
+                self.canvas.create_text(cx + 18, cy + 154, text=f"Preloaded Apps: {self.boot_preload_info.get('total_preloaded', len(APP_CATALOG))} verified apps ready", fill="#10B981", font=("Segoe UI", 9, "bold"), anchor="w")
+            else:
+                list_w = int(cw * 0.46) if self.explorer_preview_text and cw > 440 else cw
+                max_name = max(10, int((list_w - 115) / 8))
+                all_entries = self._filter_explorer_entries()
+                max_rows = max(4, (ch - 72) // 32)
+                self.explorer_offset = max(0, min(self.explorer_offset, max(0, len(all_entries) - max_rows)))
+                entries = all_entries[self.explorer_offset : self.explorer_offset + max_rows]
+                for idx, ent in enumerate(entries):
+                    ey = cy + 66 + idx * 32
+                    if ey + 28 > cy + ch:
+                        break
+                    self.draw_glass(cx, ey, list_w - 4, 28, radius=8, fill=th["glass"], tags=f"exp_item_{idx}")
+                    icon = "📁" if ent.is_dir() else ("🎵" if ent.name.lower().endswith(".wav") else "📄")
+                    sz_str = "<DIR>" if ent.is_dir() else f"{ent.stat().st_size} B"
+                    disp_name = ent.name if len(ent.name) <= max_name else ent.name[:max_name - 2] + ".."
+                    self.canvas.create_text(cx + 10, ey + 14, text=f"{icon} {disp_name}", fill=fg, font=("Segoe UI", 9), anchor="w", tags=f"exp_item_{idx}")
+                    self.canvas.create_text(cx + list_w - 14, ey + 14, text=sz_str, fill=muted, font=("Consolas", 8), anchor="e", tags=f"exp_item_{idx}")
+
+                if self.explorer_preview_text and cw > 440:
+                    px = cx + list_w + 8
+                    pw_box = cw - list_w - 8
+                    self.draw_glass(px, cy + 66, pw_box, ch - 68, radius=10, fill=th["glass"])
+                    self.canvas.create_text(px + 12, cy + 82, text=self.explorer_preview_title[:24], fill=accent, font=("Segoe UI", 9, "bold"), anchor="w")
+                    self.draw_glass(px + pw_box - 170, cy + 71, 74, 22, radius=7, fill=(124, 58, 237, 230), tags="exp_open_viewer")
+                    self.canvas.create_text(px + pw_box - 133, cy + 82, text="WPS View", fill="#FFFFFF", font=("Segoe UI", 7, "bold"), tags="exp_open_viewer")
+                    self.draw_glass(px + pw_box - 92, cy + 71, 82, 22, radius=7, fill=(37, 99, 235, 220), tags="exp_open_docs")
+                    self.canvas.create_text(px + pw_box - 51, cy + 82, text="Edit in Docs", fill="#FFFFFF", font=("Segoe UI", 7, "bold"), tags="exp_open_docs")
+                    if embed and not self.test_mode and not self._embedded_widgets:
+                        prev_box = tk.Text(self.canvas, font=("Consolas", 8), bg="#10121C", fg="#E5E7EB", bd=0, wrap="word")
+                        prev_box.insert("1.0", self.explorer_preview_text)
+                        prev_box.configure(state="disabled")
+                        self.canvas.create_window(px + 10, cy + 98, window=prev_box, width=max(80, pw_box - 20), height=max(60, ch - 108), anchor="nw")
+                        self._embedded_widgets.append(prev_box)
 
         elif app_id in ("docs", "reader"):
             # KAIN Docs / Universal File Reader & Editor
@@ -1621,29 +1692,45 @@ class KainMasterOSApp:
                 self.canvas.create_text(cx + 28, cy + 138, text=body_s, fill=fg, font=("Segoe UI", 11), anchor="nw", width=cw - 56)
 
         elif app_id == "web":
-            # Real Web Browser with Back/Forward/Reload, Measured Bookmarks & Scrollable Page View
-            self.draw_glass(cx, cy, cw, 38, radius=10, fill=th["glass"])
-            self.draw_glass(cx + 6, cy + 7, 26, 24, radius=7, fill=th["glass_hi"], tags="web_back")
-            self.canvas.create_text(cx + 19, cy + 19, text="◀", fill=fg if self.web_hist_idx > 0 else muted, font=("Segoe UI", 8, "bold"), tags="web_back")
-            self.draw_glass(cx + 38, cy + 7, 26, 24, radius=7, fill=th["glass_hi"], tags="web_fwd")
-            self.canvas.create_text(cx + 51, cy + 19, text="▶", fill=fg if self.web_hist_idx < len(self.web_history) - 1 else muted, font=("Segoe UI", 8, "bold"), tags="web_fwd")
-            self.draw_glass(cx + 70, cy + 7, 26, 24, radius=7, fill=th["glass_hi"], tags="web_reload")
-            self.canvas.create_text(cx + 83, cy + 19, text="⟳", fill=fg, font=("Segoe UI", 9, "bold"), tags="web_reload")
+            # Edge-Style Multi-Tab Browser with Back/Forward/Reload, Bookmarks & Real Edge/Chromium Launch
+            self._web_tab_bounds = []
+            tx_tab = cx
+            for ti, tinfo in enumerate(self.web_tabs[:4]):
+                tw_tab = min(130, max(76, (cw - 36) // max(1, len(self.web_tabs[:4]))))
+                if tx_tab + tw_tab > cx + cw - 32:
+                    break
+                act_t = (ti == self.web_active_tab)
+                self.draw_glass(tx_tab, cy, tw_tab - 4, 24, radius=7, fill=(37, 99, 235, 230) if act_t else th["glass"], tags=f"wtab_{ti}")
+                self.canvas.create_text(tx_tab + 10, cy + 12, text=truncate_ellipsis(tinfo["title"], tw_tab - 22, lambda s: self._text_w(s, 7, "bold")), fill="#FFFFFF" if act_t else fg, font=("Segoe UI", 7, "bold"), anchor="w", tags=f"wtab_{ti}")
+                self._web_tab_bounds.append((tx_tab, tx_tab + tw_tab - 4, ti))
+                tx_tab += tw_tab
+            self.draw_glass(tx_tab, cy, 24, 24, radius=7, fill=th["glass_hi"], tags="wtab_new")
+            self.canvas.create_text(tx_tab + 12, cy + 12, text="+", fill=accent, font=("Segoe UI", 9, "bold"), tags="wtab_new")
+            self._web_new_tab_x = tx_tab
 
-            bms = [("Google", "https://www.google.com"), ("YouTube", "https://www.youtube.com"), ("Wikipedia", "https://en.wikipedia.org/wiki/Operating_system"), ("GitHub", "https://github.com")]
+            bar_y = cy + 28
+            self.draw_glass(cx, bar_y, cw, 38, radius=10, fill=th["glass"])
+            self.draw_glass(cx + 6, bar_y + 7, 26, 24, radius=7, fill=th["glass_hi"], tags="web_back")
+            self.canvas.create_text(cx + 19, bar_y + 19, text="◀", fill=fg if self.web_hist_idx > 0 else muted, font=("Segoe UI", 8, "bold"), tags="web_back")
+            self.draw_glass(cx + 38, bar_y + 7, 26, 24, radius=7, fill=th["glass_hi"], tags="web_fwd")
+            self.canvas.create_text(cx + 51, bar_y + 19, text="▶", fill=fg if self.web_hist_idx < len(self.web_history) - 1 else muted, font=("Segoe UI", 8, "bold"), tags="web_fwd")
+            self.draw_glass(cx + 70, bar_y + 7, 26, 24, radius=7, fill=th["glass_hi"], tags="web_reload")
+            self.canvas.create_text(cx + 83, bar_y + 19, text="⟳", fill=fg, font=("Segoe UI", 9, "bold"), tags="web_reload")
+
+            bms = [("Google", "https://www.google.com"), ("YouTube", "https://www.youtube.com"), ("Wikipedia", "https://en.wikipedia.org/wiki/Operating_system"), ("GitHub", "https://github.com"), ("Bing", "https://www.bing.com")]
             self._web_bm_bounds = []
             bx = cx
             for bi, (blbl, burl) in enumerate(bms):
-                bw = self._text_w(blbl, 8, "bold") + 22
+                bw = self._text_w(blbl, 8, "bold") + 20
                 if bx + bw <= cx + cw:
-                    self.draw_glass(bx, cy + 44, bw, 24, radius=8, fill=th["glass"], tags=f"bm_{bi}")
-                    self.canvas.create_text(bx + bw // 2, cy + 56, text=blbl, fill=accent, font=("Segoe UI", 8, "bold"), tags=f"bm_{bi}")
+                    self.draw_glass(bx, bar_y + 42, bw, 24, radius=8, fill=th["glass"], tags=f"bm_{bi}")
+                    self.canvas.create_text(bx + bw // 2, bar_y + 54, text=blbl, fill=accent, font=("Segoe UI", 8, "bold"), tags=f"bm_{bi}")
                     self._web_bm_bounds.append((bx, bx + bw, burl))
-                    bx += bw + 8
+                    bx += bw + 6
 
-            self.draw_glass(cx, cy + 74, cw, ch - 76, radius=10, fill=th["glass"])
+            self.draw_glass(cx, bar_y + 72, cw, ch - 102, radius=10, fill=th["glass"])
             web_st_disp = truncate_ellipsis(self.web_status, cw - 24, lambda s: self._text_w(s, 8, "bold"))
-            self.canvas.create_text(cx + 12, cy + 88, text=web_st_disp, fill="#10B981", font=("Segoe UI", 8, "bold"), anchor="w")
+            self.canvas.create_text(cx + 12, bar_y + 86, text=web_st_disp, fill="#10B981", font=("Segoe UI", 8, "bold"), anchor="w")
 
             in_bg = "#121420" if th["dark"] else "#FFFFFF"
             in_fg = "#FFFFFF" if th["dark"] else "#0F172A"
@@ -1655,19 +1742,19 @@ class KainMasterOSApp:
                 ent = tk.Entry(self.canvas, textvariable=url_var, font=("Segoe UI", 9), bg=in_bg, fg=in_fg, insertbackground=in_fg, bd=0)
                 go_btn = tk.Button(self.canvas, text="Go", font=("Segoe UI", 8, "bold"), bg=accent, fg="#FFFFFF", bd=0,
                                    command=lambda: (self._fetch_web_url(url_var.get()), self._clear_embedded(), self.render_screen()))
-                edge_btn = tk.Button(self.canvas, text="Chrome", font=("Segoe UI", 8, "bold"), bg="#2563EB", fg="#FFFFFF", bd=0,
+                edge_btn = tk.Button(self.canvas, text="Edge", font=("Segoe UI", 8, "bold"), bg="#0078D4", fg="#FFFFFF", bd=0,
                                      command=lambda: self._launch_edge_webview(url_var.get()))
                 ent.bind("<Return>", lambda e: (self._fetch_web_url(url_var.get()), self._clear_embedded(), self.render_screen()))
                 page_box = tk.Text(self.canvas, font=("Segoe UI", 9), bg=box_bg, fg=box_fg, bd=0, wrap="word")
                 page_box.insert("1.0", self.web_body)
                 page_box.configure(state="disabled")
-                self.canvas.create_window(cx + 102, cy + 7, window=ent, width=max(90, cw - 246), height=24, anchor="nw")
-                self.canvas.create_window(cx + cw - 138, cy + 7, window=go_btn, width=48, height=24, anchor="nw")
-                self.canvas.create_window(cx + cw - 84, cy + 7, window=edge_btn, width=76, height=24, anchor="nw")
-                self.canvas.create_window(cx + 10, cy + 102, window=page_box, width=max(100, cw - 20), height=max(60, ch - 112), anchor="nw")
+                self.canvas.create_window(cx + 102, bar_y + 7, window=ent, width=max(90, cw - 246), height=24, anchor="nw")
+                self.canvas.create_window(cx + cw - 138, bar_y + 7, window=go_btn, width=48, height=24, anchor="nw")
+                self.canvas.create_window(cx + cw - 84, bar_y + 7, window=edge_btn, width=76, height=24, anchor="nw")
+                self.canvas.create_window(cx + 10, bar_y + 100, window=page_box, width=max(100, cw - 20), height=max(60, ch - 138), anchor="nw")
                 self._embedded_widgets.extend([ent, go_btn, edge_btn, page_box])
             else:
-                self.canvas.create_text(cx + 104, cy + 19, text=truncate_ellipsis(self.web_url, max(60, cw - 116), lambda s: self._text_w(s, 9, "normal")), fill=fg, font=("Segoe UI", 9), anchor="w")
+                self.canvas.create_text(cx + 104, bar_y + 19, text=truncate_ellipsis(self.web_url, max(60, cw - 116), lambda s: self._text_w(s, 9, "normal")), fill=fg, font=("Segoe UI", 9), anchor="w")
                 self.canvas.create_text(cx + 12, cy + 108, text=self.web_body[:600], fill=fg, font=("Segoe UI", 9), anchor="nw", width=cw - 24)
 
         elif app_id == "music":
@@ -1792,14 +1879,47 @@ class KainMasterOSApp:
                     self.canvas.create_text(cx + cw - 12, ry + 17, text=str(val)[:16], fill=accent, font=("Consolas", 8, "bold"), anchor="e", tags=f"stog_{ri}")
 
         elif app_id == "phone":
-            self.canvas.create_text(cx + cw // 2, cy + 26, text=self.dial_number or "+1-555-0199", fill=fg, font=("Segoe UI", 18, "bold"))
-            keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"]
-            for i, d in enumerate(keys):
-                bx, by = cx + cw // 2 - 76 + (i % 3) * 76, cy + 92 + (i // 3) * 54
-                self.canvas.create_oval(bx - 22, by - 22, bx + 22, by + 22, fill="#1E293B", outline="", tags=f"pkey_{d}")
-                self.canvas.create_text(bx, by, text=d, fill="#FFFFFF", font=("Segoe UI", 14, "bold"), tags=f"pkey_{d}")
-            self.canvas.create_oval(cx + cw // 2 - 24, cy + 322 - 24, cx + cw // 2 + 24, cy + 322 + 24, fill="#22C55E", outline="", tags="pcall_start")
-            self.canvas.create_text(cx + cw // 2, cy + 322, text="📞", font=("Segoe UI", 15), tags="pcall_start")
+            # Google Phone-style Dialer: Keypad | Recents | Contacts | Favorites
+            ptabs = ["Keypad", "Recents", "Contacts", "Favorites"]
+            self._phone_tab_bounds = []
+            tw_p = max(62, (cw - 18) // 4)
+            for ti, pt in enumerate(ptabs):
+                px_t = cx + ti * (tw_p + 6)
+                sel = (self.phone_tab == pt)
+                self.draw_glass(px_t, cy, tw_p, 26, radius=9, fill=(37, 99, 235, 235) if sel else th["glass"], tags=f"ptab_{pt}")
+                self.canvas.create_text(px_t + tw_p // 2, cy + 13, text=pt, fill="#FFFFFF" if sel else fg, font=("Segoe UI", 8, "bold"), tags=f"ptab_{pt}")
+                self._phone_tab_bounds.append((px_t, px_t + tw_p, pt))
+
+            if self.phone_in_call:
+                self.draw_glass(cx, cy + 38, cw, ch - 42, radius=14, fill=(16, 185, 129, 45))
+                self.canvas.create_text(cx + cw // 2, cy + 110, text="Calling...", fill="#10B981", font=("Segoe UI", 12, "bold"))
+                self.canvas.create_text(cx + cw // 2, cy + 150, text=self.dial_number or "+1-555-0199", fill=fg, font=("Segoe UI", 20, "bold"))
+                self.canvas.create_oval(cx + cw // 2 - 28, cy + 250 - 28, cx + cw // 2 + 28, cy + 250 + 28, fill="#EF4444", outline="", tags="pcall_end")
+                self.canvas.create_text(cx + cw // 2, cy + 250, text="📵", fill="#FFFFFF", font=("Segoe UI", 16), tags="pcall_end")
+            elif self.phone_tab == "Keypad":
+                self.canvas.create_text(cx + cw // 2 - 12, cy + 50, text=self.dial_number or "+1-555-0199", fill=fg, font=("Segoe UI", 16, "bold"))
+                self.draw_glass(cx + cw - 44, cy + 38, 36, 24, radius=8, fill=th["glass_hi"], tags="pback")
+                self.canvas.create_text(cx + cw - 26, cy + 50, text="⌫", fill=fg, font=("Segoe UI", 10, "bold"), tags="pback")
+                keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"]
+                for i, d in enumerate(keys):
+                    bx, by = cx + cw // 2 - 76 + (i % 3) * 76, cy + 94 + (i // 3) * 52
+                    self.canvas.create_oval(bx - 21, by - 21, bx + 21, by + 21, fill="#1E293B", outline="", tags=f"pkey_{d}")
+                    self.canvas.create_text(bx, by, text=d, fill="#FFFFFF", font=("Segoe UI", 13, "bold"), tags=f"pkey_{d}")
+                self.canvas.create_oval(cx + cw // 2 - 24, cy + 314 - 24, cx + cw // 2 + 24, cy + 314 + 24, fill="#22C55E", outline="", tags="pcall_start")
+                self.canvas.create_text(cx + cw // 2, cy + 314, text="📞", font=("Segoe UI", 15), tags="pcall_start")
+            elif self.phone_tab == "Recents":
+                for ri, (cname, cnum, ctime) in enumerate(self.phone_recents[:7]):
+                    ry = cy + 38 + ri * 38
+                    self.draw_glass(cx, ry, cw, 34, radius=10, fill=th["glass"], tags=f"prec_{ri}")
+                    self.canvas.create_text(cx + 12, ry + 17, text=f"📞 {cname} ({cnum})", fill=fg, font=("Segoe UI", 9, "bold"), anchor="w", tags=f"prec_{ri}")
+                    self.canvas.create_text(cx + cw - 12, ry + 17, text=ctime, fill=muted, font=("Segoe UI", 8), anchor="e", tags=f"prec_{ri}")
+            else:
+                clist = [c for c in self.phone_contacts if (self.phone_tab == "Contacts" or c[2])]
+                for ci, (cname, cnum, fav) in enumerate(clist[:7]):
+                    ry = cy + 38 + ci * 38
+                    self.draw_glass(cx, ry, cw, 34, radius=10, fill=th["glass"], tags=f"pcon_{ci}")
+                    self.canvas.create_text(cx + 12, ry + 17, text=f"{'★ ' if fav else ''}{cname} — {cnum}", fill=fg, font=("Segoe UI", 9, "bold"), anchor="w", tags=f"pcon_{ci}")
+                    self.canvas.create_text(cx + cw - 14, ry + 17, text="Call", fill="#10B981", font=("Segoe UI", 8, "bold"), anchor="e", tags=f"pcon_{ci}")
 
         elif app_id == "health":
             # Real Hardware Telemetry Dashboard (Pulse)
@@ -1938,26 +2058,46 @@ class KainMasterOSApp:
                 self.canvas.create_text(cx + 22, cy + 182 + pi * 22, text=f"✓ {pname}", fill=muted, font=("Consolas", 8), anchor="w")
 
         elif app_id == "messages":
-            # KAIN Chat — Real Interactive Thread + ADB SMS Bridge
-            self.draw_glass(cx, cy, cw, ch - 42, radius=12, fill=th["glass"])
-            for mi, (sender, body) in enumerate(self.chat_messages[-6:]):
-                my = cy + 18 + mi * 36
+            # Messenger-Style Split Chat Threads + Bubble View + Compose Bar
+            split = (cw >= 460)
+            sb_w = 175 if split else 0
+            if split:
+                self.draw_glass(cx, cy, sb_w - 6, ch - 42, radius=12, fill=th["glass"])
+                self.canvas.create_text(cx + 12, cy + 16, text="Messenger", fill=accent, font=("Segoe UI", 10, "bold"), anchor="w")
+                self._msg_thread_bounds = []
+                for ti, tname in enumerate(list(self.msg_threads.keys())[:6]):
+                    ty = cy + 34 + ti * 38
+                    sel = (tname == self.msg_active_thread)
+                    self.draw_glass(cx + 6, ty, sb_w - 18, 32, radius=9, fill=(37, 99, 235, 220) if sel else th["glass_hi"], tags=f"mthr_{ti}")
+                    self.canvas.create_text(cx + 14, ty + 16, text=truncate_ellipsis(tname, sb_w - 34, lambda s: self._text_w(s, 8, "bold")), fill="#FFFFFF" if sel else fg, font=("Segoe UI", 8, "bold"), anchor="w", tags=f"mthr_{ti}")
+                    self._msg_thread_bounds.append((cx + 6, ty, cx + sb_w - 12, ty + 32, tname))
+
+            chat_x = cx + sb_w
+            chat_w = cw - sb_w
+            self.draw_glass(chat_x, cy, chat_w, ch - 42, radius=12, fill=th["glass"])
+            self.canvas.create_text(chat_x + 14, cy + 16, text=f"💬 {self.msg_active_thread} (E2EE)", fill=accent, font=("Segoe UI", 9, "bold"), anchor="w")
+            thread_msgs = self.msg_threads.get(self.msg_active_thread, self.chat_messages)
+            for mi, (sender, body) in enumerate(thread_msgs[-6:]):
+                my = cy + 44 + mi * 36
                 if my + 28 > cy + ch - 46:
                     break
-                self.canvas.create_text(cx + 14, my, text=f"{sender}: {body}", fill=accent if sender == "You" else fg, font=("Segoe UI", 9), anchor="w", width=cw - 28)
+                is_me = (sender == "You")
+                self.draw_glass(chat_x + (30 if is_me else 10), my - 12, max(80, chat_w - 44), 28, radius=10, fill=(37, 99, 235, 190) if is_me else th["glass_hi"])
+                self.canvas.create_text(chat_x + (40 if is_me else 20), my + 2, text=f"{sender}: {body}", fill="#FFFFFF" if is_me else fg, font=("Segoe UI", 8), anchor="w", width=chat_w - 64)
             if embed and not self.test_mode and not self._embedded_widgets:
                 msg_var = tk.StringVar()
                 ent = tk.Entry(self.canvas, textvariable=msg_var, font=("Segoe UI", 9), bg="#121420", fg="#FFFFFF", insertbackground="#FFFFFF", bd=0)
                 def _send_msg(evt=None):
                     txt = msg_var.get().strip()
                     if txt:
+                        self.msg_threads.setdefault(self.msg_active_thread, []).append(("You", txt))
                         self.chat_messages.append(("You", txt))
                         self._clear_embedded()
                         self.render_screen()
                 ent.bind("<Return>", _send_msg)
-                b_send = tk.Button(self.canvas, text="Send", font=("Segoe UI", 8, "bold"), bg="#10B981", fg="#FFFFFF", bd=0, command=_send_msg)
-                self.canvas.create_window(cx + 6, cy + ch - 34, window=ent, width=max(100, cw - 74), height=26, anchor="nw")
-                self.canvas.create_window(cx + cw - 60, cy + ch - 34, window=b_send, width=54, height=26, anchor="nw")
+                b_send = tk.Button(self.canvas, text="Send", font=("Segoe UI", 8, "bold"), bg="#0084FF", fg="#FFFFFF", bd=0, command=_send_msg)
+                self.canvas.create_window(chat_x + 6, cy + ch - 34, window=ent, width=max(100, chat_w - 74), height=26, anchor="nw")
+                self.canvas.create_window(chat_x + chat_w - 60, cy + ch - 34, window=b_send, width=54, height=26, anchor="nw")
                 self._embedded_widgets.extend([ent, b_send])
 
         elif app_id == "camera":
@@ -2074,12 +2214,21 @@ class KainMasterOSApp:
                 self.canvas.create_text(cx + cw - 53, py_row + 16, text="Open" if is_inst else "Install", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags=f"str_open_{pi}")
 
         elif app_id == "viewer":
-            # KAIN OmniViewer (WPS Office + VLC + VS Code Fusion)
+            # WPS Office-Style File Viewer (Writer · Spreadsheets · Presentation · PDF/Code)
             self.draw_glass(cx, cy, cw, ch, radius=12, fill=th["glass"])
-            self.canvas.create_text(cx + cw // 2, cy + 42, text="KAIN OmniViewer (WPS · VLC · VS Code)", fill=accent, font=("Segoe UI", 12, "bold"))
-            self.canvas.create_text(cx + cw // 2, cy + 80, text="Open & edit Code (.py/.js/.json), Office (.docx/.xlsx/.csv/.pdf), Media (.wav/.mp4/images), Archives & Hex", fill=muted, font=("Segoe UI", 9), width=cw - 40)
-            self.draw_glass(cx + cw // 2 - 140, cy + 132, 280, 38, radius=19, fill=(124, 58, 237, 235), tags="open_omniviewer")
-            self.canvas.create_text(cx + cw // 2, cy + 151, text="Launch OmniViewer Window", fill="#FFFFFF", font=("Segoe UI", 9, "bold"), tags="open_omniviewer")
+            self.canvas.create_text(cx + cw // 2, cy + 28, text="KAIN WPS Office & OmniViewer", fill=accent, font=("Segoe UI", 12, "bold"))
+            vtabs = [("Writer", "docs"), ("Sheets", "sheets"), ("Slides", "slides"), ("PDF/Code", "viewer")]
+            self._wps_tab_bounds = []
+            vw_t = max(72, (cw - 40) // 4)
+            for vi, (vlbl, target_app) in enumerate(vtabs):
+                vx = cx + 16 + vi * (vw_t + 4)
+                sel = (self.viewer_mode == vlbl)
+                self.draw_glass(vx, cy + 52, vw_t, 26, radius=8, fill=(239, 68, 68, 220) if sel else th["glass_hi"], tags=f"wps_tab_{vlbl}")
+                self.canvas.create_text(vx + vw_t // 2, cy + 65, text=vlbl, fill="#FFFFFF" if sel else fg, font=("Segoe UI", 8, "bold"), tags=f"wps_tab_{vlbl}")
+                self._wps_tab_bounds.append((vx, vx + vw_t, vlbl, target_app))
+            self.canvas.create_text(cx + cw // 2, cy + 104, text="Open & edit Word (.docx/.md), Excel (.xlsx/.csv), PPT (.pptx), PDF, Media & Code", fill=muted, font=("Segoe UI", 9), width=cw - 40)
+            self.draw_glass(cx + cw // 2 - 140, cy + 132, 280, 38, radius=19, fill=(239, 68, 68, 230), tags="open_omniviewer")
+            self.canvas.create_text(cx + cw // 2, cy + 151, text="Launch WPS OmniViewer Window", fill="#FFFFFF", font=("Segoe UI", 9, "bold"), tags="open_omniviewer")
 
         elif app_id == "firefox":
             self.draw_glass(cx, cy, cw, ch, radius=12, fill=th["glass"])
@@ -2355,7 +2504,7 @@ class KainMasterOSApp:
 
     def _handle_real_app_click(self, app_id: str, cx: int, cy: int, cw: int, ch: int, x: int, y: int) -> bool:
         if app_id == "explorer":
-            if cx + 6 <= x <= cx + 60 and cy + 5 <= y <= cy + 29:
+            if cx + 6 <= x <= cx + 70 and cy + 5 <= y <= cy + 29:
                 self.explorer_cwd = str(Path(self.explorer_cwd).parent)
                 self.explorer_offset = 0
                 self.explorer_preview_text = ""
@@ -2375,29 +2524,36 @@ class KainMasterOSApp:
                 play_sound(UI_CLICK)
                 self.render_screen()
                 return True
+            for fx1, fx2, cat in getattr(self, "_exp_cat_bounds", []):
+                if fx1 <= x <= fx2 and cy + 38 <= y <= cy + 60:
+                    self.explorer_category = cat
+                    self.explorer_offset = 0
+                    self._clear_embedded()
+                    play_sound(UI_CLICK)
+                    self.render_screen()
+                    return True
+            if self.explorer_category == "Clean":
+                return False
             list_w = int(cw * 0.46) if self.explorer_preview_text and cw > 440 else cw
             if self.explorer_preview_text and cw > 440:
                 px = cx + list_w + 8
                 pw_box = cw - list_w - 8
-                if px + pw_box - 170 <= x <= px + pw_box - 96 and cy + 47 <= y <= cy + 69:
+                if px + pw_box - 170 <= x <= px + pw_box - 96 and cy + 71 <= y <= cy + 93:
                     fpath = str(Path(self.explorer_cwd) / self.explorer_preview_title)
                     subprocess.Popen([sys.executable, str(ROOT_DIR / "tools" / "simulator" / "kain_omniviewer.py"), fpath])
                     play_sound(UI_POP)
                     return True
-                if px + pw_box - 92 <= x <= px + pw_box - 10 and cy + 47 <= y <= cy + 69:
+                if px + pw_box - 92 <= x <= px + pw_box - 10 and cy + 71 <= y <= cy + 93:
                     self.docs_file = str(Path(self.explorer_cwd) / self.explorer_preview_title)
                     self.docs_text = self.explorer_preview_text
                     play_sound(UI_POP)
                     self.launch_app("docs")
                     return True
-            try:
-                all_entries = sorted(os.scandir(self.explorer_cwd), key=lambda e: (not e.is_dir(), e.name.lower()))
-            except Exception:
-                all_entries = []
-            max_rows = max(4, (ch - 48) // 32)
+            all_entries = self._filter_explorer_entries()
+            max_rows = max(4, (ch - 72) // 32)
             entries = all_entries[self.explorer_offset : self.explorer_offset + max_rows]
             for idx, ent in enumerate(entries):
-                ey = cy + 42 + idx * 32
+                ey = cy + 66 + idx * 32
                 if cx <= x <= cx + list_w and ey <= y <= ey + 28:
                     play_sound(UI_CLICK)
                     if ent.is_dir():
@@ -2453,32 +2609,53 @@ class KainMasterOSApp:
                 return True
 
         elif app_id == "web":
-            if cx + 6 <= x <= cx + 32 and cy + 7 <= y <= cy + 31 and self.web_hist_idx > 0:
+            if cy <= y <= cy + 24:
+                for tx1, tx2, ti in getattr(self, "_web_tab_bounds", []):
+                    if tx1 <= x <= tx2:
+                        self.web_active_tab = ti
+                        t = self.web_tabs[ti]
+                        self.web_url, self.web_status, self.web_body = t["url"], t["status"], t["body"]
+                        play_sound(UI_CLICK)
+                        self._clear_embedded()
+                        self.render_screen()
+                        return True
+                ntx = getattr(self, "_web_new_tab_x", -1)
+                if ntx <= x <= ntx + 24 and len(self.web_tabs) < 4:
+                    self.web_tabs.append({"title": f"Tab {len(self.web_tabs) + 1}", "url": "https://www.bing.com", "status": "Ready — Edge New Tab", "body": "New Tab ready."})
+                    self.web_active_tab = len(self.web_tabs) - 1
+                    t = self.web_tabs[self.web_active_tab]
+                    self.web_url, self.web_status, self.web_body = t["url"], t["status"], t["body"]
+                    play_sound(UI_POP)
+                    self._clear_embedded()
+                    self.render_screen()
+                    return True
+            bar_y = cy + 28
+            if cx + 6 <= x <= cx + 32 and bar_y + 7 <= y <= bar_y + 31 and self.web_hist_idx > 0:
                 self.web_hist_idx -= 1
                 play_sound(UI_CLICK)
                 self._fetch_web_url(self.web_history[self.web_hist_idx], push_history=False)
                 self._clear_embedded()
                 self.render_screen()
                 return True
-            if cx + 38 <= x <= cx + 64 and cy + 7 <= y <= cy + 31 and self.web_hist_idx < len(self.web_history) - 1:
+            if cx + 38 <= x <= cx + 64 and bar_y + 7 <= y <= bar_y + 31 and self.web_hist_idx < len(self.web_history) - 1:
                 self.web_hist_idx += 1
                 play_sound(UI_CLICK)
                 self._fetch_web_url(self.web_history[self.web_hist_idx], push_history=False)
                 self._clear_embedded()
                 self.render_screen()
                 return True
-            if cx + 70 <= x <= cx + 96 and cy + 7 <= y <= cy + 31:
+            if cx + 70 <= x <= cx + 96 and bar_y + 7 <= y <= bar_y + 31:
                 play_sound(UI_CLICK)
                 self._fetch_web_url(self.web_url, push_history=False)
                 self._clear_embedded()
                 self.render_screen()
                 return True
             for bx1, bx2, burl in getattr(self, "_web_bm_bounds", []):
-                if bx1 <= x <= bx2 and cy + 44 <= y <= cy + 68:
+                if bx1 <= x <= bx2 and bar_y + 42 <= y <= bar_y + 66:
                     play_sound(UI_CLICK)
                     self.web_url = burl
-                    self.web_status = f"Opening {burl} in KAIN Chrome (Chromium WebView2)..."
-                    self._launch_chrome_webview(burl)
+                    self.web_status = f"Opening {burl} in KAIN Edge..."
+                    self._launch_edge_webview(burl)
                     self._clear_embedded()
                     self.render_screen()
                     return True
@@ -2583,26 +2760,75 @@ class KainMasterOSApp:
                     return True
 
         elif app_id == "phone":
-            for i, d in enumerate(["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"]):
-                bx, by = cx + cw // 2 - 76 + (i % 3) * 76, cy + 78 + (i // 3) * 58
-                if bx - 22 <= x <= bx + 22 and by - 22 <= y <= by + 22:
+            for tx1, tx2, pt in getattr(self, "_phone_tab_bounds", []):
+                if tx1 <= x <= tx2 and cy <= y <= cy + 26:
+                    self.phone_tab = pt
                     play_sound(UI_CLICK)
-                    self.dial_number += d
                     self.render_screen()
                     return True
-            if cx + cw // 2 - 24 <= x <= cx + cw // 2 + 24 and cy + 298 <= y <= cy + 346:
-                play_sound(UI_POP)
-                self.capsule_state = 3
-                num = self.dial_number or "+1-555-0199"
-                # If an Android phone is connected via ADB, open real dialer on phone too
-                devs = detect_adb_devices()
-                if devs:
-                    from tools.setup.kain_boot_setup import _find_adb
-                    adb = _find_adb()
-                    if adb:
-                        subprocess.Popen([adb, "-s", devs[0]["serial"], "shell", "am", "start", "-a", "android.intent.action.DIAL", "-d", f"tel:{num}"])
-                self.render_screen()
-                return True
+            if self.phone_in_call:
+                if cx + cw // 2 - 28 <= x <= cx + cw // 2 + 28 and cy + 222 <= y <= cy + 278:
+                    self.phone_in_call = False
+                    self.capsule_state = 0
+                    play_sound(UI_CLICK)
+                    self.render_screen()
+                    return True
+            elif self.phone_tab == "Keypad":
+                if cx + cw - 44 <= x <= cx + cw - 8 and cy + 38 <= y <= cy + 62:
+                    self.dial_number = self.dial_number[:-1]
+                    play_sound(UI_CLICK)
+                    self.render_screen()
+                    return True
+                for i, d in enumerate(["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"]):
+                    bx, by = cx + cw // 2 - 76 + (i % 3) * 76, cy + 94 + (i // 3) * 52
+                    if bx - 21 <= x <= bx + 21 and by - 21 <= y <= by + 21:
+                        play_sound(UI_CLICK)
+                        self.dial_number += d
+                        self.render_screen()
+                        return True
+                if cx + cw // 2 - 24 <= x <= cx + cw // 2 + 24 and cy + 290 <= y <= cy + 338:
+                    play_sound(UI_POP)
+                    self.capsule_state = 3
+                    self.phone_in_call = True
+                    num = self.dial_number or "+1-555-0199"
+                    self.phone_recents.insert(0, ("Dialed", num, "Just now"))
+                    devs = detect_adb_devices()
+                    if devs:
+                        from tools.setup.kain_boot_setup import _find_adb
+                        adb = _find_adb()
+                        if adb:
+                            subprocess.Popen([adb, "-s", devs[0]["serial"], "shell", "am", "start", "-a", "android.intent.action.DIAL", "-d", f"tel:{num}"])
+                    self.render_screen()
+                    return True
+            elif self.phone_tab == "Recents":
+                for ri, (cname, cnum, _) in enumerate(self.phone_recents[:7]):
+                    ry = cy + 38 + ri * 38
+                    if cx <= x <= cx + cw and ry <= y <= ry + 34:
+                        self.dial_number = cnum
+                        self.phone_in_call = True
+                        play_sound(UI_POP)
+                        self.render_screen()
+                        return True
+            else:
+                clist = [c for c in self.phone_contacts if (self.phone_tab == "Contacts" or c[2])]
+                for ci, (cname, cnum, _) in enumerate(clist[:7]):
+                    ry = cy + 38 + ci * 38
+                    if cx <= x <= cx + cw and ry <= y <= ry + 34:
+                        self.dial_number = cnum
+                        self.phone_in_call = True
+                        self.phone_recents.insert(0, (cname, cnum, "Just now"))
+                        play_sound(UI_POP)
+                        self.render_screen()
+                        return True
+
+        elif app_id == "messages":
+            for mx1, my1, mx2, my2, tname in getattr(self, "_msg_thread_bounds", []):
+                if mx1 <= x <= mx2 and my1 <= y <= my2:
+                    self.msg_active_thread = tname
+                    play_sound(UI_CLICK)
+                    self._clear_embedded()
+                    self.render_screen()
+                    return True
 
         elif app_id == "clock":
             if cx + cw // 2 - 96 <= x <= cx + cw // 2 - 8 and cy + 184 <= y <= cy + 214:
@@ -2673,6 +2899,15 @@ class KainMasterOSApp:
                     return True
 
         elif app_id == "viewer":
+            for vx1, vx2, vlbl, target_app in getattr(self, "_wps_tab_bounds", []):
+                if vx1 <= x <= vx2 and cy + 52 <= y <= cy + 78:
+                    self.viewer_mode = vlbl
+                    play_sound(UI_CLICK)
+                    if target_app != "viewer":
+                        self.launch_app(target_app)
+                    else:
+                        self.render_screen()
+                    return True
             if cx + cw // 2 - 140 <= x <= cx + cw // 2 + 140 and cy + 132 <= y <= cy + 170:
                 fpath = str(Path(self.explorer_cwd) / self.explorer_preview_title) if self.explorer_preview_title else str(ROOT_DIR / "README.md")
                 subprocess.Popen([sys.executable, str(ROOT_DIR / "tools" / "simulator" / "kain_omniviewer.py"), fpath])

@@ -137,6 +137,7 @@ APP_CATALOG: list[dict[str, str]] = [
     {"id": "lichess", "name": "Lichess", "cat": "Games", "url": "https://lichess.org", "color": "#334155"},
     {"id": "geforce_now", "name": "GeForce NOW", "cat": "Games", "url": "https://play.geforcenow.com", "color": "#76B900"},
     {"id": "firefox", "name": "Firefox", "cat": "Web", "url": "https://www.mozilla.org", "color": "#FF7139"},
+    {"id": "edge", "name": "Microsoft Edge", "cat": "Web", "url": "https://www.bing.com", "color": "#0078D4"},
 ]
 
 
@@ -182,6 +183,42 @@ class KainAppCatalog:
             self.installed.add(a["id"])
         self._save()
         return len(self.installed)
+
+    def preload_boot_apps(self) -> dict[str, object]:
+        """Pre-download/register all catalog apps at OS boot and detect native host browsers."""
+        count = self.install_all()
+        import os
+        local_app = os.environ.get("LOCALAPPDATA", "")
+        native: dict[str, str] = {}
+        edge_candidates = [
+            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+            r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+        ]
+        for p in edge_candidates:
+            if os.path.isfile(p):
+                native["edge"] = p
+                break
+        chrome_candidates = [
+            r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+            r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+        ]
+        if local_app:
+            chrome_candidates.append(os.path.join(local_app, "Google", "Chrome", "Application", "chrome.exe"))
+        for p in chrome_candidates:
+            if os.path.isfile(p):
+                native["chrome"] = p
+                break
+        ff_candidates = [
+            r"C:\Program Files\Mozilla Firefox\firefox.exe",
+            r"C:\Program Files (x86)\Mozilla Firefox\firefox.exe",
+        ]
+        if local_app:
+            ff_candidates.append(os.path.join(local_app, "Microsoft", "WindowsApps", "firefox.exe"))
+        for p in ff_candidates:
+            if os.path.isfile(p):
+                native["firefox"] = p
+                break
+        return {"total_preloaded": count, "native_browsers": native}
 
     def search(self, query: str = "") -> list[dict[str, str]]:
         q = query.strip().lower()
