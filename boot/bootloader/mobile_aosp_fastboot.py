@@ -89,7 +89,7 @@ def build_mobile_flash_images(out_dir: Path, target_codename: str = "panther") -
         sha_lines.append(f"{h}  {p.name}")
     sha_file = out_dir / "SHA256SUMS"
     sha_text = "\n".join(sha_lines) + "\n"
-    sha_file.write_text(sha_text, encoding="utf-8")
+    sha_file.write_bytes(sha_text.encode("utf-8"))
 
     # Sign manifest with platform Ed25519 key (custom-ROM style signing)
     signer = KaipPackageSigner()
@@ -97,7 +97,7 @@ def build_mobile_flash_images(out_dir: Path, target_codename: str = "panther") -
     priv_pem = signer.key_dir / "developer_ed25519.pem"
     pub_pem = signer.key_dir / "developer_ed25519_pub.pem"
     priv_key = serialization.load_pem_private_key(priv_pem.read_bytes(), password=None)
-    sig_bytes = priv_key.sign(sha_text.encode("utf-8"))
+    sig_bytes = priv_key.sign(sha_file.read_bytes())
     sig_file = out_dir / "SHA256SUMS.sig"
     sig_file.write_bytes(sig_bytes)
 
