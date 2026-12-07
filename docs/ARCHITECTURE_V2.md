@@ -111,7 +111,7 @@ KAIN_OS v2.0 eliminates the split between desktop/tablet/mobile Linux distributi
 - **Four-Layer Compatibility Architecture**:
   1. **Native `.kaip` Apps**: Signed Qt6/Rust/Python apps running directly on `kain-compositor`.
   2. **Linux Desktop Compatibility (`Flatpak` + `xdg-desktop-portal-kain`)**: Full Flathub runtime support where `xdg-desktop-portal-kain` translates file choosers, notifications, screen-share, and permissions to KAIN_OS native dialogs and `PermissionBroker`.
-  3. **Android Compatibility (`Waydroid`)**: Containerized AOSP userspace sharing Linux kernel namespaces + Binder IPC (`binder_linux`), surfacing Android windows seamlessly via `wlroots` `xdg-shell` (with MicroG optional open-source services).
+  3. **Android Compatibility (`Waydroid`)**: Containerized AOSP userspace sharing Linux kernel namespaces + Binder IPC (`binder_linux`), surfacing Android windows directly as native surfaces via `wlroots` `xdg-shell` (with MicroG optional open-source services).
   4. **Windows & Web Compatibility**: `Wine` / `Proton` / `DXVK` (with `FEX-Emu`/`box64` translation on ARM64) running in dedicated Landlock/cgroup sandboxes, plus sandboxed Chromium/WebKit PWAs and `WASI` web apps.
 - **Federated Zero-Gatekeeping Store**: `kain-store` reads signed JSON/OCI repository indexes (default KAIN repo + user-added third-party repos), running automated `ClamAV` malware scans, SBOM checks, and signature verification cleanly before install.
 
