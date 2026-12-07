@@ -63,11 +63,27 @@ def generate_windows_dualboot_scripts() -> dict[str, Path]:
     dispatcher_bat = SETUP_GEN_DIR / "KAIN_Boot_Dispatcher.bat"
     dispatcher_bat.write_text(
         f"""@echo off
-REM KAIN_OS Boot Dispatcher — Runs at logon; launches KAIN_OS Takeover only if booted via KAIN_OS BCD entry
-for /f "tokens=*" %%A in ('bcdedit /enum {{current}} 2^>nul ^| findstr /I "KAIN_OS"') do (
-    start "" "{pythonw_exe}" "{desktop_script}" --fullscreen
-    exit /b 0
+REM KAIN_OS Boot Dispatcher — Runs at user logon; checks SYSTEM-written boot marker
+if exist "C:\\ProgramData\\KAIN_OS\\active_boot.txt" (
+    findstr /I /X "KAIN_OS" "C:\\ProgramData\\KAIN_OS\\active_boot.txt" >nul 2>&1
+    if not errorlevel 1 (
+        start "" "{pythonw_exe}" "{desktop_script}" --fullscreen
+        exit /b 0
+    )
 )
+""",
+        encoding="utf-8",
+    )
+
+    boot_marker_ps1 = SETUP_GEN_DIR / "Update_Boot_Marker.ps1"
+    boot_marker_ps1.write_text(
+        """New-Item -ItemType Directory -Path "C:\\ProgramData\\KAIN_OS" -Force | Out-Null
+$cur = bcdedit /enum "{current}" 2>$null | Out-String
+if ($cur -match "KAIN_OS") {
+    Set-Content -Path "C:\\ProgramData\\KAIN_OS\\active_boot.txt" -Value "KAIN_OS" -NoNewline
+} else {
+    Set-Content -Path "C:\\ProgramData\\KAIN_OS\\active_boot.txt" -Value "WINDOWS" -NoNewline
+}
 """,
         encoding="utf-8",
     )
@@ -99,7 +115,14 @@ bcdedit /set "{{bootmgr}}" displaybootmenu yes | Out-Null
 bcdedit /timeout 10 | Out-Null
 Write-Host "[OK] Enabled OS Boot Menu on restart (10s timeout: Windows vs KAIN_OS)." -ForegroundColor Green
 
-# 4. Register KAIN_Boot_Dispatcher at user logon (only triggers when KAIN_OS boot entry is selected)
+# 4. Register SYSTEM startup task to record which BCD entry booted (bcdedit requires Admin)
+$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument '-NoProfile -ExecutionPolicy Bypass -File "{boot_marker_ps1}"'
+$trigger = New-ScheduledTaskTrigger -AtStartup
+$principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -RunLevel Highest
+Register-ScheduledTask -TaskName "KAIN_OS_BootMarker" -Action $action -Trigger $trigger -Principal $principal -Force | Out-Null
+Write-Host "[OK] Registered SYSTEM startup boot marker task." -ForegroundColor Green
+
+# 5. Register KAIN_Boot_Dispatcher at user logon (launches fullscreen when KAIN_OS entry booted)
 $regPath = "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"
 Set-ItemProperty -Path $regPath -Name "KAIN_OS_BootDispatcher" -Value '"{dispatcher_bat}"'
 Write-Host "[OK] Registered KAIN_OS Boot Dispatcher." -ForegroundColor Green
@@ -128,8 +151,10 @@ foreach ($blk in $blocks) {
     }
 }
 
+Unregister-ScheduledTask -TaskName "KAIN_OS_BootMarker" -Confirm:$false -ErrorAction SilentlyContinue
+Remove-Item -Path "C:\\ProgramData\\KAIN_OS" -Recurse -Force -ErrorAction SilentlyContinue
 Remove-ItemProperty -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run" -Name "KAIN_OS_BootDispatcher" -ErrorAction SilentlyContinue
-Write-Host "[OK] Removed KAIN_OS Boot Dispatcher. Windows default restored." -ForegroundColor Green
+Write-Host "[OK] Removed KAIN_OS Boot Dispatcher & Marker. Windows default restored." -ForegroundColor Green
 Read-Host "Press Enter to close"
 """,
         encoding="utf-8",
@@ -137,6 +162,7 @@ Read-Host "Press Enter to close"
 
     return {
         "dispatcher": dispatcher_bat,
+        "boot_marker": boot_marker_ps1,
         "install_ps1": install_ps1,
         "uninstall_ps1": uninstall_ps1,
     }

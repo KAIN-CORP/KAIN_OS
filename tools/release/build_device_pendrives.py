@@ -40,9 +40,21 @@ def _write_sha256_manifest(directory: Path) -> Path:
     return out
 
 
+def _safe_rmtree(path: Path) -> None:
+    if path.exists():
+        import time
+        for attempt in range(4):
+            try:
+                shutil.rmtree(path)
+                return
+            except PermissionError:
+                if attempt == 3:
+                    shutil.rmtree(path, ignore_errors=True)
+                time.sleep(0.15)
+
+
 def build_laptop_pendrive() -> Path:
-    if LAPTOP_DIR.exists():
-        shutil.rmtree(LAPTOP_DIR)
+    _safe_rmtree(LAPTOP_DIR)
     LAPTOP_DIR.mkdir(parents=True, exist_ok=True)
 
     # 1. Root launchers
@@ -118,8 +130,7 @@ Option B — Bare-Metal UEFI/GRUB2 Compilation (via WSL2 / Linux):
 
 
 def build_phone_pendrive() -> Path:
-    if PHONE_DIR.exists():
-        shutil.rmtree(PHONE_DIR)
+    _safe_rmtree(PHONE_DIR)
     PHONE_DIR.mkdir(parents=True, exist_ok=True)
 
     # 1. Signed Android Home Launcher APK (works over USB-OTG file tap OR ADB install)
