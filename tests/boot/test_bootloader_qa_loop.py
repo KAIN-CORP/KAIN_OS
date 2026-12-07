@@ -147,6 +147,16 @@ class TestBootloaderQALoop(unittest.TestCase):
             self.assertIsInstance(vms, dict)
             self.assertTrue(fb is None or fb.lower().endswith("fastboot.exe") or "fastboot" in fb.lower())
 
+            # Verify bare-metal Linux/WSL2 USB builder script & Windows WSL2 helper exist and wire BR2_EXTERNAL + grub-mkstandalone
+            sh_path = ROOT_DIR / "tools" / "release" / "build_baremetal_linux_usb.sh"
+            ps_path = ROOT_DIR / "tools" / "setup" / "Install_WSL2_And_Build_KAIN_Linux.ps1"
+            self.assertTrue(sh_path.is_file())
+            self.assertTrue(ps_path.is_file())
+            sh_txt = sh_path.read_text(encoding="utf-8")
+            self.assertIn("BR2_EXTERNAL=", sh_txt)
+            self.assertIn("grub-mkstandalone", sh_txt)
+            self.assertIn("BOOTX64.EFI", sh_txt)
+
 
 if __name__ == "__main__":
     unittest.main()

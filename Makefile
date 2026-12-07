@@ -47,13 +47,8 @@ buildroot-download:
 	$(ROOT_DIR)/build/scripts/download-buildroot.sh
 
 buildroot-build: buildroot-download
-	@echo "[BR] Building KAIN_OS desktop image..."
-	$(MAKE) -C $(BR_DIR) O=$(BR_OUTPUT)/desktop \
-	    BR2_DEFCONFIG=$(BR_DEFCONFIG_DESKTOP) defconfig
-	$(MAKE) -C $(BR_DIR) O=$(BR_OUTPUT)/desktop -j$(nproc)
-	@mkdir -p $(IMAGES_DIR)/kain-desktop
-	@cp $(BR_OUTPUT)/desktop/images/bzImage $(IMAGES_DIR)/kain-desktop/ 2>/dev/null || true
-	@cp $(BR_OUTPUT)/desktop/images/rootfs.ext4 $(IMAGES_DIR)/kain-desktop/ 2>/dev/null || true
+	@echo "[BR] Building KAIN_OS desktop image (bzImage + rootfs.ext4 + UEFI GRUB2)..."
+	bash $(ROOT_DIR)/tools/release/build_baremetal_linux_usb.sh
 	@echo "[BR] Desktop image ready."
 
 # ─── Compositor ───────────────────────────────────────────────────────────────

@@ -104,9 +104,12 @@ Option A — Run / Dual-Boot on Windows Laptop Today:
   1. Double-click 'boot_kain_fullscreen.bat' on the pendrive for instant fullscreen KAIN_OS.
   2. To register permanent Windows Dual-Boot: open Setup OS -> Install Dual-Boot (or run 'setup.bat').
 
-Option B — Bare-Metal UEFI/GRUB2 Note:
+Option B — Bare-Metal UEFI/GRUB2 Compilation (via WSL2 / Linux):
   - 'EFI/BOOT/grub.cfg', 'default_grub', and 'themes/obsidian_neon/theme.txt' are staged.
-  - Note: Compiling raw Linux bzImage + rootfs requires Linux/WSL2 ('make all') before bare-metal UEFI USB boot.
+  - To compile real bzImage + rootfs.ext4 + BOOTX64.EFI onto this folder from Windows:
+      powershell -ExecutionPolicy Bypass -File tools/setup/Install_WSL2_And_Build_KAIN_Linux.ps1
+  - Or inside Ubuntu/WSL2 directly:
+      bash tools/release/build_baremetal_linux_usb.sh
 """,
         encoding="utf-8",
     )

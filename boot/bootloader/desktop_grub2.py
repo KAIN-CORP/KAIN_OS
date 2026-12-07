@@ -12,9 +12,14 @@ from __future__ import annotations
 
 import re
 import shutil
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
+
+_ROOT_DIR = Path(__file__).resolve().parents[2]
+if str(_ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(_ROOT_DIR))
 
 from boot.bootloader.obsidian_neon_theme import write_shared_theme
 
@@ -172,3 +177,20 @@ def check_vm_backends() -> dict[str, str | None]:
         "vboxmanage": shutil.which("VBoxManage"),
         "android_emulator": shutil.which("emulator"),
     }
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+    parser = argparse.ArgumentParser(description="KAIN_OS Desktop GRUB2 Config & Theme Generator")
+    parser.add_argument("--boot-dir", type=Path, default=Path("kernel"))
+    parser.add_argument("--out-dir", type=Path, default=Path("dist/pendrive/laptop_pendrive/EFI/BOOT"))
+    parser.add_argument("--timeout", type=int, default=5)
+    args = parser.parse_args(argv)
+    res = regenerate_after_ota(args.boot_dir, args.out_dir, timeout_sec=args.timeout)
+    for k, v in res.items():
+        print(f"[GRUB2] {k}: {v}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
