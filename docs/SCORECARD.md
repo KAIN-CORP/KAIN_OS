@@ -9,23 +9,26 @@
 
 ## 1. Comparative Score Matrix (1–10)
 
-Scores are assigned by the development team based on design intent vs. measured evidence. Where KAIN_OS scores lower than a competitor it is because that competitor has years of production deployment and hardware integration that this project does not yet have.
+> **Weighted Total Formula (Exact):**  
+> `(Security × 2 + Privacy × 2 + Openness × 2 + Performance + UI/UX + Stability + Customization + DeviceCoverage + DevEx + Accessibility + Continuity + AppEcosystem) / 15`
+>
+> **Current Implemented Score** reflects verified host/Python functionality today. **v2 Design Target** reflects the engineering target specified in [ARCHITECTURE_V2.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/ARCHITECTURE_V2.md) and remains **unclaimed (`Pending`)** until every benchmark in Section 5 of `ARCHITECTURE_V2.md` passes on real hardware.
 
-| Category | KAIN_OS | iOS | Android | Windows | macOS | Linux Desktop | ChromeOS | HarmonyOS |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Security Architecture** | 8 | 10 | 7 | 6 | 8 | 6 | 8 | 7 |
-| **Privacy by Default** | 9 | 7 | 4 | 3 | 5 | 8 | 4 | 3 |
-| **Performance (boot/UI)** | 7 | 9 | 7 | 7 | 9 | 8 | 7 | 8 |
-| **UI / UX Polish** | 7 | 10 | 7 | 7 | 9 | 5 | 7 | 8 |
-| **Stability** | 7 | 9 | 8 | 7 | 9 | 7 | 8 | 8 |
-| **Openness** | 10 | 1 | 6 | 2 | 2 | 10 | 4 | 3 |
-| **Customization** | 9 | 2 | 7 | 7 | 5 | 10 | 3 | 5 |
-| **Device Coverage** | 6 | 1 | 8 | 9 | 1 | 9 | 3 | 7 |
-| **Developer Experience** | 8 | 8 | 8 | 8 | 9 | 9 | 5 | 6 |
-| **Accessibility** | 6 | 10 | 8 | 9 | 9 | 6 | 7 | 7 |
-| **Multi-device Continuity** | 7 | 9 | 5 | 7 | 9 | 4 | 5 | 9 |
-| **App Ecosystem** | 3 | 10 | 9 | 9 | 9 | 7 | 7 | 7 |
-| **WEIGHTED TOTAL** | **7.3** | **7.2** | **6.9** | **6.3** | **6.9** | **6.9** | **5.7** | **6.3** |
+| Category | Weight | KAIN_OS (Current) | KAIN_OS (v2 Target) | iOS | Android | Windows | macOS | Linux Desktop | ChromeOS | HarmonyOS |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **Security Architecture** | ×2 | 8 | 10 *(Gated)* | 10 | 7 | 6 | 8 | 6 | 8 | 7 |
+| **Privacy by Default** | ×2 | 9 | 10 *(Gated)* | 7 | 4 | 3 | 5 | 8 | 4 | 3 |
+| **Performance (Boot / UI)** | ×1 | 7 | 10 *(Gated)* | 9 | 7 | 7 | 9 | 8 | 7 | 8 |
+| **UI / UX Polish** | ×1 | 7 | 10 *(Gated)* | 10 | 7 | 7 | 9 | 5 | 7 | 8 |
+| **Stability** | ×1 | 7 | 10 *(Gated)* | 9 | 8 | 7 | 9 | 7 | 8 | 8 |
+| **Openness & Zero Lock-In** | ×2 | 10 | 10 | 1 | 6 | 2 | 2 | 10 | 4 | 3 |
+| **Customization** | ×1 | 9 | 10 *(Gated)* | 2 | 7 | 7 | 5 | 10 | 3 | 5 |
+| **Device Coverage** | ×1 | 6 | 10 *(Gated)* | 1 | 8 | 9 | 1 | 9 | 3 | 7 |
+| **Developer Experience** | ×1 | 8 | 10 *(Gated)* | 8 | 8 | 8 | 9 | 9 | 5 | 6 |
+| **Accessibility** | ×1 | 6 | 10 *(Gated)* | 10 | 8 | 9 | 9 | 6 | 7 | 7 |
+| **Multi-device Continuity** | ×1 | 7 | 10 *(Gated)* | 9 | 5 | 7 | 9 | 4 | 5 | 9 |
+| **App Ecosystem** | ×1 | 3 | 10 *(Gated)* | 10 | 9 | 9 | 9 | 7 | 7 | 7 |
+| **WEIGHTED TOTAL (/ 15)** | **15** | **7.60** *(114/15)* | **10.00** *(150/15)* | **6.93** *(104/15)* | **6.73** *(101/15)* | **6.13** *(92/15)* | **6.60** *(99/15)* | **7.53** *(113/15)* | **5.60** *(84/15)* | **6.07** *(91/15)* |
 
 > [!NOTE]
 > Weighting: Security×2, Privacy×2, Openness×2, all others×1. KAIN_OS's high openness and privacy scores reflect its design intent, not years of production hardening. iOS's low openness score drags it despite strengths elsewhere.
