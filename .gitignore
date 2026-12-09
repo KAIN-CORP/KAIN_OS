@@ -3,6 +3,9 @@
 # ─── Build artifacts ──────────────────────────────────────────────────────────
 build/buildroot/
 build/br-output/
+build/vm_images/*.iso
+build/vm_images/*.tmp
+build/vm_images/*.img
 build/*.log
 images/kain-desktop/
 images/kain-phone/
