@@ -7,13 +7,13 @@ Status taxonomy:
 - `VERIFIED-ON-HARDWARE`: Tested and verified on target bare-metal laptop or phone hardware.
 - `UNVERIFIED`: Not yet executed on real QEMU or hardware (or blocked on toolchain/elevation).
 
-## Step 1: Toolchain Verification (`PARTIAL`)
+## Step 1: Toolchain Verification (`VERIFIED`)
 
 | Deliverable | Component / Evidence | Verification Status | Notes |
 | :--- | :--- | :--- | :--- |
 | QEMU `x86_64` & `aarch64` (`11.1.0`) + EDK2 UEFI firmware | [TOOLCHAIN.md](TOOLCHAIN.md) | `VERIFIED-ON-VM` | `qemu-system-x86_64.exe` & `qemu-system-aarch64.exe` v11.1.0 installed and booted Alpine 3.21.10. |
 | Windows Host Tools (`make`, `cmake`, `meson`, `ninja`, `git`, `python`, `rust`, `adb`, `fastboot`) | [TOOLCHAIN.md](TOOLCHAIN.md) | `VERIFIED` (host) | GNU Make `4.4.1`, `rustc`/`cargo` `1.100.1`, `cmake` `4.4.4`, `meson` `1.12.1`, `ninja` `1.13.2`, `adb`/`fastboot` `37.0.2`. |
-| WSL2 Ubuntu (`gcc`, `aarch64-linux-gnu-gcc`, kernel build deps, `wlroots`) | `wsl --status` / `wsl --list --verbose` | `UNVERIFIED` | Blocked on Admin + Reboot: `Virtual Machine Platform` not enabled and no WSL distro installed (`Wsl/ERROR_NOT_SUPPORTED` non-elevated). |
+| WSL2 `Ubuntu-24.04` (`gcc 13.3.0`, `aarch64-linux-gnu-gcc 13.3.0`, `make 4.3`, `cmake 3.28.3`, `meson 1.3.2`, `ninja 1.11.1`, `rustc 1.100.1`, kernel/Buildroot deps, `wlroots 0.17.1`) | [TOOLCHAIN.md](TOOLCHAIN.md) | `VERIFIED` (WSL2) | Installed & version-checked via `wsl -d Ubuntu-24.04`; Rust Linux `gnu`/`musl`/`aarch64` targets installed. |
 
 ## Step 2: Stock Linux QEMU Boots (`VERIFIED-ON-VM`)
 
