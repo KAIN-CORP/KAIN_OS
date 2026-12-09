@@ -9,11 +9,17 @@
 #   make test         — run all tests
 #   make benchmark    — run benchmark suite
 
+ifeq ($(OS),Windows_NT)
+SHELL := cmd.exe
+PYTHON := python
+else
 SHELL := /bin/bash
+PYTHON := python3
+endif
 .DEFAULT_GOAL := all
 
 # ─── Paths ────────────────────────────────────────────────────────────────────
-ROOT_DIR      := $(shell pwd)
+ROOT_DIR      := $(CURDIR)
 BUILD_DIR     := $(ROOT_DIR)/build
 IMAGES_DIR    := $(ROOT_DIR)/images
 BR_DIR        := $(BUILD_DIR)/buildroot
@@ -30,7 +36,7 @@ QEMU_CORES   := 4
 KERNEL_IMG   := $(IMAGES_DIR)/kain-desktop/bzImage
 ROOTFS_IMG   := $(IMAGES_DIR)/kain-desktop/rootfs.ext4
 
-.PHONY: all clean qemu qemu-phone qemu-watch test benchmark \
+.PHONY: all clean qemu qemu-phone qemu-watch vm-laptop vm-phone screenshot test benchmark \
         buildroot-download buildroot-build image image-desktop image-phone \
         compositor services sdk docs run demo resume devshell
 
@@ -94,10 +100,22 @@ qemu-watch:
 	@echo "[QEMU] Launching KAIN_OS watch profile (Zephyr)..."
 	$(ROOT_DIR)/tools/qemu/launch-watch.sh
 
+vm-laptop:
+	@echo [QEMU-BENCH] Booting x86_64 Laptop VM...
+	$(PYTHON) "$(ROOT_DIR)/tools/qemu/qemu_bench.py" --arch x86_64 --gui
+
+vm-phone:
+	@echo [QEMU-BENCH] Booting aarch64 Phone VM...
+	$(PYTHON) "$(ROOT_DIR)/tools/qemu/qemu_bench.py" --arch aarch64 --gui
+
+screenshot:
+	@echo [QEMU-BENCH] Booting and capturing x86_64 and aarch64 QEMU screenshots...
+	$(PYTHON) "$(ROOT_DIR)/tools/qemu/qemu_bench.py" --arch all
+
 # ─── Tests ────────────────────────────────────────────────────────────────────
 test:
-	@echo "[TEST] Running KAIN_OS test suite..."
-	$(ROOT_DIR)/tools/ci/run-tests.sh
+	@echo [TEST] Running KAIN_OS test suite...
+	$(PYTHON) -m pytest "$(ROOT_DIR)/tests/unit" "$(ROOT_DIR)/tests/boot/test_osdev_and_pendrives.py" -q
 
 benchmark:
 	@echo "[BENCH] Running benchmark suite..."
