@@ -18,8 +18,18 @@ from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric import ed25519
 from cryptography.hazmat.primitives import serialization
 
-KEY_DIR = Path("d:/KAIN CORP/KAIN_OS/security/crypto/keys" if os.name == 'nt' else "/etc/kain/keys")
-KEY_DIR.mkdir(parents=True, exist_ok=True)
+_REPO_KEY_DIR = Path(__file__).resolve().parent / "keys"
+if os.name == "nt":
+    KEY_DIR = _REPO_KEY_DIR
+elif os.geteuid() == 0:
+    KEY_DIR = Path("/etc/kain/keys")
+else:
+    KEY_DIR = _REPO_KEY_DIR
+try:
+    KEY_DIR.mkdir(parents=True, exist_ok=True)
+except OSError:
+    KEY_DIR = Path.home() / ".kain" / "keys"
+    KEY_DIR.mkdir(parents=True, exist_ok=True)
 DEV_PRIV_KEY_FILE = KEY_DIR / "developer_ed25519.pem"
 DEV_PUB_KEY_FILE = KEY_DIR / "developer_ed25519_pub.pem"
 

@@ -217,13 +217,154 @@ def boot_and_capture(
                     proc.kill()
 
 
+def boot_kain_desktop(
+    wait_sec: int = 35,
+    gui: bool = False,
+    verify_login: bool = True,
+) -> dict[str, object]:
+    """Boot the compiled KAIN_OS Linux bzImage + Buildroot rootfs.ext4 in QEMU x86_64."""
+    qemu_bin = find_qemu_bin("x86_64")
+    if not qemu_bin:
+        raise FileNotFoundError("qemu-system-x86_64 not installed")
+
+    kernel = ROOT_DIR / "images" / "kain-desktop" / "bzImage"
+    rootfs = ROOT_DIR / "images" / "kain-desktop" / "rootfs.ext4"
+    if not kernel.is_file() or not rootfs.is_file():
+        raise FileNotFoundError(f"Missing KAIN_OS images: {kernel} / {rootfs}")
+
+    phase1_log_dir = ROOT_DIR / "evidence" / "phase1"
+    phase1_log_dir.mkdir(parents=True, exist_ok=True)
+    serial_log = phase1_log_dir / "kain_x86_64_serial.log"
+    stderr_log = phase1_log_dir / "kain_x86_64_stderr.log"
+    for p in (serial_log, stderr_log):
+        if p.exists():
+            p.unlink()
+
+    ppm_path = SHOT_DIR / "kain_x86_64_qemu_boot.ppm"
+    png_path = SHOT_DIR / "kain_x86_64_qemu_boot.png"
+    for p in (ppm_path, png_path):
+        if p.exists():
+            p.unlink()
+
+    mon_port = _free_port()
+    ser_port = _free_port()
+    cmd = [
+        qemu_bin,
+        "-machine", "q35",
+        "-cpu", "qemu64",
+        "-m", "1024",
+        "-smp", "2",
+        "-vga", "none",
+        "-device", "virtio-gpu-pci",
+        "-device", "qemu-xhci",
+        "-device", "usb-kbd",
+        "-device", "usb-tablet",
+        "-netdev", "user,id=net0",
+        "-device", "virtio-net-pci,netdev=net0",
+        "-kernel", str(kernel),
+        "-drive", f"file={rootfs},format=raw,if=virtio",
+        "-append", "root=/dev/vda rw console=ttyS0,115200 console=tty0",
+        "-monitor", f"tcp:127.0.0.1:{mon_port},server,nowait",
+        "-chardev", f"socket,id=ser0,host=127.0.0.1,port={ser_port},server=on,wait=off,logfile={serial_log.as_posix()},logappend=off",
+        "-serial", "chardev:ser0",
+    ]
+    if not gui:
+        cmd += ["-display", "none"]
+
+    print(f"[VM-BENCH] Launching KAIN_OS x86_64: {' '.join(cmd)}")
+    ser_sock: socket.socket | None = None
+    with open(stderr_log, "w", encoding="utf-8") as err_fp:
+        proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=err_fp)
+        try:
+            # Connect to QEMU serial chardev socket
+            deadline = time.monotonic() + 10.0
+            while time.monotonic() < deadline:
+                if proc.poll() is not None:
+                    raise RuntimeError(f"QEMU exited early rc={proc.returncode}: {stderr_log.read_text(errors='ignore')}")
+                try:
+                    ser_sock = socket.create_connection(("127.0.0.1", ser_port), timeout=1.0)
+                    ser_sock.settimeout(0.5)
+                    break
+                except OSError:
+                    time.sleep(0.2)
+
+            buf = ""
+            login_seen = False
+            t0 = time.monotonic()
+            while time.monotonic() - t0 < wait_sec:
+                if proc.poll() is not None:
+                    raise RuntimeError(f"QEMU exited early rc={proc.returncode}: {stderr_log.read_text(errors='ignore')}")
+                if ser_sock:
+                    try:
+                        chunk = ser_sock.recv(4096)
+                        if chunk:
+                            buf += chunk.decode("utf-8", errors="ignore")
+                    except OSError:
+                        pass
+                if "login:" in buf.lower():
+                    login_seen = True
+                    break
+                time.sleep(0.3)
+
+            if verify_login and login_seen and ser_sock:
+                ser_sock.sendall(b"root\n")
+                time.sleep(1.5)
+                ser_sock.sendall(b"uname -a; ps -ef 2>/dev/null || ps; ls -la /sbin/kain-init /usr/bin/kain-*\n")
+                time.sleep(2.5)
+                while True:
+                    try:
+                        chunk = ser_sock.recv(4096)
+                        if not chunk:
+                            break
+                        buf += chunk.decode("utf-8", errors="ignore")
+                    except OSError:
+                        break
+
+            _send_hmp(mon_port, f'screendump "{ppm_path.as_posix()}"')
+            time.sleep(1.0)
+            if not ppm_path.is_file() or ppm_path.stat().st_size == 0:
+                raise RuntimeError(f"QEMU screendump did not produce {ppm_path}")
+
+            with Image.open(ppm_path) as im:
+                im.convert("RGB").save(png_path, "PNG")
+            ppm_path.unlink(missing_ok=True)
+            _send_hmp(mon_port, "quit")
+            proc.wait(timeout=5)
+            return {
+                "arch": "x86_64-kain",
+                "kernel": str(kernel),
+                "rootfs": str(rootfs),
+                "screenshot": str(png_path),
+                "serial_log": str(serial_log),
+                "login_seen": login_seen,
+            }
+        finally:
+            if ser_sock:
+                try:
+                    ser_sock.close()
+                except Exception:
+                    pass
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=3)
+                except Exception:
+                    proc.kill()
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="KAIN_OS Phase 0 QEMU Test Bench")
+    parser = argparse.ArgumentParser(description="KAIN_OS Phase 0/1 QEMU Test Bench")
     parser.add_argument("--arch", choices=["x86_64", "aarch64", "all"], default="all")
+    parser.add_argument("--profile", choices=["stock", "kain-desktop"], default="stock")
     parser.add_argument("--iso", type=Path, default=None)
     parser.add_argument("--wait", type=int, default=45)
     parser.add_argument("--gui", action="store_true")
     args = parser.parse_args(argv)
+
+    if args.profile == "kain-desktop":
+        res = boot_kain_desktop(wait_sec=args.wait, gui=args.gui)
+        print(f"[VERIFIED-ON-VM] kain-desktop: screenshot={res['screenshot']} serial={res['serial_log']} login_seen={res['login_seen']}")
+        return 0
 
     arches = ["x86_64", "aarch64"] if args.arch == "all" else [args.arch]
     for a in arches:

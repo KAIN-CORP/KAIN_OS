@@ -53,15 +53,18 @@ void kain_power_poll(void) {
     // In simulated environment or QEMU, read sysfs /sys/class/power_supply
     FILE *f_bat = fopen("/sys/class/power_supply/BAT0/capacity", "r");
     if (f_bat) {
-        fscanf(f_bat, "%d", &g_power_state.battery_percentage);
+        if (fscanf(f_bat, "%d", &g_power_state.battery_percentage) != 1) {
+            /* keep previous battery percentage on short read */
+        }
         fclose(f_bat);
     }
 
     FILE *f_temp = fopen("/sys/class/thermal/thermal_zone0/temp", "r");
     if (f_temp) {
         int m_celsius = 0;
-        fscanf(f_temp, "%d", &m_celsius);
-        g_power_state.cpu_temp_c = m_celsius / 1000.0f;
+        if (fscanf(f_temp, "%d", &m_celsius) == 1) {
+            g_power_state.cpu_temp_c = m_celsius / 1000.0f;
+        }
         fclose(f_temp);
     }
 

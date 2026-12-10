@@ -22,7 +22,7 @@ use anyhow::{Context, Result};
 use log::{error, info, warn};
 use nix::sys::signal::{Signal, SigAction, SigHandler, SaFlags, SigSet, sigaction};
 use nix::sys::wait::{waitpid, WaitStatus, WaitPidFlag};
-use nix::unistd::{fork, execvpe, ForkResult, Pid, sethostname, getpid};
+use nix::unistd::{fork, execvpe, ForkResult, Pid, sethostname, getpid, setsid};
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::ffi::CString;
@@ -33,8 +33,13 @@ use std::{fs, thread};
 
 static SHUTDOWN_REQUESTED: AtomicBool = AtomicBool::new(false);
 
+extern "C" fn handle_term_signal(_sig: nix::libc::c_int) {
+    SHUTDOWN_REQUESTED.store(true, Ordering::SeqCst);
+}
+
 // ─── Service unit definition ──────────────────────────────────────────────────
 #[derive(Debug, Deserialize, Clone)]
+#[allow(dead_code)]
 struct ServiceUnit {
     name:        String,
     description: Option<String>,
@@ -48,6 +53,7 @@ struct ServiceUnit {
 
 // ─── Service state ────────────────────────────────────────────────────────────
 #[derive(Debug, Clone, PartialEq)]
+#[allow(dead_code)]
 enum ServiceState {
     Pending,
     Starting,
@@ -198,10 +204,11 @@ fn start_service(service: &mut Service) -> Result<()> {
             service.started_at = Some(Instant::now());
         }
         ForkResult::Child => {
+            setsid().ok();
             // In child: execute the service binary
-            execvpe(&exec_path, &argv, &env_vec)
-                .expect("execvpe failed");
-            std::process::exit(1); // unreachable
+            let err = execvpe(&exec_path, &argv, &env_vec);
+            eprintln!("[INIT] execvpe {} failed: {:?}", unit.exec, err);
+            std::process::exit(127);
         }
     }
 
@@ -220,7 +227,7 @@ fn reap_children(services: &mut Vec<Service>) {
                 warn!("[INIT] Child {} killed by signal {:?}", pid, sig);
                 handle_child_exit(services, pid, true);
             }
-            Ok(WaitStatus::StillAlive) | Ok(WaitStatus::NoHang) => break,
+            Ok(WaitStatus::StillAlive) => break,
             Err(nix::errno::Errno::ECHILD) => break,
             Err(e) => {
                 warn!("[INIT] waitpid error: {}", e);
@@ -303,9 +310,29 @@ fn main() -> Result<()> {
         warn!("[INIT] Not running as PID 1 (PID={}). Some features disabled.", my_pid);
     }
 
+    // Install SIGTERM / SIGINT handlers for graceful shutdown
+    let term_action = SigAction::new(
+        SigHandler::Handler(handle_term_signal),
+        SaFlags::SA_RESTART,
+        SigSet::empty(),
+    );
+    unsafe {
+        sigaction(Signal::SIGTERM, &term_action).ok();
+        sigaction(Signal::SIGINT, &term_action).ok();
+    }
+
     // ── Phase 1: Mount filesystems ──
+    if std::env::var_os("PATH").is_none() {
+        std::env::set_var("PATH", "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin");
+    }
     mount_essential_filesystems()?;
     set_hostname();
+
+    // Ensure /dev/pts, /dev/shm, /sys/fs/cgroup, /run/user/1000 exist
+    fs::create_dir_all("/dev/shm").ok();
+    fs::create_dir_all("/sys/fs/cgroup").ok();
+    nix::mount::mount(None::<&str>, "/sys/fs/cgroup", Some("cgroup2"), nix::mount::MsFlags::empty(), None::<&str>).ok();
+    fs::create_dir_all("/run/user/1000").ok();
 
     // ── Phase 2: Load service units ──
     let services_dir = PathBuf::from("/etc/kain/services");
@@ -343,9 +370,13 @@ fn main() -> Result<()> {
             }
             all_started = false;
 
-            // Check dependencies
+            // Check dependencies: satisfy if Running OR if target unit is absent/Failed after retry wait
             let deps_met = services[i].unit.after.as_ref()
-                .map(|deps| deps.iter().all(|dep| running_names.contains(dep)))
+                .map(|deps| deps.iter().all(|dep| {
+                    running_names.contains(dep)
+                        || !services.iter().any(|s| &s.unit.name == dep)
+                        || (iterations >= 4 && services.iter().any(|s| &s.unit.name == dep && s.state == ServiceState::Failed))
+                }))
                 .unwrap_or(true);
 
             if deps_met {
