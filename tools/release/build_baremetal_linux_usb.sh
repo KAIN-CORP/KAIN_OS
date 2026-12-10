@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# build_baremetal_linux_usb.sh — Compile raw Linux kernel (bzImage + rootfs.ext4) via Buildroot,
-# compile kain-init + C system daemons, build UEFI BOOTX64.EFI with GRUB2, and stage into images/kain-desktop/.
+# build_baremetal_linux_usb.sh — Compile Linux 6.12 LTS kernel (bzImage + rootfs.ext4) via Buildroot,
+# build initramfs (live_init + overlayfs), kain-init + C daemons + Wayland compositor/shell/apps,
+# overlay Lenovo 83KF hardware firmware (BE200 / i915-xe / IBT / SOF), and produce:
+#   - images/kain-desktop/kain-os-x86_64-live.img  (GPT + FAT32 ESP + ext4 KAIN_LIVE_ROOT)
+#   - images/kain-desktop/kain-os-x86_64-live.iso  (Hybrid UEFI ISO9660 + zstd squashfs)
 # Must be run inside Linux or WSL2 Ubuntu.
 
 set -euo pipefail
@@ -14,11 +17,12 @@ BR_VERSION="2024.02.5"
 BR_DIR="$BUILD_BASE/buildroot-${BR_VERSION}"
 BR_OUT="$BUILD_BASE/br-output/desktop"
 EXT_DIR="$BUILD_BASE/br-external"
+FW_EXTRA="$BUILD_BASE/fw-extra"
 IMG_DIR="$ROOT_DIR/images/kain-desktop"
 PENDRIVE_DIR="$ROOT_DIR/dist/pendrive/laptop_pendrive"
 
 echo "============================================================"
-echo "  KAIN_OS Bare-Metal Linux & UEFI Builder (WSL2 / Linux)"
+echo "  KAIN_OS Bare-Metal Linux 6.12 LTS & UEFI Live Builder"
 echo "============================================================"
 
 if [[ "$(uname -s)" != "Linux" ]]; then
@@ -30,11 +34,14 @@ fi
 sed -i 's/\r$//' "$ROOT_DIR/build/board/post-build.sh" \
     "$ROOT_DIR/build/configs/kain_desktop_defconfig" \
     "$ROOT_DIR/kernel/configs/kain-kernel.config" \
+    "$ROOT_DIR/boot/initramfs/live_init.c" \
+    "$ROOT_DIR/boot/initramfs/Makefile" \
+    "$ROOT_DIR/services/power/power_daemon.c" \
     "$ROOT_DIR/services/init/units/"*.toml 2>/dev/null || true
 chmod +x "$ROOT_DIR/build/board/post-build.sh"
 
-# 1. Build native Linux PID 1 (kain-init), A/B updater (kain-update), and C system daemons
-echo "[1/5] Building kain-init, kain-update (Rust musl static) and C daemons..."
+# 1. Build native Linux PID 1 (kain-init), A/B updater, C system daemons, and live initramfs PID 1
+echo "[1/7] Building kain-init, kain-update, C daemons, and live_init initramfs..."
 make -C "$ROOT_DIR/services/init" all
 make -C "$ROOT_DIR/services/updates" all
 make -C "$ROOT_DIR/services/power" clean
@@ -43,9 +50,72 @@ make -C "$ROOT_DIR/services/networking" clean
 make -C "$ROOT_DIR/services/networking" all
 make -C "$ROOT_DIR/services/notifications" clean
 make -C "$ROOT_DIR/services/notifications" all
+make -C "$ROOT_DIR/boot/initramfs" clean
+make -C "$ROOT_DIR/boot/initramfs" all
 
-# 2. Ensure Buildroot tarball is extracted on Linux ext4
-echo "[2/5] Preparing Buildroot ${BR_VERSION} in $BR_DIR..."
+# Pack minimal initramfs.cpio.gz
+mkdir -p "$IMG_DIR"
+INITRAMFS_STAGE="$BUILD_BASE/initramfs-stage"
+rm -rf "$INITRAMFS_STAGE"
+mkdir -p "$INITRAMFS_STAGE"/{dev,proc,sys,mnt/ro,mnt/rw,mnt/iso,newroot}
+install -m 0755 "$ROOT_DIR/boot/initramfs/init" "$INITRAMFS_STAGE/init"
+(cd "$INITRAMFS_STAGE" && find . -print0 | cpio --null -ov --format=newc 2>/dev/null | gzip -9 > "$IMG_DIR/initramfs.cpio.gz")
+echo "[OK] Packed initramfs: $(du -h "$IMG_DIR/initramfs.cpio.gz" | cut -f1)"
+
+# 2. Fetch/cache upstream Lenovo 83KF firmware (BE200 Wi-Fi 7, IBT BT, i915 MTL/ARL, Xe, SOF audio)
+echo "[2/7] Staging upstream Lenovo 83KF firmware cache in $FW_EXTRA..."
+mkdir -p "$FW_EXTRA/intel/iwlwifi" "$FW_EXTRA/i915" "$FW_EXTRA/xe"
+FW_BASE_URL="https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain"
+fetch_fw() {
+    local rel="$1"
+    local dst="$FW_EXTRA/$rel"
+    mkdir -p "$(dirname "$dst")"
+    if [[ ! -s "$dst" ]]; then
+        curl -fsSL --retry 2 --max-time 25 -o "$dst.tmp" "${FW_BASE_URL}/${rel}" && mv -f "$dst.tmp" "$dst" || rm -f "$dst.tmp"
+    fi
+}
+for f in \
+    intel/iwlwifi/iwlwifi-gl-c0-fm-c0-92.ucode intel/iwlwifi/iwlwifi-gl-c0-fm-c0-94.ucode \
+    intel/iwlwifi/iwlwifi-gl-c0-fm-c0-96.ucode intel/iwlwifi/iwlwifi-gl-c0-fm-c0-97.ucode \
+    intel/iwlwifi/iwlwifi-gl-c0-fm-c0-98.ucode intel/iwlwifi/iwlwifi-gl-c0-fm-c0-100.ucode \
+    intel/iwlwifi/iwlwifi-gl-c0-fm-c0.pnvm \
+    intel/ibt-0190-0291-pci.sfi intel/ibt-0190-0291-pci.ddc intel/ibt-0190-0291-iml.sfi \
+    intel/ibt-0190-0291-usb.sfi intel/ibt-0190-0291-usb.ddc \
+    intel/ibt-0040-0041.sfi intel/ibt-0040-0041.ddc \
+    i915/mtl_dmc.bin i915/mtl_dmc_ver2_10.bin i915/mtl_guc_70.bin i915/mtl_huc_gsc.bin i915/mtl_gsc_1.bin \
+    xe/lnl_guc_70.bin xe/lnl_gsc_1.bin xe/bmg_guc_70.bin
+do
+    fetch_fw "$f"
+done
+# Kernel iwlwifi searches root /lib/firmware/iwlwifi-gl-* directly (upstream symlinks to intel/iwlwifi/)
+for f in "$FW_EXTRA"/intel/iwlwifi/iwlwifi-gl-*; do
+    [[ -s "$f" ]] && cp -af "$f" "$FW_EXTRA/$(basename "$f")" || true
+done
+
+if [[ ! -d "$FW_EXTRA/intel/sof" ]]; then
+    SOF_TAR="$BUILD_BASE/sof-bin-2026.09.2.tar.gz"
+    if [[ ! -s "$SOF_TAR" ]]; then
+        curl -fsSL --retry 2 --max-time 60 -o "$SOF_TAR.tmp" \
+            "https://github.com/thesofproject/sof-bin/releases/download/v2026.09.2/sof-bin-2026.09.2.tar.gz" \
+            && mv -f "$SOF_TAR.tmp" "$SOF_TAR" || rm -f "$SOF_TAR.tmp"
+    fi
+    if [[ -s "$SOF_TAR" ]]; then
+        SOF_TMP="$BUILD_BASE/sof-extract"
+        rm -rf "$SOF_TMP" && mkdir -p "$SOF_TMP"
+        tar -xzf "$SOF_TAR" -C "$SOF_TMP" --strip-components=1
+        mkdir -p "$FW_EXTRA/intel"
+        for sub in sof sof-tplg sof-ipc4 sof-ipc4-tplg; do
+            if [[ -d "$SOF_TMP/$sub" ]]; then
+                cp -af "$SOF_TMP/$sub" "$FW_EXTRA/intel/$sub"
+            fi
+        done
+        rm -rf "$SOF_TMP"
+    fi
+fi
+export KAIN_FW_EXTRA_DIR="$FW_EXTRA"
+
+# 3. Ensure Buildroot tarball is extracted on Linux ext4
+echo "[3/7] Preparing Buildroot ${BR_VERSION} in $BR_DIR..."
 mkdir -p "$BUILD_BASE" "$BR_OUT" "$EXT_DIR/configs" "$EXT_DIR/board"
 if [[ ! -f "$BR_DIR/Makefile" ]]; then
     TAR_PATH="$BUILD_BASE/buildroot-${BR_VERSION}.tar.gz"
@@ -53,7 +123,7 @@ if [[ ! -f "$BR_DIR/Makefile" ]]; then
     tar -xf "$TAR_PATH" -C "$BUILD_BASE"
 fi
 
-# 3. Stage BR2_EXTERNAL tree
+# 4. Stage BR2_EXTERNAL tree and configure Buildroot
 cp -f "$ROOT_DIR/kernel/configs/kain-kernel.config" "$EXT_DIR/configs/kain-kernel.config"
 cp -f "$ROOT_DIR/build/configs/kain_desktop_defconfig" "$EXT_DIR/configs/kain_desktop_defconfig"
 cp -f "$ROOT_DIR/build/board/post-build.sh" "$EXT_DIR/board/post-build.sh"
@@ -62,8 +132,7 @@ printf "name: KAIN\ndesc: KAIN_OS External Buildroot Tree\n" > "$EXT_DIR/externa
 : > "$EXT_DIR/Config.in"
 : > "$EXT_DIR/external.mk"
 
-# 4. Configure and build Buildroot (Linux bzImage + rootfs.ext4)
-echo "[3/5] Configuring Buildroot defconfig..."
+echo "[4/7] Configuring Buildroot defconfig..."
 export KAIN_OS_ROOT="$ROOT_DIR"
 make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" \
     BR2_DEFCONFIG="$EXT_DIR/configs/kain_desktop_defconfig" defconfig
@@ -73,33 +142,34 @@ if [[ "${CONFIG_ONLY:-0}" == "1" ]]; then
     exit 0
 fi
 
-echo "[4/5] Compiling Linux kernel + Buildroot rootfs.ext4..."
-# Build host-libopenssl single-threaded if not yet installed to avoid OpenSSL 3.2.2 parallel ar/ranlib race
+echo "[5/7] Compiling Linux 6.12.121 + Buildroot packages + Wayland userspace..."
 if [[ ! -f "$BR_OUT/build/host-libopenssl-3.2.2/.stamp_host_installed" ]]; then
     rm -rf "$BR_OUT/build/host-libopenssl-3.2.2"
     make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" host-libopenssl -j1
 fi
 
-# Rebuild Linux kernel cleanly whenever kernel config fragment changed
-if [[ -f "$BR_OUT/images/bzImage" && "$ROOT_DIR/kernel/configs/kain-kernel.config" -nt "$BR_OUT/images/bzImage" ]]; then
-    echo "[4a/5] Kernel config updated; rebuilding Linux bzImage..."
-    make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" linux-reconfigure -j"$(nproc)"
+KERNEL_STAMP="$BR_OUT/.kain_kernel_stamp"
+CUR_KSTAMP="$(sha256sum "$ROOT_DIR/kernel/configs/kain-kernel.config" | sha256sum | cut -d' ' -f1)"
+PREV_KSTAMP="$(cat "$KERNEL_STAMP" 2>/dev/null || true)"
+if [[ -f "$BR_OUT/images/bzImage" && "$CUR_KSTAMP" != "$PREV_KSTAMP" ]]; then
+    echo "[5a/7] Kernel/defconfig updated; syncing Buildroot linux target..."
+    # Remove old linux version build stamps if kernel version changed
+    rm -rf "$BR_OUT/build/linux-6.6."* 2>/dev/null || true
+    make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" linux-reconfigure -j"$(nproc)" || true
 fi
 
-# Build base sysroot & kernel first if Buildroot cross-toolchain is not staged yet
 if [[ ! -x "$BR_OUT/host/bin/x86_64-linux-gcc" ]]; then
     make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" -j"$(nproc)"
 fi
 
-# Compile kain-compositor (wlroots 0.16.2) & kain-shell (Wayland client) against Buildroot target sysroot
 if [[ -x "$BR_OUT/host/bin/x86_64-linux-gcc" && -d "$BR_OUT/host/x86_64-buildroot-linux-gnu/sysroot" ]]; then
-    echo "[4b/5] Building kain-compositor and kain-shell against Buildroot sysroot..."
+    echo "[5b/7] Building kain-compositor, kain-shell, apps, and security binaries against Buildroot sysroot..."
     BR_CC="$BR_OUT/host/bin/x86_64-linux-gcc"
     BR_PKG="$BR_OUT/host/bin/pkg-config"
     BR_SCAN="$BR_OUT/host/bin/wayland-scanner"
     cp -f "$BR_OUT/host/x86_64-buildroot-linux-gnu/sysroot/usr/share/wayland-protocols/stable/xdg-shell/xdg-shell.xml" \
         "$ROOT_DIR/compositor/protocols/xdg-shell.xml" 2>/dev/null || true
-    cp -f "$BR_OUT/build/wlroots-0.16.2/protocol/wlr-layer-shell-unstable-v1.xml" \
+    cp -f "$BR_OUT/host/x86_64-buildroot-linux-gnu/sysroot/usr/share/wayland-protocols/unstable/wlr-layer-shell-unstable-v1.xml" \
         "$ROOT_DIR/compositor/protocols/wlr-layer-shell-unstable-v1.xml" 2>/dev/null || true
     make -C "$ROOT_DIR/compositor" clean
     make -C "$ROOT_DIR/compositor" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
@@ -116,28 +186,92 @@ if [[ -x "$BR_OUT/host/bin/x86_64-linux-gcc" && -d "$BR_OUT/host/x86_64-buildroo
 fi
 
 make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" -j"$(nproc)"
+echo "$CUR_KSTAMP" > "$KERNEL_STAMP"
 
-# 5. Stage output images & UEFI GRUB2 bootloade
-echo "[5/5] Staging bzImage + rootfs.ext4 + BOOTX64.EFI..."
-mkdir -p "$IMG_DIR" "$PENDRIVE_DIR/boot" "$PENDRIVE_DIR/EFI/BOOT"
+# 6. Label ext4, build squashfs, stage GRUB2 UEFI BOOTX64.EFI
+echo "[6/7] Packaging labeled rootfs.ext4, rootfs.squashfs, and UEFI GRUB2..."
 cp -f "$BR_OUT/images/bzImage" "$IMG_DIR/bzImage"
 cp -f "$BR_OUT/images/rootfs.ext4" "$IMG_DIR/rootfs.ext4"
-cp -f "$IMG_DIR/bzImage" "$PENDRIVE_DIR/boot/bzImage"
-cp -f "$IMG_DIR/rootfs.ext4" "$PENDRIVE_DIR/boot/rootfs.ext4"
+/sbin/e2label "$IMG_DIR/rootfs.ext4" "KAIN_LIVE_ROOT" 2>/dev/null || e2label "$IMG_DIR/rootfs.ext4" "KAIN_LIVE_ROOT"
+/sbin/resize2fs -M "$IMG_DIR/rootfs.ext4" 2>/dev/null || true
+/sbin/e2fsck -fy "$IMG_DIR/rootfs.ext4" >/dev/null 2>&1 || true
+
+# SquashFS for hybrid ISO (generated by Buildroot mkusers/fakeroot)
+cp -f "$BR_OUT/images/rootfs.squashfs" "$IMG_DIR/rootfs.squashfs"
+
+# Stage ESP / ISO files
+ESP_STAGE="$BUILD_BASE/esp-stage"
+rm -rf "$ESP_STAGE"
+mkdir -p "$ESP_STAGE/EFI/BOOT" "$ESP_STAGE/boot/grub"
+cp -f "$IMG_DIR/bzImage" "$ESP_STAGE/boot/bzImage"
+cp -f "$IMG_DIR/initramfs.cpio.gz" "$ESP_STAGE/boot/initramfs.cpio.gz"
 
 python3 "$ROOT_DIR/boot/bootloader/desktop_grub2.py" \
-    --boot-dir "$PENDRIVE_DIR/boot" \
-    --out-dir "$PENDRIVE_DIR/EFI/BOOT" \
-    --timeout 5 || true
+    --boot-dir "$ESP_STAGE/boot" \
+    --out-dir "$ESP_STAGE/boot/grub" \
+    --timeout 5 --live
 
-if command -v grub-mkstandalone >/dev/null 2>&1; then
-    grub-mkstandalone \
-        --format=x86_64-efi \
-        --output="$PENDRIVE_DIR/EFI/BOOT/BOOTX64.EFI" \
-        --locales="" --fonts="" \
-        "boot/grub/grub.cfg=$PENDRIVE_DIR/EFI/BOOT/grub.cfg" || true
-    echo "[OK] Built UEFI bootloader: $PENDRIVE_DIR/EFI/BOOT/BOOTX64.EFI"
-fi
+grub-mkstandalone \
+    --format=x86_64-efi \
+    --output="$ESP_STAGE/EFI/BOOT/BOOTX64.EFI" \
+    --locales="" --fonts="" --themes="" \
+    "boot/grub/grub.cfg=$ESP_STAGE/boot/grub/grub.cfg"
 
-echo "[SUCCESS] Kernel and rootfs built:"
-ls -lh "$IMG_DIR/bzImage" "$IMG_DIR/rootfs.ext4"
+# Mirror boot files into pendrive staging for backward compatibility with existing scripts
+mkdir -p "$PENDRIVE_DIR/boot" "$PENDRIVE_DIR/EFI/BOOT"
+cp -f "$IMG_DIR/bzImage" "$PENDRIVE_DIR/boot/bzImage"
+cp -f "$IMG_DIR/initramfs.cpio.gz" "$PENDRIVE_DIR/boot/initramfs.cpio.gz"
+cp -f "$IMG_DIR/rootfs.ext4" "$PENDRIVE_DIR/boot/rootfs.ext4"
+cp -f "$ESP_STAGE/EFI/BOOT/BOOTX64.EFI" "$PENDRIVE_DIR/EFI/BOOT/BOOTX64.EFI"
+cp -f "$ESP_STAGE/boot/grub/grub.cfg" "$PENDRIVE_DIR/EFI/BOOT/grub.cfg"
+
+# 7. Assemble Hybrid GPT Live USB Disk (.img) and Hybrid Live ISO (.iso) on fast Linux ext4
+echo "[7/7] Building GPT Live USB .img and Hybrid Live .iso..."
+LIVE_IMG="$IMG_DIR/kain-os-x86_64-live.img"
+LIVE_IMG_TMP="$BUILD_BASE/kain-os-x86_64-live.img.tmp"
+ESP_IMG="$BUILD_BASE/esp.fat32"
+ESP_MB=160
+ESP_SECTORS=$((ESP_MB * 2048))
+P1_START=2048
+P2_START=$((P1_START + ESP_SECTORS))
+ROOTFS_BYTES=$(stat -c%s "$IMG_DIR/rootfs.ext4")
+ROOTFS_SECTORS=$(((ROOTFS_BYTES + 511) / 512))
+TOTAL_SECTORS=$((P2_START + ROOTFS_SECTORS + 4096))
+
+rm -f "$LIVE_IMG_TMP" "$ESP_IMG"
+truncate -s $((ESP_MB * 1024 * 1024)) "$ESP_IMG"
+mkfs.vfat -F 32 -n "KAIN_EFI" "$ESP_IMG" >/dev/null
+mmd -i "$ESP_IMG" ::/EFI ::/EFI/BOOT ::/boot ::/boot/grub ::/boot/grub/themes ::/boot/grub/themes/obsidian_neon
+mcopy -i "$ESP_IMG" "$ESP_STAGE/EFI/BOOT/BOOTX64.EFI" ::/EFI/BOOT/BOOTX64.EFI
+mcopy -i "$ESP_IMG" "$ESP_STAGE/boot/bzImage" ::/boot/bzImage
+mcopy -i "$ESP_IMG" "$ESP_STAGE/boot/initramfs.cpio.gz" ::/boot/initramfs.cpio.gz
+mcopy -i "$ESP_IMG" "$ESP_STAGE/boot/grub/grub.cfg" ::/boot/grub/grub.cfg
+mcopy -s -i "$ESP_IMG" "$ESP_STAGE/boot/grub/themes/obsidian_neon/"* ::/boot/grub/themes/obsidian_neon/ 2>/dev/null || true
+
+truncate -s $((TOTAL_SECTORS * 512)) "$LIVE_IMG_TMP"
+sgdisk --clear \
+    --new=1:${P1_START}:+${ESP_SECTORS} --typecode=1:EF00 --change-name=1:"KAIN_EFI" \
+    --new=2:${P2_START}:+${ROOTFS_SECTORS} --typecode=2:8300 --change-name=2:"KAIN_LIVE_ROOT" \
+    "$LIVE_IMG_TMP" >/dev/null
+
+# P1_START (2048) = 1 MiB, P2_START (329728) = 161 MiB -> use bs=1M for fast ext4 copy
+dd if="$ESP_IMG" of="$LIVE_IMG_TMP" bs=1M seek=$((P1_START / 2048)) conv=notrunc status=none
+dd if="$IMG_DIR/rootfs.ext4" of="$LIVE_IMG_TMP" bs=1M seek=$((P2_START / 2048)) conv=notrunc status=none
+rm -f "$ESP_IMG"
+mv -f "$LIVE_IMG_TMP" "$LIVE_IMG"
+
+# Build Hybrid ISO9660 via grub-mkrescue on ext4 then copy to IMG_DIR
+ISO_STAGE="$BUILD_BASE/iso-stage"
+ISO_TMP="$BUILD_BASE/kain-os-x86_64-live.iso.tmp"
+rm -rf "$ISO_STAGE" "$ISO_TMP"
+mkdir -p "$ISO_STAGE/boot/grub" "$ISO_STAGE/live"
+cp -af "$ESP_STAGE/boot/"* "$ISO_STAGE/boot/"
+cp -f "$IMG_DIR/rootfs.squashfs" "$ISO_STAGE/live/rootfs.squashfs"
+grub-mkrescue -o "$ISO_TMP" "$ISO_STAGE" >/dev/null 2>&1 || grub-mkrescue -o "$ISO_TMP" "$ISO_STAGE"
+mv -f "$ISO_TMP" "$IMG_DIR/kain-os-x86_64-live.iso"
+
+(cd "$IMG_DIR" && sha256sum bzImage initramfs.cpio.gz rootfs.ext4 rootfs.squashfs kain-os-x86_64-live.img kain-os-x86_64-live.iso > SHA256SUMS)
+
+echo "[SUCCESS] KAIN_OS Live Hardware Artifacts Ready:"
+ls -lh "$IMG_DIR/bzImage" "$IMG_DIR/initramfs.cpio.gz" "$IMG_DIR/rootfs.ext4" "$IMG_DIR/rootfs.squashfs" \
+       "$IMG_DIR/kain-os-x86_64-live.img" "$IMG_DIR/kain-os-x86_64-live.iso"

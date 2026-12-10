@@ -11,8 +11,9 @@
 #include <fcntl.h>
 #include <stdbool.h>
 #include <time.h>
+#include <dirent.h>
 
-#define KAIN_POWER_VERSION "0.1.0"
+#define KAIN_POWER_VERSION "0.2.0"
 
 typedef enum {
     POWER_PROFILE_POWER_SAVE,
@@ -22,14 +23,22 @@ typedef enum {
 
 typedef struct {
     int battery_percentage;
+    bool has_battery;
     bool is_charging;
+    int backlight_pct;
+    bool has_backlight;
+    char backlight_dev[64];
     float cpu_temp_c;
     kain_power_profile_t profile;
 } kain_power_state_t;
 
 static kain_power_state_t g_power_state = {
-    .battery_percentage = 98,
+    .battery_percentage = -1,
+    .has_battery = false,
     .is_charging = false,
+    .backlight_pct = -1,
+    .has_backlight = false,
+    .backlight_dev = "",
     .cpu_temp_c = 42.5f,
     .profile = POWER_PROFILE_BALANCED
 };
@@ -49,14 +58,90 @@ void kain_power_set_profile(kain_power_profile_t profile) {
     }
 }
 
-void kain_power_poll(void) {
-    // In simulated environment or QEMU, read sysfs /sys/class/power_supply
-    FILE *f_bat = fopen("/sys/class/power_supply/BAT0/capacity", "r");
-    if (f_bat) {
-        if (fscanf(f_bat, "%d", &g_power_state.battery_percentage) != 1) {
-            /* keep previous battery percentage on short read */
+static int read_int_file(const char *path, int *out) {
+    FILE *f = fopen(path, "r");
+    if (!f) return -1;
+    int rc = (fscanf(f, "%d", out) == 1) ? 0 : -1;
+    fclose(f);
+    return rc;
+}
+
+static bool kain_power_set_brightness(int pct) {
+    if (pct < 1) pct = 1;
+    if (pct > 100) pct = 100;
+    DIR *d = opendir("/sys/class/backlight");
+    if (!d) return false;
+    struct dirent *ent;
+    bool ok = false;
+    while ((ent = readdir(d)) != NULL) {
+        if (ent->d_name[0] == '.') continue;
+        char max_p[256], br_p[256];
+        snprintf(max_p, sizeof(max_p), "/sys/class/backlight/%s/max_brightness", ent->d_name);
+        snprintf(br_p, sizeof(br_p), "/sys/class/backlight/%s/brightness", ent->d_name);
+        int max_v = 0;
+        if (read_int_file(max_p, &max_v) == 0 && max_v > 0) {
+            int target = (max_v * pct) / 100;
+            if (target < 1) target = 1;
+            FILE *f = fopen(br_p, "w");
+            if (f) {
+                fprintf(f, "%d\n", target);
+                fclose(f);
+                g_power_state.backlight_pct = pct;
+                g_power_state.has_backlight = true;
+                snprintf(g_power_state.backlight_dev, sizeof(g_power_state.backlight_dev), "%s", ent->d_name);
+                ok = true;
+                break;
+            }
         }
-        fclose(f_bat);
+    }
+    closedir(d);
+    return ok;
+}
+
+void kain_power_poll(void) {
+    DIR *ps = opendir("/sys/class/power_supply");
+    if (ps) {
+        struct dirent *ent;
+        while ((ent = readdir(ps)) != NULL) {
+            if (strncmp(ent->d_name, "BAT", 3) != 0) continue;
+            char cap_p[256], st_p[256];
+            snprintf(cap_p, sizeof(cap_p), "/sys/class/power_supply/%s/capacity", ent->d_name);
+            snprintf(st_p, sizeof(st_p), "/sys/class/power_supply/%s/status", ent->d_name);
+            int cap = 0;
+            if (read_int_file(cap_p, &cap) == 0) {
+                g_power_state.battery_percentage = cap;
+                g_power_state.has_battery = true;
+            }
+            FILE *fst = fopen(st_p, "r");
+            if (fst) {
+                char st[64] = {0};
+                if (fscanf(fst, "%63s", st) == 1) {
+                    g_power_state.is_charging = (strcmp(st, "Charging") == 0 || strcmp(st, "Full") == 0);
+                }
+                fclose(fst);
+            }
+            break;
+        }
+        closedir(ps);
+    }
+
+    DIR *bl = opendir("/sys/class/backlight");
+    if (bl) {
+        struct dirent *ent;
+        while ((ent = readdir(bl)) != NULL) {
+            if (ent->d_name[0] == '.') continue;
+            char cur_p[256], max_p[256];
+            snprintf(cur_p, sizeof(cur_p), "/sys/class/backlight/%s/brightness", ent->d_name);
+            snprintf(max_p, sizeof(max_p), "/sys/class/backlight/%s/max_brightness", ent->d_name);
+            int cur_v = 0, max_v = 0;
+            if (read_int_file(cur_p, &cur_v) == 0 && read_int_file(max_p, &max_v) == 0 && max_v > 0) {
+                g_power_state.backlight_pct = (cur_v * 100) / max_v;
+                g_power_state.has_backlight = true;
+                snprintf(g_power_state.backlight_dev, sizeof(g_power_state.backlight_dev), "%s", ent->d_name);
+                break;
+            }
+        }
+        closedir(bl);
     }
 
     FILE *f_temp = fopen("/sys/class/thermal/thermal_zone0/temp", "r");
@@ -68,23 +153,45 @@ void kain_power_poll(void) {
         fclose(f_temp);
     }
 
-    // Thermal throttling safety
     if (g_power_state.cpu_temp_c > 85.0f && g_power_state.profile == POWER_PROFILE_PERFORMANCE) {
         printf("[kain-power] Thermal threshold exceeded (%.1f C) -> Throttling to BALANCED\n", g_power_state.cpu_temp_c);
         kain_power_set_profile(POWER_PROFILE_BALANCED);
+    }
+
+    FILE *status = fopen("/run/kain-power.status", "w");
+    if (status) {
+        fprintf(status, "battery_present=%d\nbattery_pct=%d\ncharging=%d\nbacklight_present=%d\nbacklight_dev=%s\nbacklight_pct=%d\ncpu_temp_c=%.1f\n",
+            g_power_state.has_battery ? 1 : 0,
+            g_power_state.battery_percentage,
+            g_power_state.is_charging ? 1 : 0,
+            g_power_state.has_backlight ? 1 : 0,
+            g_power_state.backlight_dev,
+            g_power_state.backlight_pct,
+            g_power_state.cpu_temp_c);
+        fclose(status);
     }
 }
 
 int main(int argc, char **argv) {
     printf("[kain-power] KAIN_OS Power Daemon v%s starting...\n", KAIN_POWER_VERSION);
+    if (argc >= 3 && strcmp(argv[1], "--set-brightness") == 0) {
+        int pct = atoi(argv[2]);
+        bool ok = kain_power_set_brightness(pct);
+        printf("[kain-power] Brightness %d%%: %s\n", pct, ok ? "OK" : "NO_BACKLIGHT");
+        return ok ? 0 : 1;
+    }
+
     kain_power_set_profile(POWER_PROFILE_BALANCED);
 
     bool daemon_mode = (argc > 1 && strcmp(argv[1], "--daemon") == 0);
     if (!daemon_mode) {
         kain_power_poll();
-        printf("[kain-power] Battery: %d%% | Charging: %s | CPU Temp: %.1f C\n",
+        printf("[kain-power] Battery: %d%% (present=%s) | Charging: %s | Backlight: %d%% (%s) | CPU Temp: %.1f C\n",
             g_power_state.battery_percentage,
+            g_power_state.has_battery ? "yes" : "no",
             g_power_state.is_charging ? "yes" : "no",
+            g_power_state.backlight_pct,
+            g_power_state.has_backlight ? g_power_state.backlight_dev : "none",
             g_power_state.cpu_temp_c);
         return 0;
     }

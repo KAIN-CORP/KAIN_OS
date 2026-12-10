@@ -773,10 +773,163 @@ def verify_wayland_apps(wait_sec: int = 45) -> dict:
                 proc.terminate()
 
 
+def boot_kain_live_uefi(
+    wait_sec: int = 75,
+    gui: bool = False,
+    xres: int = 1366,
+    yres: int = 768,
+    iso_path: Path | None = None,
+) -> dict:
+    """Boot KAIN_OS UEFI Live USB .img (or .iso) in QEMU with OVMF edk2-x86_64-code.fd."""
+    qemu_bin = find_qemu_bin("x86_64")
+    if not qemu_bin:
+        raise FileNotFoundError("qemu-system-x86_64 not installed")
+    uefi_fw = find_uefi_fw(qemu_bin, "x86_64")
+    if not uefi_fw:
+        raise FileNotFoundError("OVMF UEFI firmware (edk2-x86_64-code.fd / OVMF.fd) not found")
+
+    media_path = iso_path or (ROOT_DIR / "images" / "kain-desktop" / "kain-os-x86_64-live.img")
+    if not media_path.is_file():
+        raise FileNotFoundError(f"Live UEFI media not found: {media_path}")
+
+    phase1_log_dir = ROOT_DIR / "evidence" / "phase1"
+    phase1_log_dir.mkdir(parents=True, exist_ok=True)
+    is_iso = media_path.suffix.lower() == ".iso"
+    serial_log = phase1_log_dir / ("kain_live_uefi_iso_serial.log" if is_iso else "kain_live_uefi_serial.log")
+    stderr_log = phase1_log_dir / ("kain_live_uefi_iso_stderr.log" if is_iso else "kain_live_uefi_stderr.log")
+    png_path = SHOT_DIR / ("kain_live_uefi_iso_ovmf.png" if is_iso else "kain_live_uefi_ovmf.png")
+    for p in (serial_log, stderr_log, png_path):
+        p.unlink(missing_ok=True)
+
+    mon_port, ser_port = _free_port(), _free_port()
+    cmd = [
+        qemu_bin,
+        "-machine", "q35",
+        "-cpu", "qemu64",
+        "-m", "2048",
+        "-smp", "2",
+        "-drive", f"if=pflash,format=raw,readonly=on,file={uefi_fw}",
+        "-vga", "none",
+        "-device", f"virtio-gpu-pci,xres={xres},yres={yres}",
+        "-device", "qemu-xhci",
+        "-device", "usb-kbd",
+        "-device", "usb-tablet",
+        "-netdev", "user,id=net0",
+        "-device", "virtio-net-pci,netdev=net0",
+    ]
+    if is_iso:
+        cmd += ["-cdrom", str(media_path)]
+    else:
+        cmd += [
+            "-drive", f"if=none,id=usb0,file={media_path},format=raw,readonly=on",
+            "-device", "usb-storage,drive=usb0",
+        ]
+    cmd += [
+        "-monitor", f"tcp:127.0.0.1:{mon_port},server,nowait",
+        "-chardev", f"socket,id=ser0,host=127.0.0.1,port={ser_port},server=on,wait=off,logfile={serial_log.as_posix()},logappend=off",
+        "-serial", "chardev:ser0",
+    ]
+    if not gui:
+        cmd += ["-display", "none"]
+
+    print(f"[VM-BENCH] Launching KAIN_OS Live UEFI (OVMF={uefi_fw.name}, media={media_path.name}): {' '.join(cmd)}")
+    ser_sock: socket.socket | None = None
+    with open(stderr_log, "w", encoding="utf-8") as err_fp:
+        proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=err_fp)
+        try:
+            deadline = time.monotonic() + 10.0
+            while time.monotonic() < deadline:
+                if proc.poll() is not None:
+                    raise RuntimeError(f"QEMU exited early rc={proc.returncode}: {stderr_log.read_text(errors='ignore')}")
+                try:
+                    ser_sock = socket.create_connection(("127.0.0.1", ser_port), timeout=1.0)
+                    ser_sock.settimeout(0.5)
+                    break
+                except OSError:
+                    time.sleep(0.2)
+
+            buf = ""
+            login_seen = False
+            t0 = time.monotonic()
+            while time.monotonic() - t0 < wait_sec:
+                if proc.poll() is not None:
+                    raise RuntimeError(f"QEMU exited early rc={proc.returncode}: {stderr_log.read_text(errors='ignore')}")
+                if ser_sock:
+                    try:
+                        chunk = ser_sock.recv(4096)
+                        if chunk:
+                            buf += chunk.decode("utf-8", errors="ignore")
+                    except OSError:
+                        pass
+                if "login:" in buf.lower():
+                    login_seen = True
+                    break
+                time.sleep(0.3)
+
+            if not login_seen or not ser_sock:
+                raise RuntimeError(f"UEFI live boot did not reach login prompt within {wait_sec}s")
+
+            ser_sock.sendall(b"root\n")
+            time.sleep(1.5)
+            checks = (
+                "uname -a\n"
+                "grep -E 'overlay|KAIN_LIVE_ROOT' /proc/mounts /proc/cmdline\n"
+                "for i in 1 2 3 4 5 6; do test -s /tmp/kain-shell-layout.report && break; sleep 0.5; done\n"
+                "cat /tmp/kain-shell-layout.report\n"
+                "ps\n"
+                "/usr/bin/kain-power --once\n"
+                "echo '===LIVE_UEFI_'DONE'==='\n"
+            )
+            _send_serial_lines(ser_sock, checks)
+            deadline = time.time() + 15.0
+            while time.time() < deadline:
+                try:
+                    chunk = ser_sock.recv(4096)
+                    if chunk:
+                        buf += chunk.decode("utf-8", errors="ignore")
+                        if "===LIVE_UEFI_DONE===" in buf:
+                            time.sleep(0.5)
+                            break
+                    else:
+                        time.sleep(0.1)
+                except OSError:
+                    time.sleep(0.1)
+
+            _send_hmp(mon_port, f'screendump "{png_path.as_posix()}" -f png')
+            time.sleep(1.0)
+            _send_hmp(mon_port, "quit")
+            proc.wait(timeout=5)
+
+            if "overlay" not in buf:
+                raise RuntimeError("Live UEFI boot did not mount overlayfs RAM root")
+            layout_info = _parse_and_check_layout(buf, xres, yres, png_path)
+            return {
+                "arch": "x86_64-uefi-live",
+                "uefi_fw": str(uefi_fw),
+                "media": str(media_path),
+                "screenshot": str(png_path),
+                "serial_log": str(serial_log),
+                "login_seen": login_seen,
+                "layout": layout_info,
+            }
+        finally:
+            if ser_sock:
+                try:
+                    ser_sock.close()
+                except Exception:
+                    pass
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=3)
+                except Exception:
+                    proc.kill()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="KAIN_OS Phase 0/1 QEMU Test Bench")
     parser.add_argument("--arch", choices=["x86_64", "aarch64", "all"], default="all")
-    parser.add_argument("--profile", choices=["stock", "kain-desktop", "kain-phone", "kain-tablet"], default="stock")
+    parser.add_argument("--profile", choices=["stock", "kain-desktop", "kain-phone", "kain-tablet", "kain-live-uefi"], default="stock")
     parser.add_argument("--iso", type=Path, default=None)
     parser.add_argument("--wait", type=int, default=45)
     parser.add_argument("--gui", action="store_true")
@@ -810,6 +963,10 @@ def main(argv: list[str] | None = None) -> int:
         arch = "x86_64" if args.arch == "x86_64" else "aarch64"
         res = boot_kain_tablet(arch=arch, wait_sec=args.wait, gui=args.gui, xres=xr, yres=yr)
         print(f"[VERIFIED-ON-VM] kain-tablet ({arch}): screenshot={res['screenshot']} serial={res['serial_log']} layout={res['layout']}")
+        return 0
+    if args.profile == "kain-live-uefi":
+        res = boot_kain_live_uefi(wait_sec=max(args.wait, 75), gui=args.gui, xres=xr or 1366, yres=yr or 768, iso_path=args.iso)
+        print(f"[VERIFIED-ON-VM] kain-live-uefi: screenshot={res['screenshot']} serial={res['serial_log']} layout={res['layout']}")
         return 0
 
     arches = ["x86_64", "aarch64"] if args.arch == "all" else [args.arch]

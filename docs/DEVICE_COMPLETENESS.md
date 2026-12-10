@@ -14,13 +14,13 @@
 ### 1.1 Boot and Image
 | Component | Status | Evidence | Blocker | Size |
 | :--- | :--- | :--- | :--- | :--- |
-| Linux `6.6.37` `x86_64` kernel (`bzImage`, `13 MB`) | `VERIFIED-ON-VM` | [kain_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log), [kain-kernel.config](file:///d:/KAIN%20CORP/KAIN_OS/kernel/configs/kain-kernel.config) | Real hardware drivers/firmware (`iwlwifi`, `i915`, `amdgpu`, `nvme`) untested (`hardware`) | `M` |
-| Buildroot `2024.02.5` `rootfs.ext4` (`512 MB`) | `VERIFIED-ON-VM` | [kain_desktop_defconfig](file:///d:/KAIN%20CORP/KAIN_OS/build/configs/kain_desktop_defconfig), [build_baremetal_linux_usb.sh](file:///d:/KAIN%20CORP/KAIN_OS/tools/release/build_baremetal_linux_usb.sh) | Missing `linux-firmware`, Wi-Fi/BT/audio packages (`code`, `time`) | `L` |
-| PID 1 (`kain-init`, Rust musl static) | `VERIFIED-ON-VM` | [main.rs](file:///d:/KAIN%20CORP/KAIN_OS/services/init/src/main.rs), [kain_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log) | Hardware `systemd`/udevd coldplug edge cases (`code`) | `M` |
-| UEFI Bootloader (`BOOTX64.EFI`, `grub.cfg`) | `PARTIAL` (`UNVERIFIED` boot) | [desktop_grub2.py](file:///d:/KAIN%20CORP/KAIN_OS/boot/bootloader/desktop_grub2.py), [grub.cfg](file:///d:/KAIN%20CORP/KAIN_OS/dist/pendrive/laptop_pendrive/EFI/BOOT/grub.cfg) | `build_device_pendrives.py` overwrote `BOOTX64.EFI` + staged placeholder `vmlinuz-6.8.0-kain` / `UUID=KAIN-ROOT-UUID`; QEMU boots direct `-kernel`, UEFI GRUB chain not yet VM-tested (`code`) | `M` |
-| Bootable USB ISO / Hybrid GPT Disk Image | `MISSING` (`UNVERIFIED`) | [build_baremetal_linux_usb.sh](file:///d:/KAIN%20CORP/KAIN_OS/tools/release/build_baremetal_linux_usb.sh) | Only loose `bzImage` + `rootfs.ext4` built; no initramfs (`initrd`) + `xorriso` live `.iso` or partitioned raw `.img` (`code`) | `M` |
+| Linux `6.12.121` `x86_64` kernel (`bzImage`, `14 MB`) | `VERIFIED-ON-VM` | [kain_live_uefi_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_live_uefi_serial.log), [kain-kernel.config](file:///d:/KAIN%20CORP/KAIN_OS/kernel/configs/kain-kernel.config) | Real hardware drivers (`i915`/`xe`, `iwlwifi`, `snd-sof-pci-intel-mtl`, `nvme`/`vmd`) staged, untested on bare metal (`hardware`) | `S` |
+| Buildroot `2024.02.5` `rootfs.ext4` (`698 MB`) & `rootfs.squashfs` (`129 MB`) | `VERIFIED-ON-VM` | [kain_desktop_defconfig](file:///d:/KAIN%20CORP/KAIN_OS/build/configs/kain_desktop_defconfig), [build_baremetal_linux_usb.sh](file:///d:/KAIN%20CORP/KAIN_OS/tools/release/build_baremetal_linux_usb.sh) | Built with Mesa `iris`, `dbus`, `iwd`, `bluez`, `pipewire`, `wireplumber`, `upower`, `linux-firmware` (`hardware` untested) | `S` |
+| PID 1 (`kain-init`, Rust musl static) | `VERIFIED-ON-VM` | [main.rs](file:///d:/KAIN%20CORP/KAIN_OS/services/init/src/main.rs), [kain_live_uefi_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_live_uefi_serial.log) | Hardware `udevd` coldplug & session D-Bus portal wiring (`code`, `hardware`) | `M` |
+| UEFI Bootloader (`BOOTX64.EFI`, live `grub.cfg`) | `VERIFIED-ON-VM` | [desktop_grub2.py](file:///d:/KAIN%20CORP/KAIN_OS/boot/bootloader/desktop_grub2.py), [kain_live_uefi_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_live_uefi_serial.log) | OVMF `edk2-x86_64-code.fd` boots USB GPT ESP & ISO9660; real Lenovo `F12`/`F2` Secure Boot off untested (`hardware`) | `S` |
+| Bootable UEFI Live USB `.img` (`861 MB`) & Hybrid `.iso` (`154 MB`) | `VERIFIED-ON-VM` | [live_init.c](file:///d:/KAIN%20CORP/KAIN_OS/boot/initramfs/live_init.c), [kain_live_uefi_ovmf.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_live_uefi_ovmf.png) | Boots read-only USB/CDROM into RAM `overlayfs` (`internal disks untouched`) in QEMU OVMF; Lenovo 83KF hardware test pending (`hardware`) | `S` |
 | Graphical OS Installer (Partition/LUKS/ESP) | `MISSING` (`UNVERIFIED`) | Windows-only dual-boot scripts in [kain_boot_setup.py](file:///d:/KAIN%20CORP/KAIN_OS/tools/setup/kain_boot_setup.py) | No Linux live installer (`parted`/`mkfs.vfat`/`cryptsetup` + A/B GPT layout) for bare-metal NVMe install (`code`, `hardware`) | `L` |
-| A/B OTA Slot & Automatic Rollback (`kain-update`) | `PARTIAL` (`VERIFIED-ON-VM` status only) | [updates/src/main.rs](file:///d:/KAIN%20CORP/KAIN_OS/services/updates/src/main.rs), [kain_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log) | Uses QEMU `/var/kain-update/slot-metadata.toml` fallback; HTTP/TLS OTA (`reqwest` removed), real `/dev/nvme0n1p*` block flashing, and `grubenv` switch unimplemented (`code`) | `L` |
+| A/B OTA Slot & Automatic Rollback (`kain-update`) | `PARTIAL` (`VERIFIED-ON-VM` status only) | [updates/src/main.rs](file:///d:/KAIN%20CORP/KAIN_OS/services/updates/src/main.rs), [kain_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log) | Uses QEMU `/var/kain-update/slot-metadata.toml` fallback; HTTP/TLS OTA, real NVMe block flashing, and `grubenv` switch unimplemented (`code`) | `L` |
 
 ### 1.2 Shell and UI
 | Component | Status | Evidence | Blocker | Size |
@@ -40,11 +40,11 @@
 | Touchpad & Lid Switch | `UNVERIFIED` / `MISSING` | [power_daemon.c](file:///d:/KAIN%20CORP/KAIN_OS/services/power/power_daemon.c) | No `libinput` tap-to-click/palm config UI; no `/proc/acpi/button/lid` suspend hook (`code`, `hardware`) | `M` |
 | Storage (virtio-blk VM / NVMe & SATA HW) | `VERIFIED-ON-VM` (`/dev/vda` ext4) / `UNVERIFIED-ON-HARDWARE` | [kain_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log) | Real NVMe/VMD controller configs & LUKS2 root unlock on physical laptop untested (`hardware`) | `M` |
 | Wired Ethernet (`virtio-net-pci` DHCP) | `VERIFIED-ON-VM` (`eth0 10.0.2.15`) | [kain_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log) | Real Realtek/Intel NIC drivers untested (`hardware`) | `S` |
-| Wi-Fi (`802.11` / WPA3) | `MISSING` on Linux image | [network_daemon.c](file:///d:/KAIN%20CORP/KAIN_OS/services/networking/network_daemon.c) | No `iwd`/`wpa_supplicant`/`NetworkManager` or `linux-firmware` Wi-Fi blobs in `rootfs.ext4` (`code`, `proprietary firmware`, `hardware`) | `L` |
-| Bluetooth | `MISSING` on Linux image | Host WMI only in [kain_host.py](file:///d:/KAIN%20CORP/KAIN_OS/services/hal/kain_host.py) | No `bluez`/`bluetoothd` or HCI firmware in `rootfs.ext4` (`code`, `proprietary firmware`, `hardware`) | `M` |
-| Audio (`PipeWire` / HDA) | `MISSING` in `rootfs.ext4` (`No soundcards` in VM) | [kain_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log) L410 | No `pipewire`, `wireplumber`, `alsa-ucm-conf` installed (`code`, `hardware`) | `M` |
+| Wi-Fi (`802.11` / BE200 / WPA3) | `PARTIAL` (`iwd 2.16` + BE200 firmware staged, `UNVERIFIED-ON-HARDWARE`) | [kain_live_uefi_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_live_uefi_serial.log), [build_baremetal_linux_usb.sh](file:///d:/KAIN%20CORP/KAIN_OS/tools/release/build_baremetal_linux_usb.sh) | Needs real Lenovo 83KF (`8086:272B`) association test + interactive `kain-settings` Wi-Fi UI (`hardware`, `code`) | `M` |
+| Bluetooth (`BlueZ 5.72`) | `PARTIAL` (`bluetoothd` active in VM, `UNVERIFIED-ON-HARDWARE`) | [kain_live_uefi_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_live_uefi_serial.log) | Needs real Intel `ibt-0190-0291` pairing test on hardware + UI toggle (`hardware`, `code`) | `M` |
+| Audio (`PipeWire` / `WirePlumber` / Intel SOF) | `PARTIAL` (`PipeWire` + `sof-bin` staged, `UNVERIFIED-ON-HARDWARE`) | [kain_live_uefi_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_live_uefi_serial.log), [kain-kernel.config](file:///d:/KAIN%20CORP/KAIN_OS/kernel/configs/kain-kernel.config) | Needs real Lenovo 83KF SST/ALC287 playback + session D-Bus portal (`hardware`, `code`) | `M` |
 | Camera (UVC Webcam) | `MISSING` on Linux image | Host Tk only | No `libcamera`/`v4l-utils` or permissions portal (`code`, `hardware`) | `M` |
-| Battery / Thermal (`BAT0` / `thermal_zone0`) | `PARTIAL` (`kain-power` binary runs, no ACPI BAT0 in QEMU) | [power_daemon.c](file:///d:/KAIN%20CORP/KAIN_OS/services/power/power_daemon.c) | Needs real laptop ACPI `/sys/class/power_supply/BAT*` testing (`hardware`) | `S` |
+| Battery / Thermal / Backlight | `PARTIAL` (`kain-power v0.2.0` + `upowerd` active in VM) | [power_daemon.c](file:///d:/KAIN%20CORP/KAIN_OS/services/power/power_daemon.c), [kain_live_uefi_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_live_uefi_serial.log) | Scans `BAT*`, `/sys/class/backlight/*`, `thermal_zone0`; needs real Lenovo 83KF ACPI verification (`hardware`) | `S` |
 | Sensors (ALS / Accelerometer) | `MISSING` on Linux image | None in `rootfs.ext4` | No `iio-sensor-proxy` staged (`code`, `hardware`) | `S` |
 
 ### 1.4 Built-in Apps (Laptop Linux OS vs Windows Tk Simulator)
@@ -86,30 +86,30 @@
 ### 1.7 Testing (Laptop)
 - **`VERIFIED-ON-VM`**:
   - Alpine `x86_64` UEFI boot ([qemu_x86_64_boot.png](file:///d:/KAIN%20CORP/KAIN_OS/images/screenshots/qemu_x86_64_boot.png), [qemu_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase0/qemu_x86_64_serial.log)).
-  - KAIN_OS `x86_64` kernel 6.6.37 + `kain-init` + `kain-compositor` + `kain-shell` + Step 5 Landlock/Seccomp/`nftables`/sysfs checks ([kain_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log), [kain_x86_64_qemu_boot.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_x86_64_qemu_boot.png)).
-  - Unit & pendrive metadata suite: `make test` (`20 passed in 38.22s`).
+  - KAIN_OS `x86_64` OVMF UEFI Live USB `.img` & Hybrid `.iso` boots (`Linux 6.12.121`, `live_init` OverlayFS, `dbus`/`iwd`/`bluetoothd`/`upowerd`/`pipewire`/`wireplumber`/`kain-compositor`/`kain-shell` `1366x768` `clips=0 overlaps=0`): [kain_live_uefi_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_live_uefi_serial.log), [kain_live_uefi_ovmf.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_live_uefi_ovmf.png), [kain_live_uefi_iso_ovmf.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_live_uefi_iso_ovmf.png).
+  - Unit & pendrive metadata suite: `make test` (`20 passed`).
 - **`VERIFIED-ON-HARDWARE`**: **None.**
-- **`UNVERIFIED`**: UEFI `BOOTX64.EFI` boot from USB stick, real Lenovo bare-metal boot, Wi-Fi/BT/audio/suspend/battery drain, 24h soak & 100-boot stability loop.
+- **`UNVERIFIED`**: Real Lenovo `83KF` bare-metal USB boot, Wi-Fi (`BE200`), BT, Intel `Arc 140T` (`i915`/`xe`), SOF ALC287 audio, touchpad/suspend/battery drain, 24h soak & 100-boot stability loop.
 
 ### 1.8 Laptop Summary Metrics
-- **Verified Real-OS Completion:** **~32%** (12 of 38 tracked OS components `VERIFIED-ON-VM` including 6-res shell + native Wayland Settings & Files, **0% `VERIFIED-ON-HARDWARE`**).
+- **Verified Real-OS Completion:** **~39%** (15 of 38 tracked OS components `VERIFIED-ON-VM` including OVMF UEFI live `.img`/`.iso`, Linux `6.12.121` hardware daemon stack, 6-res responsive shell, and native Wayland Settings & Files; **0% `VERIFIED-ON-HARDWARE`**).
 - **Top 10 Blockers:**
-  1. Missing hybrid live USB `.iso`/GPT image + `initramfs` (`desktop_grub2.py` points to `vmlinuz-6.8.0-kain` / `UUID=KAIN-ROOT-UUID`, and `build_device_pendrives.py` wipes `BOOTX64.EFI`).
-  2. Missing bare-metal hardware test pass on a real laptop (Wi-Fi/GPU/touchpad/suspend/battery).
-  3. Missing Wi-Fi (`iwd`/`wpa_supplicant`), Bluetooth (`bluez`), and `linux-firmware` packages in `rootfs.ext4`.
-  4. Missing `PipeWire` + `WirePlumber` + ALSA audio stack.
-  5. `kain-shell` is a read-only telemetry dashboard; native Wayland desktop apps (`Files`, `Settings`, `Web`, `Terminal`) do not exist in Linux OS.
-  6. No GPU-accelerated Wayland app toolkit (`Qt6`/`GTK4`/Chromium) built cleanly for `rootfs.ext4`.
-  7. No `dm-verity` read-only rootfs + `LUKS2` TPM2 unlock in `initramfs`.
-  8. No bare-metal disk installer (`parted`/`mkfs` + A/B partition provisioning).
-  9. No `xdg-desktop-portal` runtime permission/screencast broker.
-  10. No hardware UEFI Secure Boot key enrollment/signing.
+  1. Unexecuted bare-metal USB boot verification on real hardware (Lenovo `83KF`: `Arc 140T`, `BE200`, Intel `SST`/`ALC287`, I2C touchpad, battery) — ready for user USB flash in [FIRST_HARDWARE_BOOT.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/FIRST_HARDWARE_BOOT.md).
+  2. Current `wl_shm` C UI lacks rich widget controls, Tamil/Hindi IME shaping, AT-SPI2, and GPU rendering (UI toolkit port in progress).
+  3. Built-in apps beyond Settings & Files (`Terminal`, `Web`, `Phone`, `Messages`, `Notes`, `Camera`, `Clock`, `Calculator`) remain Windows Tk only.
+  4. `kain-shell` dock icons do not yet launch native Wayland applications or manage windows with touchpad gestures.
+  5. No session D-Bus / `xdg-desktop-portal` runtime permission & screencast broker.
+  6. No `dm-verity` read-only rootfs + `LUKS2` TPM2 unlock in `initramfs`.
+  7. No bare-metal disk installer (`parted`/`mkfs` + A/B partition provisioning).
+  8. No hardware UEFI Secure Boot key enrollment/signing (MOK/`sbctl`).
+  9. No Wayland boot splash animation tied to boot milestones.
+  10. No Android (`Waydroid`) or Linux `AT-SPI2` screen reader / live captions on desktop image.
 - **Next 5 Actions (in order):**
-  1. Fix `build_device_pendrives.py` not to overwrite `BOOTX64.EFI`/`bzImage`/`rootfs.ext4`, and add an `initramfs` + `xorriso` live UEFI `.iso` / raw GPT `.img` builder to `build_baremetal_linux_usb.sh`.
-  2. Boot the resulting `.iso` via OVMF (`edk2-x86_64-code.fd`) in QEMU (`-cdrom` / UEFI) to promote `BOOTX64.EFI` + `grub.cfg` to `VERIFIED-ON-VM`.
-  3. Add `linux-firmware`, `iwd`/`NetworkManager`, `bluez`, `pipewire`, `wireplumber`, `foot` (terminal), and `dbus` to `kain_desktop_defconfig`.
-  4. Re-build `rootfs.ext4` and test bare-metal live USB boot on the Lenovo laptop (non-destructive USB session first, user consent required).
-  5. Port Settings & Files from Windows Tk into native Wayland apps using `kain-sandbox`.
+  1. User writes `kain-os-x86_64-live.img` cleanly via [FIRST_HARDWARE_BOOT.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/FIRST_HARDWARE_BOOT.md) and boots Lenovo `83KF` from USB.
+  2. Decide & document GPU-accelerated Wayland UI toolkit ([UI_TOOLKIT_DECISION.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/UI_TOOLKIT_DECISION.md)) and prototype `kain-settings` & `kain-files` with RAM/CPU benchmarks.
+  3. Port `kain-shell` to the chosen toolkit with live app launching and window management.
+  4. Build native Linux Wayland apps (`Terminal`, `Web`, `Phone`, `Messages`, `Notes`, `Camera`, `Clock`, `Calculator`).
+  5. Add 4-stage Obsidian Neon boot splash animation + capture 4-stage QEMU evidence.
 
 ---
 

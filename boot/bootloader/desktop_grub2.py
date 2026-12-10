@@ -141,6 +141,62 @@ def render_grub_cfg(
     return "\n".join(lines)
 
 
+def render_live_grub_cfg(
+    *,
+    timeout_sec: int = 5,
+    theme_path: str = "/boot/grub/themes/obsidian_neon/theme.txt",
+) -> str:
+    """Render GRUB2 config for UEFI GPT Live USB and Hybrid Live ISO (non-destructive RAM overlay)."""
+    timeout = max(0, int(timeout_sec))
+    lines = [
+        "# /boot/grub/grub.cfg — KAIN_OS UEFI Live USB / Hybrid ISO (Lenovo 83KF & Generic x86_64)",
+        f"set timeout={timeout}",
+        "set default=0",
+        "insmod part_gpt",
+        "insmod part_msdos",
+        "insmod fat",
+        "insmod ext2",
+        "insmod iso9660",
+        "insmod search_fs_file",
+        "insmod all_video",
+        "insmod gfxterm",
+        "insmod png",
+        'if [ "${grub_platform}" = "efi" ]; then',
+        "    insmod efi_gop",
+        "    insmod efi_uga",
+        "fi",
+        "search --no-floppy --file --set=root /boot/bzImage",
+        "terminal_output gfxterm",
+        f"if [ -f {theme_path} ]; then",
+        f"    set theme={theme_path}",
+        "    export theme",
+        "fi",
+        "",
+        'menuentry "KAIN_OS Live (UEFI / Hardware)" --class kainos --class gnu-linux {',
+        "    set gfxpayload=keep",
+        "    search --no-floppy --file --set=root /boot/bzImage",
+        "    linux /boot/bzImage kain.live=1 ro quiet console=tty0 console=ttyS0,115200 KAIN_PROFILE=desktop KAIN_THEME=obsidian_neon",
+        "    initrd /boot/initramfs.cpio.gz",
+        "}",
+        "",
+        'menuentry "KAIN_OS Live (Safe Graphics / nomodeset)" --class kainos {',
+        "    set gfxpayload=keep",
+        "    search --no-floppy --file --set=root /boot/bzImage",
+        "    linux /boot/bzImage kain.live=1 ro nomodeset i915.modeset=0 xe.force_probe=!* console=tty0 console=ttyS0,115200 KAIN_PROFILE=desktop",
+        "    initrd /boot/initramfs.cpio.gz",
+        "}",
+        "",
+        'menuentry "KAIN_OS Live (Verbose Debug Boot)" --class kainos {',
+        "    set gfxpayload=keep",
+        "    search --no-floppy --file --set=root /boot/bzImage",
+        "    linux /boot/bzImage kain.live=1 ro earlyprintk=efi,keep loglevel=7 console=tty0 console=ttyS0,115200 KAIN_PROFILE=desktop",
+        "    initrd /boot/initramfs.cpio.gz",
+        "}",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def regenerate_after_ota(
     boot_dir: Path,
     out_dir: Path,
@@ -185,7 +241,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--boot-dir", type=Path, default=Path("kernel"))
     parser.add_argument("--out-dir", type=Path, default=Path("dist/pendrive/laptop_pendrive/EFI/BOOT"))
     parser.add_argument("--timeout", type=int, default=5)
+    parser.add_argument("--live", action="store_true", help="Generate non-destructive UEFI Live USB/ISO grub.cfg")
     args = parser.parse_args(argv)
+    if args.live:
+        args.out_dir.mkdir(parents=True, exist_ok=True)
+        theme_path = write_shared_theme(args.out_dir / "themes" / "obsidian_neon", touch_mode=False)
+        cfg_path = args.out_dir / "grub.cfg"
+        cfg_path.write_text(render_live_grub_cfg(timeout_sec=args.timeout), encoding="utf-8")
+        print(f"[GRUB2-LIVE] grub_cfg: {cfg_path}")
+        print(f"[GRUB2-LIVE] theme: {theme_path}")
+        return 0
     res = regenerate_after_ota(args.boot_dir, args.out_dir, timeout_sec=args.timeout)
     for k, v in res.items():
         print(f"[GRUB2] {k}: {v}")

@@ -1,0 +1,11 @@
+name = "kain-pipewire"
+description = "KAIN_OS PipeWire Audio & Media Daemon"
+exec = "/usr/bin/pipewire"
+args = []
+after = ["kain-dbus"]
+restart = "always"
+user = "root"
+
+[env]
+XDG_RUNTIME_DIR = "/run/user/1000"
+PIPEWIRE_RUNTIME_DIR = "/run/user/1000"

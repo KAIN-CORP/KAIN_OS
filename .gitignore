@@ -19,6 +19,9 @@ compositor/kain-compositor
 compositor/protocols/*.h
 compositor/protocols/*.c
 shell/wayland/kain-shell
+apps/wayland/kain-settings
+apps/wayland/kain-files
+boot/initramfs/init
 *.o
 *.a
 *.so

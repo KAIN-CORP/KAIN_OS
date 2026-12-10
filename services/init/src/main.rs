@@ -335,6 +335,16 @@ fn main() -> Result<()> {
     fs::create_dir_all("/sys/kernel/security").ok();
     nix::mount::mount(None::<&str>, "/sys/kernel/security", Some("securityfs"), nix::mount::MsFlags::empty(), None::<&str>).ok();
     fs::create_dir_all("/run/user/1000").ok();
+    fs::create_dir_all("/run/dbus").ok();
+    fs::create_dir_all("/var/lib/dbus").ok();
+    fs::create_dir_all("/var/lib/iwd").ok();
+    fs::create_dir_all("/tmp/dbus").ok();
+    fs::create_dir_all("/tmp/iwd/hotspot").ok();
+
+    // Ensure D-Bus machine-id exists on live/clean rootfs
+    if Path::new("/usr/bin/dbus-uuidgen").exists() {
+        let _ = std::process::Command::new("/usr/bin/dbus-uuidgen").arg("--ensure").status();
+    }
 
     // Bring up eudev if installed so DRM/libinput nodes get udev tags before compositor starts
     if Path::new("/sbin/udevd").exists() {
