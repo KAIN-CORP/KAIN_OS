@@ -1,7 +1,7 @@
 # KAIN_OS Step-by-Step Boot Guide — PHONE (`ARM64` / `aarch64`)
 
 ## Status Banner
-- **QEMU Virtual Machine Boot (`aarch64`):** **`VERIFIED-ON-VM`** — Compiles `ARM64` Linux `6.6.37` (`Image`, `42 MB`), Buildroot `rootfs.ext4` (`512 MB`), ARM64 `kain-init`, `kain-compositor`, `kain-shell`, `kain-sandbox`, `kain-firewall`, `kain-network`, and boots to login + `virtio-gpu` display in `qemu-system-aarch64`. *(Known VM UI limit: `kain_shell.c` draws a fixed `1280x720` SHM width, so `768x1280` portrait display clips horizontally.)*
+- **QEMU Virtual Machine Boot (`aarch64`):** **`VERIFIED-ON-VM`** — Compiles `ARM64` Linux `6.6.37` (`Image`, `42 MB`), Buildroot `rootfs.ext4` (`512 MB`), ARM64 `kain-init`, `kain-compositor`, `kain-shell`, `kain-sandbox`, `kain-firewall`, `kain-network`, and boots cleanly with responsive portrait UI (`390x844` and `768x1280`, `clips=0 overlaps=0`) in `qemu-system-aarch64`.
 - **Real Physical Phone Bare-Metal Flash:** **`UNVERIFIED`** — **Cannot flash a physical phone safely with standalone KAIN_OS today.** What is missing:
   1. `boot/bootloader/mobile_aosp_fastboot.py` only creates **synthetic zero-padded placeholder files** (`boot.img`, `system.img`), NOT a real hardware kernel, device tree (`.dtb`), `vendor_boot.img`, or Android vendor blobs.
   2. Real phone hardware bring-up requires building via **`pmbootstrap` (postmarketOS)** or **Droidian/Halium** for a specific supported phone chipset.
@@ -166,7 +166,7 @@ Verify `evidence\phase1\kain_aarch64_serial.log` shows `Linux kain-phone 6.6.37 
 | Check | QEMU Status (`VERIFIED-ON-VM`) | Physical Phone (`UNVERIFIED`) | Notes |
 | :--- | :--- | :--- | :--- |
 | Boot reached (`PID 1` + shell) | **PASS** (`VERIFIED-ON-VM`) | `UNVERIFIED` | `Linux kain-phone 6.6.37 aarch64` + `/usr/bin/kain-bootcheck` |
-| Display (`Wayland` + `wlroots`) | **PARTIAL** (`VERIFIED-ON-VM` clipped at `768x1280`) | `UNVERIFIED` | Needs responsive `kain_shell.c` portrait layout |
+| Display (`Wayland` + `wlroots`) | **PASS** (`VERIFIED-ON-VM` `390x844` & `768x1280`, `clips=0`) | `UNVERIFIED` | Dynamic `xdg_toplevel::configure` portrait layout verified in `shell_verify_390x844.png` & `768x1280.png` |
 | Touch input & touch IME keyboard | **`MISSING`** (USB kbd/tablet only in VM) | `UNVERIFIED` | Needs `Squeekboard`/`Maliit` + touch gestures |
 | Cellular (Calls / SMS / Data / 112-911) | **`MISSING`** (`Placeholder` Python sim only) | `UNVERIFIED` | Needs `ModemManager`/`oFono` + VoLTE + regulator emergency verification |
 | Wi-Fi / Bluetooth / GPS / NFC / Camera | **`MISSING`** (`eth0` wired VM only) | `UNVERIFIED` | Needs `iwd`, `bluez`, `geoclue`, `libcamera`, blobs |
