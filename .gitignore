@@ -16,6 +16,9 @@ services/power/kain-power
 services/networking/kain-network
 services/notifications/kain-notifications
 compositor/kain-compositor
+compositor/protocols/*.h
+compositor/protocols/*.c
+shell/wayland/kain-shell
 *.o
 *.a
 *.so

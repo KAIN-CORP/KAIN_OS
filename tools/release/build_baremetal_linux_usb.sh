@@ -75,6 +75,28 @@ if [[ ! -f "$BR_OUT/build/host-libopenssl-3.2.2/.stamp_host_installed" ]]; then
     rm -rf "$BR_OUT/build/host-libopenssl-3.2.2"
     make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" host-libopenssl -j1
 fi
+
+# Build base sysroot & kernel first if Buildroot cross-toolchain is not staged yet
+if [[ ! -x "$BR_OUT/host/bin/x86_64-linux-gcc" ]]; then
+    make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" -j"$(nproc)"
+fi
+
+# Compile kain-compositor (wlroots 0.16.2) & kain-shell (Wayland client) against Buildroot target sysroot
+if [[ -x "$BR_OUT/host/bin/x86_64-linux-gcc" && -d "$BR_OUT/host/x86_64-buildroot-linux-gnu/sysroot" ]]; then
+    echo "[4b/5] Building kain-compositor and kain-shell against Buildroot sysroot..."
+    BR_CC="$BR_OUT/host/bin/x86_64-linux-gcc"
+    BR_PKG="$BR_OUT/host/bin/pkg-config"
+    BR_SCAN="$BR_OUT/host/bin/wayland-scanner"
+    cp -f "$BR_OUT/host/x86_64-buildroot-linux-gnu/sysroot/usr/share/wayland-protocols/stable/xdg-shell/xdg-shell.xml" \
+        "$ROOT_DIR/compositor/protocols/xdg-shell.xml" 2>/dev/null || true
+    cp -f "$BR_OUT/build/wlroots-0.16.2/protocol/wlr-layer-shell-unstable-v1.xml" \
+        "$ROOT_DIR/compositor/protocols/wlr-layer-shell-unstable-v1.xml" 2>/dev/null || true
+    make -C "$ROOT_DIR/compositor" clean
+    make -C "$ROOT_DIR/compositor" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
+    make -C "$ROOT_DIR/shell/wayland" clean
+    make -C "$ROOT_DIR/shell/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
+fi
+
 make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" -j"$(nproc)"
 
 # 5. Stage output images & UEFI GRUB2 bootloade

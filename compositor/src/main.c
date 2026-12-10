@@ -37,7 +37,7 @@
 #include <wlr/backend.h>
 #include <wlr/render/allocator.h>
 #include <wlr/render/wlr_renderer.h>
-#include <wlr/scene.h>
+#include <wlr/version.h>
 #include <wlr/types/wlr_compositor.h>
 #include <wlr/types/wlr_cursor.h>
 #include <wlr/types/wlr_damage_ring.h>
@@ -65,6 +65,8 @@
 /* ─── Version ─────────────────────────────────────────────────────────────── */
 #define KAIN_COMPOSITOR_VERSION "0.1.0"
 #define KAIN_COMPOSITOR_NAME    "kain-compositor"
+#define KAIN_WLR_017            (WLR_VERSION_NUM >= ((0 << 16) | (17 << 8) | 0))
+#define KAIN_UNUSED(x)          ((void)(x))
 
 /* ─── Global compositor state ────────────────────────────────────────────────
  * kain_server holds the entire compositor lifetime state.
@@ -77,7 +79,9 @@ struct kain_server {
     struct wlr_renderer        *renderer;
     struct wlr_allocator       *allocator;
     struct wlr_scene           *scene;
+#if KAIN_WLR_017
     struct wlr_scene_output_layout *scene_layout;
+#endif
 
     /* Wayland protocol objects */
     struct wlr_compositor      *compositor;
@@ -211,8 +215,13 @@ static struct kain_view *desktop_view_at(
         return NULL;
 
     struct wlr_scene_buffer *scene_buffer = wlr_scene_buffer_from_node(node);
+#if KAIN_WLR_017
     struct wlr_scene_surface *scene_surface =
         wlr_scene_surface_try_from_buffer(scene_buffer);
+#else
+    struct wlr_scene_surface *scene_surface =
+        wlr_scene_surface_from_buffer(scene_buffer);
+#endif
     if (!scene_surface)
         return NULL;
 
@@ -240,8 +249,16 @@ static void focus_view(struct kain_view *view, struct wlr_surface *surface)
 
     /* Deactivate previous toplevel */
     if (prev_surface) {
+#if KAIN_WLR_017
         struct wlr_xdg_toplevel *prev_toplevel =
             wlr_xdg_toplevel_try_from_wlr_surface(prev_surface);
+#else
+        struct wlr_xdg_surface *prev_xdg =
+            wlr_xdg_surface_from_wlr_surface(prev_surface);
+        struct wlr_xdg_toplevel *prev_toplevel =
+            (prev_xdg && prev_xdg->role == WLR_XDG_SURFACE_ROLE_TOPLEVEL)
+            ? prev_xdg->toplevel : NULL;
+#endif
         if (prev_toplevel) {
             wlr_xdg_toplevel_set_activated(prev_toplevel, false);
         }
@@ -268,15 +285,21 @@ static void focus_view(struct kain_view *view, struct wlr_surface *surface)
  */
 static void output_frame(struct wl_listener *listener, void *data)
 {
+    KAIN_UNUSED(data);
     struct kain_output *output = wl_container_of(listener, output, frame);
     struct wlr_scene_output *scene_output = output->scene_output;
 
     /* Render the scene */
+#if KAIN_WLR_017
     wlr_scene_output_commit(scene_output, NULL);
+#else
+    wlr_scene_output_commit(scene_output);
+#endif
 
-    /* Track frame timing */
+    /* Notify Wayland clients that the frame is complete */
     struct timespec now;
     clock_gettime(CLOCK_MONOTONIC, &now);
+    wlr_scene_output_send_frame_done(scene_output, &now);
 
     struct kain_server *server = output->server;
     server->frame_count++;
@@ -296,19 +319,27 @@ static void output_frame(struct wl_listener *listener, void *data)
  */
 static void output_request_state(struct wl_listener *listener, void *data)
 {
+#if KAIN_WLR_017
     struct kain_output *output =
         wl_container_of(listener, output, request_state);
     const struct wlr_output_event_request_state *event = data;
     wlr_output_commit_state(output->wlr_output, event->state);
+#else
+    KAIN_UNUSED(listener);
+    KAIN_UNUSED(data);
+#endif
 }
 
 /* ─── Output: destroy ────────────────────────────────────────────────────────
  */
 static void output_destroy(struct wl_listener *listener, void *data)
 {
+    KAIN_UNUSED(data);
     struct kain_output *output = wl_container_of(listener, output, destroy);
     wl_list_remove(&output->frame.link);
+#if KAIN_WLR_017
     wl_list_remove(&output->request_state.link);
+#endif
     wl_list_remove(&output->destroy.link);
     wl_list_remove(&output->link);
     free(output);
@@ -325,21 +356,29 @@ static void server_new_output(struct wl_listener *listener, void *data)
     /* Initialize renderer for this output */
     wlr_output_init_render(wlr_output, server->allocator, server->renderer);
 
-    /* Pick preferred mode (highest refresh rate at native resolution) */
+    struct wlr_output_mode *mode = wlr_output_preferred_mode(wlr_output);
+#if KAIN_WLR_017
     struct wlr_output_state state;
     wlr_output_state_init(&state);
     wlr_output_state_set_enabled(&state, true);
-
-    struct wlr_output_mode *mode = wlr_output_preferred_mode(wlr_output);
     if (mode) {
         wlr_output_state_set_mode(&state, mode);
         wlr_log(WLR_INFO, "[OUTPUT] %s: mode %dx%d @ %dHz",
             wlr_output->name, mode->width, mode->height,
             mode->refresh / 1000);
     }
-
     wlr_output_commit_state(wlr_output, &state);
     wlr_output_state_finish(&state);
+#else
+    if (mode) {
+        wlr_output_set_mode(wlr_output, mode);
+        wlr_log(WLR_INFO, "[OUTPUT] %s: mode %dx%d @ %dHz",
+            wlr_output->name, mode->width, mode->height,
+            mode->refresh / 1000);
+    }
+    wlr_output_enable(wlr_output, true);
+    wlr_output_commit(wlr_output);
+#endif
 
     /* Create kain_output */
     struct kain_output *output = calloc(1, sizeof(*output));
@@ -351,31 +390,37 @@ static void server_new_output(struct wl_listener *listener, void *data)
     output->wlr_output = wlr_output;
     output->target_hz = mode ? (mode->refresh / 1000) : 60;
 
-    /* Scene output */
+    /* Add to layout and bind scene output */
+#if KAIN_WLR_017
     output->scene_output =
         wlr_scene_output_create(server->scene, wlr_output);
+    struct wlr_output_layout_output *layout_output =
+        wlr_output_layout_add_auto(server->output_layout, wlr_output);
+    wlr_scene_output_layout_add_output(server->scene_layout,
+        layout_output, output->scene_output);
+#else
+    wlr_output_layout_add_auto(server->output_layout, wlr_output);
+    output->scene_output =
+        wlr_scene_get_scene_output(server->scene, wlr_output);
+    if (!output->scene_output) {
+        output->scene_output =
+            wlr_scene_output_create(server->scene, wlr_output);
+    }
+#endif
 
     /* Listeners */
     output->frame.notify = output_frame;
     wl_signal_add(&wlr_output->events.frame, &output->frame);
 
+#if KAIN_WLR_017
     output->request_state.notify = output_request_state;
     wl_signal_add(&wlr_output->events.request_state, &output->request_state);
+#else
+    KAIN_UNUSED(output_request_state);
+#endif
 
     output->destroy.notify = output_destroy;
     wl_signal_add(&wlr_output->events.destroy, &output->destroy);
-
-    /* Add to layout */
-    struct wlr_output_layout_output *layout_output =
-        wlr_output_layout_add_auto(server->output_layout, wlr_output);
-
-    struct wlr_scene_output_layout_add_args args = {
-        .output = wlr_output,
-        .x = 0,
-        .y = 0,
-    };
-    wlr_scene_output_layout_add_output(server->scene_layout,
-        layout_output, output->scene_output);
 
     wl_list_insert(&server->outputs, &output->link);
 
@@ -395,9 +440,15 @@ static void server_new_xdg_surface(struct wl_listener *listener, void *data)
 
     /* Only handle toplevels (not popups) at the top level */
     if (xdg_surface->role == WLR_XDG_SURFACE_ROLE_POPUP) {
+#if KAIN_WLR_017
         struct wlr_xdg_surface *parent =
             wlr_xdg_surface_try_from_wlr_surface(
                 xdg_surface->popup->parent);
+#else
+        struct wlr_xdg_surface *parent =
+            wlr_xdg_surface_from_wlr_surface(
+                xdg_surface->popup->parent);
+#endif
         assert(parent);
         struct wlr_scene_tree *parent_tree = parent->data;
         xdg_surface->data = wlr_scene_xdg_surface_create(
@@ -417,10 +468,14 @@ static void server_new_xdg_surface(struct wl_listener *listener, void *data)
     xdg_surface->data = view->scene_tree;
 
     view->map.notify = xdg_toplevel_map;
-    wl_signal_add(&xdg_surface->surface->events.map, &view->map);
-
     view->unmap.notify = xdg_toplevel_unmap;
+#if KAIN_WLR_017
+    wl_signal_add(&xdg_surface->surface->events.map, &view->map);
     wl_signal_add(&xdg_surface->surface->events.unmap, &view->unmap);
+#else
+    wl_signal_add(&xdg_surface->events.map, &view->map);
+    wl_signal_add(&xdg_surface->events.unmap, &view->unmap);
+#endif
 
     view->destroy.notify = xdg_toplevel_destroy;
     wl_signal_add(&xdg_surface->events.destroy, &view->destroy);
@@ -428,6 +483,7 @@ static void server_new_xdg_surface(struct wl_listener *listener, void *data)
 
 static void xdg_toplevel_map(struct wl_listener *listener, void *data)
 {
+    KAIN_UNUSED(data);
     struct kain_view *view = wl_container_of(listener, view, map);
     wl_list_insert(&view->server->views, &view->link);
     focus_view(view, view->xdg_toplevel->base->surface);
@@ -437,6 +493,7 @@ static void xdg_toplevel_map(struct wl_listener *listener, void *data)
 
 static void xdg_toplevel_unmap(struct wl_listener *listener, void *data)
 {
+    KAIN_UNUSED(data);
     struct kain_view *view = wl_container_of(listener, view, unmap);
     if (view == view->server->grabbed_view)
         view->server->grabbed_view = NULL;
@@ -445,6 +502,7 @@ static void xdg_toplevel_unmap(struct wl_listener *listener, void *data)
 
 static void xdg_toplevel_destroy(struct wl_listener *listener, void *data)
 {
+    KAIN_UNUSED(data);
     struct kain_view *view = wl_container_of(listener, view, destroy);
     wl_list_remove(&view->map.link);
     wl_list_remove(&view->unmap.link);
@@ -456,6 +514,7 @@ static void xdg_toplevel_destroy(struct wl_listener *listener, void *data)
  */
 static void keyboard_modifiers(struct wl_listener *listener, void *data)
 {
+    KAIN_UNUSED(data);
     struct kain_keyboard *kb = wl_container_of(listener, kb, modifiers);
     wlr_seat_set_keyboard(kb->server->seat, kb->wlr_keyboard);
     wlr_seat_keyboard_notify_modifiers(kb->server->seat,
@@ -476,6 +535,7 @@ static void keyboard_key(struct wl_listener *listener, void *data)
 
 static void keyboard_destroy(struct wl_listener *listener, void *data)
 {
+    KAIN_UNUSED(data);
     struct kain_keyboard *kb = wl_container_of(listener, kb, destroy);
     wl_list_remove(&kb->modifiers.link);
     wl_list_remove(&kb->key.link);
@@ -555,8 +615,13 @@ static void process_cursor_motion(struct kain_server *server, uint32_t time)
         server->cursor->x, server->cursor->y, &surface, &sx, &sy);
 
     if (!view) {
+#if KAIN_WLR_017
         wlr_cursor_set_xcursor(server->cursor,
             server->xcursor_manager, "left_ptr");
+#else
+        wlr_xcursor_manager_set_cursor_image(server->xcursor_manager,
+            "left_ptr", server->cursor);
+#endif
     }
     if (surface) {
         wlr_seat_pointer_notify_enter(seat, surface, sx, sy);
@@ -600,7 +665,7 @@ static void cursor_button(struct wl_listener *listener, void *data)
     struct kain_view *view = desktop_view_at(server,
         server->cursor->x, server->cursor->y, &surface, &sx, &sy);
 
-    if (event->state == WL_POINTER_BUTTON_STATE_RELEASED)
+    if (event->state == WLR_BUTTON_RELEASED)
         server->grabbed_view = NULL;
     else
         focus_view(view, surface);
@@ -613,12 +678,12 @@ static void cursor_axis(struct wl_listener *listener, void *data)
     const struct wlr_pointer_axis_event *event = data;
     wlr_seat_pointer_notify_axis(server->seat,
         event->time_msec, event->orientation, event->delta,
-        event->delta_discrete, event->source,
-        event->relative_direction);
+        event->delta_discrete, event->source);
 }
 
 static void cursor_frame(struct wl_listener *listener, void *data)
 {
+    KAIN_UNUSED(data);
     struct kain_server *server =
         wl_container_of(listener, server, cursor_frame);
     wlr_seat_pointer_notify_frame(server->seat);
@@ -658,10 +723,12 @@ static void on_signal(int sig)
  */
 int main(int argc, char *argv[])
 {
+    KAIN_UNUSED(argc);
+    KAIN_UNUSED(argv);
     wlr_log_init(WLR_DEBUG, NULL);
 
     wlr_log(WLR_INFO, "==============================================");
-    wlr_log(WLR_INFO, "  %s v%s", KAIN_COMPOSITOR_NAME, KAIN_COMPOSITOR_VERSION);
+    wlr_log(WLR_INFO, "  %s v%s (wlroots %s)", KAIN_COMPOSITOR_NAME, KAIN_COMPOSITOR_VERSION, WLR_VERSION_STR);
     wlr_log(WLR_INFO, "==============================================");
 
     /* Parse --profile flag */
@@ -681,14 +748,17 @@ int main(int argc, char *argv[])
     g_display = server.display;
 
     /* ── Backend (DRM+libinput or headless fallback) ── */
-    server.backend = wlr_backend_autocreate(
-        wl_display_get_event_loop(server.display), NULL);
+#if KAIN_WLR_017
+    server.backend = wlr_backend_autocreate(server.display, NULL);
+#else
+    server.backend = wlr_backend_autocreate(server.display);
+#endif
     if (!server.backend) {
         wlr_log(WLR_ERROR, "Failed to create backend");
         return 1;
     }
 
-    /* ── Renderer (OpenGL ES / Vulkan via autodetect) ── */
+    /* ── Renderer (OpenGL ES / Vulkan / Pixman via autodetect) ── */
     server.renderer = wlr_renderer_autocreate(server.backend);
     if (!server.renderer) {
         wlr_log(WLR_ERROR, "Failed to create renderer");
@@ -705,21 +775,31 @@ int main(int argc, char *argv[])
     }
 
     /* ── Protocol globals ── */
+#if KAIN_WLR_017
     server.compositor = wlr_compositor_create(server.display, 5, server.renderer);
+#else
+    server.compositor = wlr_compositor_create(server.display, server.renderer);
+#endif
     server.subcompositor = wlr_subcompositor_create(server.display);
     server.data_device_manager = wlr_data_device_manager_create(server.display);
 
-    /* ── Scene graph ── */
+    /* ── Scene graph + Obsidian Neon backdrop ── */
     server.scene = wlr_scene_create();
     if (!server.scene) {
         wlr_log(WLR_ERROR, "Failed to create scene");
         return 1;
     }
+    const float bg_obsidian[4] = { 0.031f, 0.047f, 0.086f, 1.0f };
+    wlr_scene_rect_create(&server.scene->tree, 3840, 2160, bg_obsidian);
 
     /* ── Output layout ── */
-    server.output_layout = wlr_output_layout_create(server.display);
+    server.output_layout = wlr_output_layout_create();
+#if KAIN_WLR_017
     server.scene_layout = wlr_scene_attach_output_layout(
         server.scene, server.output_layout);
+#else
+    wlr_scene_attach_output_layout(server.scene, server.output_layout);
+#endif
 
     /* ── XDG shell (app windows) ── */
     server.xdg_shell = wlr_xdg_shell_create(server.display, 3);
@@ -728,7 +808,11 @@ int main(int argc, char *argv[])
         &server.new_xdg_surface);
 
     /* ── Layer shell (panels, lockscreen) ── */
+#if KAIN_WLR_017
     server.layer_shell = wlr_layer_shell_v1_create(server.display, 4);
+#else
+    server.layer_shell = wlr_layer_shell_v1_create(server.display);
+#endif
 
     /* ── Seat ── */
     server.seat = wlr_seat_create(server.display, "seat0");
@@ -782,6 +866,11 @@ int main(int argc, char *argv[])
     signal(SIGINT,  on_signal);
     signal(SIGTERM, on_signal);
 
+    /* ── Ensure XDG_RUNTIME_DIR exists before binding Wayland socket ── */
+    if (!getenv("XDG_RUNTIME_DIR")) {
+        setenv("XDG_RUNTIME_DIR", "/tmp", 1);
+    }
+
     /* ── Start backend ── */
     const char *socket = wl_display_add_socket_auto(server.display);
     if (!socket) {
@@ -796,7 +885,6 @@ int main(int argc, char *argv[])
 
     /* Set WAYLAND_DISPLAY so child processes can connect */
     setenv("WAYLAND_DISPLAY", socket, true);
-    setenv("XDG_RUNTIME_DIR", "/tmp", true);
 
     wlr_log(WLR_INFO, "[COMPOSITOR] Wayland socket: %s", socket);
     wlr_log(WLR_INFO, "[COMPOSITOR] Running event loop...");
