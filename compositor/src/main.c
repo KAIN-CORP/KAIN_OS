@@ -58,6 +58,7 @@
 #include <wlr/types/wlr_xcursor_manager.h>
 #include <wlr/types/wlr_xdg_output_v1.h>
 #include <wlr/types/wlr_xdg_shell.h>
+#include <wlr/util/box.h>
 #include <wlr/util/log.h>
 
 #include "compositor.h"
@@ -479,6 +480,31 @@ static void server_new_xdg_surface(struct wl_listener *listener, void *data)
 
     view->destroy.notify = xdg_toplevel_destroy;
     wl_signal_add(&xdg_surface->events.destroy, &view->destroy);
+
+    /* Configure shell / app initial size from active output layout */
+    struct wlr_box out_box = {0};
+    wlr_output_layout_get_box(server->output_layout, NULL, &out_box);
+    if (out_box.width > 0 && out_box.height > 0) {
+        if (wl_list_empty(&server->views)) {
+            wlr_xdg_toplevel_set_maximized(view->xdg_toplevel, true);
+            wlr_xdg_toplevel_set_size(view->xdg_toplevel, out_box.width, out_box.height);
+        } else if (out_box.width < 800) {
+            int aw = out_box.width - 16;
+            int ah = out_box.height - 140;
+            if (aw < 280) aw = out_box.width;
+            if (ah < 320) ah = out_box.height - 80;
+            wlr_xdg_toplevel_set_size(view->xdg_toplevel, aw, ah);
+            wlr_scene_node_set_position(&view->scene_tree->node, (out_box.width - aw) / 2, 58);
+        } else {
+            int aw = out_box.width - 120;
+            int ah = out_box.height - 170;
+            if (aw > 920) aw = 920;
+            if (ah > 560) ah = 560;
+            wlr_xdg_toplevel_set_size(view->xdg_toplevel, aw, ah);
+            wlr_scene_node_set_position(&view->scene_tree->node,
+                                        (out_box.width - aw) / 2, 68);
+        }
+    }
 }
 
 static void xdg_toplevel_map(struct wl_listener *listener, void *data)
