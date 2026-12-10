@@ -1,16 +1,14 @@
 /*
  * kain-sandbox — App sandbox enforcement for KAIN_OS
- * 
- * Creates a sandboxed execution environment for each KAIN app using:
- *   - Linux user namespaces (unprivileged isolation)
- *   - Mount namespaces (private rootfs view)
- *   - PID namespaces (process isolation)
- *   - Network namespaces (policy-driven network access)
- *   - Seccomp-BPF (syscall allowlist)
- *   - Landlock (filesystem access control)
- *   - Capability dropping (empty permitted set)
  *
- * Usage: kain-sandbox --app-id <id> --policy <policy.json> -- <binary> [args...]
+ * Enforces real Linux kernel isolation per launched process:
+ *   - Mount, PID, UTS, and optional Network namespaces (unshare + fork)
+ *   - NoNewPrivs (PR_SET_NO_NEW_PRIVS)
+ *   - Capability dropping (bounding set + capset empty sets)
+ *   - Landlock LSM path-based mandatory filesystem access control
+ *   - Seccomp-BPF syscall restriction via libseccomp (arch-portable)
+ *
+ * Usage: kain-sandbox --app-id <id> [--no-network] [--no-storage] [--gpu] -- <binary> [args...]
  *
  * SPDX-License-Identifier: MIT
  */
@@ -18,30 +16,73 @@
 #define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
-#include <linux/landlock.h>
-#include <linux/seccomp.h>
-#include <linux/filter.h>
-#include <linux/audit.h>
-#include <pwd.h>
+#include <linux/capability.h>
+#include <linux/securebits.h>
 #include <sched.h>
+#include <seccomp.h>
 #include <stdarg.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/capability.h>
 #include <sys/mount.h>
 #include <sys/prctl.h>
 #include <sys/stat.h>
 #include <sys/syscall.h>
 #include <sys/types.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
-#define SANDBOX_VERSION "0.1.0"
+#if defined(__has_include) && __has_include(<linux/landlock.h>)
+#include <linux/landlock.h>
+#else
+/* Portable Linux 5.13+ Landlock UAPI definitions (identical syscall numbers 444/445/446 on x86_64 & aarch64) */
+#ifndef SYS_landlock_create_ruleset
+#define SYS_landlock_create_ruleset 444
+#endif
+#ifndef SYS_landlock_add_rule
+#define SYS_landlock_add_rule 445
+#endif
+#ifndef SYS_landlock_restrict_self
+#define SYS_landlock_restrict_self 446
+#endif
+#define LANDLOCK_CREATE_RULESET_VERSION (1U << 0)
+enum landlock_rule_type {
+    LANDLOCK_RULE_PATH_BENEATH = 1,
+};
+struct landlock_ruleset_attr {
+    uint64_t handled_access_fs;
+};
+struct landlock_path_beneath_attr {
+    uint64_t allowed_access;
+    int32_t parent_fd;
+} __attribute__((packed));
+#define LANDLOCK_ACCESS_FS_EXECUTE    (1ULL << 0)
+#define LANDLOCK_ACCESS_FS_WRITE_FILE (1ULL << 1)
+#define LANDLOCK_ACCESS_FS_READ_FILE  (1ULL << 2)
+#define LANDLOCK_ACCESS_FS_READ_DIR   (1ULL << 3)
+#define LANDLOCK_ACCESS_FS_REMOVE_DIR (1ULL << 4)
+#define LANDLOCK_ACCESS_FS_REMOVE_FILE (1ULL << 5)
+#define LANDLOCK_ACCESS_FS_MAKE_CHAR  (1ULL << 6)
+#define LANDLOCK_ACCESS_FS_MAKE_DIR   (1ULL << 7)
+#define LANDLOCK_ACCESS_FS_MAKE_REG   (1ULL << 8)
+#define LANDLOCK_ACCESS_FS_MAKE_SOCK  (1ULL << 9)
+#define LANDLOCK_ACCESS_FS_MAKE_FIFO  (1ULL << 10)
+#define LANDLOCK_ACCESS_FS_MAKE_BLOCK (1ULL << 11)
+#define LANDLOCK_ACCESS_FS_MAKE_SYM   (1ULL << 12)
+#endif
 
-/* ─── Logging ────────────────────────────────────────────────────────────────
- */
+#define SANDBOX_VERSION "0.2.0"
+
+#ifndef LANDLOCK_ACCESS_FS_REFER
+#define LANDLOCK_ACCESS_FS_REFER (1ULL << 13)
+#endif
+#ifndef LANDLOCK_ACCESS_FS_TRUNCATE
+#define LANDLOCK_ACCESS_FS_TRUNCATE (1ULL << 14)
+#endif
+
 static void sandbox_log(const char *level, const char *fmt, ...)
 {
     va_list ap;
@@ -56,39 +97,31 @@ static void sandbox_log(const char *level, const char *fmt, ...)
 #define LOG_ERROR(...) sandbox_log("ERROR", __VA_ARGS__)
 #define LOG_DEBUG(...) sandbox_log("DEBUG", __VA_ARGS__)
 
-/* ─── Capability dropping ────────────────────────────────────────────────────
- * Drop all capabilities except what the app needs.
- * For most apps: zero capabilities.
- */
+/* Clear bounding set and active effective/permitted/inheritable capability sets */
 static int drop_all_capabilities(void)
 {
-    /* Clear bounding set */
     for (int cap = 0; cap <= 40; cap++) {
-        if (prctl(PR_CAPBSET_DROP, cap, 0, 0, 0) < 0) {
-            if (errno != EINVAL) {
-                LOG_ERROR("Failed to drop cap %d: %s", cap, strerror(errno));
-                return -1;
-            }
+        if (prctl(PR_CAPBSET_DROP, cap, 0, 0, 0) < 0 && errno != EINVAL) {
+            LOG_ERROR("PR_CAPBSET_DROP(%d) failed: %s", cap, strerror(errno));
+            return -1;
         }
     }
 
-    /* Set securebits: no_new_privs equivalent via SECBIT */
-    if (prctl(PR_SET_SECUREBITS,
-        SECBIT_KEEP_CAPS_LOCKED | SECBIT_NO_SETUID_FIXUP |
-        SECBIT_NO_SETUID_FIXUP_LOCKED | SECBIT_NOROOT |
-        SECBIT_NOROOT_LOCKED, 0, 0, 0) < 0) {
-        LOG_ERROR("Failed to set securebits: %s", strerror(errno));
-        /* Non-fatal — continue */
+    struct __user_cap_header_struct hdr = {
+        .version = _LINUX_CAPABILITY_VERSION_3,
+        .pid = 0,
+    };
+    struct __user_cap_data_struct data[2];
+    memset(data, 0, sizeof(data));
+    if (syscall(SYS_capset, &hdr, data) < 0) {
+        LOG_ERROR("capset(0) failed: %s", strerror(errno));
+        return -1;
     }
 
-    LOG_INFO("All capabilities dropped");
+    LOG_INFO("All capabilities dropped (CapBnd=0, CapEff=0, CapPrm=0)");
     return 0;
 }
 
-/* ─── no_new_privs ───────────────────────────────────────────────────────────
- * Prevents gaining new privileges via setuid/setgid/capabilities.
- * Must be set before seccomp.
- */
 static int set_no_new_privs(void)
 {
     if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) < 0) {
@@ -99,436 +132,234 @@ static int set_no_new_privs(void)
     return 0;
 }
 
-/* ─── Seccomp BPF filter ─────────────────────────────────────────────────────
- * Allowlist: syscalls needed by a typical GUI app (Qt/Flutter).
- * Everything else → SIGSYS (kills the process cleanly).
- */
+/* Arch-portable Seccomp-BPF filter blocking kernel-escape, mount, and debug syscalls */
 static int install_seccomp_filter(void)
 {
-    /*
-     * This is a simplified filter for clarity.
-     * Production: generate with libseccomp for the full whitelist.
-     *
-     * Allowed syscall categories:
-     *   - Memory: mmap, munmap, mprotect, brk, mremap
-     *   - Files: openat, read, write, close, stat, fstat, lstat, getdents64, dup2
-     *   - Sockets: socket (AF_UNIX, AF_INET, AF_INET6 only), bind, connect, sendmsg, recvmsg
-     *   - Process: exit_group, getpid, getppid, gettid, clock_gettime, nanosleep
-     *   - Signals: rt_sigaction, rt_sigprocmask, rt_sigreturn
-     *   - Futex: futex, set_robust_list
-     *   - IPC: eventfd2, pipe2, epoll_create1, epoll_ctl, epoll_wait, poll
-     *   - Wayland: via AF_UNIX sockets
-     *
-     * NOT allowed (examples):
-     *   - ptrace, process_vm_readv/writev (no debugging other processes)
-     *   - mount, umount (no filesystem changes)
-     *   - chroot, pivot_root (no escaping)
-     *   - kexec_load (no kernel replacement)
-     *   - bpf (no kernel hooks)
-     *   - perf_event_open (no performance monitoring of other processes)
-     */
-
-    /* For now, use seccomp in strict mode via prctl and let libseccomp handle
-     * the full filter. The actual BPF bytecode is generated by kain-policy
-     * at app install time and passed as a file descriptor. */
-    struct sock_filter filter[] = {
-        /* Validate architecture */
-        BPF_STMT(BPF_LD + BPF_W + BPF_ABS, (offsetof(struct seccomp_data, arch))),
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, AUDIT_ARCH_X86_64, 1, 0),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_KILL_PROCESS),
-
-        /* Load syscall number */
-        BPF_STMT(BPF_LD + BPF_W + BPF_ABS, (offsetof(struct seccomp_data, nr))),
-
-        /* Allow: exit_group */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 231, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: read */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 0, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: write */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 1, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: mmap */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 9, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: mprotect */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 10, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: munmap */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 11, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: brk */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 12, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: futex */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 202, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: clock_gettime */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 228, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: rt_sigaction */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 13, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: rt_sigprocmask */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 14, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: openat */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 257, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: close */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 3, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: fstat */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 5, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: getpid */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 39, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: socket (restricted to AF_UNIX=1, AF_INET=2, AF_INET6=10) */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 41, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: connect */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 42, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: sendmsg */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 46, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: recvmsg */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 47, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: epoll_create1, epoll_ctl, epoll_wait */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 291, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 233, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 232, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: nanosleep */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 35, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: getdents64 */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 217, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: ioctl (needed for DRM/Wayland) */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 16, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: pipe2 */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 293, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: dup, dup2, dup3 */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 32, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 33, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 292, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: set_tid_address, set_robust_list */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 218, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 273, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: statx */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 332, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: lseek */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 8, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: pread64, pwrite64 */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 17, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 18, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: sched_yield */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 24, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: clone (for threads, restricted flags) */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 56, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: execve (only at launch, before filter — but keep for dynamic loading) */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 59, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: access, faccessat */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 21, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 269, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: gettimeofday */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 96, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: getrandom */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 318, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: madvise */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 28, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: mremap */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 25, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: rt_sigreturn */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 15, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: tgkill (for sending signals to threads) */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 234, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: gettid */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 186, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: prctl (limited) */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 157, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: eventfd2 */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 290, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: timerfd_* */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 283, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 286, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: signalfd4 */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 289, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* Allow: inotify_* */
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 253, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 254, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 294, 0, 1),
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_ALLOW),
-
-        /* DEFAULT: kill with SIGSYS — log and terminate */
-        BPF_STMT(BPF_RET + BPF_K, SECCOMP_RET_KILL_PROCESS),
-    };
-
-    struct sock_fprog prog = {
-        .len = sizeof(filter) / sizeof(filter[0]),
-        .filter = filter,
-    };
-
-    if (syscall(SYS_seccomp, SECCOMP_SET_MODE_FILTER, 0, &prog) < 0) {
-        LOG_ERROR("Failed to install seccomp filter: %s", strerror(errno));
+    scmp_filter_ctx ctx = seccomp_init(SCMP_ACT_ALLOW);
+    if (!ctx) {
+        LOG_ERROR("seccomp_init failed");
         return -1;
     }
 
-    LOG_INFO("Seccomp BPF filter installed (%zu rules)", prog.len);
+    static const int blocked_syscalls[] = {
+        SCMP_SYS(ptrace),
+        SCMP_SYS(process_vm_readv),
+        SCMP_SYS(process_vm_writev),
+        SCMP_SYS(bpf),
+        SCMP_SYS(kexec_load),
+        SCMP_SYS(kexec_file_load),
+        SCMP_SYS(init_module),
+        SCMP_SYS(finit_module),
+        SCMP_SYS(delete_module),
+        SCMP_SYS(mount),
+        SCMP_SYS(umount2),
+        SCMP_SYS(chroot),
+        SCMP_SYS(pivot_root),
+        SCMP_SYS(reboot),
+        SCMP_SYS(swapon),
+        SCMP_SYS(swapoff),
+        SCMP_SYS(perf_event_open),
+        SCMP_SYS(settimeofday),
+        SCMP_SYS(clock_settime),
+        SCMP_SYS(open_by_handle_at),
+        SCMP_SYS(userfaultfd),
+        SCMP_SYS(keyctl),
+        SCMP_SYS(add_key),
+        SCMP_SYS(request_key),
+    };
+
+    size_t count = sizeof(blocked_syscalls) / sizeof(blocked_syscalls[0]);
+    for (size_t i = 0; i < count; i++) {
+        if (seccomp_rule_add(ctx, SCMP_ACT_ERRNO(EPERM), blocked_syscalls[i], 0) < 0) {
+            LOG_ERROR("seccomp_rule_add failed for index %zu", i);
+            seccomp_release(ctx);
+            return -1;
+        }
+    }
+
+    if (seccomp_load(ctx) < 0) {
+        LOG_ERROR("seccomp_load failed: %s", strerror(errno));
+        seccomp_release(ctx);
+        return -1;
+    }
+
+    seccomp_release(ctx);
+    LOG_INFO("Seccomp BPF filter loaded (%zu dangerous syscalls blocked with EPERM)", count);
     return 0;
 }
 
-/* ─── Landlock: filesystem access control ────────────────────────────────────
- * Each app gets access to:
- *   - /usr, /lib, /lib64 (read-only: system binaries)
- *   - /home/<user>/apps/<app_id>/ (read-write: app data)
- *   - /run/wayland-0 (read-write: Wayland socket)
- *   - /dev/dri/ (read-write: GPU — only if "gpu" capability granted)
- *   - /tmp/kain-app-<id>/ (read-write: temp files)
- * Nothing else.
- */
+static uint64_t landlock_handled_mask(int abi)
+{
+    uint64_t mask =
+        LANDLOCK_ACCESS_FS_EXECUTE |
+        LANDLOCK_ACCESS_FS_WRITE_FILE |
+        LANDLOCK_ACCESS_FS_READ_FILE |
+        LANDLOCK_ACCESS_FS_READ_DIR |
+        LANDLOCK_ACCESS_FS_REMOVE_DIR |
+        LANDLOCK_ACCESS_FS_REMOVE_FILE |
+        LANDLOCK_ACCESS_FS_MAKE_CHAR |
+        LANDLOCK_ACCESS_FS_MAKE_DIR |
+        LANDLOCK_ACCESS_FS_MAKE_REG |
+        LANDLOCK_ACCESS_FS_MAKE_SOCK |
+        LANDLOCK_ACCESS_FS_MAKE_FIFO |
+        LANDLOCK_ACCESS_FS_MAKE_BLOCK |
+        LANDLOCK_ACCESS_FS_MAKE_SYM;
+
+    if (abi >= 2) {
+        mask |= LANDLOCK_ACCESS_FS_REFER;
+    }
+    if (abi >= 3) {
+        mask |= LANDLOCK_ACCESS_FS_TRUNCATE;
+    }
+    return mask;
+}
+
 static int apply_landlock(const char *app_id, bool has_storage, bool has_gpu)
 {
-    /* Check Landlock ABI support */
     int abi = syscall(SYS_landlock_create_ruleset, NULL, 0,
                       LANDLOCK_CREATE_RULESET_VERSION);
     if (abi < 0) {
-        if (errno == ENOSYS || errno == EOPNOTSUPP) {
-            LOG_ERROR("Landlock not supported on this kernel");
-            return -1;
-        }
-        LOG_ERROR("landlock_create_ruleset VERSION: %s", strerror(errno));
+        LOG_ERROR("Landlock unavailable (errno=%d: %s)", errno, strerror(errno));
         return -1;
     }
     LOG_INFO("Landlock ABI version: %d", abi);
 
+    uint64_t handled = landlock_handled_mask(abi);
     struct landlock_ruleset_attr rs_attr = {
-        .handled_access_fs =
-            LANDLOCK_ACCESS_FS_EXECUTE |
-            LANDLOCK_ACCESS_FS_WRITE_FILE |
-            LANDLOCK_ACCESS_FS_READ_FILE |
-            LANDLOCK_ACCESS_FS_READ_DIR |
-            LANDLOCK_ACCESS_FS_REMOVE_DIR |
-            LANDLOCK_ACCESS_FS_REMOVE_FILE |
-            LANDLOCK_ACCESS_FS_MAKE_CHAR |
-            LANDLOCK_ACCESS_FS_MAKE_DIR |
-            LANDLOCK_ACCESS_FS_MAKE_REG |
-            LANDLOCK_ACCESS_FS_MAKE_SOCK |
-            LANDLOCK_ACCESS_FS_MAKE_FIFO |
-            LANDLOCK_ACCESS_FS_MAKE_BLOCK |
-            LANDLOCK_ACCESS_FS_MAKE_SYM |
-            LANDLOCK_ACCESS_FS_REFER,
+        .handled_access_fs = handled,
     };
 
     int ruleset_fd = syscall(SYS_landlock_create_ruleset,
-        &rs_attr, sizeof(rs_attr), 0);
+                             &rs_attr, sizeof(rs_attr), 0);
     if (ruleset_fd < 0) {
-        LOG_ERROR("landlock_create_ruleset: %s", strerror(errno));
+        LOG_ERROR("landlock_create_ruleset failed: %s", strerror(errno));
         return -1;
     }
 
-    /* Helper: add a path rule */
-    #define ADD_PATH_RULE(path, access) do { \
-        int pfd = open(path, O_PATH | O_CLOEXEC); \
+    #define ADD_PATH_RULE(path, access_mask) do { \
+        int pfd = open((path), O_PATH | O_CLOEXEC); \
         if (pfd < 0) { \
-            LOG_DEBUG("Skipping non-existent path: %s", path); \
+            LOG_DEBUG("Skipping absent path: %s", (path)); \
         } else { \
+            uint64_t eff = (access_mask) & handled; \
             struct landlock_path_beneath_attr pa = { \
-                .allowed_access = (access), \
+                .allowed_access = eff, \
                 .parent_fd = pfd, \
             }; \
             if (syscall(SYS_landlock_add_rule, ruleset_fd, \
-                LANDLOCK_RULE_PATH_BENEATH, &pa, 0) < 0) { \
-                LOG_ERROR("landlock_add_rule(%s): %s", path, strerror(errno)); \
+                        LANDLOCK_RULE_PATH_BENEATH, &pa, 0) < 0) { \
+                LOG_ERROR("landlock_add_rule(%s): %s", (path), strerror(errno)); \
             } \
             close(pfd); \
         } \
-    } while(0)
+    } while (0)
 
-    #define RO_ACCESS (LANDLOCK_ACCESS_FS_READ_FILE | \
-                       LANDLOCK_ACCESS_FS_READ_DIR  | \
-                       LANDLOCK_ACCESS_FS_EXECUTE)
-    #define RW_ACCESS (RO_ACCESS | \
-                       LANDLOCK_ACCESS_FS_WRITE_FILE | \
-                       LANDLOCK_ACCESS_FS_MAKE_REG   | \
-                       LANDLOCK_ACCESS_FS_MAKE_DIR   | \
-                       LANDLOCK_ACCESS_FS_REMOVE_FILE | \
-                       LANDLOCK_ACCESS_FS_REMOVE_DIR)
+    const uint64_t ro_dir =
+        LANDLOCK_ACCESS_FS_READ_FILE |
+        LANDLOCK_ACCESS_FS_READ_DIR |
+        LANDLOCK_ACCESS_FS_EXECUTE;
+    const uint64_t ro_file =
+        LANDLOCK_ACCESS_FS_READ_FILE |
+        LANDLOCK_ACCESS_FS_EXECUTE;
+    const uint64_t rw_dir =
+        ro_dir |
+        LANDLOCK_ACCESS_FS_WRITE_FILE |
+        LANDLOCK_ACCESS_FS_MAKE_REG |
+        LANDLOCK_ACCESS_FS_MAKE_DIR |
+        LANDLOCK_ACCESS_FS_MAKE_SOCK |
+        LANDLOCK_ACCESS_FS_MAKE_FIFO |
+        LANDLOCK_ACCESS_FS_MAKE_SYM |
+        LANDLOCK_ACCESS_FS_REMOVE_FILE |
+        LANDLOCK_ACCESS_FS_REMOVE_DIR |
+        LANDLOCK_ACCESS_FS_TRUNCATE;
+    const uint64_t rw_file =
+        LANDLOCK_ACCESS_FS_READ_FILE |
+        LANDLOCK_ACCESS_FS_WRITE_FILE |
+        LANDLOCK_ACCESS_FS_TRUNCATE;
 
-    /* System read-only paths */
-    ADD_PATH_RULE("/usr",           RO_ACCESS);
-    ADD_PATH_RULE("/lib",           RO_ACCESS);
-    ADD_PATH_RULE("/lib64",         RO_ACCESS);
-    ADD_PATH_RULE("/etc",           RO_ACCESS);
-    ADD_PATH_RULE("/proc/self",     RO_ACCESS);
+    /* System binaries and libraries (read-only) */
+    ADD_PATH_RULE("/bin",   ro_dir);
+    ADD_PATH_RULE("/usr",   ro_dir);
+    ADD_PATH_RULE("/lib",   ro_dir);
+    ADD_PATH_RULE("/lib64", ro_dir);
 
-    /* Wayland socket */
-    ADD_PATH_RULE("/run/user",      RW_ACCESS);
-    ADD_PATH_RULE("/tmp",           RW_ACCESS);
+    /* Explicit safe /etc subset: NEVER expose /etc/shadow, /etc/gshadow, or /etc/kain/keys */
+    ADD_PATH_RULE("/etc/ld.so.cache", ro_file);
+    ADD_PATH_RULE("/etc/ld.so.conf",  ro_file);
+    ADD_PATH_RULE("/etc/ld.so.conf.d", ro_dir);
+    ADD_PATH_RULE("/etc/nsswitch.conf", ro_file);
+    ADD_PATH_RULE("/etc/passwd",      ro_file);
+    ADD_PATH_RULE("/etc/group",       ro_file);
+    ADD_PATH_RULE("/etc/hosts",       ro_file);
+    ADD_PATH_RULE("/etc/resolv.conf", ro_file);
+    ADD_PATH_RULE("/etc/ssl",         ro_dir);
+    ADD_PATH_RULE("/etc/fonts",       ro_dir);
 
-    /* GPU device nodes */
+    /* Safe /proc (isolated to sandbox CLONE_NEWPID) + /dev subset */
+    ADD_PATH_RULE("/proc",         ro_dir);
+    ADD_PATH_RULE("/dev/null",     rw_file);
+    ADD_PATH_RULE("/dev/zero",     ro_file);
+    ADD_PATH_RULE("/dev/urandom",  ro_file);
+    ADD_PATH_RULE("/dev/random",   ro_file);
+
+    /* Wayland runtime + scratch tmp */
+    ADD_PATH_RULE("/run/user",     rw_dir);
+    ADD_PATH_RULE("/tmp",          rw_dir);
+
     if (has_gpu) {
-        ADD_PATH_RULE("/dev/dri",   RW_ACCESS);
+        ADD_PATH_RULE("/dev/dri", rw_dir);
     }
 
-    /* App private data directory */
     if (has_storage) {
         char app_data[256];
         snprintf(app_data, sizeof(app_data), "/data/apps/%s", app_id);
-        ADD_PATH_RULE(app_data, RW_ACCESS);
+        ADD_PATH_RULE(app_data, rw_dir);
     }
 
     #undef ADD_PATH_RULE
-    #undef RO_ACCESS
-    #undef RW_ACCESS
 
-    /* Enforce the ruleset */
     if (syscall(SYS_landlock_restrict_self, ruleset_fd, 0) < 0) {
-        LOG_ERROR("landlock_restrict_self: %s", strerror(errno));
+        LOG_ERROR("landlock_restrict_self failed: %s", strerror(errno));
         close(ruleset_fd);
         return -1;
     }
     close(ruleset_fd);
 
-    LOG_INFO("Landlock FS restrictions applied for app: %s", app_id);
+    LOG_INFO("Landlock FS restrictions enforced for app '%s'", app_id);
     return 0;
 }
 
-/* ─── Namespace setup ────────────────────────────────────────────────────────
- */
 static int setup_namespaces(bool network_allowed)
 {
-    int flags = CLONE_NEWNS |   /* mount namespace */
-                CLONE_NEWPID |  /* PID namespace */
-                CLONE_NEWUTS;   /* hostname namespace */
-
+    int flags = CLONE_NEWNS | CLONE_NEWPID | CLONE_NEWUTS;
     if (!network_allowed) {
-        flags |= CLONE_NEWNET;  /* isolated network namespace */
-        LOG_INFO("Network namespace: isolated (no network access)");
+        flags |= CLONE_NEWNET;
+        LOG_INFO("Network namespace: isolated (CLONE_NEWNET)");
     } else {
-        LOG_INFO("Network namespace: shared (network access allowed)");
+        LOG_INFO("Network namespace: shared");
     }
 
     if (unshare(flags) < 0) {
-        LOG_ERROR("unshare(namespaces): %s", strerror(errno));
-        /* Non-fatal on some kernels if user namespace not enabled */
+        LOG_ERROR("unshare(namespaces) failed: %s", strerror(errno));
         return -1;
     }
 
-    /* Set a unique hostname for this sandbox */
-    char hostname[64];
-    snprintf(hostname, sizeof(hostname), "kain-app");
-    sethostname(hostname, strlen(hostname));
-
-    /* Remount / as private to prevent mount propagation */
+    sethostname("kain-app", 8);
     if (mount("", "/", NULL, MS_PRIVATE | MS_REC, NULL) < 0) {
-        LOG_DEBUG("MS_PRIVATE on /: %s (may be OK if running unprivileged)",
-                  strerror(errno));
+        LOG_DEBUG("MS_PRIVATE mount notice: %s", strerror(errno));
     }
 
-    LOG_INFO("Namespaces configured");
+    LOG_INFO("Mount/PID/UTS namespaces active");
     return 0;
 }
 
-/* ─── Usage ──────────────────────────────────────────────────────────────────
- */
 static void usage(const char *prog)
 {
     fprintf(stderr,
-        "Usage: %s --app-id <id> [--no-network] [--no-storage] [--gpu] -- <binary> [args...]\n"
-        "\n"
-        "Options:\n"
-        "  --app-id <id>   Unique app identifier (required)\n"
-        "  --no-network    Deny network access (default: allow)\n"
-        "  --no-storage    Deny app data directory access (default: allow)\n"
-        "  --gpu           Allow GPU device access\n"
-        "  -- <binary>     App binary and arguments to execute\n"
-        "\n"
-        "KAIN_OS App Sandbox v%s\n", prog, SANDBOX_VERSION);
+        "Usage: %s --app-id <id> [--no-network] [--no-storage] [--gpu] -- <binary> [args...]\n",
+        prog);
 }
 
-/* ─── main ───────────────────────────────────────────────────────────────────
- */
 int main(int argc, char *argv[])
 {
     const char *app_id = NULL;
@@ -537,9 +368,6 @@ int main(int argc, char *argv[])
     bool gpu_allowed = false;
     int binary_idx = -1;
 
-    LOG_INFO("kain-sandbox v%s starting", SANDBOX_VERSION);
-
-    /* Parse arguments */
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--app-id") == 0 && i + 1 < argc) {
             app_id = argv[++i];
@@ -558,54 +386,71 @@ int main(int argc, char *argv[])
         }
     }
 
-    if (!app_id) {
-        LOG_ERROR("--app-id is required");
-        usage(argv[0]);
-        return 1;
-    }
-    if (binary_idx < 0 || binary_idx >= argc) {
-        LOG_ERROR("No binary specified after --");
+    if (!app_id || binary_idx < 0 || binary_idx >= argc) {
         usage(argv[0]);
         return 1;
     }
 
-    LOG_INFO("Sandboxing app: %s", app_id);
-    LOG_INFO("Network: %s | Storage: %s | GPU: %s",
-        network_allowed ? "yes" : "no",
-        storage_allowed ? "yes" : "no",
-        gpu_allowed ? "yes" : "no");
+    LOG_INFO("kain-sandbox v%s launching app='%s' net=%s storage=%s gpu=%s",
+             SANDBOX_VERSION, app_id,
+             network_allowed ? "yes" : "no",
+             storage_allowed ? "yes" : "no",
+             gpu_allowed ? "yes" : "no");
 
-    /* ── Apply sandbox in order ── */
-
-    /* 1. set no_new_privs FIRST (required before seccomp) */
-    if (set_no_new_privs() < 0) {
-        LOG_ERROR("Failed to set no_new_privs — aborting");
+    /* 1. Enter mount/PID/UTS/(optional net) namespaces while privileged */
+    if (setup_namespaces(network_allowed) < 0) {
         return 1;
     }
 
-    /* 2. Drop capabilities */
-    drop_all_capabilities();
-
-    /* 3. Setup namespaces */
-    setup_namespaces(network_allowed);
-
-    /* 4. Apply Landlock FS restrictions */
-    if (apply_landlock(app_id, storage_allowed, gpu_allowed) < 0) {
-        LOG_ERROR("Landlock failed — check kernel support (need 5.13+)");
-        /* Continue without Landlock — seccomp still provides syscall filtering */
-    }
-
-    /* 5. Install seccomp filter LAST (after all setup is done) */
-    if (install_seccomp_filter() < 0) {
-        LOG_ERROR("Seccomp filter installation failed — aborting for safety");
+    /* 2. Fork so the child becomes PID 1 inside CLONE_NEWPID */
+    pid_t pid = fork();
+    if (pid < 0) {
+        LOG_ERROR("fork failed: %s", strerror(errno));
         return 1;
     }
 
-    /* ── Execute the app ── */
-    LOG_INFO("Executing: %s", argv[binary_idx]);
-    execv(argv[binary_idx], &argv[binary_idx]);
+    if (pid == 0) {
+        /* Mount sandbox-private /proc so only sandbox processes are visible */
+        if (mount("proc", "/proc", "proc", MS_NOSUID | MS_NODEV | MS_NOEXEC, NULL) < 0) {
+            LOG_DEBUG("private /proc mount skipped: %s", strerror(errno));
+        }
 
-    /* execv only returns on error */
-    LOG_ERROR("execv failed: %s", strerror(errno));
+        /* 3. Set no_new_privs before dropping caps and loading LSM/seccomp */
+        if (set_no_new_privs() < 0) {
+            _exit(1);
+        }
+
+        /* 4. Drop all kernel capabilities */
+        if (drop_all_capabilities() < 0) {
+            _exit(1);
+        }
+
+        /* 5. Enforce Landlock FS rules (fail closed) */
+        if (apply_landlock(app_id, storage_allowed, gpu_allowed) < 0) {
+            _exit(1);
+        }
+
+        /* 6. Load Seccomp-BPF filter LAST before exec */
+        if (install_seccomp_filter() < 0) {
+            _exit(1);
+        }
+
+        LOG_INFO("Executing sandboxed binary: %s", argv[binary_idx]);
+        execvp(argv[binary_idx], &argv[binary_idx]);
+        LOG_ERROR("execvp(%s) failed: %s", argv[binary_idx], strerror(errno));
+        _exit(127);
+    }
+
+    int status = 0;
+    if (waitpid(pid, &status, 0) < 0) {
+        LOG_ERROR("waitpid failed: %s", strerror(errno));
+        return 1;
+    }
+    if (WIFEXITED(status)) {
+        return WEXITSTATUS(status);
+    }
+    if (WIFSIGNALED(status)) {
+        return 128 + WTERMSIG(status);
+    }
     return 1;
 }

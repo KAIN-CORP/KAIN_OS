@@ -1,0 +1,21 @@
+#!/usr/sbin/nft -f
+# KAIN_OS Kernel Netfilter Stealth Policy (inet kain_shield)
+flush ruleset
+
+table inet kain_shield {
+    chain input {
+        type filter hook input priority filter; policy drop;
+        iifname "lo" accept
+        ct state established,related accept
+        ct state invalid drop
+        icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert } accept
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+    }
+
+    chain output {
+        type filter hook output priority filter; policy accept;
+    }
+}
