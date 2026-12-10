@@ -189,14 +189,11 @@ def boot_and_capture(
                             break
                 time.sleep(1.0)
 
-            _send_hmp(mon_port, f'screendump "{ppm_path.as_posix()}"')
+            _send_hmp(mon_port, f'screendump "{png_path.as_posix()}" -f png')
             time.sleep(1.0)
-            if not ppm_path.is_file() or ppm_path.stat().st_size == 0:
-                raise RuntimeError(f"QEMU screendump did not produce {ppm_path}")
+            if not png_path.is_file() or png_path.stat().st_size == 0:
+                raise RuntimeError(f"QEMU screendump did not produce {png_path}")
 
-            with Image.open(ppm_path) as im:
-                im.convert("RGB").save(png_path, "PNG")
-            ppm_path.unlink(missing_ok=True)
             _send_hmp(mon_port, "quit")
             proc.wait(timeout=5)
             return {
@@ -217,34 +214,73 @@ def boot_and_capture(
                     proc.kill()
 
 
+def _parse_and_check_layout(serial_buf: str, exp_w: int, exp_h: int, png_path: Path) -> dict[str, object]:
+    """Fail immediately on any horizontal/vertical clipping, peer overlap, or resolution mismatch."""
+    m = re.search(
+        r"KAIN_SHELL_LAYOUT\s+profile=(\S+)\s+size=(\d+)x(\d+)\s+rects=(\d+)\s+clips=(\d+)\s+overlaps=(\d+)",
+        serial_buf,
+    )
+    if not m:
+        raise RuntimeError(f"Missing KAIN_SHELL_LAYOUT report in serial log for {exp_w}x{exp_h}")
+    profile, rw, rh, rects, clips, overlaps = (
+        m.group(1),
+        int(m.group(2)),
+        int(m.group(3)),
+        int(m.group(4)),
+        int(m.group(5)),
+        int(m.group(6)),
+    )
+    with Image.open(png_path) as im:
+        img_w, img_h = im.size
+    if (rw, rh) != (exp_w, exp_h):
+        raise RuntimeError(f"Shell did not configure to display size: got {rw}x{rh}, expected {exp_w}x{exp_h}")
+    if (img_w, img_h) != (exp_w, exp_h):
+        raise RuntimeError(f"Screenshot size mismatch: got {img_w}x{img_h}, expected {exp_w}x{exp_h}")
+    if clips != 0 or overlaps != 0:
+        raise RuntimeError(f"Layout failure on {exp_w}x{exp_h} ({profile}): clips={clips}, overlaps={overlaps}")
+    return {"profile": profile, "width": rw, "height": rh, "rects": rects, "clips": clips, "overlaps": overlaps}
+
+
 def boot_kain_desktop(
     wait_sec: int = 35,
     gui: bool = False,
     verify_login: bool = True,
+    xres: int = 1280,
+    yres: int = 720,
+    kernel_extra: str = "",
+    shot_stem: str = "kain_x86_64_qemu_boot",
+    log_stem: str = "kain_x86_64_serial",
+    quick_shell_only: bool = False,
+    kernel_path: Path | None = None,
+    rootfs_path: Path | None = None,
 ) -> dict[str, object]:
     """Boot the compiled KAIN_OS Linux bzImage + Buildroot rootfs.ext4 in QEMU x86_64."""
     qemu_bin = find_qemu_bin("x86_64")
     if not qemu_bin:
         raise FileNotFoundError("qemu-system-x86_64 not installed")
 
-    kernel = ROOT_DIR / "images" / "kain-desktop" / "bzImage"
-    rootfs = ROOT_DIR / "images" / "kain-desktop" / "rootfs.ext4"
+    kernel = kernel_path or (ROOT_DIR / "images" / "kain-desktop" / "bzImage")
+    rootfs = rootfs_path or (ROOT_DIR / "images" / "kain-desktop" / "rootfs.ext4")
     if not kernel.is_file() or not rootfs.is_file():
         raise FileNotFoundError(f"Missing KAIN_OS images: {kernel} / {rootfs}")
 
     phase1_log_dir = ROOT_DIR / "evidence" / "phase1"
     phase1_log_dir.mkdir(parents=True, exist_ok=True)
-    serial_log = phase1_log_dir / "kain_x86_64_serial.log"
-    stderr_log = phase1_log_dir / "kain_x86_64_stderr.log"
+    serial_log = phase1_log_dir / f"{log_stem}.log"
+    stderr_log = phase1_log_dir / f"{log_stem}_stderr.log"
     for p in (serial_log, stderr_log):
         if p.exists():
             p.unlink()
 
-    ppm_path = SHOT_DIR / "kain_x86_64_qemu_boot.ppm"
-    png_path = SHOT_DIR / "kain_x86_64_qemu_boot.png"
+    ppm_path = SHOT_DIR / f"{shot_stem}.ppm"
+    png_path = SHOT_DIR / f"{shot_stem}.png"
     for p in (ppm_path, png_path):
         if p.exists():
             p.unlink()
+
+    append_line = "root=/dev/vda rw console=ttyS0,115200 console=tty0"
+    if kernel_extra:
+        append_line = f"{append_line} {kernel_extra}"
 
     mon_port = _free_port()
     ser_port = _free_port()
@@ -255,7 +291,7 @@ def boot_kain_desktop(
         "-m", "1024",
         "-smp", "2",
         "-vga", "none",
-        "-device", "virtio-gpu-pci,xres=1280,yres=720",
+        "-device", f"virtio-gpu-pci,xres={xres},yres={yres}",
         "-device", "qemu-xhci",
         "-device", "usb-kbd",
         "-device", "usb-tablet",
@@ -263,7 +299,7 @@ def boot_kain_desktop(
         "-device", "virtio-net-pci,netdev=net0",
         "-kernel", str(kernel),
         "-drive", f"file={rootfs},format=raw,if=virtio",
-        "-append", "root=/dev/vda rw console=ttyS0,115200 console=tty0",
+        "-append", append_line,
         "-monitor", f"tcp:127.0.0.1:{mon_port},server,nowait",
         "-chardev", f"socket,id=ser0,host=127.0.0.1,port={ser_port},server=on,wait=off,logfile={serial_log.as_posix()},logappend=off",
         "-serial", "chardev:ser0",
@@ -309,28 +345,38 @@ def boot_kain_desktop(
             if verify_login and login_seen and ser_sock:
                 ser_sock.sendall(b"root\n")
                 time.sleep(1.5)
-                step5_cmds = (
-                    "uname -a; ps; "
-                    "/usr/bin/kain-bootcheck; "
-                    "/usr/bin/kain-network --once; "
-                    "/usr/bin/kain-update status; "
-                    "/usr/sbin/nft list ruleset; "
-                    "echo '===SANDBOX_STATUS==='; "
-                    "/usr/bin/kain-sandbox --app-id verify.seccomp --no-network -- /bin/sh -c \"grep -E 'Seccomp|NoNewPrivs|CapEff' /proc/self/status\"; "
-                    "echo '===SANDBOX_LANDLOCK_DENY==='; "
-                    "/usr/bin/kain-sandbox --app-id verify.fs --no-network -- /bin/sh -c 'cat /etc/shadow 2>&1; echo LANDLOCK_DENY_RC=$?'; "
-                    "echo '===SANDBOX_LANDLOCK_ALLOW==='; "
-                    "/usr/bin/kain-sandbox --app-id verify.fs --no-network -- /bin/sh -c 'echo SANDBOX_TMP_OK > /tmp/sbx_ok && cat /tmp/sbx_ok'; "
-                    "echo '===SANDBOX_SECCOMP_DENY==='; "
-                    "/usr/bin/kain-sandbox --app-id verify.sys --no-network -- /bin/sh -c 'chroot /tmp /bin/true 2>&1; echo SECCOMP_CHROOT_RC=$?'; "
-                    "echo '===SANDBOX_NETNS==='; "
-                    "/usr/bin/kain-sandbox --app-id verify.net --no-network -- /bin/sh -c 'cat /proc/net/dev'; "
-                    "echo '===FIREWALL_DNS_LOCK==='; "
-                    "/usr/bin/kain-firewall lock-dns && /usr/sbin/nft list chain inet kain_shield output; "
-                    "echo '===STEP5_DONE==='\n"
-                ).encode("ascii")
+                if quick_shell_only:
+                    step5_cmds = (
+                        "uname -a; "
+                        "for i in 1 2 3 4 5 6; do test -s /tmp/kain-shell-layout.report && break; sleep 0.5; done; "
+                        "cat /tmp/kain-shell-layout.report; "
+                        "echo '===STEP5_'DONE'==='\n"
+                    ).encode("ascii")
+                else:
+                    step5_cmds = (
+                        "uname -a; ps; "
+                        "for i in 1 2 3 4 5 6; do test -s /tmp/kain-shell-layout.report && break; sleep 0.5; done; "
+                        "cat /tmp/kain-shell-layout.report; "
+                        "/usr/bin/kain-bootcheck; "
+                        "/usr/bin/kain-network --once; "
+                        "/usr/bin/kain-update status; "
+                        "/usr/sbin/nft list ruleset; "
+                        "echo '===SANDBOX_STATUS==='; "
+                        "/usr/bin/kain-sandbox --app-id verify.seccomp --no-network -- /bin/sh -c \"grep -E 'Seccomp|NoNewPrivs|CapEff' /proc/self/status\"; "
+                        "echo '===SANDBOX_LANDLOCK_DENY==='; "
+                        "/usr/bin/kain-sandbox --app-id verify.fs --no-network -- /bin/sh -c 'cat /etc/shadow 2>&1; echo LANDLOCK_DENY_RC=$?'; "
+                        "echo '===SANDBOX_LANDLOCK_ALLOW==='; "
+                        "/usr/bin/kain-sandbox --app-id verify.fs --no-network -- /bin/sh -c 'echo SANDBOX_TMP_OK > /tmp/sbx_ok && cat /tmp/sbx_ok'; "
+                        "echo '===SANDBOX_SECCOMP_DENY==='; "
+                        "/usr/bin/kain-sandbox --app-id verify.sys --no-network -- /bin/sh -c 'chroot /tmp /bin/true 2>&1; echo SECCOMP_CHROOT_RC=$?'; "
+                        "echo '===SANDBOX_NETNS==='; "
+                        "/usr/bin/kain-sandbox --app-id verify.net --no-network -- /bin/sh -c 'cat /proc/net/dev'; "
+                        "echo '===FIREWALL_DNS_LOCK==='; "
+                        "/usr/bin/kain-firewall lock-dns && /usr/sbin/nft list chain inet kain_shield output; "
+                        "echo '===STEP5_'DONE'==='\n"
+                    ).encode("ascii")
                 ser_sock.sendall(step5_cmds)
-                deadline = time.time() + 10.0
+                deadline = time.time() + 12.0
                 while time.time() < deadline:
                     try:
                         chunk = ser_sock.recv(4096)
@@ -344,16 +390,14 @@ def boot_kain_desktop(
                     except OSError:
                         time.sleep(0.1)
 
-            _send_hmp(mon_port, f'screendump "{ppm_path.as_posix()}"')
+            _send_hmp(mon_port, f'screendump "{png_path.as_posix()}" -f png')
             time.sleep(1.0)
-            if not ppm_path.is_file() or ppm_path.stat().st_size == 0:
-                raise RuntimeError(f"QEMU screendump did not produce {ppm_path}")
+            if not png_path.is_file() or png_path.stat().st_size == 0:
+                raise RuntimeError(f"QEMU screendump did not produce {png_path}")
 
-            with Image.open(ppm_path) as im:
-                im.convert("RGB").save(png_path, "PNG")
-            ppm_path.unlink(missing_ok=True)
             _send_hmp(mon_port, "quit")
             proc.wait(timeout=5)
+            layout_info = _parse_and_check_layout(buf, xres, yres, png_path) if verify_login else {}
             return {
                 "arch": "x86_64-kain",
                 "kernel": str(kernel),
@@ -361,6 +405,7 @@ def boot_kain_desktop(
                 "screenshot": str(png_path),
                 "serial_log": str(serial_log),
                 "login_seen": login_seen,
+                "layout": layout_info,
             }
         finally:
             if ser_sock:
@@ -380,10 +425,18 @@ def boot_kain_phone(
     wait_sec: int = 45,
     gui: bool = False,
     verify_login: bool = True,
+    xres: int = 768,
+    yres: int = 1280,
+    kernel_extra: str = "",
+    shot_stem: str = "kain_aarch64_phone_qemu",
+    log_stem: str = "kain_aarch64_serial",
+    quick_shell_only: bool = False,
+    kernel_path: Path | None = None,
+    rootfs_path: Path | None = None,
 ) -> dict:
     """Boot the KAIN_OS ARM64 (aarch64) kernel + Buildroot phone rootfs, verify login & capture virtio-gpu screenshot."""
-    kernel = ROOT_DIR / "images" / "kain-phone" / "Image"
-    rootfs = ROOT_DIR / "images" / "kain-phone" / "rootfs.ext4"
+    kernel = kernel_path or (ROOT_DIR / "images" / "kain-phone" / "Image")
+    rootfs = rootfs_path or (ROOT_DIR / "images" / "kain-phone" / "rootfs.ext4")
     if not kernel.is_file() or not rootfs.is_file():
         raise FileNotFoundError(
             f"Missing KAIN ARM64 phone images ({kernel}, {rootfs}). Run tools/release/build_arm64_phone_qemu.sh inside WSL2 first."
@@ -398,10 +451,14 @@ def boot_kain_phone(
     ev1_dir.mkdir(parents=True, exist_ok=True)
     mon_port = _free_port()
     ser_port = _free_port()
-    ppm_path = SHOT_DIR / "kain_aarch64_phone_qemu.ppm"
-    png_path = SHOT_DIR / "kain_aarch64_phone_qemu.png"
-    serial_log = ev1_dir / "kain_aarch64_serial.log"
-    stderr_log = ev1_dir / "kain_aarch64_stderr.log"
+    ppm_path = SHOT_DIR / f"{shot_stem}.ppm"
+    png_path = SHOT_DIR / f"{shot_stem}.png"
+    serial_log = ev1_dir / f"{log_stem}.log"
+    stderr_log = ev1_dir / f"{log_stem}_stderr.log"
+
+    append_line = "root=/dev/vda rw console=ttyAMA0,115200 console=tty0"
+    if kernel_extra:
+        append_line = f"{append_line} {kernel_extra}"
 
     cmd = [
         qemu_bin,
@@ -409,7 +466,7 @@ def boot_kain_phone(
         "-cpu", "cortex-a72",
         "-m", "1024",
         "-smp", "2",
-        "-device", "virtio-gpu-pci,xres=768,yres=1280",
+        "-device", f"virtio-gpu-pci,xres={xres},yres={yres}",
         "-device", "qemu-xhci",
         "-device", "usb-kbd",
         "-device", "usb-tablet",
@@ -417,7 +474,7 @@ def boot_kain_phone(
         "-device", "virtio-net-pci,netdev=net0",
         "-kernel", str(kernel),
         "-drive", f"file={rootfs},format=raw,if=virtio",
-        "-append", "root=/dev/vda rw console=ttyAMA0,115200 console=tty0",
+        "-append", append_line,
         "-monitor", f"tcp:127.0.0.1:{mon_port},server,nowait",
         "-chardev", f"socket,id=ser0,host=127.0.0.1,port={ser_port},server=on,wait=off,logfile={serial_log.as_posix()},logappend=off",
         "-serial", "chardev:ser0",
@@ -462,15 +519,25 @@ def boot_kain_phone(
             if verify_login and login_seen and ser_sock:
                 ser_sock.sendall(b"root\n")
                 time.sleep(1.5)
-                step6_cmds = (
-                    "uname -a; ps; "
-                    "/usr/bin/kain-bootcheck; "
-                    "/usr/bin/kain-network --once; "
-                    "/usr/bin/kain-sandbox --app-id verify.arm64 --no-network -- /bin/sh -c 'cat /etc/shadow 2>&1; echo ARM64_LANDLOCK_RC=$?'; "
-                    "echo '===STEP6_DONE==='\n"
-                ).encode("ascii")
+                if quick_shell_only:
+                    step6_cmds = (
+                        "uname -a; "
+                        "for i in 1 2 3 4 5 6; do test -s /tmp/kain-shell-layout.report && break; sleep 0.5; done; "
+                        "cat /tmp/kain-shell-layout.report; "
+                        "echo '===STEP6_'DONE'==='\n"
+                    ).encode("ascii")
+                else:
+                    step6_cmds = (
+                        "uname -a; ps; "
+                        "for i in 1 2 3 4 5 6; do test -s /tmp/kain-shell-layout.report && break; sleep 0.5; done; "
+                        "cat /tmp/kain-shell-layout.report; "
+                        "/usr/bin/kain-bootcheck; "
+                        "/usr/bin/kain-network --once; "
+                        "/usr/bin/kain-sandbox --app-id verify.arm64 --no-network -- /bin/sh -c 'cat /etc/shadow 2>&1; echo ARM64_LANDLOCK_RC=$?'; "
+                        "echo '===STEP6_'DONE'==='\n"
+                    ).encode("ascii")
                 ser_sock.sendall(step6_cmds)
-                deadline2 = time.time() + 10.0
+                deadline2 = time.time() + 12.0
                 while time.time() < deadline2:
                     try:
                         chunk = ser_sock.recv(4096)
@@ -484,16 +551,14 @@ def boot_kain_phone(
                     except OSError:
                         time.sleep(0.1)
 
-            _send_hmp(mon_port, f'screendump "{ppm_path.as_posix()}"')
+            _send_hmp(mon_port, f'screendump "{png_path.as_posix()}" -f png')
             time.sleep(1.0)
-            if not ppm_path.is_file() or ppm_path.stat().st_size == 0:
-                raise RuntimeError(f"QEMU ARM64 screendump did not produce {ppm_path}")
+            if not png_path.is_file() or png_path.stat().st_size == 0:
+                raise RuntimeError(f"QEMU ARM64 screendump did not produce {png_path}")
 
-            with Image.open(ppm_path) as im:
-                im.convert("RGB").save(png_path, "PNG")
-            ppm_path.unlink(missing_ok=True)
             _send_hmp(mon_port, "quit")
             proc.wait(timeout=5)
+            layout_info = _parse_and_check_layout(buf, xres, yres, png_path) if verify_login else {}
             return {
                 "arch": "aarch64-kain",
                 "kernel": str(kernel),
@@ -501,6 +566,7 @@ def boot_kain_phone(
                 "screenshot": str(png_path),
                 "serial_log": str(serial_log),
                 "login_seen": login_seen,
+                "layout": layout_info,
             }
         finally:
             if ser_sock:
@@ -516,22 +582,89 @@ def boot_kain_phone(
                     proc.kill()
 
 
+def boot_kain_tablet(arch: str = "aarch64", wait_sec: int = 50, gui: bool = False, xres: int | None = None, yres: int | None = None) -> dict:
+    """Boot KAIN_OS Tablet profile in QEMU (aarch64 portrait 820x1180 or x86_64 landscape 1180x820)."""
+    tab_dir = ROOT_DIR / "images" / "kain-tablet" / arch
+    if arch == "aarch64":
+        w, h = (xres or 820), (yres or 1180)
+        kpath = tab_dir / "Image" if (tab_dir / "Image").is_file() else (ROOT_DIR / "images" / "kain-phone" / "Image")
+        rpath = tab_dir / "rootfs.ext4" if (tab_dir / "rootfs.ext4").is_file() else (ROOT_DIR / "images" / "kain-phone" / "rootfs.ext4")
+        return boot_kain_phone(
+            wait_sec=wait_sec, gui=gui, xres=w, yres=h, kernel_extra="KAIN_PROFILE=tablet",
+            shot_stem=f"kain_tablet_aarch64_{w}x{h}_qemu", log_stem="kain_tablet_aarch64_serial",
+            kernel_path=kpath, rootfs_path=rpath,
+        )
+    w, h = (xres or 1180), (yres or 820)
+    kpath = tab_dir / "bzImage" if (tab_dir / "bzImage").is_file() else (ROOT_DIR / "images" / "kain-desktop" / "bzImage")
+    rpath = tab_dir / "rootfs.ext4" if (tab_dir / "rootfs.ext4").is_file() else (ROOT_DIR / "images" / "kain-desktop" / "rootfs.ext4")
+    return boot_kain_desktop(
+        wait_sec=wait_sec, gui=gui, xres=w, yres=h, kernel_extra="KAIN_PROFILE=tablet",
+        shot_stem=f"kain_tablet_x86_64_{w}x{h}_qemu", log_stem="kain_tablet_x86_64_serial",
+        kernel_path=kpath, rootfs_path=rpath,
+    )
+
+
+def verify_shell_matrix(wait_sec: int = 50) -> list[dict]:
+    """Boot QEMU across all 6 required resolutions and FAIL if any layout clips or overlaps."""
+    cases = [
+        ("aarch64", 390, 844, "KAIN_PROFILE=phone"),
+        ("aarch64", 768, 1280, "KAIN_PROFILE=phone"),
+        ("aarch64", 820, 1180, "KAIN_PROFILE=tablet"),
+        ("x86_64", 1180, 820, "KAIN_PROFILE=tablet"),
+        ("x86_64", 1366, 768, "KAIN_PROFILE=desktop"),
+        ("x86_64", 1920, 1080, "KAIN_PROFILE=desktop"),
+    ]
+    results = []
+    for arch, w, h, kextra in cases:
+        stem = f"shell_verify_{w}x{h}"
+        lstem = f"shell_verify_{w}x{h}_serial"
+        if arch == "aarch64":
+            res = boot_kain_phone(
+                wait_sec=wait_sec, xres=w, yres=h, kernel_extra=kextra,
+                shot_stem=stem, log_stem=lstem, quick_shell_only=True,
+            )
+        else:
+            res = boot_kain_desktop(
+                wait_sec=wait_sec, xres=w, yres=h, kernel_extra=kextra,
+                shot_stem=stem, log_stem=lstem, quick_shell_only=True,
+            )
+        print(f"[VERIFIED-ON-VM] matrix {w}x{h} ({arch}): layout={res['layout']} screenshot={res['screenshot']}")
+        results.append(res)
+    return results
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="KAIN_OS Phase 0/1 QEMU Test Bench")
     parser.add_argument("--arch", choices=["x86_64", "aarch64", "all"], default="all")
-    parser.add_argument("--profile", choices=["stock", "kain-desktop", "kain-phone"], default="stock")
+    parser.add_argument("--profile", choices=["stock", "kain-desktop", "kain-phone", "kain-tablet"], default="stock")
     parser.add_argument("--iso", type=Path, default=None)
     parser.add_argument("--wait", type=int, default=45)
     parser.add_argument("--gui", action="store_true")
+    parser.add_argument("--res", type=str, default=None, help="Display resolution WxH (e.g. 1920x1080)")
+    parser.add_argument("--verify-matrix", action="store_true", help="Run all 6 QEMU resolution checks and fail on clip/overlap")
     args = parser.parse_args(argv)
 
+    if args.verify_matrix:
+        verify_shell_matrix(wait_sec=max(args.wait, 50))
+        return 0
+
+    xr, yr = None, None
+    if args.res:
+        parts = args.res.lower().split("x")
+        xr, yr = int(parts[0]), int(parts[1])
+
     if args.profile == "kain-desktop":
-        res = boot_kain_desktop(wait_sec=args.wait, gui=args.gui)
-        print(f"[VERIFIED-ON-VM] kain-desktop: screenshot={res['screenshot']} serial={res['serial_log']} login_seen={res['login_seen']}")
+        res = boot_kain_desktop(wait_sec=args.wait, gui=args.gui, xres=xr or 1280, yres=yr or 720)
+        print(f"[VERIFIED-ON-VM] kain-desktop: screenshot={res['screenshot']} serial={res['serial_log']} layout={res['layout']}")
         return 0
     if args.profile == "kain-phone":
-        res = boot_kain_phone(wait_sec=args.wait, gui=args.gui)
-        print(f"[VERIFIED-ON-VM] kain-phone: screenshot={res['screenshot']} serial={res['serial_log']} login_seen={res['login_seen']}")
+        res = boot_kain_phone(wait_sec=args.wait, gui=args.gui, xres=xr or 768, yres=yr or 1280)
+        print(f"[VERIFIED-ON-VM] kain-phone: screenshot={res['screenshot']} serial={res['serial_log']} layout={res['layout']}")
+        return 0
+    if args.profile == "kain-tablet":
+        arch = "x86_64" if args.arch == "x86_64" else "aarch64"
+        res = boot_kain_tablet(arch=arch, wait_sec=args.wait, gui=args.gui, xres=xr, yres=yr)
+        print(f"[VERIFIED-ON-VM] kain-tablet ({arch}): screenshot={res['screenshot']} serial={res['serial_log']} layout={res['layout']}")
         return 0
 
     arches = ["x86_64", "aarch64"] if args.arch == "all" else [args.arch]
