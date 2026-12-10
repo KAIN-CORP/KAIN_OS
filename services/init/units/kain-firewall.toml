@@ -1,0 +1,7 @@
+name = "kain-firewall"
+description = "KAIN_OS Kernel Netfilter Stealth Firewall (nftables)"
+exec = "/usr/bin/kain-firewall"
+args = ["--daemon"]
+after = ["kain-network"]
+restart = "always"
+user = "root"

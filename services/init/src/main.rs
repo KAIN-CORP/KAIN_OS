@@ -328,10 +328,12 @@ fn main() -> Result<()> {
     mount_essential_filesystems()?;
     set_hostname();
 
-    // Ensure /dev/pts, /dev/shm, /sys/fs/cgroup, /run/user/1000 exist
+    // Ensure /dev/pts, /dev/shm, /sys/fs/cgroup, /sys/kernel/security, /run/user/1000 exist
     fs::create_dir_all("/dev/shm").ok();
     fs::create_dir_all("/sys/fs/cgroup").ok();
     nix::mount::mount(None::<&str>, "/sys/fs/cgroup", Some("cgroup2"), nix::mount::MsFlags::empty(), None::<&str>).ok();
+    fs::create_dir_all("/sys/kernel/security").ok();
+    nix::mount::mount(None::<&str>, "/sys/kernel/security", Some("securityfs"), nix::mount::MsFlags::empty(), None::<&str>).ok();
     fs::create_dir_all("/run/user/1000").ok();
 
     // Bring up eudev if installed so DRM/libinput nodes get udev tags before compositor starts

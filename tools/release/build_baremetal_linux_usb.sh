@@ -33,10 +33,12 @@ sed -i 's/\r$//' "$ROOT_DIR/build/board/post-build.sh" \
     "$ROOT_DIR/services/init/units/"*.toml 2>/dev/null || true
 chmod +x "$ROOT_DIR/build/board/post-build.sh"
 
-# 1. Build native Linux PID 1 (kain-init) and C system daemons
-echo "[1/5] Building kain-init (Rust musl static) and C daemons..."
+# 1. Build native Linux PID 1 (kain-init), A/B updater (kain-update), and C system daemons
+echo "[1/5] Building kain-init, kain-update (Rust musl static) and C daemons..."
 make -C "$ROOT_DIR/services/init" all
+make -C "$ROOT_DIR/services/updates" all
 make -C "$ROOT_DIR/services/power" all
+make -C "$ROOT_DIR/services/networking" clean
 make -C "$ROOT_DIR/services/networking" all
 make -C "$ROOT_DIR/services/notifications" all
 
@@ -76,6 +78,12 @@ if [[ ! -f "$BR_OUT/build/host-libopenssl-3.2.2/.stamp_host_installed" ]]; then
     make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" host-libopenssl -j1
 fi
 
+# Rebuild Linux kernel cleanly whenever kernel config fragment changed
+if [[ -f "$BR_OUT/images/bzImage" && "$ROOT_DIR/kernel/configs/kain-kernel.config" -nt "$BR_OUT/images/bzImage" ]]; then
+    echo "[4a/5] Kernel config updated; rebuilding Linux bzImage..."
+    make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" linux-reconfigure -j"$(nproc)"
+fi
+
 # Build base sysroot & kernel first if Buildroot cross-toolchain is not staged yet
 if [[ ! -x "$BR_OUT/host/bin/x86_64-linux-gcc" ]]; then
     make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" -j"$(nproc)"
@@ -95,6 +103,12 @@ if [[ -x "$BR_OUT/host/bin/x86_64-linux-gcc" && -d "$BR_OUT/host/x86_64-buildroo
     make -C "$ROOT_DIR/compositor" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
     make -C "$ROOT_DIR/shell/wayland" clean
     make -C "$ROOT_DIR/shell/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
+    make -C "$ROOT_DIR/security/sandbox" clean
+    make -C "$ROOT_DIR/security/sandbox" CC="$BR_CC" all
+    make -C "$ROOT_DIR/security/firewall" clean
+    make -C "$ROOT_DIR/security/firewall" CC="$BR_CC" all
+    make -C "$ROOT_DIR/security/boot" clean
+    make -C "$ROOT_DIR/security/boot" CC="$BR_CC" all
 fi
 
 make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" -j"$(nproc)"

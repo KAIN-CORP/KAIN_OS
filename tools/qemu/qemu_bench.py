@@ -309,16 +309,40 @@ def boot_kain_desktop(
             if verify_login and login_seen and ser_sock:
                 ser_sock.sendall(b"root\n")
                 time.sleep(1.5)
-                ser_sock.sendall(b"uname -a; ps -ef 2>/dev/null || ps; ls -la /sbin/kain-init /usr/bin/kain-*\n")
-                time.sleep(2.5)
-                while True:
+                step5_cmds = (
+                    "uname -a; ps; "
+                    "/usr/bin/kain-bootcheck; "
+                    "/usr/bin/kain-network --once; "
+                    "/usr/bin/kain-update status; "
+                    "/usr/sbin/nft list ruleset; "
+                    "echo '===SANDBOX_STATUS==='; "
+                    "/usr/bin/kain-sandbox --app-id verify.seccomp --no-network -- /bin/sh -c \"grep -E 'Seccomp|NoNewPrivs|CapEff' /proc/self/status\"; "
+                    "echo '===SANDBOX_LANDLOCK_DENY==='; "
+                    "/usr/bin/kain-sandbox --app-id verify.fs --no-network -- /bin/sh -c 'cat /etc/shadow 2>&1; echo LANDLOCK_DENY_RC=$?'; "
+                    "echo '===SANDBOX_LANDLOCK_ALLOW==='; "
+                    "/usr/bin/kain-sandbox --app-id verify.fs --no-network -- /bin/sh -c 'echo SANDBOX_TMP_OK > /tmp/sbx_ok && cat /tmp/sbx_ok'; "
+                    "echo '===SANDBOX_SECCOMP_DENY==='; "
+                    "/usr/bin/kain-sandbox --app-id verify.sys --no-network -- /bin/sh -c 'chroot /tmp /bin/true 2>&1; echo SECCOMP_CHROOT_RC=$?'; "
+                    "echo '===SANDBOX_NETNS==='; "
+                    "/usr/bin/kain-sandbox --app-id verify.net --no-network -- /bin/sh -c 'cat /proc/net/dev'; "
+                    "echo '===FIREWALL_DNS_LOCK==='; "
+                    "/usr/bin/kain-firewall lock-dns && /usr/sbin/nft list chain inet kain_shield output; "
+                    "echo '===STEP5_DONE==='\n"
+                ).encode("ascii")
+                ser_sock.sendall(step5_cmds)
+                deadline = time.time() + 10.0
+                while time.time() < deadline:
                     try:
                         chunk = ser_sock.recv(4096)
-                        if not chunk:
-                            break
-                        buf += chunk.decode("utf-8", errors="ignore")
+                        if chunk:
+                            buf += chunk.decode("utf-8", errors="ignore")
+                            if "===STEP5_DONE===" in buf:
+                                time.sleep(0.4)
+                                break
+                        else:
+                            time.sleep(0.1)
                     except OSError:
-                        break
+                        time.sleep(0.1)
 
             _send_hmp(mon_port, f'screendump "{ppm_path.as_posix()}"')
             time.sleep(1.0)

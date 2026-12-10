@@ -7,7 +7,8 @@ KAIN_ROOT="${KAIN_OS_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 
 echo "[KAIN POST-BUILD] Staging KAIN_OS binaries into $TARGET_DIR (from $KAIN_ROOT)..."
 
-install -d "$TARGET_DIR/sbin" "$TARGET_DIR/usr/bin" "$TARGET_DIR/etc/kain/services" "$TARGET_DIR/run/user/1000"
+install -d "$TARGET_DIR/sbin" "$TARGET_DIR/usr/bin" "$TARGET_DIR/etc/kain/services" "$TARGET_DIR/run/user/1000" \
+    "$TARGET_DIR/var/kain-update" "$TARGET_DIR/data/apps"
 
 # Preserve busybox init as fallback and install kain-init as primary PID 1
 if [ -f "$KAIN_ROOT/services/init/target/x86_64-unknown-linux-musl/release/kain-init" ]; then
@@ -19,11 +20,19 @@ if [ -f "$KAIN_ROOT/services/init/target/x86_64-unknown-linux-musl/release/kain-
     ln -sf /sbin/kain-init "$TARGET_DIR/sbin/init"
 fi
 
-# Install C daemons, compositor, and Wayland shell
+if [ -f "$KAIN_ROOT/services/updates/target/x86_64-unknown-linux-musl/release/kain-update" ]; then
+    install -m 0755 "$KAIN_ROOT/services/updates/target/x86_64-unknown-linux-musl/release/kain-update" \
+        "$TARGET_DIR/usr/bin/kain-update"
+fi
+
+# Install C daemons, security enforcement binaries, compositor, and Wayland shell
 for bin_path in \
     "$KAIN_ROOT/services/power/kain-power" \
     "$KAIN_ROOT/services/networking/kain-network" \
     "$KAIN_ROOT/services/notifications/kain-notifications" \
+    "$KAIN_ROOT/security/sandbox/kain-sandbox" \
+    "$KAIN_ROOT/security/firewall/kain-firewall" \
+    "$KAIN_ROOT/security/boot/kain-bootcheck" \
     "$KAIN_ROOT/compositor/kain-compositor" \
     "$KAIN_ROOT/shell/wayland/kain-shell"
 do
@@ -32,9 +41,14 @@ do
     fi
 done
 
+if [ -f "$KAIN_ROOT/security/firewall/firewall.nft" ]; then
+    install -m 0644 "$KAIN_ROOT/security/firewall/firewall.nft" "$TARGET_DIR/etc/kain/firewall.nft"
+    sed -i 's/\r$//' "$TARGET_DIR/etc/kain/firewall.nft"
+fi
+
 # Stage unit TOML files (tty1 runs compositor when installed, otherwise getty-tty1)
 rm -f "$TARGET_DIR/etc/kain/services/"*.toml
-for unit in kain-power.toml kain-network.toml kain-notifications.toml kain-getty-ttyS0.toml; do
+for unit in kain-power.toml kain-network.toml kain-firewall.toml kain-update.toml kain-notifications.toml kain-getty-ttyS0.toml; do
     if [ -f "$KAIN_ROOT/services/init/units/$unit" ]; then
         install -m 0644 "$KAIN_ROOT/services/init/units/$unit" "$TARGET_DIR/etc/kain/services/$unit"
     fi
