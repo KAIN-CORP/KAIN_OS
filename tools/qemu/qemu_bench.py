@@ -648,6 +648,131 @@ def verify_shell_matrix(wait_sec: int = 50) -> list[dict]:
     return results
 
 
+def verify_wayland_apps(wait_sec: int = 45) -> dict:
+    """Boot KAIN_OS x86_64 in QEMU, launch native Wayland Settings & Files apps, verify zero clips/overlaps & screenshot both."""
+    qemu_bin = find_qemu_bin("x86_64")
+    if not qemu_bin:
+        raise FileNotFoundError("qemu-system-x86_64 not installed")
+    kernel = ROOT_DIR / "images" / "kain-desktop" / "bzImage"
+    rootfs = ROOT_DIR / "images" / "kain-desktop" / "rootfs.ext4"
+    phase1_log_dir = ROOT_DIR / "evidence" / "phase1"
+    phase1_log_dir.mkdir(parents=True, exist_ok=True)
+    serial_log = phase1_log_dir / "kain_wayland_apps_serial.log"
+    stderr_log = phase1_log_dir / "kain_wayland_apps_stderr.log"
+    shot_settings = SHOT_DIR / "kain_app_settings_qemu.png"
+    shot_files = SHOT_DIR / "kain_app_files_qemu.png"
+    for p in (serial_log, stderr_log, shot_settings, shot_files):
+        p.unlink(missing_ok=True)
+
+    mon_port, ser_port = _free_port(), _free_port()
+    cmd = [
+        qemu_bin, "-machine", "q35", "-cpu", "qemu64", "-m", "1024", "-smp", "2",
+        "-vga", "none", "-device", "virtio-gpu-pci,xres=1280,yres=720",
+        "-device", "qemu-xhci", "-device", "usb-kbd", "-device", "usb-tablet",
+        "-netdev", "user,id=net0", "-device", "virtio-net-pci,netdev=net0",
+        "-kernel", str(kernel), "-drive", f"file={rootfs},format=raw,if=virtio",
+        "-append", "root=/dev/vda rw console=ttyS0,115200 console=tty0",
+        "-monitor", f"tcp:127.0.0.1:{mon_port},server,nowait",
+        "-chardev", f"socket,id=ser0,host=127.0.0.1,port={ser_port},server=on,wait=off,logfile={serial_log.as_posix()},logappend=off",
+        "-serial", "chardev:ser0", "-display", "none",
+    ]
+    with open(stderr_log, "w", encoding="utf-8") as err_fp:
+        proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=err_fp)
+        ser_sock = None
+        try:
+            deadline = time.monotonic() + 10.0
+            while time.monotonic() < deadline:
+                try:
+                    ser_sock = socket.create_connection(("127.0.0.1", ser_port), timeout=1.0)
+                    ser_sock.settimeout(0.5)
+                    break
+                except OSError:
+                    time.sleep(0.2)
+            buf = ""
+            t0 = time.monotonic()
+            while time.monotonic() - t0 < wait_sec:
+                if ser_sock:
+                    try:
+                        chunk = ser_sock.recv(4096)
+                        if chunk:
+                            buf += chunk.decode("utf-8", errors="ignore")
+                    except OSError:
+                        pass
+                if "login:" in buf.lower():
+                    break
+                time.sleep(0.3)
+
+            ser_sock.sendall(b"root\n")
+            time.sleep(1.5)
+            # 1. Launch KAIN Settings
+            _send_serial_lines(ser_sock, (
+                "export WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000\n"
+                "/usr/bin/kain-settings >/tmp/settings.log 2>&1 &\n"
+                "SPID=$!\n"
+                "for i in 1 2 3 4 5 6; do test -s /tmp/kain-settings.report && break; sleep 0.5; done\n"
+                "cat /tmp/kain-settings.report\n"
+                "echo '===SETTINGS_'READY'==='\n"
+            ))
+            dl = time.time() + 10.0
+            while time.time() < dl:
+                try:
+                    c = ser_sock.recv(4096)
+                    if c:
+                        buf += c.decode("utf-8", errors="ignore")
+                        if "===SETTINGS_READY===" in buf:
+                            break
+                except OSError:
+                    time.sleep(0.1)
+            time.sleep(0.6)
+            _send_hmp(mon_port, f'screendump "{shot_settings.as_posix()}" -f png')
+            time.sleep(0.8)
+
+            # 2. Close Settings, launch KAIN Files on /etc/kain
+            _send_serial_lines(ser_sock, (
+                "kill $SPID 2>/dev/null; sleep 0.5\n"
+                "/usr/bin/kain-files /etc/kain >/tmp/files.log 2>&1 &\n"
+                "FPID=$!\n"
+                "for i in 1 2 3 4 5 6; do test -s /tmp/kain-files.report && break; sleep 0.5; done\n"
+                "cat /tmp/kain-files.report\n"
+                "echo '===FILES_'READY'==='\n"
+            ))
+            dl2 = time.time() + 10.0
+            while time.time() < dl2:
+                try:
+                    c = ser_sock.recv(4096)
+                    if c:
+                        buf += c.decode("utf-8", errors="ignore")
+                        if "===FILES_READY===" in buf:
+                            break
+                except OSError:
+                    time.sleep(0.1)
+            time.sleep(0.6)
+            _send_hmp(mon_port, f'screendump "{shot_files.as_posix()}" -f png')
+            time.sleep(0.8)
+            _send_hmp(mon_port, "quit")
+            proc.wait(timeout=5)
+
+            ms = re.search(r"KAIN_APP app=org\.kainos\.settings size=(\d+)x(\d+) rects=\d+ clips=(\d+) overlaps=(\d+)", buf)
+            mf = re.search(r"KAIN_APP app=org\.kainos\.files size=(\d+)x(\d+) rects=\d+ clips=(\d+) overlaps=(\d+) path=(\S+) entries=(\d+)", buf)
+            if not ms or int(ms.group(3)) != 0 or int(ms.group(4)) != 0:
+                raise RuntimeError(f"kain-settings verification failed: {buf[-800:]}")
+            if not mf or int(mf.group(3)) != 0 or int(mf.group(4)) != 0 or int(mf.group(6)) < 1:
+                raise RuntimeError(f"kain-files verification failed: {buf[-800:]}")
+            return {
+                "settings": {"shot": str(shot_settings), "size": f"{ms.group(1)}x{ms.group(2)}"},
+                "files": {"shot": str(shot_files), "size": f"{mf.group(1)}x{mf.group(2)}", "entries": int(mf.group(6))},
+                "serial_log": str(serial_log),
+            }
+        finally:
+            if ser_sock:
+                try:
+                    ser_sock.close()
+                except Exception:
+                    pass
+            if proc.poll() is None:
+                proc.terminate()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="KAIN_OS Phase 0/1 QEMU Test Bench")
     parser.add_argument("--arch", choices=["x86_64", "aarch64", "all"], default="all")
@@ -657,10 +782,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--gui", action="store_true")
     parser.add_argument("--res", type=str, default=None, help="Display resolution WxH (e.g. 1920x1080)")
     parser.add_argument("--verify-matrix", action="store_true", help="Run all 6 QEMU resolution checks and fail on clip/overlap")
+    parser.add_argument("--verify-apps", action="store_true", help="Launch native Wayland Settings & Files apps in QEMU and capture screenshots")
     args = parser.parse_args(argv)
 
     if args.verify_matrix:
         verify_shell_matrix(wait_sec=max(args.wait, 50))
+        return 0
+    if args.verify_apps:
+        res = verify_wayland_apps(wait_sec=max(args.wait, 45))
+        print(f"[VERIFIED-ON-VM] Wayland Apps: {res}")
         return 0
 
     xr, yr = None, None

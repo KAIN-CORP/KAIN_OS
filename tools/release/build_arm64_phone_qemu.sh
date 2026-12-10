@@ -87,6 +87,8 @@ make -C "$ROOT_DIR/compositor" clean
 make -C "$ROOT_DIR/compositor" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
 make -C "$ROOT_DIR/shell/wayland" clean
 make -C "$ROOT_DIR/shell/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
+make -C "$ROOT_DIR/apps/wayland" clean
+make -C "$ROOT_DIR/apps/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
 
 echo "[4/4] Packaging ARM64 Image + rootfs.ext4..."
 if [[ -f "$BR_OUT/images/Image" && "$ROOT_DIR/kernel/configs/kain-kernel-arm64.config" -nt "$BR_OUT/images/Image" ]]; then

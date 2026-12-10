@@ -105,6 +105,8 @@ if [[ -x "$BR_OUT/host/bin/x86_64-linux-gcc" && -d "$BR_OUT/host/x86_64-buildroo
     make -C "$ROOT_DIR/compositor" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
     make -C "$ROOT_DIR/shell/wayland" clean
     make -C "$ROOT_DIR/shell/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
+    make -C "$ROOT_DIR/apps/wayland" clean
+    make -C "$ROOT_DIR/apps/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
     make -C "$ROOT_DIR/security/sandbox" clean
     make -C "$ROOT_DIR/security/sandbox" CC="$BR_CC" all
     make -C "$ROOT_DIR/security/firewall" clean

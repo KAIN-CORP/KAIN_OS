@@ -53,7 +53,9 @@ for bin_path in \
     "$KAIN_ROOT/security/firewall/kain-firewall" \
     "$KAIN_ROOT/security/boot/kain-bootcheck" \
     "$KAIN_ROOT/compositor/kain-compositor" \
-    "$KAIN_ROOT/shell/wayland/kain-shell"
+    "$KAIN_ROOT/shell/wayland/kain-shell" \
+    "$KAIN_ROOT/apps/wayland/kain-settings" \
+    "$KAIN_ROOT/apps/wayland/kain-files"
 do
     if [ -f "$bin_path" ]; then
         install -m 0755 "$bin_path" "$TARGET_DIR/usr/bin/$(basename "$bin_path")"

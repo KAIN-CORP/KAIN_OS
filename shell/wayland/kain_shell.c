@@ -668,7 +668,7 @@ static void render_laptop(struct shell_state *st, uint32_t *px, const struct uts
     draw_text_fit(px, w, h, c3x + 20, card_y + 24, 2, COL_PURPLE, "SECURITY & SANDBOX", card_w - 40);
     draw_text_fit(px, w, h, c3x + 20, card_y + 68, 2, COL_TEXT, "LSM: Landlock + AppArmor", card_w - 40);
     draw_text_fit(px, w, h, c3x + 20, card_y + 98, 2, COL_TEXT, "Filter: Seccomp-BPF Enabled", card_w - 40);
-    draw_text_fit(px, w, h, c3x + 20, card_y + 128, 2, COL_TEXT, "Firewall: nftables inet kain_shield", card_w - 40);
+    draw_text_fit(px, w, h, c3x + 20, card_y + 128, 2, COL_TEXT, "Firewall: nftables active", card_w - 40);
     draw_text_fit(px, w, h, c3x + 20, card_y + 158, 2, COL_TEXT, "Crypto: dm-verity + LUKS2 target", card_w - 40);
     draw_text_fit(px, w, h, c3x + 20, card_y + 210, 2, COL_SKY, "Telemetry: ZERO (Offline)", card_w - 40);
     draw_text_fit(px, w, h, c3x + 20, card_y + 240, 2, COL_GREEN, "Keys: User-Controlled", card_w - 40);

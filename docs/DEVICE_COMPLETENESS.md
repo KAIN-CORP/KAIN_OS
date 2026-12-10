@@ -48,12 +48,12 @@
 | Sensors (ALS / Accelerometer) | `MISSING` on Linux image | None in `rootfs.ext4` | No `iio-sensor-proxy` staged (`code`, `hardware`) | `S` |
 
 ### 1.4 Built-in Apps (Laptop Linux OS vs Windows Tk Simulator)
-> **Critical Honesty Note:** In the **real Linux Wayland VM (`rootfs.ext4`)**, **ONLY `kain-shell` (system status overlay)** is compiled and running natively. All 23 apps listed in [APP_STATUS.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/APP_STATUS.md) currently run **only inside the Windows Python/Tk simulator** ([kain_live_desktop.py](file:///d:/KAIN%20CORP/KAIN_OS/tools/simulator/kain_live_desktop.py)). None exist as native Wayland Linux apps inside `rootfs.ext4` yet.
+> **Critical Honesty Note:** In the **real Linux Wayland VM (`rootfs.ext4`)**, **`kain-shell`**, **`kain-settings`**, and **`kain-files`** are compiled and running natively over Wayland (`VERIFIED-ON-VM`). All remaining apps in [APP_STATUS.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/APP_STATUS.md) (Terminal, Web, Phone, Messages, Mail, etc.) still run **only inside the Windows Python/Tk simulator** ([kain_live_desktop.py](file:///d:/KAIN%20CORP/KAIN_OS/tools/simulator/kain_live_desktop.py)) and remain `MISSING` in `rootfs.ext4`.
 
 | App | App ID | Linux Native OS Status | Host Simulator Status | Blocker | Size |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Settings | `settings` | `MISSING` | `PARTIAL` | No Qt6/GTK4 Wayland frontend wired to D-Bus/HAL (`code`) | `L` |
-| Files / Explorer | `explorer` | `MISSING` | `PARTIAL` | No native Wayland file manager; `rootfs.ext4` has CLI shell only (`code`) | `M` |
+| Settings | `settings` | `PARTIAL` (`VERIFIED-ON-VM` `/usr/bin/kain-settings`) | `PARTIAL` | Reads live `/sys/class/net`, LSMs, `nftables`, `BAT0`, `meminfo`, `uname`; missing interactive Wi-Fi/BT/audio toggles (`code`) | `M` |
+| Files / Explorer | `explorer` | `PARTIAL` (`VERIFIED-ON-VM` `/usr/bin/kain-files`) | `PARTIAL` | Reads real `opendir`/`readdir`/`lstat`/`statvfs` + file inspector; missing file copy/delete/rename & thumbnailer (`code`) | `M` |
 | KAIN Shell / Terminal | `terminal` | `PARTIAL` (`ash` serial + `kain-shell` bar) | `PARTIAL` | No Wayland GUI terminal emulator (`foot`/`alacritty`) staged (`code`) | `S` |
 | KAIN Web | `web` | `MISSING` | `PARTIAL` (Edge WebView2 on Windows) | No Chromium/WebKitGTK compiled in Buildroot (`code`, `time`) | `XL` |
 | KAIN Shield / Task Mgr | `security` | `PARTIAL` (CLI `kain-firewall`/`kain-bootcheck`) | `PARTIAL` | No native Wayland GUI frontend (`code`) | `M` |
@@ -92,7 +92,7 @@
 - **`UNVERIFIED`**: UEFI `BOOTX64.EFI` boot from USB stick, real Lenovo bare-metal boot, Wi-Fi/BT/audio/suspend/battery drain, 24h soak & 100-boot stability loop.
 
 ### 1.8 Laptop Summary Metrics
-- **Verified Real-OS Completion:** **~26%** (10 of 38 tracked OS components `VERIFIED-ON-VM` including 6-resolution matrix, **0% `VERIFIED-ON-HARDWARE`**).
+- **Verified Real-OS Completion:** **~32%** (12 of 38 tracked OS components `VERIFIED-ON-VM` including 6-res shell + native Wayland Settings & Files, **0% `VERIFIED-ON-HARDWARE`**).
 - **Top 10 Blockers:**
   1. Missing hybrid live USB `.iso`/GPT image + `initramfs` (`desktop_grub2.py` points to `vmlinuz-6.8.0-kain` / `UUID=KAIN-ROOT-UUID`, and `build_device_pendrives.py` wipes `BOOTX64.EFI`).
   2. Missing bare-metal hardware test pass on a real laptop (Wi-Fi/GPU/touchpad/suspend/battery).
@@ -143,7 +143,7 @@
 | Wi-Fi / Bluetooth / Audio / Camera / Battery | `MISSING` / `UNVERIFIED` | None built for tablet | Same missing stacks as Laptop + tablet ACPI/PMIC/camera ISP blobs (`code`, `proprietary firmware`, `hardware`) | `XL` |
 
 ### 2.4 Built-in Apps (Tablet)
-- **Linux Wayland OS:** **All 23 apps `MISSING`** (same gap as Laptop; zero tablet Wayland apps exist).
+- **Linux Wayland OS:** **Settings (`kain-settings`) & Files (`kain-files`) `PARTIAL` (`VERIFIED-ON-VM` native binaries staged in `rootfs.ext4`)**; remaining 21 apps `MISSING`.
 - **Windows Host Simulator / Android APK:** `PARTIAL` UI previews exist in `screens/matrix/*_tablet.png` (`820x1180`) and `KAIN_OS_Launcher.apk` `>=600dp` mode ([DEVICE_STATUS.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/DEVICE_STATUS.md)).
 
 ### 2.5 Security & 2.6 System Services & 2.7 Testing (Tablet)
@@ -152,7 +152,7 @@
 - **Testing:** `VERIFIED-ON-VM`: Tablet `aarch64` (`820x1180`) & `x86_64` (`1180x820`) QEMU boots with `kain-shell` layout reports (`clips=0 overlaps=0`), `kain-bootcheck`, `kain-network`, and `kain-sandbox` ([kain_tablet_aarch64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_tablet_aarch64_serial.log), [kain_tablet_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_tablet_x86_64_serial.log)). `VERIFIED-ON-HARDWARE`: **None.**
 
 ### 2.8 Tablet Summary Metrics
-- **Verified Real-OS Completion:** **~21%** (8 of 38 tracked components `VERIFIED-ON-VM` across `aarch64` & `x86_64` QEMU, **0% `VERIFIED-ON-HARDWARE`**).
+- **Verified Real-OS Completion:** **~26%** (10 of 38 tracked components `VERIFIED-ON-VM` across `aarch64`/`x86_64` QEMU + native Wayland Settings/Files staged, **0% `VERIFIED-ON-HARDWARE`**).
 - **Top 10 Blockers:**
   1. No physical x86/ARM tablet hardware BSP, `.dtb`, or live USB `.iso`/flash image built yet.
   2. No Wayland `touch` (`wlr_touch`) and `stylus` (`wlr_tablet_tool`) event pipeline in `compositor/src/main.c`.
@@ -204,7 +204,7 @@
 | Battery / Fast-Charge / Sensors / Haptics / Fingerprint | `MISSING` on HW (`kain-power` binary only) | [power_daemon.c](file:///d:/KAIN%20CORP/KAIN_OS/services/power/power_daemon.c) | Need PMIC charger driver, `iio-sensor-proxy`, `feedbackd`, `fprintd` (`code`, `proprietary firmware`, `hardware`) | `L` |
 
 ### 3.4 Built-in Apps & Android App Compatibility (Phone)
-- **Native Wayland Phone Apps:** **All 23 apps `MISSING`** from `images/kain-phone/rootfs.ext4` (only `kain-shell` runs natively today; Python Tk previews exist on Windows in `screens/matrix/*_phone.png`).
+- **Native Wayland Phone Apps:** **Settings (`kain-settings`) & Files (`kain-files`) `PARTIAL` (`VERIFIED-ON-VM` compiled for `aarch64` inside `rootfs.ext4`)**; remaining 21 apps (including Phone dialer, Messages, Browser, Camera) `MISSING` in Linux OS (Python Tk previews exist on Windows in `screens/matrix/*_phone.png`).
 - **Android APK Runtime (`Waydroid`):** **`MISSING`** (`CONFIG_ANDROID_BINDER_IPC` / LXC container / ART not yet built into `kain_phone_defconfig` or `kain_desktop_defconfig`).
 
 ### 3.5 Security (Phone)
@@ -222,7 +222,7 @@
   - `VERIFIED-ON-HARDWARE`: **None.** `UNVERIFIED`: Real phone flash, cellular call/SMS/data, audio routing, camera, battery drain, touchscreen, Waydroid.
 
 ### 3.8 Phone Summary Metrics
-- **Verified Real-OS Completion:** **~21%** (8 of 39 tracked components `VERIFIED-ON-VM` in `aarch64` QEMU with `390x844` & `768x1280` responsive layouts verified, **0% `VERIFIED-ON-HARDWARE`**).
+- **Verified Real-OS Completion:** **~26%** (10 of 39 tracked components `VERIFIED-ON-VM` in `aarch64` QEMU with `390x844` & `768x1280` layouts + native Settings/Files staged, **0% `VERIFIED-ON-HARDWARE`**).
 - **Top 10 Blockers:**
   1. No physical reference phone BSP (`pmbootstrap`/postmarketOS or Droidian/Halium) compiled — `mobile_aosp_fastboot.py` only creates synthetic stub images.
   2. No real cellular stack (`ModemManager`/`oFono`), VoLTE/IMS, or carrier-tested emergency calling (`112`/`911`).
