@@ -37,9 +37,11 @@ chmod +x "$ROOT_DIR/build/board/post-build.sh"
 echo "[1/5] Building kain-init, kain-update (Rust musl static) and C daemons..."
 make -C "$ROOT_DIR/services/init" all
 make -C "$ROOT_DIR/services/updates" all
+make -C "$ROOT_DIR/services/power" clean
 make -C "$ROOT_DIR/services/power" all
 make -C "$ROOT_DIR/services/networking" clean
 make -C "$ROOT_DIR/services/networking" all
+make -C "$ROOT_DIR/services/notifications" clean
 make -C "$ROOT_DIR/services/notifications" all
 
 # 2. Ensure Buildroot tarball is extracted on Linux ext4
