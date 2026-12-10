@@ -1,0 +1,122 @@
+# KAIN_OS Step-by-Step Boot Guide — TABLET (`x86_64` 2-in-1 / `ARM64` Slate)
+
+## Status Banner
+- **QEMU Virtual Machine Boot (Tablet-Specific Image):** **`UNVERIFIED`** — **KAIN_OS does NOT have a compiled, bootable Tablet OS image yet.**
+- **Bare-Metal Real Tablet Boot:** **`UNVERIFIED`** — **Cannot boot KAIN_OS natively on a physical tablet today.**
+- **What IS missing before a Tablet can boot:**
+  1. No tablet Buildroot `defconfig` (`kain_tablet_defconfig`) or tablet QEMU profile (`--profile kain-tablet`) exists in `tools/qemu/qemu_bench.py`.
+  2. `boot/bootloader/tablet_bootloader.py` only emits sample text configs (`grub_tablet.cfg` with placeholder `vmlinuz-6.8.0-kain`, `boot.cmd` uncompiled without `mkimage -T script` or board `.dtb`).
+  3. No `wlr_touch` multi-touch gestures, no `wlr_tablet_tool` active stylus support, no on-screen touch keyboard (`Squeekboard`/`Maliit`), no `iio-sensor-proxy` auto-rotation, and no adaptive portrait/split-view native Wayland shell (`kain_shell.c` hardcodes `1280x720`).
+- **What DOES work today (Part A alternatives):**
+  - You can preview the **Tablet UI simulator on Windows** (`820x1180`, Tk host app), **OR** boot the generic `x86_64` / `aarch64` KAIN_OS QEMU images (`VERIFIED-ON-VM`) as a starting kernel base while tablet support is built.
+
+---
+
+> ## **CRITICAL SAFETY WARNINGS — READ BEFORE TOUCHING REAL HARDWARE**
+> 1. **BACK UP DATA FIRST:** Never repartition an x86 Windows tablet or unlock an ARM/Android tablet bootloader without backing up every personal file externally.
+> 2. **NEVER PICK THE WRONG DISK:** On an x86 tablet, writing an image to Disk `0` (internal eMMC/SSD) instead of your USB drive destroys Windows and recovery partitions instantly.
+> 3. **ARM TABLET BOOTLOADER UNLOCK WIPES EVERYTHING:** Running `fastboot flashing unlock` on an Android/ARM tablet performs an immediate factory reset.
+> 4. **DO NOT FLASH TODAY:** Wait until a real tablet `.iso` or board-specific `boot.img` + `.dtb` exists and is verified in QEMU first. Ask before touching physical hardware.
+
+---
+
+## 1. What You Need
+
+| Item | Requirement / Version |
+| :--- | :--- |
+| **Host PC** | Windows 11 + WSL2 `Ubuntu-24.04.5 LTS` |
+| **QEMU Emulation** | `QEMU 11.1.0` (`qemu-system-x86_64.exe` for x86 tablets, `qemu-system-aarch64.exe` for ARM64 tablets) |
+| **USB Hub + Flash Drive (for x86 UEFI Tablets)** | USB-C OTG powered hub + physical USB keyboard (required in BIOS before touch drivers load) + **>= 8 GB USB flash drive** |
+| **USB Data Cable (for ARM Tablets)** | USB-C cable + `adb 1.0.41` / `fastboot 37.0.2` (`Google.PlatformTools`) + `u-boot-tools` (`mkimage`, not yet tested) |
+
+---
+
+## 2. Part A: Test in a VM / Simulator First
+
+### Step A1 — Preview the KAIN_OS Tablet UI Simulator on Windows (`VERIFIED` host preview, NOT Linux OS)
+```powershell
+python tools\shot.py --profile tablet_820x1180 --screen home
+python tools\simulator\kain_live_desktop.py
+```
+**Expected result:** Opens the Windows Tk simulator and saves `screens/tablet_820x1180_home.png` showing the split-view tablet mockup + Stylus Pad.
+
+### Step A2 — Boot Generic `aarch64` or `x86_64` KAIN_OS in QEMU (`VERIFIED-ON-VM` kernel/compositor only; NOT tablet UI)
+Because a dedicated tablet image does not exist yet, you can verify the underlying ARM64 or x86_64 kernel + Wayland compositor in QEMU:
+- **ARM64 VM test (`VERIFIED-ON-VM`):**
+  ```powershell
+  python tools\qemu\qemu_bench.py --profile kain-phone --gui --wait 60
+  ```
+- **x86_64 VM test (`VERIFIED-ON-VM`):**
+  ```powershell
+  python tools\qemu\qemu_bench.py --profile kain-desktop --gui
+  ```
+- **Inspect generated tablet bootloader config templates (`UNVERIFIED` text files only):**
+  ```powershell
+  python -c "from pathlib import Path; from boot.bootloader.tablet_bootloader import build_tablet_bootloader_artifacts; print(build_tablet_bootloader_artifacts(Path('build/tablet_boot_preview')))"
+  ```
+**Expected result:** `kain-phone` boots `Linux 6.6.37 aarch64` (note that portrait `kain-shell` currently clips because `kain_shell.c` draws `1280x720`), and `tablet_bootloader.py` writes `build/tablet_boot_preview/grub_tablet.cfg` and `boot.cmd`.
+
+---
+
+## 3. Part B: Real Hardware Reference Flow — `UNVERIFIED` (Do Not Execute Until Tablet Image Exists)
+
+Depending on your tablet hardware, tablets boot via one of two paths:
+
+### Path B1: x86_64 UEFI Tablet (e.g., Surface / Lenovo x86 2-in-1) — `UNVERIFIED`
+1. **Confirm Target USB Drive:**
+   ```powershell
+   Get-Disk | Format-Table Number, FriendlyName, BusType, @{Name="SizeGB";Expression={[math]::Round($_.Size/1GB,2)}}
+   ```
+   Confirm `BusType` is `USB` and capacity matches your flash drive.
+2. **Write Tablet UEFI ISO (once created):** Use Rufus (`GPT` + `UEFI (non CSM)`) targeting ONLY the verified USB drive number. **`[UNVERIFIED — no tablet ISO built yet]`**
+3. **Enter Boot Menu / Disable Secure Boot:**
+   - Connect USB keyboard + USB drive via a powered USB-C hub.
+   - Power on while holding **Volume-Up** (or tapping **`F12`/`Fn+F12`** on Lenovo 2-in-1s) to enter UEFI Setup -> disable **Secure Boot** -> set USB EFI first -> save & exit (`F10`).
+   - Hold **Volume-Down** (or tap **`F12`**) at power-on to pick the USB drive from Boot Menu.
+
+### Path B2: ARM64 Tablet (U-Boot / Fastboot) — `UNVERIFIED`
+1. **U-Boot SD/eMMC Image (`tablet_bootloader.py` target, `UNVERIFIED`):**
+   - Compile `boot.cmd` into `boot.scr` with `mkimage -A arm64 -T script -d boot.cmd boot.scr` (requires a real board `.dtb` device tree blob and `initramfs.cpio.gz` — neither exists yet in repo).
+   - Flash resulting GPT image to SD card / eMMC with explicit target verification (`lsblk` before `dd`).
+2. **Fastboot ARM Tablet (`UNVERIFIED`):**
+   - Reboot into bootloader (`adb reboot bootloader` or hold **Power + Volume-Down**).
+   - Unlock bootloader (`fastboot flashing unlock` — **wipes all data**), then flash real device-matched `boot.img`, `dtbo.img`, `vendor_boot.img`, and `rootfs.img`.
+3. **Optional Android Launcher APK Test (`KAIN_OS_Launcher.apk` — Skin only, not replacement OS):**
+   ```powershell
+   adb devices
+   adb install -r dist\KAIN_OS_Launcher.apk
+   ```
+   Press Home and select **KAIN_OS** (works in Android tablet `>=600dp` layout on top of stock Android).
+
+### Step B3 — Hardware & Recovery Checks (Once Bootable Image Exists) **`[UNVERIFIED]`**
+- **Touch & Stylus Check:** Run `evtest` inside a root console and tap/draw with finger and pen to confirm `ABS_MT_POSITION_X/Y` (touch) and `BTN_TOOL_PEN` / `ABS_PRESSURE` (stylus) events reach `libinput`.
+- **Keyboard Dock Check:** Attach/detach physical keyboard folio and inspect `evtest` for `SW_TABLET_MODE` switch event (dock auto-switch in Linux `kain-compositor` is currently **`MISSING`**).
+- **Recovery Entry & Restore:**
+  - Hold **Power + Volume-Up** during boot to enter recovery mode (per `tablet_bootloader.py` spec — hardware GPIO pin `42` is a template value and must match your real board!).
+  - To return an x86 tablet to Windows: unplug USB drive, re-enable Secure Boot in UEFI if desired, and boot Windows normally.
+  - To return an ARM Android tablet to stock: re-flash the manufacturer's stock `boot.img` / firmware package via `fastboot`.
+
+---
+
+## 4. Troubleshooting Table
+
+| Symptom | Likely Cause | Fix |
+| :--- | :--- | :--- |
+| Cannot create tablet USB or boot image | No tablet kernel/rootfs/ISO pipeline exists yet | Use Part A (`kain_live_desktop.py` simulator or `--profile kain-phone` / `kain-desktop` in QEMU); build `kain_tablet_defconfig` first before hardware tests. |
+| No touch response in GRUB or UEFI menu | Tablet firmware lacks GOP touch driver or hub unpowered | Plug a physical USB keyboard into a powered USB-C hub during boot. |
+| Screen stuck sideways (`1280x720` clipped) | Fixed SHM size in `kain_shell.c` & missing `iio-sensor-proxy` | Needs responsive `xdg_toplevel::configure` rewrite + `iio-sensor-proxy` output rotation in `compositor/src/main.c`. |
+| Stylus ignored on Linux desktop | Kernel missing Wacom/I2C-HID pen driver or compositor lacks `wlr_tablet_tool` | Bundle pen driver in kernel config and wire `wlr_tablet_tool` in `compositor/src/main.c`. |
+
+---
+
+## 5. Final Verification Checklist (`Tablet`)
+
+| Check | VM (`QEMU`) | Real Tablet Hardware | Notes |
+| :--- | :--- | :--- | :--- |
+| Boot reached | **`UNVERIFIED`** (no tablet profile) | **`UNVERIFIED`** | Generic `kain-desktop`/`kain-phone` boot in QEMU only |
+| Display (Tablet portrait/landscape + rotation) | **`UNVERIFIED`** | **`UNVERIFIED`** | `kain_shell.c` hardcodes `1280x720`; no `iio-sensor-proxy` |
+| Input (Multi-touch, Stylus, Keyboard Dock) | **`UNVERIFIED`** | **`UNVERIFIED`** | Missing `wlr_touch` gestures, `wlr_tablet_tool`, `Squeekboard` |
+| Wi-Fi / Bluetooth / Audio / Camera | **`MISSING`** | **`UNVERIFIED`** | Not yet added to Buildroot image |
+| Battery telemetry | **`MISSING`** | **`UNVERIFIED`** | Untested on hardware PMIC |
+| Built-in apps open | **`MISSING`** (Host Tk only) | **`UNVERIFIED`** | No native Linux Wayland apps built |
+| Reboot works | **`UNVERIFIED`** | **`UNVERIFIED`** | Generic QEMU profiles reboot cleanly |
