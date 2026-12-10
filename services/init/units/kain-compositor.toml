@@ -1,13 +1,16 @@
 name = "kain-compositor"
-description = "KAIN_OS Wayland Compositor (GPU accelerated, 60/120Hz)"
+description = "KAIN_OS Wayland Compositor (wlroots DRM/KMS)"
 exec = "/usr/bin/kain-compositor"
 args = ["--profile=desktop"]
-after = []
+after = ["kain-power", "kain-network"]
 restart = "always"
-user = "kain"
+user = "root"
 
 [env]
-WAYLAND_DISPLAY = "wayland-0"
 XDG_RUNTIME_DIR = "/run/user/1000"
-MESA_LOADER_DRIVER_OVERRIDE = "zink"
-WLR_RENDERER = "gles2"
+XDG_VTNR = "1"
+LIBSEAT_BACKEND = "builtin"
+WLR_BACKENDS = "drm,libinput"
+WLR_RENDERER = "pixman"
+WLR_NO_HARDWARE_CURSORS = "1"
+WLR_LIBINPUT_NO_DEVICES = "1"

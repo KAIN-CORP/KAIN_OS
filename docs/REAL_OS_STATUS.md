@@ -30,10 +30,17 @@ Status taxonomy:
 | Buildroot `2024.02.5` `rootfs.ext4` (`512M`) | [kain_desktop_defconfig](../build/configs/kain_desktop_defconfig), [post-build.sh](../build/board/post-build.sh) | `VERIFIED-ON-VM` | Includes `mesa3d` (`virgl`/`softpipe`), `wayland`, `wlroots 0.16.2`, `seatd`, `eudev`, `cryptsetup`, `libseccomp`, `nftables`. |
 | `kain-init` (Rust PID 1) + C daemons (`kain-power`, `kain-network`, `kain-notifications`) | [qemu_bench.py](../tools/qemu/qemu_bench.py) `--profile kain-desktop` | `VERIFIED-ON-VM` | [kain_x86_64_qemu_boot.png](../images/screenshots/kain_x86_64_qemu_boot.png) (`virtio-gpu` console) and [kain_x86_64_serial.log](../evidence/phase1/kain_x86_64_serial.log) confirm `PID 1 /sbin/init` (`kain-init`), `kain-network`, `kain-power`, `kain-notifications`, `root` login, `uname -a`, `ps -ef`. |
 
-## Steps 4–6: Wayland Compositor, Subsystems, Phone
+## Step 4: Native `wlroots` Compositor & Wayland Shell (`VERIFIED-ON-VM`)
+
+| Deliverable | Component / Evidence | Verification Status | Notes |
+| :--- | :--- | :--- | :--- |
+| `compositor/src/main.c` compiled against `wlroots 0.16.2` (and `0.17.1`) | [main.c](../compositor/src/main.c), [Makefile](../compositor/Makefile) | `VERIFIED-ON-VM` | Dual-version compatibility (`0.16.2` target / `0.17.1` WSL2); fixed `XDG_RUNTIME_DIR` ordering & `WAYLAND_DISPLAY` pre-set bug; DRM/KMS + libinput + pixman renderer. |
+| Native Wayland client `kain-shell` (`xdg-shell` + `wl_shm`) | [kain_shell.c](../shell/wayland/kain_shell.c), [Makefile](../shell/wayland/Makefile) | `VERIFIED-ON-VM` | Reads live `/proc/uptime`, `/proc/meminfo`, `/proc/*/comm` + `/proc/*/exe`, renders Obsidian Neon Horizon desktop at `1280x720` over `virtio-gpu-pci`. |
+| Live QEMU `virtio-gpu` Wayland boot screenshot | [qemu_bench.py](../tools/qemu/qemu_bench.py) `--profile kain-desktop` | `VERIFIED-ON-VM` | [kain_wayland_shell_qemu.png](../images/screenshots/kain_wayland_shell_qemu.png) shows `kain-init (PID 1)`, `kain-compositor`, `kain-power`, `kain-network`, `kain-notifications` all `ACTIVE` on `Linux 6.6.37`. |
+
+## Steps 5–6: Real Kernel Subsystems & Phone Image
 
 | Step | Scope | Verification Status | Remaining Requirement |
 | :--- | :--- | :--- | :--- |
-| Step 4 | Compile `compositor/src/main.c` against `wlroots`, run in QEMU (`virtio-gpu`), capture KAIN shell screenshot | `IN-PROGRESS` | Fixing `wlroots 0.16/0.17` build, creating real native Wayland KAIN shell client, staging into `rootfs.ext4`, and booting in QEMU. |
-| Step 5 | Replace Python simulations (sandbox, firewall, boot chain) with real Linux kernel/userspace enforcement on `x86_64` | `UNVERIFIED` | Gated on Steps 1–4. |
+| Step 5 | Replace Python simulations (kernel sandbox, firewall, boot chain, network/power sysfs) with real Linux kernel/userspace enforcement on `x86_64` | `IN-PROGRESS` | Implementing real Landlock/Seccomp sandbox runner, real `nftables` egress/per-app firewall, real `/sys/class/net` scanning in `kain-network`, and `VERIFIED-ON-VM` adversarial violation tests inside QEMU. |
 | Step 6 | Phone (`postmarketOS`/`Droidian`) build & test | `UNVERIFIED` | Gated on laptop image booting; requires user confirmation before any real device flash. |

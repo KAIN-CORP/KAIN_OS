@@ -255,7 +255,7 @@ def boot_kain_desktop(
         "-m", "1024",
         "-smp", "2",
         "-vga", "none",
-        "-device", "virtio-gpu-pci",
+        "-device", "virtio-gpu-pci,xres=1280,yres=720",
         "-device", "qemu-xhci",
         "-device", "usb-kbd",
         "-device", "usb-tablet",

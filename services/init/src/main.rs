@@ -334,6 +334,17 @@ fn main() -> Result<()> {
     nix::mount::mount(None::<&str>, "/sys/fs/cgroup", Some("cgroup2"), nix::mount::MsFlags::empty(), None::<&str>).ok();
     fs::create_dir_all("/run/user/1000").ok();
 
+    // Bring up eudev if installed so DRM/libinput nodes get udev tags before compositor starts
+    if Path::new("/sbin/udevd").exists() {
+        let _ = std::process::Command::new("/sbin/udevd").arg("--daemon").status();
+        if Path::new("/bin/udevadm").exists() {
+            let _ = std::process::Command::new("/bin/udevadm").args(["trigger", "--type=subsystems", "--action=add"]).status();
+            let _ = std::process::Command::new("/bin/udevadm").args(["trigger", "--type=devices", "--action=add"]).status();
+            let _ = std::process::Command::new("/bin/udevadm").args(["settle", "--timeout=5"]).status();
+        }
+        info!("[INIT] udevd initialized");
+    }
+
     // ── Phase 2: Load service units ──
     let services_dir = PathBuf::from("/etc/kain/services");
     let units = load_service_units(&services_dir)?;
