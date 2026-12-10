@@ -26,11 +26,11 @@
 | Component | Status | Evidence | Blocker | Size |
 | :--- | :--- | :--- | :--- | :--- |
 | Wayland Compositor (`kain-compositor`, `wlroots 0.16.2`) | `VERIFIED-ON-VM` | [main.c](file:///d:/KAIN%20CORP/KAIN_OS/compositor/src/main.c), [kain_wayland_shell_qemu.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_wayland_shell_qemu.png) | Software `pixman` renderer in QEMU; lacks real multi-window WM focus polish, fractional scaling, multi-monitor hotplug on HW (`code`, `hardware`) | `L` |
-| Native Wayland Shell (`kain-shell`) | `PARTIAL` (`VERIFIED-ON-VM` telemetry) | [kain_shell.c](file:///d:/KAIN%20CORP/KAIN_OS/shell/wayland/kain_shell.c), [kain_x86_64_qemu_boot.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_x86_64_qemu_boot.png) | Currently a static `1280x720` telemetry dashboard (clickable dock buttons do not yet launch native Wayland apps; full shell exists only in Windows Tk simulator) (`code`) | `XL` |
+| Native Wayland Shell (`kain-shell`) | `PARTIAL` (`VERIFIED-ON-VM` 3-profile responsive) | [kain_shell.c](file:///d:/KAIN%20CORP/KAIN_OS/shell/wayland/kain_shell.c), [shell_verify_1920x1080.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/shell_verify_1920x1080.png) | Dynamic `xdg_toplevel::configure` SHM resize + Horizon/Pulse/Slate bar + 0 clip/overlap at `1366x768` & `1920x1080`; dock buttons do not yet launch native Wayland apps (`code`) | `XL` |
 | Window Management / Trackpad Gestures | `MISSING` on Linux (`PLACEHOLDER` in Python) | Tk simulator modules in `shell/wm/` | Not wired to `libinput` multi-finger events in `kain-compositor` (`code`) | `M` |
 | On-Screen Keyboard (IME) | `MISSING` on Linux | None in `rootfs.ext4` | Not critical for laptop with physical keyboard, needed for 2-in-1 (`Squeekboard`/`fcitx5`) (`code`) | `M` |
 | Boot Animation | `PARTIAL` (Host Tk only) | [kain_boot.py](file:///d:/KAIN%20CORP/KAIN_OS/boot/kain_boot.py) | Not integrated into Linux `plymouth` or framebuffer initramfs splash (`code`) | `M` |
-| Laptop Screen Layouts (`1920x1080`, `1366x768`) | `PARTIAL` (`1280x720` VM, `1920x1080`/`1366x768` Tk) | [kain_x86_64_qemu_boot.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_x86_64_qemu_boot.png), [DEVICE_STATUS.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/DEVICE_STATUS.md) | Native `kain_shell.c` hardcodes `1280x720` SHM buffer (`code`) | `M` |
+| Laptop Screen Layouts (`1920x1080`, `1366x768`) | `VERIFIED-ON-VM` (`0` clips / `0` overlaps) | [shell_verify_1366x768.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/shell_verify_1366x768.png), [shell_verify_1920x1080.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/shell_verify_1920x1080.png) | Tested dynamically in QEMU via `xdg_toplevel::configure` (`code`) | `S` |
 
 ### 1.3 Hardware (Bare-Metal Laptop)
 | Subsystem | Status | Evidence | Blocker | Size |
@@ -92,7 +92,7 @@
 - **`UNVERIFIED`**: UEFI `BOOTX64.EFI` boot from USB stick, real Lenovo bare-metal boot, Wi-Fi/BT/audio/suspend/battery drain, 24h soak & 100-boot stability loop.
 
 ### 1.8 Laptop Summary Metrics
-- **Verified Real-OS Completion:** **~24%** (9 of 38 tracked OS components `VERIFIED-ON-VM`, **0% `VERIFIED-ON-HARDWARE`**).
+- **Verified Real-OS Completion:** **~26%** (10 of 38 tracked OS components `VERIFIED-ON-VM` including 6-resolution matrix, **0% `VERIFIED-ON-HARDWARE`**).
 - **Top 10 Blockers:**
   1. Missing hybrid live USB `.iso`/GPT image + `initramfs` (`desktop_grub2.py` points to `vmlinuz-6.8.0-kain` / `UUID=KAIN-ROOT-UUID`, and `build_device_pendrives.py` wipes `BOOTX64.EFI`).
   2. Missing bare-metal hardware test pass on a real laptop (Wi-Fi/GPU/touchpad/suspend/battery).
@@ -115,21 +115,21 @@
 
 ## 2. TABLET (`x86_64` 2-in-1 / `ARM64` Slate)
 
-> **Honest Headline:** **Zero tablet-specific kernel/rootfs images have been compiled or booted in QEMU.** Tablet support today consists only of a Windows Tk layout profile (`820x1180`), bootloader text config templates ([tablet_bootloader.py](file:///d:/KAIN%20CORP/KAIN_OS/boot/bootloader/tablet_bootloader.py)), and a single line in [launch-desktop.sh](file:///d:/KAIN%20CORP/KAIN_OS/tools/qemu/launch-desktop.sh) (`--tablet` sets `1600x2560`).
+> **Honest Headline:** **Dedicated Tablet OS profiles (`aarch64` `820x1180` & `x86_64` `1180x820`) now compile and boot cleanly in QEMU (`VERIFIED-ON-VM`)** via [build_tablet_qemu.sh](file:///d:/KAIN%20CORP/KAIN_OS/tools/release/build_tablet_qemu.sh), rendering two-pane + 4-column Slate layouts with zero clipping or overlap. Physical bare-metal tablet hardware remains **`UNVERIFIED`**.
 
 ### 2.1 Boot and Image
 | Component | Status | Evidence | Blocker | Size |
 | :--- | :--- | :--- | :--- | :--- |
-| Tablet Kernel & Defconfig | `MISSING` (`UNVERIFIED`) | No `kain_tablet_defconfig` exists in `build/configs/` | Must choose x86 UEFI tablet vs ARM64 tablet SoC and create defconfig (`code`, `hardware`) | `M` |
-| Tablet Bootloader (`grub_tablet.cfg` / `boot.cmd`) | `PLACEHOLDER` (`UNVERIFIED`) | [tablet_bootloader.py](file:///d:/KAIN%20CORP/KAIN_OS/boot/bootloader/tablet_bootloader.py) | Generates text files only; never compiled with `mkimage -T script` or booted in QEMU (`code`) | `M` |
-| Flashable Image / Live USB / Recovery Entry | `MISSING` (`UNVERIFIED`) | None for tablet | Depends on tablet kernel + initramfs + touch driver (`code`, `hardware`) | `L` |
-| A/B OTA & Rollback | `UNVERIFIED` | Shares [updates/src/main.rs](file:///d:/KAIN%20CORP/KAIN_OS/services/updates/src/main.rs) source | Never built or booted for a tablet target (`code`) | `M` |
+| Tablet Kernels & Defconfigs (`aarch64` & `x86_64`) | `VERIFIED-ON-VM` (QEMU `virt` / `q35`) | [kain_tablet_arm64_defconfig](file:///d:/KAIN%20CORP/KAIN_OS/build/configs/kain_tablet_arm64_defconfig), [kain_tablet_x86_64_defconfig](file:///d:/KAIN%20CORP/KAIN_OS/build/configs/kain_tablet_x86_64_defconfig), [build_tablet_qemu.sh](file:///d:/KAIN%20CORP/KAIN_OS/tools/release/build_tablet_qemu.sh) | Physical SoC board DTBs (`qcom`/`rockchip`/Surface) & `linux-firmware` untested (`hardware`) | `XL` |
+| Tablet Bootloader (`grub_tablet.cfg` / `boot.cmd`) | `PLACEHOLDER` (`UNVERIFIED`) | [tablet_bootloader.py](file:///d:/KAIN%20CORP/KAIN_OS/boot/bootloader/tablet_bootloader.py) | QEMU boots `-kernel` directly; `grub_tablet.cfg`/`boot.cmd` never compiled with `mkimage -T script` or USB-tested (`code`) | `M` |
+| Flashable Image / Live USB / Recovery Entry | `MISSING` (`UNVERIFIED`) | None for physical tablet | Depends on board `.dtb` + initramfs + live ISO/SD packager (`code`, `hardware`) | `L` |
+| A/B OTA & Rollback | `PARTIAL` (`VERIFIED-ON-VM` binary staged) | [updates/src/main.rs](file:///d:/KAIN%20CORP/KAIN_OS/services/updates/src/main.rs) | QEMU file fallback only (`code`) | `M` |
 
 ### 2.2 Shell and UI
 | Component | Status | Evidence | Blocker | Size |
 | :--- | :--- | :--- | :--- | :--- |
-| Wayland Touch Compositor (`wlroots` tablet/touch) | `UNVERIFIED` | [main.c](file:///d:/KAIN%20CORP/KAIN_OS/compositor/src/main.c) (laptop/phone only) | No tablet `wlr_touch` swipe/pinch gesture recognizer or `wlr_tablet_tool` stylus routing (`code`) | `L` |
-| Adaptive Tablet Shell / Split View | `PLACEHOLDER` on Linux (`PARTIAL` in Host Tk) | [DEVICE_STATUS.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/DEVICE_STATUS.md) (`screens/tablet_820x1180_home.png`) | `kain_shell.c` renders fixed `1280x720` landscape; no Wayland split-screen shell (`code`) | `XL` |
+| Wayland Touch Compositor (`kain-compositor --profile=tablet`) | `VERIFIED-ON-VM` | [kain_tablet_aarch64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_tablet_aarch64_serial.log), [kain_tablet_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_tablet_x86_64_serial.log) | No `wlr_touch` swipe/pinch gesture recognizer or `wlr_tablet_tool` stylus routing yet (`code`) | `L` |
+| Adaptive Tablet Shell (`820x1180` & `1180x820`) | `PARTIAL` (`VERIFIED-ON-VM` two-pane + 4-col grid, `0` clips) | [kain_tablet_aarch64_820x1180_qemu.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_tablet_aarch64_820x1180_qemu.png), [kain_tablet_x86_64_1180x820_qemu.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_tablet_x86_64_1180x820_qemu.png) | Tile icons do not yet launch native Wayland split-pane apps (`code`) | `L` |
 | Keyboard-Dock -> Laptop Mode Auto-Switch | `PLACEHOLDER` (Host simulator) | [KNOWN_LIMITS.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/KNOWN_LIMITS.md) #8 | Needs kernel `SW_TABLET_MODE` input switch event handling in `kain-compositor` (`code`, `hardware`) | `M` |
 | Touch On-Screen Keyboard (IME) | `MISSING` | None in `rootfs.ext4` | Needs `squeekboard`/`maliit`/`fcitx5` + Wayland `text-input-v3` protocol (`code`) | `L` |
 | Boot Animation | `PARTIAL` (Host Tk only) | [kain_boot.py](file:///d:/KAIN%20CORP/KAIN_OS/boot/kain_boot.py) | Not in Linux initramfs (`code`) | `M` |
@@ -149,27 +149,27 @@
 ### 2.5 Security & 2.6 System Services & 2.7 Testing (Tablet)
 - **Security (`dm-verity`, `LUKS2`, `kain-sandbox`, `kain-firewall`, `PermissionBroker`):** Same code as Laptop/Phone, **`UNVERIFIED` on any tablet image** (`S` to verify once tablet VM exists; `L` for `dm-verity`/TPM2/portal).
 - **Services (`power`, `push`, `notifications`, `updates`, `accessibility`, `continuity`):** **`UNVERIFIED`** on tablet (`L`/`XL`).
-- **Testing:** `VERIFIED-ON-VM`: **None.** `VERIFIED-ON-HARDWARE`: **None.** Host Tk matrix screenshots (`screens/matrix/*_tablet.png`) only.
+- **Testing:** `VERIFIED-ON-VM`: Tablet `aarch64` (`820x1180`) & `x86_64` (`1180x820`) QEMU boots with `kain-shell` layout reports (`clips=0 overlaps=0`), `kain-bootcheck`, `kain-network`, and `kain-sandbox` ([kain_tablet_aarch64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_tablet_aarch64_serial.log), [kain_tablet_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_tablet_x86_64_serial.log)). `VERIFIED-ON-HARDWARE`: **None.**
 
 ### 2.8 Tablet Summary Metrics
-- **Verified Real-OS Completion:** **0%** (no standalone tablet image compiled or booted in QEMU; Windows Tk simulator UI only).
+- **Verified Real-OS Completion:** **~21%** (8 of 38 tracked components `VERIFIED-ON-VM` across `aarch64` & `x86_64` QEMU, **0% `VERIFIED-ON-HARDWARE`**).
 - **Top 10 Blockers:**
-  1. No physical or QEMU tablet profile (`qemu_bench.py` has only `kain-desktop` and `kain-phone`).
+  1. No physical x86/ARM tablet hardware BSP, `.dtb`, or live USB `.iso`/flash image built yet.
   2. No Wayland `touch` (`wlr_touch`) and `stylus` (`wlr_tablet_tool`) event pipeline in `compositor/src/main.c`.
   3. No on-screen keyboard / `text-input-v3` IME (`Squeekboard`/`Maliit`).
-  4. No dynamic `xdg_toplevel` / `SW_TABLET_MODE` portrait-to-landscape shell switching in `kain_shell.c`.
-  5. No `iio-sensor-proxy` auto-rotation support.
-  6. No target tablet hardware chosen (x86 UEFI tablet vs ARM64 tablet DTB).
-  7. Missing Wi-Fi, BT, audio, and camera stacks in Buildroot.
-  8. Missing native tablet apps (browser, stylus notes, reader, files).
-  9. Missing `dm-verity` / `LUKS2` / Secure Boot integration.
-  10. Zero real-hardware driver validation.
+  4. No `iio-sensor-proxy` auto-rotation or `SW_TABLET_MODE` keyboard-dock auto-switching.
+  5. Tile icons do not yet launch native Wayland split-pane apps.
+  6. Missing Wi-Fi (`iwd`), Bluetooth (`bluez`), and `linux-firmware` in Buildroot.
+  7. Missing PipeWire audio & `libcamera` camera stack.
+  8. Missing `dm-verity` / `LUKS2` / Secure Boot integration.
+  9. Missing compiled `boot.scr` / real `grub_tablet.cfg` USB boot verification.
+  10. Zero physical tablet hardware testing.
 - **Next 5 Actions (in order):**
-  1. Choose primary tablet target architecture (e.g., `x86_64` 2-in-1 reusing `bzImage` vs `aarch64` `1600x2560` QEMU profile).
-  2. Add `--profile kain-tablet` (`1600x2560` or `820x1180`, `-device usb-kbd` + `-device usb-tablet` / virtio-touch) to `qemu_bench.py` and verify boot.
-  3. Implement `xdg_toplevel::configure` responsive resizing + touch scrolling in `kain_shell.c` / Qt6 shell.
-  4. Wire `wlr_touch` and `wlr_tablet_tool` listeners in `compositor/src/main.c` and bundle `squeekboard`/`fcitx5`.
-  5. Add `iio-sensor-proxy` and `SW_TABLET_MODE` daemon notifications for live dock switching.
+  1. Port Settings & Files natively to Wayland (`xdg_toplevel`) and open them cleanly inside tablet two-pane bounds.
+  2. Wire `wlr_touch` and `wlr_tablet_tool` listeners in `compositor/src/main.c` and bundle `squeekboard`/`fcitx5`.
+  3. Add `iio-sensor-proxy` and `SW_TABLET_MODE` listeners for auto-rotation and dock switching.
+  4. Add `iwd`, `bluez`, `pipewire`, and `linux-firmware` to tablet Buildroot configs.
+  5. Package physical USB `.iso` (x86) or board `.dtb` image (ARM) and test on a real tablet.
 
 ---
 
@@ -188,7 +188,7 @@
 | Component | Status | Evidence | Blocker | Size |
 | :--- | :--- | :--- | :--- | :--- |
 | Wayland Compositor (`kain-compositor`, `aarch64`) | `VERIFIED-ON-VM` | [kain_aarch64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_aarch64_serial.log), [kain_aarch64_phone_qemu.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_aarch64_phone_qemu.png) | No multi-touch gesture daemon (`home`/`back`/`recents`/app drawer swipe) or adaptive portrait layer-shell yet (`code`) | `L` |
-| Mobile Shell (`kain-shell` `aarch64`) | `PARTIAL` (`VERIFIED-ON-VM`, clipped) | [kain_aarch64_phone_qemu.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_aarch64_phone_qemu.png) | Renders fixed `1280x720` SHM buffer, clipping right card on `768x1280` portrait panel; no lockscreen, app grid, dialer, or quick-settings shade in Wayland (`code`) | `XL` |
+| Mobile Shell (`kain-shell` `aarch64`) | `PARTIAL` (`VERIFIED-ON-VM` responsive `390x844` & `768x1280`, `0` clips) | [shell_verify_390x844.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/shell_verify_390x844.png), [shell_verify_768x1280.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/shell_verify_768x1280.png) | Single pane + 4-column grid + bottom dock; tiles do not yet launch native Wayland lockscreen/dialer/apps (`code`) | `XL` |
 | Touch Keyboard (IME) | `MISSING` on Linux OS | None in `rootfs.ext4` | Needs `squeekboard` / `maliit` / `fcitx5` + swipe/Tamil/Hindi/English layouts (`code`) | `L` |
 | Boot Animation | `PARTIAL` (Host Tk only) | [kain_boot.py](file:///d:/KAIN%20CORP/KAIN_OS/boot/kain_boot.py) | Not built into initramfs splash (`code`) | `M` |
 
@@ -222,7 +222,7 @@
   - `VERIFIED-ON-HARDWARE`: **None.** `UNVERIFIED`: Real phone flash, cellular call/SMS/data, audio routing, camera, battery drain, touchscreen, Waydroid.
 
 ### 3.8 Phone Summary Metrics
-- **Verified Real-OS Completion:** **~18%** (7 of 39 tracked components `VERIFIED-ON-VM` in `aarch64` QEMU, **0% `VERIFIED-ON-HARDWARE`**).
+- **Verified Real-OS Completion:** **~21%** (8 of 39 tracked components `VERIFIED-ON-VM` in `aarch64` QEMU with `390x844` & `768x1280` responsive layouts verified, **0% `VERIFIED-ON-HARDWARE`**).
 - **Top 10 Blockers:**
   1. No physical reference phone BSP (`pmbootstrap`/postmarketOS or Droidian/Halium) compiled — `mobile_aosp_fastboot.py` only creates synthetic stub images.
   2. No real cellular stack (`ModemManager`/`oFono`), VoLTE/IMS, or carrier-tested emergency calling (`112`/`911`).
