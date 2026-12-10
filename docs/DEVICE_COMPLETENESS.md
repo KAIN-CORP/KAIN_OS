@@ -1,0 +1,256 @@
+# KAIN_OS Device Completeness Report
+
+> **Ground-Truth Standard:** Statuses below are derived strictly from verified files, builds, logs, and screenshots on disk as of `2026-12-10`.  
+> - **`VERIFIED-ON-VM`**: Compiled and booted in QEMU (`11.1.0`) with captured serial logs and PNG screendumps.  
+> - **`VERIFIED-ON-HARDWARE`**: Executed and validated on target bare-metal hardware. **Zero devices hold this status today.**  
+> - **`UNVERIFIED`**: Not yet built, not tested on QEMU/hardware, or running only as a Windows Python/Tk host simulation.
+
+**Effort Scale:** `S` (<1 day) | `M` (1–4 days) | `L` (1–3 weeks) | `XL` (1+ month / multi-subsystem)
+
+---
+
+## 1. LAPTOP (`x86_64`)
+
+### 1.1 Boot and Image
+| Component | Status | Evidence | Blocker | Size |
+| :--- | :--- | :--- | :--- | :--- |
+| Linux `6.6.37` `x86_64` kernel (`bzImage`, `13 MB`) | `VERIFIED-ON-VM` | [kain_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log), [kain-kernel.config](file:///d:/KAIN%20CORP/KAIN_OS/kernel/configs/kain-kernel.config) | Real hardware drivers/firmware (`iwlwifi`, `i915`, `amdgpu`, `nvme`) untested (`hardware`) | `M` |
+| Buildroot `2024.02.5` `rootfs.ext4` (`512 MB`) | `VERIFIED-ON-VM` | [kain_desktop_defconfig](file:///d:/KAIN%20CORP/KAIN_OS/build/configs/kain_desktop_defconfig), [build_baremetal_linux_usb.sh](file:///d:/KAIN%20CORP/KAIN_OS/tools/release/build_baremetal_linux_usb.sh) | Missing `linux-firmware`, Wi-Fi/BT/audio packages (`code`, `time`) | `L` |
+| PID 1 (`kain-init`, Rust musl static) | `VERIFIED-ON-VM` | [main.rs](file:///d:/KAIN%20CORP/KAIN_OS/services/init/src/main.rs), [kain_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log) | Hardware `systemd`/udevd coldplug edge cases (`code`) | `M` |
+| UEFI Bootloader (`BOOTX64.EFI`, `grub.cfg`) | `PARTIAL` (`UNVERIFIED` boot) | [desktop_grub2.py](file:///d:/KAIN%20CORP/KAIN_OS/boot/bootloader/desktop_grub2.py), [grub.cfg](file:///d:/KAIN%20CORP/KAIN_OS/dist/pendrive/laptop_pendrive/EFI/BOOT/grub.cfg) | `build_device_pendrives.py` overwrote `BOOTX64.EFI` + staged placeholder `vmlinuz-6.8.0-kain` / `UUID=KAIN-ROOT-UUID`; QEMU boots direct `-kernel`, UEFI GRUB chain not yet VM-tested (`code`) | `M` |
+| Bootable USB ISO / Hybrid GPT Disk Image | `MISSING` (`UNVERIFIED`) | [build_baremetal_linux_usb.sh](file:///d:/KAIN%20CORP/KAIN_OS/tools/release/build_baremetal_linux_usb.sh) | Only loose `bzImage` + `rootfs.ext4` built; no initramfs (`initrd`) + `xorriso` live `.iso` or partitioned raw `.img` (`code`) | `M` |
+| Graphical OS Installer (Partition/LUKS/ESP) | `MISSING` (`UNVERIFIED`) | Windows-only dual-boot scripts in [kain_boot_setup.py](file:///d:/KAIN%20CORP/KAIN_OS/tools/setup/kain_boot_setup.py) | No Linux live installer (`parted`/`mkfs.vfat`/`cryptsetup` + A/B GPT layout) for bare-metal NVMe install (`code`, `hardware`) | `L` |
+| A/B OTA Slot & Automatic Rollback (`kain-update`) | `PARTIAL` (`VERIFIED-ON-VM` status only) | [updates/src/main.rs](file:///d:/KAIN%20CORP/KAIN_OS/services/updates/src/main.rs), [kain_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log) | Uses QEMU `/var/kain-update/slot-metadata.toml` fallback; HTTP/TLS OTA (`reqwest` removed), real `/dev/nvme0n1p*` block flashing, and `grubenv` switch unimplemented (`code`) | `L` |
+
+### 1.2 Shell and UI
+| Component | Status | Evidence | Blocker | Size |
+| :--- | :--- | :--- | :--- | :--- |
+| Wayland Compositor (`kain-compositor`, `wlroots 0.16.2`) | `VERIFIED-ON-VM` | [main.c](file:///d:/KAIN%20CORP/KAIN_OS/compositor/src/main.c), [kain_wayland_shell_qemu.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_wayland_shell_qemu.png) | Software `pixman` renderer in QEMU; lacks real multi-window WM focus polish, fractional scaling, multi-monitor hotplug on HW (`code`, `hardware`) | `L` |
+| Native Wayland Shell (`kain-shell`) | `PARTIAL` (`VERIFIED-ON-VM` telemetry) | [kain_shell.c](file:///d:/KAIN%20CORP/KAIN_OS/shell/wayland/kain_shell.c), [kain_x86_64_qemu_boot.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_x86_64_qemu_boot.png) | Currently a static `1280x720` telemetry dashboard (clickable dock buttons do not yet launch native Wayland apps; full shell exists only in Windows Tk simulator) (`code`) | `XL` |
+| Window Management / Trackpad Gestures | `MISSING` on Linux (`PLACEHOLDER` in Python) | Tk simulator modules in `shell/wm/` | Not wired to `libinput` multi-finger events in `kain-compositor` (`code`) | `M` |
+| On-Screen Keyboard (IME) | `MISSING` on Linux | None in `rootfs.ext4` | Not critical for laptop with physical keyboard, needed for 2-in-1 (`Squeekboard`/`fcitx5`) (`code`) | `M` |
+| Boot Animation | `PARTIAL` (Host Tk only) | [kain_boot.py](file:///d:/KAIN%20CORP/KAIN_OS/boot/kain_boot.py) | Not integrated into Linux `plymouth` or framebuffer initramfs splash (`code`) | `M` |
+| Laptop Screen Layouts (`1920x1080`, `1366x768`) | `PARTIAL` (`1280x720` VM, `1920x1080`/`1366x768` Tk) | [kain_x86_64_qemu_boot.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_x86_64_qemu_boot.png), [DEVICE_STATUS.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/DEVICE_STATUS.md) | Native `kain_shell.c` hardcodes `1280x720` SHM buffer (`code`) | `M` |
+
+### 1.3 Hardware (Bare-Metal Laptop)
+| Subsystem | Status | Evidence | Blocker | Size |
+| :--- | :--- | :--- | :--- | :--- |
+| Display (`virtio-gpu` in VM / `i915`/`amdgpu` HW) | `VERIFIED-ON-VM` (QEMU `1280x720`) / `UNVERIFIED-ON-HARDWARE` | [kain_x86_64_qemu_boot.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_x86_64_qemu_boot.png) | Needs hardware DRM modeset + Mesa Intel/AMD Vulkan drivers + `linux-firmware` (`hardware`, `proprietary firmware`) | `L` |
+| Input (Keyboard / Mouse) | `VERIFIED-ON-VM` (`qemu-xhci` USB kbd/tablet enumerated) / `UNVERIFIED-ON-HARDWARE` | [kain_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log) | Interactive click/key routing in `kain-shell` & laptop PS2/I2C `touchpad + lid` ACPI handler untested (`code`, `hardware`) | `M` |
+| Touchpad & Lid Switch | `UNVERIFIED` / `MISSING` | [power_daemon.c](file:///d:/KAIN%20CORP/KAIN_OS/services/power/power_daemon.c) | No `libinput` tap-to-click/palm config UI; no `/proc/acpi/button/lid` suspend hook (`code`, `hardware`) | `M` |
+| Storage (virtio-blk VM / NVMe & SATA HW) | `VERIFIED-ON-VM` (`/dev/vda` ext4) / `UNVERIFIED-ON-HARDWARE` | [kain_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log) | Real NVMe/VMD controller configs & LUKS2 root unlock on physical laptop untested (`hardware`) | `M` |
+| Wired Ethernet (`virtio-net-pci` DHCP) | `VERIFIED-ON-VM` (`eth0 10.0.2.15`) | [kain_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log) | Real Realtek/Intel NIC drivers untested (`hardware`) | `S` |
+| Wi-Fi (`802.11` / WPA3) | `MISSING` on Linux image | [network_daemon.c](file:///d:/KAIN%20CORP/KAIN_OS/services/networking/network_daemon.c) | No `iwd`/`wpa_supplicant`/`NetworkManager` or `linux-firmware` Wi-Fi blobs in `rootfs.ext4` (`code`, `proprietary firmware`, `hardware`) | `L` |
+| Bluetooth | `MISSING` on Linux image | Host WMI only in [kain_host.py](file:///d:/KAIN%20CORP/KAIN_OS/services/hal/kain_host.py) | No `bluez`/`bluetoothd` or HCI firmware in `rootfs.ext4` (`code`, `proprietary firmware`, `hardware`) | `M` |
+| Audio (`PipeWire` / HDA) | `MISSING` in `rootfs.ext4` (`No soundcards` in VM) | [kain_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log) L410 | No `pipewire`, `wireplumber`, `alsa-ucm-conf` installed (`code`, `hardware`) | `M` |
+| Camera (UVC Webcam) | `MISSING` on Linux image | Host Tk only | No `libcamera`/`v4l-utils` or permissions portal (`code`, `hardware`) | `M` |
+| Battery / Thermal (`BAT0` / `thermal_zone0`) | `PARTIAL` (`kain-power` binary runs, no ACPI BAT0 in QEMU) | [power_daemon.c](file:///d:/KAIN%20CORP/KAIN_OS/services/power/power_daemon.c) | Needs real laptop ACPI `/sys/class/power_supply/BAT*` testing (`hardware`) | `S` |
+| Sensors (ALS / Accelerometer) | `MISSING` on Linux image | None in `rootfs.ext4` | No `iio-sensor-proxy` staged (`code`, `hardware`) | `S` |
+
+### 1.4 Built-in Apps (Laptop Linux OS vs Windows Tk Simulator)
+> **Critical Honesty Note:** In the **real Linux Wayland VM (`rootfs.ext4`)**, **ONLY `kain-shell` (system status overlay)** is compiled and running natively. All 23 apps listed in [APP_STATUS.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/APP_STATUS.md) currently run **only inside the Windows Python/Tk simulator** ([kain_live_desktop.py](file:///d:/KAIN%20CORP/KAIN_OS/tools/simulator/kain_live_desktop.py)). None exist as native Wayland Linux apps inside `rootfs.ext4` yet.
+
+| App | App ID | Linux Native OS Status | Host Simulator Status | Blocker | Size |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Settings | `settings` | `MISSING` | `PARTIAL` | No Qt6/GTK4 Wayland frontend wired to D-Bus/HAL (`code`) | `L` |
+| Files / Explorer | `explorer` | `MISSING` | `PARTIAL` | No native Wayland file manager; `rootfs.ext4` has CLI shell only (`code`) | `M` |
+| KAIN Shell / Terminal | `terminal` | `PARTIAL` (`ash` serial + `kain-shell` bar) | `PARTIAL` | No Wayland GUI terminal emulator (`foot`/`alacritty`) staged (`code`) | `S` |
+| KAIN Web | `web` | `MISSING` | `PARTIAL` (Edge WebView2 on Windows) | No Chromium/WebKitGTK compiled in Buildroot (`code`, `time`) | `XL` |
+| KAIN Shield / Task Mgr | `security` | `PARTIAL` (CLI `kain-firewall`/`kain-bootcheck`) | `PARTIAL` | No native Wayland GUI frontend (`code`) | `M` |
+| KAIN Phone / Messages | `phone`, `messages` | `MISSING` | `PLACEHOLDER` (Simulated modem) | Requires WWAN/ModemManager/VoIP stack (`code`, `hardware`) | `L` |
+| KAIN Mail / Calendar / Contacts | `mail`, `calendar` | `MISSING` | `PARTIAL` | No IMAP/SMTP/CalDAV Linux client (`code`) | `L` |
+| KAIN Camera / Photos / Music / Video | `camera`, `photos`, `music` | `MISSING` | `PARTIAL` | Requires `libcamera` + `PipeWire` + GStreamer/FFmpeg (`code`) | `L` |
+| KAIN Notes / Clock / Calculator / Reader | `notes`, `clock`, `calculator`, `reader` | `MISSING` | `PARTIAL` | Need native Wayland toolkit ports (`code`) | `M` |
+| KAIN Docs / Sheets / Slides | `docs` | `MISSING` | `PARTIAL` | Need native Wayland office toolkit/LibreOffice/Web (`code`) | `XL` |
+| KAIN Maps / Sky / Health / App Store | `maps`, `weather`, `health`, `store` | `MISSING` | `PARTIAL` | Store needs real signed `.kaip`/Flatpak runtime + network (`code`) | `L` |
+
+### 1.5 Security
+| Control | Status | Implementation Type | Evidence | Blocker | Size |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| App Sandbox (`kain-sandbox`) | `VERIFIED-ON-VM` | **Kernel-enforced** (Landlock ABI v3 + `libseccomp` + CLONE_NEWNS/PID/UTS/NET + CapDrop + `NoNewPrivs`) | [kain-sandbox.c](file:///d:/KAIN%20CORP/KAIN_OS/security/sandbox/kain-sandbox.c), [kain_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log) | Compositor doesn't yet wrap launched apps via `kain-sandbox` automatically (`code`) | `M` |
+| Network Firewall (`kain-firewall`) | `VERIFIED-ON-VM` | **Kernel-enforced** (`nftables` `inet kain_shield` policy drop + port-53 DNS lock + `block-uid`) | [firewall.nft](file:///d:/KAIN%20CORP/KAIN_OS/security/firewall/firewall.nft), [kain_firewall.c](file:///d:/KAIN%20CORP/KAIN_OS/security/firewall/kain_firewall.c), [kain_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log) | Per-app UI toggles + Tor/DoH leak features in `kain_firewall_audit.py` are still **Python simulation** (`code`) | `M` |
+| Verified Boot (`dm-verity` + Secure Boot) | `UNVERIFIED` (`PARTIAL` verifier) | **Python simulation** (`verified_boot.py`) + **Runtime probe** (`kain-bootcheck`) | [kain-bootcheck.c](file:///d:/KAIN%20CORP/KAIN_OS/security/boot/kain-bootcheck.c), [verified_boot.py](file:///d:/KAIN%20CORP/KAIN_OS/security/boot/verified_boot.py) | Rootfs mounts `rw` ext4 in QEMU without `dm-verity` hash tree or UEFI Secure Boot signing (`code`, `hardware`) | `L` |
+| Full-Disk Encryption (`LUKS2`) | `UNVERIFIED` (tools staged only) | **Python simulation** (`storage_crypto.py`) | `cryptsetup` installed in `rootfs.ext4`; no encrypted `/data` partition yet (`code`) | Needs initramfs passphrase/TPM2 unlock hook (`code`, `hardware`) | `L` |
+| Permission Broker (Camera/Mic/Location/Files) | `UNVERIFIED` | **Python simulation** (`permission_broker.py`) | [permission_broker.py](file:///d:/KAIN%20CORP/KAIN_OS/security/permissions/permission_broker.py) | Needs real Linux D-Bus `xdg-desktop-portal` + PipeWire/Landlock runtime wiring (`code`) | `L` |
+
+### 1.6 System Services
+| Service | Status | Evidence | Blocker | Size |
+| :--- | :--- | :--- | :--- | :--- |
+| Power & Suspend (`kain-power`) | `PARTIAL` (`VERIFIED-ON-VM` start, suspend `UNVERIFIED`) | [power_daemon.c](file:///d:/KAIN%20CORP/KAIN_OS/services/power/power_daemon.c) | Reads sysfs `BAT0`/`thermal_zone0`; lacks real `mem` deep sleep, wake-lock D-Bus API, and cgroup battery accounting (`code`, `hardware`) | `M` |
+| Notifications (`kain-notifications`) | `PARTIAL` (`VERIFIED-ON-VM` start, IPC `UNVERIFIED`) | [notification_daemon.c](file:///d:/KAIN%20CORP/KAIN_OS/services/notifications/notification_daemon.c) | Prints startup banners and sleeps; needs Wayland overlay + D-Bus `org.freedesktop.Notifications` (`code`) | `M` |
+| Push Service (`UnifiedPush`) | `MISSING` | Architecture spec only | No persistent multiplexed push daemon (`code`) | `L` |
+| Updates (`kain-update`) | `PARTIAL` (`VERIFIED-ON-VM` daemon) | [updates/src/main.rs](file:///d:/KAIN%20CORP/KAIN_OS/services/updates/src/main.rs) | No HTTP download client or real block-device slot writer (`code`) | `L` |
+| Accessibility (Screen Reader / Captions) | `UNVERIFIED` (Python host only) | [kain_accessibility_manager.py](file:///d:/KAIN%20CORP/KAIN_OS/services/accessibility/kain_accessibility_manager.py) | No `AT-SPI2`/`Orca`/Piper TTS/`whisper.cpp` on Linux OS (`code`) | `XL` |
+| Continuity (`KAIN Continuum`) | `UNVERIFIED` (Python simulation only) | [kain_continuum.py](file:///d:/KAIN%20CORP/KAIN_OS/tools/continuum/kain_continuum.py) | Mock mDNS bus; no QUIC/BLE/KDE Connect Linux daemon (`code`) | `XL` |
+
+### 1.7 Testing (Laptop)
+- **`VERIFIED-ON-VM`**:
+  - Alpine `x86_64` UEFI boot ([qemu_x86_64_boot.png](file:///d:/KAIN%20CORP/KAIN_OS/images/screenshots/qemu_x86_64_boot.png), [qemu_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase0/qemu_x86_64_serial.log)).
+  - KAIN_OS `x86_64` kernel 6.6.37 + `kain-init` + `kain-compositor` + `kain-shell` + Step 5 Landlock/Seccomp/`nftables`/sysfs checks ([kain_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log), [kain_x86_64_qemu_boot.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_x86_64_qemu_boot.png)).
+  - Unit & pendrive metadata suite: `make test` (`20 passed in 38.22s`).
+- **`VERIFIED-ON-HARDWARE`**: **None.**
+- **`UNVERIFIED`**: UEFI `BOOTX64.EFI` boot from USB stick, real Lenovo bare-metal boot, Wi-Fi/BT/audio/suspend/battery drain, 24h soak & 100-boot stability loop.
+
+### 1.8 Laptop Summary Metrics
+- **Verified Real-OS Completion:** **~24%** (9 of 38 tracked OS components `VERIFIED-ON-VM`, **0% `VERIFIED-ON-HARDWARE`**).
+- **Top 10 Blockers:**
+  1. Missing hybrid live USB `.iso`/GPT image + `initramfs` (`desktop_grub2.py` points to `vmlinuz-6.8.0-kain` / `UUID=KAIN-ROOT-UUID`, and `build_device_pendrives.py` wipes `BOOTX64.EFI`).
+  2. Missing bare-metal hardware test pass on a real laptop (Wi-Fi/GPU/touchpad/suspend/battery).
+  3. Missing Wi-Fi (`iwd`/`wpa_supplicant`), Bluetooth (`bluez`), and `linux-firmware` packages in `rootfs.ext4`.
+  4. Missing `PipeWire` + `WirePlumber` + ALSA audio stack.
+  5. `kain-shell` is a read-only telemetry dashboard; native Wayland desktop apps (`Files`, `Settings`, `Web`, `Terminal`) do not exist in Linux OS.
+  6. No GPU-accelerated Wayland app toolkit (`Qt6`/`GTK4`/Chromium) built cleanly for `rootfs.ext4`.
+  7. No `dm-verity` read-only rootfs + `LUKS2` TPM2 unlock in `initramfs`.
+  8. No bare-metal disk installer (`parted`/`mkfs` + A/B partition provisioning).
+  9. No `xdg-desktop-portal` runtime permission/screencast broker.
+  10. No hardware UEFI Secure Boot key enrollment/signing.
+- **Next 5 Actions (in order):**
+  1. Fix `build_device_pendrives.py` not to overwrite `BOOTX64.EFI`/`bzImage`/`rootfs.ext4`, and add an `initramfs` + `xorriso` live UEFI `.iso` / raw GPT `.img` builder to `build_baremetal_linux_usb.sh`.
+  2. Boot the resulting `.iso` via OVMF (`edk2-x86_64-code.fd`) in QEMU (`-cdrom` / UEFI) to promote `BOOTX64.EFI` + `grub.cfg` to `VERIFIED-ON-VM`.
+  3. Add `linux-firmware`, `iwd`/`NetworkManager`, `bluez`, `pipewire`, `wireplumber`, `foot` (terminal), and `dbus` to `kain_desktop_defconfig`.
+  4. Re-build `rootfs.ext4` and test bare-metal live USB boot on the Lenovo laptop (non-destructive USB session first, user consent required).
+  5. Port Settings & Files from Windows Tk into native Wayland apps using `kain-sandbox`.
+
+---
+
+## 2. TABLET (`x86_64` 2-in-1 / `ARM64` Slate)
+
+> **Honest Headline:** **Zero tablet-specific kernel/rootfs images have been compiled or booted in QEMU.** Tablet support today consists only of a Windows Tk layout profile (`820x1180`), bootloader text config templates ([tablet_bootloader.py](file:///d:/KAIN%20CORP/KAIN_OS/boot/bootloader/tablet_bootloader.py)), and a single line in [launch-desktop.sh](file:///d:/KAIN%20CORP/KAIN_OS/tools/qemu/launch-desktop.sh) (`--tablet` sets `1600x2560`).
+
+### 2.1 Boot and Image
+| Component | Status | Evidence | Blocker | Size |
+| :--- | :--- | :--- | :--- | :--- |
+| Tablet Kernel & Defconfig | `MISSING` (`UNVERIFIED`) | No `kain_tablet_defconfig` exists in `build/configs/` | Must choose x86 UEFI tablet vs ARM64 tablet SoC and create defconfig (`code`, `hardware`) | `M` |
+| Tablet Bootloader (`grub_tablet.cfg` / `boot.cmd`) | `PLACEHOLDER` (`UNVERIFIED`) | [tablet_bootloader.py](file:///d:/KAIN%20CORP/KAIN_OS/boot/bootloader/tablet_bootloader.py) | Generates text files only; never compiled with `mkimage -T script` or booted in QEMU (`code`) | `M` |
+| Flashable Image / Live USB / Recovery Entry | `MISSING` (`UNVERIFIED`) | None for tablet | Depends on tablet kernel + initramfs + touch driver (`code`, `hardware`) | `L` |
+| A/B OTA & Rollback | `UNVERIFIED` | Shares [updates/src/main.rs](file:///d:/KAIN%20CORP/KAIN_OS/services/updates/src/main.rs) source | Never built or booted for a tablet target (`code`) | `M` |
+
+### 2.2 Shell and UI
+| Component | Status | Evidence | Blocker | Size |
+| :--- | :--- | :--- | :--- | :--- |
+| Wayland Touch Compositor (`wlroots` tablet/touch) | `UNVERIFIED` | [main.c](file:///d:/KAIN%20CORP/KAIN_OS/compositor/src/main.c) (laptop/phone only) | No tablet `wlr_touch` swipe/pinch gesture recognizer or `wlr_tablet_tool` stylus routing (`code`) | `L` |
+| Adaptive Tablet Shell / Split View | `PLACEHOLDER` on Linux (`PARTIAL` in Host Tk) | [DEVICE_STATUS.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/DEVICE_STATUS.md) (`screens/tablet_820x1180_home.png`) | `kain_shell.c` renders fixed `1280x720` landscape; no Wayland split-screen shell (`code`) | `XL` |
+| Keyboard-Dock -> Laptop Mode Auto-Switch | `PLACEHOLDER` (Host simulator) | [KNOWN_LIMITS.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/KNOWN_LIMITS.md) #8 | Needs kernel `SW_TABLET_MODE` input switch event handling in `kain-compositor` (`code`, `hardware`) | `M` |
+| Touch On-Screen Keyboard (IME) | `MISSING` | None in `rootfs.ext4` | Needs `squeekboard`/`maliit`/`fcitx5` + Wayland `text-input-v3` protocol (`code`) | `L` |
+| Boot Animation | `PARTIAL` (Host Tk only) | [kain_boot.py](file:///d:/KAIN%20CORP/KAIN_OS/boot/kain_boot.py) | Not in Linux initramfs (`code`) | `M` |
+
+### 2.3 Hardware (Tablet-Specific & Shared)
+| Subsystem | Status | Evidence | Blocker | Size |
+| :--- | :--- | :--- | :--- | :--- |
+| Touch Screen (Multi-touch digitizer) | `MISSING` / `UNVERIFIED` | None in QEMU/HW | Need I2C-HID / Goodix / Wacom kernel drivers + compositor `libinput` touch protocol (`code`, `hardware`) | `L` |
+| Active Stylus (`wacom` / `MPP` / `USI`) | `MISSING` / `UNVERIFIED` | Tk canvas Stylus Pad only | Need `libinput` tablet-tool pressure/tilt + kernel pen digitizer support (`code`, `hardware`) | `L` |
+| Accelerometer Auto-Rotation (`iio-sensor-proxy`) | `MISSING` | None in `rootfs.ext4` | Need `iio-sensor-proxy` + compositor `wl_output` transform rotation (`code`, `hardware`) | `M` |
+| Wi-Fi / Bluetooth / Audio / Camera / Battery | `MISSING` / `UNVERIFIED` | None built for tablet | Same missing stacks as Laptop + tablet ACPI/PMIC/camera ISP blobs (`code`, `proprietary firmware`, `hardware`) | `XL` |
+
+### 2.4 Built-in Apps (Tablet)
+- **Linux Wayland OS:** **All 23 apps `MISSING`** (same gap as Laptop; zero tablet Wayland apps exist).
+- **Windows Host Simulator / Android APK:** `PARTIAL` UI previews exist in `screens/matrix/*_tablet.png` (`820x1180`) and `KAIN_OS_Launcher.apk` `>=600dp` mode ([DEVICE_STATUS.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/DEVICE_STATUS.md)).
+
+### 2.5 Security & 2.6 System Services & 2.7 Testing (Tablet)
+- **Security (`dm-verity`, `LUKS2`, `kain-sandbox`, `kain-firewall`, `PermissionBroker`):** Same code as Laptop/Phone, **`UNVERIFIED` on any tablet image** (`S` to verify once tablet VM exists; `L` for `dm-verity`/TPM2/portal).
+- **Services (`power`, `push`, `notifications`, `updates`, `accessibility`, `continuity`):** **`UNVERIFIED`** on tablet (`L`/`XL`).
+- **Testing:** `VERIFIED-ON-VM`: **None.** `VERIFIED-ON-HARDWARE`: **None.** Host Tk matrix screenshots (`screens/matrix/*_tablet.png`) only.
+
+### 2.8 Tablet Summary Metrics
+- **Verified Real-OS Completion:** **0%** (no standalone tablet image compiled or booted in QEMU; Windows Tk simulator UI only).
+- **Top 10 Blockers:**
+  1. No physical or QEMU tablet profile (`qemu_bench.py` has only `kain-desktop` and `kain-phone`).
+  2. No Wayland `touch` (`wlr_touch`) and `stylus` (`wlr_tablet_tool`) event pipeline in `compositor/src/main.c`.
+  3. No on-screen keyboard / `text-input-v3` IME (`Squeekboard`/`Maliit`).
+  4. No dynamic `xdg_toplevel` / `SW_TABLET_MODE` portrait-to-landscape shell switching in `kain_shell.c`.
+  5. No `iio-sensor-proxy` auto-rotation support.
+  6. No target tablet hardware chosen (x86 UEFI tablet vs ARM64 tablet DTB).
+  7. Missing Wi-Fi, BT, audio, and camera stacks in Buildroot.
+  8. Missing native tablet apps (browser, stylus notes, reader, files).
+  9. Missing `dm-verity` / `LUKS2` / Secure Boot integration.
+  10. Zero real-hardware driver validation.
+- **Next 5 Actions (in order):**
+  1. Choose primary tablet target architecture (e.g., `x86_64` 2-in-1 reusing `bzImage` vs `aarch64` `1600x2560` QEMU profile).
+  2. Add `--profile kain-tablet` (`1600x2560` or `820x1180`, `-device usb-kbd` + `-device usb-tablet` / virtio-touch) to `qemu_bench.py` and verify boot.
+  3. Implement `xdg_toplevel::configure` responsive resizing + touch scrolling in `kain_shell.c` / Qt6 shell.
+  4. Wire `wlr_touch` and `wlr_tablet_tool` listeners in `compositor/src/main.c` and bundle `squeekboard`/`fcitx5`.
+  5. Add `iio-sensor-proxy` and `SW_TABLET_MODE` daemon notifications for live dock switching.
+
+---
+
+## 3. PHONE (`ARM64` / `aarch64`)
+
+### 3.1 Boot and Image
+| Component | Status | Evidence | Blocker | Size |
+| :--- | :--- | :--- | :--- | :--- |
+| Linux `6.6.37` `aarch64` kernel (`Image`, `42 MB`) | `VERIFIED-ON-VM` (QEMU `virt` only) | [kain_aarch64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_aarch64_serial.log), [kain-kernel-arm64.config](file:///d:/KAIN%20CORP/KAIN_OS/kernel/configs/kain-kernel-arm64.config) | QEMU `CONFIG_ARCH_VIRT` kernel only; cannot boot real Qualcomm/Tensor/Rockchip phones without board DTS + `postmarketOS`/Halium kernel (`hardware`, `proprietary firmware`) | `XL` |
+| Buildroot `2024.02.5` `aarch64` `rootfs.ext4` (`512 MB`) | `VERIFIED-ON-VM` | [kain_phone_defconfig](file:///d:/KAIN%20CORP/KAIN_OS/build/configs/kain_phone_defconfig), [build_arm64_phone_qemu.sh](file:///d:/KAIN%20CORP/KAIN_OS/tools/release/build_arm64_phone_qemu.sh) | Missing `ModemManager`, `PipeWire`, `BlueZ`, `iwd`, `Waydroid`, `libcamera` (`code`, `time`) | `XL` |
+| Real Hardware Phone Image (`boot.img`/`vendor_boot`/`dtbo`/`rootfs`) | `PLACEHOLDER` (`UNVERIFIED` on HW) | [mobile_aosp_fastboot.py](file:///d:/KAIN%20CORP/KAIN_OS/boot/bootloader/mobile_aosp_fastboot.py) | `mobile_aosp_fastboot.py` writes `66 KB` fake zero-padded `boot.img` & `135 KB` stub `system.img`; `pmbootstrap` not yet run for a real device (`code`, `hardware`) | `XL` |
+| Optional Android Skin (`KAIN_OS_Launcher.apk`) | `PARTIAL` (Launcher app only, `21 KB`) | `dist/KAIN_OS_Launcher.apk` | Runs as a home launcher **on top of Android**, not a standalone OS; MIUI blocks `adb install` without USB-Install toggle (`hardware`) | `S` |
+| A/B Slot OTA (`kain-update` `aarch64`) | `PARTIAL` (`VERIFIED-ON-VM` binary staged) | [build_arm64_phone_qemu.sh](file:///d:/KAIN%20CORP/KAIN_OS/tools/release/build_arm64_phone_qemu.sh) | QEMU slot metadata only; no Android `bootctl`/fastboot slot switching (`code`) | `L` |
+
+### 3.2 Shell and UI
+| Component | Status | Evidence | Blocker | Size |
+| :--- | :--- | :--- | :--- | :--- |
+| Wayland Compositor (`kain-compositor`, `aarch64`) | `VERIFIED-ON-VM` | [kain_aarch64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_aarch64_serial.log), [kain_aarch64_phone_qemu.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_aarch64_phone_qemu.png) | No multi-touch gesture daemon (`home`/`back`/`recents`/app drawer swipe) or adaptive portrait layer-shell yet (`code`) | `L` |
+| Mobile Shell (`kain-shell` `aarch64`) | `PARTIAL` (`VERIFIED-ON-VM`, clipped) | [kain_aarch64_phone_qemu.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_aarch64_phone_qemu.png) | Renders fixed `1280x720` SHM buffer, clipping right card on `768x1280` portrait panel; no lockscreen, app grid, dialer, or quick-settings shade in Wayland (`code`) | `XL` |
+| Touch Keyboard (IME) | `MISSING` on Linux OS | None in `rootfs.ext4` | Needs `squeekboard` / `maliit` / `fcitx5` + swipe/Tamil/Hindi/English layouts (`code`) | `L` |
+| Boot Animation | `PARTIAL` (Host Tk only) | [kain_boot.py](file:///d:/KAIN%20CORP/KAIN_OS/boot/kain_boot.py) | Not built into initramfs splash (`code`) | `M` |
+
+### 3.3 Hardware (Phone)
+| Subsystem | Status | Evidence | Blocker | Size |
+| :--- | :--- | :--- | :--- | :--- |
+| Display (`virtio-gpu-pci 768x1280` VM / DSI panel HW) | `VERIFIED-ON-VM` / `UNVERIFIED-ON-HARDWARE` | [kain_aarch64_phone_qemu.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_aarch64_phone_qemu.png) | Requires panel driver + Mesa Freedreno/Panfrost/Lima GPU (`hardware`, `proprietary firmware`) | `L` |
+| Touch Input / Power+Vol Buttons | `UNVERIFIED` on HW (`qemu-xhci` in VM) | [kain_aarch64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_aarch64_serial.log) | Capacitive touchscreen & `gpio-keys` untested on phone (`code`, `hardware`) | `M` |
+| Cellular Modem (4G/5G, Calls, SMS, VoLTE, eSIM, 112/911) | `PLACEHOLDER` (Host Python sim only) | [kain_modem_daemon.py](file:///d:/KAIN%20CORP/KAIN_OS/services/telephony/kain_modem_daemon.py) | No `ModemManager`/`oFono`/`libqmi`/`mmsd`, no Qualcomm/MediaTek modem firmware, no carrier IMS profile or regulatory **112/911 certification** (`code`, `proprietary firmware`, `carrier`, `hardware`) | `XL` |
+| Wi-Fi / Bluetooth / NFC / GNSS | `MISSING` on Linux OS (`eth0` wired only in VM) | [kain_aarch64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_aarch64_serial.log) | Need `iwd`, `bluez`, `neard`, `gpsd`/`geoclue`, and SoC firmware blobs (`code`, `proprietary firmware`, `hardware`) | `XL` |
+| Audio (Earpiece/Speaker/Mic/BT HFP) | `MISSING` on Linux OS | None in `rootfs.ext4` | Need `PipeWire` + Qualcomm/device ALSA `UCM2` + call audio routing + echo cancellation (`code`, `proprietary firmware`, `hardware`) | `L` |
+| Camera (ISP / Autofocus) | `MISSING` on Linux OS | None in `rootfs.ext4` | Need `libcamera` + SoC ISP pipeline (`proprietary firmware`, `hardware`) | `XL` |
+| Battery / Fast-Charge / Sensors / Haptics / Fingerprint | `MISSING` on HW (`kain-power` binary only) | [power_daemon.c](file:///d:/KAIN%20CORP/KAIN_OS/services/power/power_daemon.c) | Need PMIC charger driver, `iio-sensor-proxy`, `feedbackd`, `fprintd` (`code`, `proprietary firmware`, `hardware`) | `L` |
+
+### 3.4 Built-in Apps & Android App Compatibility (Phone)
+- **Native Wayland Phone Apps:** **All 23 apps `MISSING`** from `images/kain-phone/rootfs.ext4` (only `kain-shell` runs natively today; Python Tk previews exist on Windows in `screens/matrix/*_phone.png`).
+- **Android APK Runtime (`Waydroid`):** **`MISSING`** (`CONFIG_ANDROID_BINDER_IPC` / LXC container / ART not yet built into `kain_phone_defconfig` or `kain_desktop_defconfig`).
+
+### 3.5 Security (Phone)
+| Control | Status | Implementation Type | Evidence | Blocker | Size |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| App Sandbox (`kain-sandbox` `aarch64`) | `VERIFIED-ON-VM` | **Kernel-enforced** (Landlock ABI v3 blocking `/etc/shadow` + `libseccomp` + namespaces) | [kain_aarch64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_aarch64_serial.log) | Not wired to mobile app launcher or Waydroid (`code`) | `M` |
+| Firewall (`kain-firewall` `aarch64`) | `VERIFIED-ON-VM` | **Kernel-enforced** (`nftables` `inet kain_shield` active in `kain-bootcheck`) | [kain_aarch64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_aarch64_serial.log) | Needs per-UID mobile data/Wi-Fi UI (`code`) | `M` |
+| AVB2 / `dm-verity` / TEE Keystore / `LUKS2` | `UNVERIFIED` / **Python sim** | [verified_boot.py](file:///d:/KAIN%20CORP/KAIN_OS/security/boot/verified_boot.py) | `kain-bootcheck` flags missing hardware TEE/TPM2 | Needs real hardware TrustZone/TEE or `avbtool` signing on unlocked device (`code`, `hardware`, `proprietary firmware`) | `XL` |
+| Permission Broker | `UNVERIFIED` / **Python sim** | [permission_broker.py](file:///d:/KAIN%20CORP/KAIN_OS/security/permissions/permission_broker.py) | No Linux D-Bus/portal enforcement yet (`code`) | `L` |
+
+### 3.6 System Services & 3.7 Testing (Phone)
+- **Services (`power`, `push`, `notifications`, `updates`, `accessibility`, `continuity`):** Only minimal `kain-power`, `kain-notifications`, `kain-update` binaries boot cleanly; **deep sleep/suspend, UnifiedPush woken from doze, scoped media indexer, screen reader/live captions, and Continuum sync are `MISSING`/`UNVERIFIED`** (`L`/`XL`).
+- **Testing:**
+  - `VERIFIED-ON-VM`: Stock Alpine `aarch64` ([qemu_aarch64_boot.png](file:///d:/KAIN%20CORP/KAIN_OS/images/screenshots/qemu_aarch64_boot.png)); KAIN_OS `aarch64` kernel `6.6.37` + `kain-init` + `kain-compositor` + `kain-shell` + `kain-bootcheck` + `kain-network` + `kain-sandbox` ([kain_aarch64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_aarch64_serial.log), [kain_aarch64_phone_qemu.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_aarch64_phone_qemu.png)).
+  - `VERIFIED-ON-HARDWARE`: **None.** `UNVERIFIED`: Real phone flash, cellular call/SMS/data, audio routing, camera, battery drain, touchscreen, Waydroid.
+
+### 3.8 Phone Summary Metrics
+- **Verified Real-OS Completion:** **~18%** (7 of 39 tracked components `VERIFIED-ON-VM` in `aarch64` QEMU, **0% `VERIFIED-ON-HARDWARE`**).
+- **Top 10 Blockers:**
+  1. No physical reference phone BSP (`pmbootstrap`/postmarketOS or Droidian/Halium) compiled — `mobile_aosp_fastboot.py` only creates synthetic stub images.
+  2. No real cellular stack (`ModemManager`/`oFono`), VoLTE/IMS, or carrier-tested emergency calling (`112`/`911`).
+  3. Portrait `kain_shell.c` clips on `768x1280` and lacks mobile home screen, dialer, lockscreen, and gesture navigation.
+  4. No Wayland touch IME (`Squeekboard`/`Maliit`).
+  5. No `Waydroid` (Android app container + Binder kernel config).
+  6. Missing Wi-Fi (`iwd`), Bluetooth (`bluez`), GPS (`geoclue`), NFC, sensors (`iio-sensor-proxy`).
+  7. Missing PipeWire phone audio + ALSA `UCM2` earpiece/mic/BT routing.
+  8. Missing `libcamera` camera stack & vendor blobs.
+  9. Missing native mobile apps inside `rootfs.ext4`.
+  10. Zero real device flash/hardware testing (and bootloader unlock requires explicit owner approval + backup).
+- **Next 5 Actions (in order):**
+  1. Fix `kain_shell.c` responsive portrait layout (`768x1280` vertical stack + touch hit targets) and verify updated `kain_aarch64_phone_qemu.png`.
+  2. Choose one concrete physical reference phone (e.g. PinePhone / PinePhone Pro, OnePlus 6, Pixel 3a, or Fairphone 5) and install `pmbootstrap` inside WSL2 Ubuntu.
+  3. Build a real `postmarketOS` ARM64 image with `kain-compositor`, `kain-shell`, `ModemManager`, `PipeWire`, `iwd`, `bluez`, and `Waydroid`.
+  4. Test the image on `pmbootstrap qemu` + verify `squeekboard`, Wi-Fi/modem-sim, and Waydroid APKs (`VERIFIED-ON-VM`).
+  5. Back up the physical phone's stock firmware/userdata, obtain user confirmation, unlock bootloader, and flash (`VERIFIED-ON-HARDWARE`).
+
+---
+
+## 4. What I Need From the User
+1. **Target Physical Hardware Selection & Ownership:**
+   - **Laptop:** Confirm the exact Lenovo laptop model/CPU/Wi-Fi card (e.g., IdeaPad/ThinkPad/Legion model) so required `linux-firmware` Wi-Fi/GPU modules are bundled before any live USB test, and provide an empty **>= 8 GB USB pendrive** you agree to erase.
+   - **Tablet:** Confirm whether you own an x86 UEFI tablet or an ARM tablet (exact model) — otherwise tablet remains QEMU/simulator-only.
+   - **Phone:** Decide which unlockable reference phone you want to target (existing phone with unlocked bootloader, or purchase an open/supported test phone such as OnePlus 6/6T, Google Pixel 3a/7/8, Fairphone 5, or PinePhone). **Do not use your primary daily phone.**
+2. **Explicit Unlock / Flash Approval & Data Backup:**
+   - Written confirmation before running any disk partition/USB flash (`dd`/`Rufus`) or `fastboot flashing unlock` (bootloader unlock erases 100% of phone data).
+3. **Physical Testing Actions (Cannot Be Automated Remotely):**
+   - Rebooting the laptop into `F12` Boot Menu / `F2` UEFI settings to toggle Secure Boot, plugging in the phone over USB data cable in fastboot/ADB mode, and inserting a **test SIM card** for real carrier cellular/SMS/data verification.
+4. **Accounts / Credentials (Later Phases Only):**
+   - Carrier test SIM/VoLTE account, optional GitHub/package signing keys (if publishing public releases), and an optional self-hosted Continuum/UnifiedPush relay host if testing remote push/relay outside LAN.
