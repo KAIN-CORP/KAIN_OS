@@ -4,15 +4,28 @@ set -euo pipefail
 
 TARGET_DIR="$1"
 KAIN_ROOT="${KAIN_OS_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+KAIN_ARCH="${KAIN_TARGET_ARCH:-x86_64}"
 
-echo "[KAIN POST-BUILD] Staging KAIN_OS binaries into $TARGET_DIR (from $KAIN_ROOT)..."
+if [ "$KAIN_ARCH" = "aarch64" ]; then
+    RUST_TARGET="${KAIN_RUST_TARGET:-aarch64-unknown-linux-gnu}"
+    SERIAL_UNIT="kain-getty-ttyAMA0.toml"
+    HOSTNAME_STR="kain-phone"
+    ISSUE_ARCH="ARM64 Phone"
+else
+    RUST_TARGET="${KAIN_RUST_TARGET:-x86_64-unknown-linux-musl}"
+    SERIAL_UNIT="kain-getty-ttyS0.toml"
+    HOSTNAME_STR="kain-os"
+    ISSUE_ARCH="x86_64"
+fi
+
+echo "[KAIN POST-BUILD] Staging KAIN_OS ($KAIN_ARCH / $RUST_TARGET) binaries into $TARGET_DIR (from $KAIN_ROOT)..."
 
 install -d "$TARGET_DIR/sbin" "$TARGET_DIR/usr/bin" "$TARGET_DIR/etc/kain/services" "$TARGET_DIR/run/user/1000" \
     "$TARGET_DIR/var/kain-update" "$TARGET_DIR/data/apps"
 
 # Preserve busybox init as fallback and install kain-init as primary PID 1
-if [ -f "$KAIN_ROOT/services/init/target/x86_64-unknown-linux-musl/release/kain-init" ]; then
-    install -m 0755 "$KAIN_ROOT/services/init/target/x86_64-unknown-linux-musl/release/kain-init" \
+if [ -f "$KAIN_ROOT/services/init/target/$RUST_TARGET/release/kain-init" ]; then
+    install -m 0755 "$KAIN_ROOT/services/init/target/$RUST_TARGET/release/kain-init" \
         "$TARGET_DIR/sbin/kain-init"
     if [ -e "$TARGET_DIR/sbin/init" ] && [ ! -e "$TARGET_DIR/sbin/init.busybox" ]; then
         mv "$TARGET_DIR/sbin/init" "$TARGET_DIR/sbin/init.busybox" || true
@@ -20,8 +33,8 @@ if [ -f "$KAIN_ROOT/services/init/target/x86_64-unknown-linux-musl/release/kain-
     ln -sf /sbin/kain-init "$TARGET_DIR/sbin/init"
 fi
 
-if [ -f "$KAIN_ROOT/services/updates/target/x86_64-unknown-linux-musl/release/kain-update" ]; then
-    install -m 0755 "$KAIN_ROOT/services/updates/target/x86_64-unknown-linux-musl/release/kain-update" \
+if [ -f "$KAIN_ROOT/services/updates/target/$RUST_TARGET/release/kain-update" ]; then
+    install -m 0755 "$KAIN_ROOT/services/updates/target/$RUST_TARGET/release/kain-update" \
         "$TARGET_DIR/usr/bin/kain-update"
 fi
 
@@ -48,22 +61,28 @@ fi
 
 # Stage unit TOML files (tty1 runs compositor when installed, otherwise getty-tty1)
 rm -f "$TARGET_DIR/etc/kain/services/"*.toml
-for unit in kain-power.toml kain-network.toml kain-firewall.toml kain-update.toml kain-notifications.toml kain-getty-ttyS0.toml; do
+for unit in kain-power.toml kain-network.toml kain-firewall.toml kain-update.toml kain-notifications.toml "$SERIAL_UNIT"; do
     if [ -f "$KAIN_ROOT/services/init/units/$unit" ]; then
         install -m 0644 "$KAIN_ROOT/services/init/units/$unit" "$TARGET_DIR/etc/kain/services/$unit"
+        sed -i 's/\r$//' "$TARGET_DIR/etc/kain/services/$unit"
     fi
 done
 if [ -x "$TARGET_DIR/usr/bin/kain-compositor" ] && [ -f "$KAIN_ROOT/services/init/units/kain-compositor.toml" ]; then
     install -m 0644 "$KAIN_ROOT/services/init/units/kain-compositor.toml" "$TARGET_DIR/etc/kain/services/kain-compositor.toml"
+    sed -i 's/\r$//' "$TARGET_DIR/etc/kain/services/kain-compositor.toml"
+    if [ "$KAIN_ARCH" = "aarch64" ]; then
+        sed -i 's/--profile=desktop/--profile=phone/' "$TARGET_DIR/etc/kain/services/kain-compositor.toml"
+    fi
 elif [ -f "$KAIN_ROOT/services/init/units/kain-getty-tty1.toml" ]; then
     install -m 0644 "$KAIN_ROOT/services/init/units/kain-getty-tty1.toml" "$TARGET_DIR/etc/kain/services/kain-getty-tty1.toml"
+    sed -i 's/\r$//' "$TARGET_DIR/etc/kain/services/kain-getty-tty1.toml"
 fi
 
 # Ensure hostname & issue exist
-echo "kain-os" > "$TARGET_DIR/etc/hostname"
-cat > "$TARGET_DIR/etc/issue" <<'EOF'
+echo "$HOSTNAME_STR" > "$TARGET_DIR/etc/hostname"
+cat > "$TARGET_DIR/etc/issue" <<EOF
 ========================================
-  KAIN_OS v0.1 (Linux 6.6 LTS x86_64)
+  KAIN_OS v0.1 (Linux 6.6 LTS $ISSUE_ARCH)
   Init: kain-init (PID 1)
 ========================================
 EOF

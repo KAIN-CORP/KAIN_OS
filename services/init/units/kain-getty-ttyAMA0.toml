@@ -1,0 +1,7 @@
+name = "kain-getty-ttyAMA0"
+description = "KAIN_OS ARM64 PL011 Serial Console Login"
+exec = "/sbin/getty"
+args = ["-L", "115200", "ttyAMA0", "vt100"]
+after = ["kain-power", "kain-network"]
+restart = "always"
+user = "root"

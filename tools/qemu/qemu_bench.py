@@ -376,10 +376,150 @@ def boot_kain_desktop(
                     proc.kill()
 
 
+def boot_kain_phone(
+    wait_sec: int = 45,
+    gui: bool = False,
+    verify_login: bool = True,
+) -> dict:
+    """Boot the KAIN_OS ARM64 (aarch64) kernel + Buildroot phone rootfs, verify login & capture virtio-gpu screenshot."""
+    kernel = ROOT_DIR / "images" / "kain-phone" / "Image"
+    rootfs = ROOT_DIR / "images" / "kain-phone" / "rootfs.ext4"
+    if not kernel.is_file() or not rootfs.is_file():
+        raise FileNotFoundError(
+            f"Missing KAIN ARM64 phone images ({kernel}, {rootfs}). Run tools/release/build_arm64_phone_qemu.sh inside WSL2 first."
+        )
+
+    qemu_bin = find_qemu_bin("aarch64")
+    if not qemu_bin:
+        raise FileNotFoundError("qemu-system-aarch64 not found on PATH or standard install dirs.")
+
+    SHOT_DIR.mkdir(parents=True, exist_ok=True)
+    ev1_dir = ROOT_DIR / "evidence" / "phase1"
+    ev1_dir.mkdir(parents=True, exist_ok=True)
+    mon_port = _free_port()
+    ser_port = _free_port()
+    ppm_path = SHOT_DIR / "kain_aarch64_phone_qemu.ppm"
+    png_path = SHOT_DIR / "kain_aarch64_phone_qemu.png"
+    serial_log = ev1_dir / "kain_aarch64_serial.log"
+    stderr_log = ev1_dir / "kain_aarch64_stderr.log"
+
+    cmd = [
+        qemu_bin,
+        "-machine", "virt,gic-version=3",
+        "-cpu", "cortex-a72",
+        "-m", "1024",
+        "-smp", "2",
+        "-device", "virtio-gpu-pci,xres=768,yres=1280",
+        "-device", "qemu-xhci",
+        "-device", "usb-kbd",
+        "-device", "usb-tablet",
+        "-netdev", "user,id=net0",
+        "-device", "virtio-net-pci,netdev=net0",
+        "-kernel", str(kernel),
+        "-drive", f"file={rootfs},format=raw,if=virtio",
+        "-append", "root=/dev/vda rw console=ttyAMA0,115200 console=tty0",
+        "-monitor", f"tcp:127.0.0.1:{mon_port},server,nowait",
+        "-chardev", f"socket,id=ser0,host=127.0.0.1,port={ser_port},server=on,wait=off,logfile={serial_log.as_posix()},logappend=off",
+        "-serial", "chardev:ser0",
+    ]
+    if not gui:
+        cmd.extend(["-display", "none"])
+
+    print(f"[VM-BENCH] Launching KAIN_OS ARM64 Phone: {' '.join(cmd)}")
+    with open(stderr_log, "w", encoding="utf-8") as err_f:
+        proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=err_f)
+        ser_sock = None
+        try:
+            deadline = time.time() + wait_sec
+            login_seen = False
+            buf = ""
+            for _ in range(40):
+                try:
+                    ser_sock = socket.create_connection(("127.0.0.1", ser_port), timeout=1.0)
+                    ser_sock.settimeout(0.5)
+                    break
+                except OSError:
+                    if proc.poll() is not None:
+                        raise RuntimeError(f"QEMU ARM64 exited early with code {proc.returncode}")
+                    time.sleep(0.25)
+
+            while time.time() < deadline:
+                if proc.poll() is not None:
+                    raise RuntimeError(f"QEMU ARM64 exited early with code {proc.returncode}")
+                if ser_sock:
+                    try:
+                        chunk = ser_sock.recv(4096)
+                        if chunk:
+                            buf += chunk.decode("utf-8", errors="ignore")
+                            if "login:" in buf:
+                                login_seen = True
+                                time.sleep(2.5)
+                                break
+                    except OSError:
+                        pass
+                time.sleep(0.25)
+
+            if verify_login and login_seen and ser_sock:
+                ser_sock.sendall(b"root\n")
+                time.sleep(1.5)
+                step6_cmds = (
+                    "uname -a; ps; "
+                    "/usr/bin/kain-bootcheck; "
+                    "/usr/bin/kain-network --once; "
+                    "/usr/bin/kain-sandbox --app-id verify.arm64 --no-network -- /bin/sh -c 'cat /etc/shadow 2>&1; echo ARM64_LANDLOCK_RC=$?'; "
+                    "echo '===STEP6_DONE==='\n"
+                ).encode("ascii")
+                ser_sock.sendall(step6_cmds)
+                deadline2 = time.time() + 10.0
+                while time.time() < deadline2:
+                    try:
+                        chunk = ser_sock.recv(4096)
+                        if chunk:
+                            buf += chunk.decode("utf-8", errors="ignore")
+                            if "===STEP6_DONE===" in buf:
+                                time.sleep(0.4)
+                                break
+                        else:
+                            time.sleep(0.1)
+                    except OSError:
+                        time.sleep(0.1)
+
+            _send_hmp(mon_port, f'screendump "{ppm_path.as_posix()}"')
+            time.sleep(1.0)
+            if not ppm_path.is_file() or ppm_path.stat().st_size == 0:
+                raise RuntimeError(f"QEMU ARM64 screendump did not produce {ppm_path}")
+
+            with Image.open(ppm_path) as im:
+                im.convert("RGB").save(png_path, "PNG")
+            ppm_path.unlink(missing_ok=True)
+            _send_hmp(mon_port, "quit")
+            proc.wait(timeout=5)
+            return {
+                "arch": "aarch64-kain",
+                "kernel": str(kernel),
+                "rootfs": str(rootfs),
+                "screenshot": str(png_path),
+                "serial_log": str(serial_log),
+                "login_seen": login_seen,
+            }
+        finally:
+            if ser_sock:
+                try:
+                    ser_sock.close()
+                except Exception:
+                    pass
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=3)
+                except Exception:
+                    proc.kill()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="KAIN_OS Phase 0/1 QEMU Test Bench")
     parser.add_argument("--arch", choices=["x86_64", "aarch64", "all"], default="all")
-    parser.add_argument("--profile", choices=["stock", "kain-desktop"], default="stock")
+    parser.add_argument("--profile", choices=["stock", "kain-desktop", "kain-phone"], default="stock")
     parser.add_argument("--iso", type=Path, default=None)
     parser.add_argument("--wait", type=int, default=45)
     parser.add_argument("--gui", action="store_true")
@@ -388,6 +528,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.profile == "kain-desktop":
         res = boot_kain_desktop(wait_sec=args.wait, gui=args.gui)
         print(f"[VERIFIED-ON-VM] kain-desktop: screenshot={res['screenshot']} serial={res['serial_log']} login_seen={res['login_seen']}")
+        return 0
+    if args.profile == "kain-phone":
+        res = boot_kain_phone(wait_sec=args.wait, gui=args.gui)
+        print(f"[VERIFIED-ON-VM] kain-phone: screenshot={res['screenshot']} serial={res['serial_log']} login_seen={res['login_seen']}")
         return 0
 
     arches = ["x86_64", "aarch64"] if args.arch == "all" else [args.arch]
