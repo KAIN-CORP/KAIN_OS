@@ -214,6 +214,18 @@ def boot_and_capture(
                     proc.kill()
 
 
+def _send_serial_lines(ser_sock: socket.socket, cmd_str: str) -> None:
+    """Pace serial writes across 16-byte 16550A UART FIFOs so long commands never drop characters."""
+    for line in cmd_str.splitlines():
+        if not line:
+            continue
+        raw = (line + "\n").encode("ascii")
+        for i in range(0, len(raw), 48):
+            ser_sock.sendall(raw[i:i + 48])
+            time.sleep(0.04)
+        time.sleep(0.08)
+
+
 def _parse_and_check_layout(serial_buf: str, exp_w: int, exp_h: int, png_path: Path) -> dict[str, object]:
     """Fail immediately on any horizontal/vertical clipping, peer overlap, or resolution mismatch."""
     m = re.search(
@@ -354,28 +366,31 @@ def boot_kain_desktop(
                     ).encode("ascii")
                 else:
                     step5_cmds = (
-                        "uname -a; ps; "
-                        "for i in 1 2 3 4 5 6; do test -s /tmp/kain-shell-layout.report && break; sleep 0.5; done; "
-                        "cat /tmp/kain-shell-layout.report; "
-                        "/usr/bin/kain-bootcheck; "
-                        "/usr/bin/kain-network --once; "
-                        "/usr/bin/kain-update status; "
-                        "/usr/sbin/nft list ruleset; "
-                        "echo '===SANDBOX_STATUS==='; "
-                        "/usr/bin/kain-sandbox --app-id verify.seccomp --no-network -- /bin/sh -c \"grep -E 'Seccomp|NoNewPrivs|CapEff' /proc/self/status\"; "
-                        "echo '===SANDBOX_LANDLOCK_DENY==='; "
-                        "/usr/bin/kain-sandbox --app-id verify.fs --no-network -- /bin/sh -c 'cat /etc/shadow 2>&1; echo LANDLOCK_DENY_RC=$?'; "
-                        "echo '===SANDBOX_LANDLOCK_ALLOW==='; "
-                        "/usr/bin/kain-sandbox --app-id verify.fs --no-network -- /bin/sh -c 'echo SANDBOX_TMP_OK > /tmp/sbx_ok && cat /tmp/sbx_ok'; "
-                        "echo '===SANDBOX_SECCOMP_DENY==='; "
-                        "/usr/bin/kain-sandbox --app-id verify.sys --no-network -- /bin/sh -c 'chroot /tmp /bin/true 2>&1; echo SECCOMP_CHROOT_RC=$?'; "
-                        "echo '===SANDBOX_NETNS==='; "
-                        "/usr/bin/kain-sandbox --app-id verify.net --no-network -- /bin/sh -c 'cat /proc/net/dev'; "
-                        "echo '===FIREWALL_DNS_LOCK==='; "
-                        "/usr/bin/kain-firewall lock-dns && /usr/sbin/nft list chain inet kain_shield output; "
+                        "uname -a\nps\n"
+                        "for i in 1 2 3 4 5 6; do test -s /tmp/kain-shell-layout.report && break; sleep 0.5; done\n"
+                        "cat /tmp/kain-shell-layout.report\n"
+                        "/usr/bin/kain-bootcheck\n"
+                        "/usr/bin/kain-network --once\n"
+                        "/usr/bin/kain-update status\n"
+                        "/usr/sbin/nft list ruleset\n"
+                        "echo '===SANDBOX_STATUS==='\n"
+                        "/usr/bin/kain-sandbox --app-id verify.seccomp --no-network -- /bin/sh -c \"grep -E 'Seccomp|NoNewPrivs|CapEff' /proc/self/status\"\n"
+                        "echo '===SANDBOX_LANDLOCK_DENY==='\n"
+                        "/usr/bin/kain-sandbox --app-id verify.fs --no-network -- /bin/sh -c 'cat /etc/shadow 2>&1; echo LANDLOCK_DENY_RC=$?'\n"
+                        "echo '===SANDBOX_LANDLOCK_ALLOW==='\n"
+                        "/usr/bin/kain-sandbox --app-id verify.fs --no-network -- /bin/sh -c 'echo SANDBOX_TMP_OK > /tmp/sbx_ok && cat /tmp/sbx_ok'\n"
+                        "echo '===SANDBOX_SECCOMP_DENY==='\n"
+                        "/usr/bin/kain-sandbox --app-id verify.sys --no-network -- /bin/sh -c 'chroot /tmp /bin/true 2>&1; echo SECCOMP_CHROOT_RC=$?'\n"
+                        "echo '===SANDBOX_NETNS==='\n"
+                        "/usr/bin/kain-sandbox --app-id verify.net --no-network -- /bin/sh -c 'cat /proc/net/dev'\n"
+                        "echo '===FIREWALL_DNS_LOCK==='\n"
+                        "/usr/bin/kain-firewall lock-dns && /usr/sbin/nft list chain inet kain_shield output\n"
                         "echo '===STEP5_'DONE'==='\n"
-                    ).encode("ascii")
-                ser_sock.sendall(step5_cmds)
+                    )
+                if quick_shell_only:
+                    _send_serial_lines(ser_sock, step5_cmds.decode("ascii"))
+                else:
+                    _send_serial_lines(ser_sock, step5_cmds)
                 deadline = time.time() + 12.0
                 while time.time() < deadline:
                     try:
