@@ -17,7 +17,7 @@ echo "============================================"
 echo "  KAIN_OS: Buildroot ${BR_VERSION} setup"
 echo "============================================"
 
-if [ -d "$BR_DIR" ]; then
+if [ -f "$BR_DIR/Makefile" ]; then
     echo "[BR] Buildroot directory already exists at: $BR_DIR"
     echo "[BR] Skipping download. Run 'rm -rf $BR_DIR' to force re-download."
     exit 0

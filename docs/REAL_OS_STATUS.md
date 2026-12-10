@@ -22,11 +22,18 @@ Status taxonomy:
 | Stock Alpine Linux `x86_64` UEFI boot | `make screenshot` | `VERIFIED-ON-VM` | [qemu_x86_64_boot.png](../images/screenshots/qemu_x86_64_boot.png) (`Welcome to Alpine Linux 3.21`, `Linux 6.12.115-0-virt` `/dev/tty1`, `localhost login:`) and [qemu_x86_64_serial.log](../evidence/phase0/qemu_x86_64_serial.log). |
 | Stock Alpine Linux `aarch64` UEFI boot | `make screenshot` | `VERIFIED-ON-VM` | [qemu_aarch64_boot.png](../images/screenshots/qemu_aarch64_boot.png) (`Welcome to Alpine Linux 3.21`, `Linux 6.12.115-0-virt (aarch64)` `/dev/tty1`, `localhost login:`) and [qemu_aarch64_serial.log](../evidence/phase0/qemu_aarch64_serial.log). |
 
-## Steps 3–6: Kernel, Rootfs, Wayland Compositor, Subsystems, Phone
+## Step 3: KAIN_OS `x86_64` Linux Kernel, Rootfs & Services Boot (`VERIFIED-ON-VM`)
+
+| Deliverable | Component / Evidence | Verification Status | Notes |
+| :--- | :--- | :--- | :--- |
+| Linux `6.6.37` kernel compiled from `kernel/configs/kain-kernel.config` | [build_baremetal_linux_usb.sh](../tools/release/build_baremetal_linux_usb.sh) (`images/kain-desktop/bzImage`, `13M`) | `VERIFIED-ON-VM` | `Linux kain-os 6.6.37 #2 SMP PREEMPT_DYNAMIC x86_64` booted with Landlock + AppArmor + `virtio-gpu-pci`. |
+| Buildroot `2024.02.5` `rootfs.ext4` (`512M`) | [kain_desktop_defconfig](../build/configs/kain_desktop_defconfig), [post-build.sh](../build/board/post-build.sh) | `VERIFIED-ON-VM` | Includes `mesa3d` (`virgl`/`softpipe`), `wayland`, `wlroots 0.16.2`, `seatd`, `eudev`, `cryptsetup`, `libseccomp`, `nftables`. |
+| `kain-init` (Rust PID 1) + C daemons (`kain-power`, `kain-network`, `kain-notifications`) | [qemu_bench.py](../tools/qemu/qemu_bench.py) `--profile kain-desktop` | `VERIFIED-ON-VM` | [kain_x86_64_qemu_boot.png](../images/screenshots/kain_x86_64_qemu_boot.png) (`virtio-gpu` console) and [kain_x86_64_serial.log](../evidence/phase1/kain_x86_64_serial.log) confirm `PID 1 /sbin/init` (`kain-init`), `kain-network`, `kain-power`, `kain-notifications`, `root` login, `uname -a`, `ps -ef`. |
+
+## Steps 4–6: Wayland Compositor, Subsystems, Phone
 
 | Step | Scope | Verification Status | Remaining Requirement |
 | :--- | :--- | :--- | :--- |
-| Step 3 | Compile `kain-kernel.config` + Buildroot `rootfs.ext4` + `kain-init` (Rust PID 1) + C daemons (`power`, `networking`, `notifications`) + QEMU boot | `UNVERIFIED` | Requires working WSL2 Ubuntu + Linux kernel build deps (`gcc`, `flex`, `bison`, `bc`, `libssl-dev`, `libelf-dev`, `cpio`, `rsync`). |
-| Step 4 | Compile `compositor/src/main.c` against `wlroots`, run in QEMU (`virtio-gpu`), capture KAIN shell screenshot | `UNVERIFIED` | Depends on Step 3 + WSL2 Linux `wlroots` headers/toolchain. |
+| Step 4 | Compile `compositor/src/main.c` against `wlroots`, run in QEMU (`virtio-gpu`), capture KAIN shell screenshot | `IN-PROGRESS` | Fixing `wlroots 0.16/0.17` build, creating real native Wayland KAIN shell client, staging into `rootfs.ext4`, and booting in QEMU. |
 | Step 5 | Replace Python simulations (sandbox, firewall, boot chain) with real Linux kernel/userspace enforcement on `x86_64` | `UNVERIFIED` | Gated on Steps 1–4. |
 | Step 6 | Phone (`postmarketOS`/`Droidian`) build & test | `UNVERIFIED` | Gated on laptop image booting; requires user confirmation before any real device flash. |

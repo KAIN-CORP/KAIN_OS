@@ -1,0 +1,7 @@
+name = "kain-getty-tty1"
+description = "KAIN_OS Virtual Terminal tty1 Login"
+exec = "/sbin/getty"
+args = ["-L", "38400", "tty1", "linux"]
+after = ["kain-power", "kain-network"]
+restart = "always"
+user = "root"

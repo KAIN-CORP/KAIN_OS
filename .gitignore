@@ -12,6 +12,10 @@ images/kain-phone/
 images/kain-arm64/
 images/screenshots/*.ppm
 images/screenshots/*.png
+services/power/kain-power
+services/networking/kain-network
+services/notifications/kain-notifications
+compositor/kain-compositor
 *.o
 *.a
 *.so
