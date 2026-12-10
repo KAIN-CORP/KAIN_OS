@@ -5,6 +5,7 @@ set -euo pipefail
 TARGET_DIR="$1"
 KAIN_ROOT="${KAIN_OS_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 KAIN_ARCH="${KAIN_TARGET_ARCH:-x86_64}"
+KAIN_VARIANT="${KAIN_PROFILE_VARIANT:-default}"
 
 if [ "$KAIN_ARCH" = "aarch64" ]; then
     RUST_TARGET="${KAIN_RUST_TARGET:-aarch64-unknown-linux-gnu}"
@@ -16,6 +17,11 @@ else
     SERIAL_UNIT="kain-getty-ttyS0.toml"
     HOSTNAME_STR="kain-os"
     ISSUE_ARCH="x86_64"
+fi
+
+if [ "$KAIN_VARIANT" = "tablet" ]; then
+    HOSTNAME_STR="kain-slate"
+    ISSUE_ARCH="$KAIN_ARCH Tablet (Slate)"
 fi
 
 echo "[KAIN POST-BUILD] Staging KAIN_OS ($KAIN_ARCH / $RUST_TARGET) binaries into $TARGET_DIR (from $KAIN_ROOT)..."
@@ -70,7 +76,10 @@ done
 if [ -x "$TARGET_DIR/usr/bin/kain-compositor" ] && [ -f "$KAIN_ROOT/services/init/units/kain-compositor.toml" ]; then
     install -m 0644 "$KAIN_ROOT/services/init/units/kain-compositor.toml" "$TARGET_DIR/etc/kain/services/kain-compositor.toml"
     sed -i 's/\r$//' "$TARGET_DIR/etc/kain/services/kain-compositor.toml"
-    if [ "$KAIN_ARCH" = "aarch64" ]; then
+    if [ "$KAIN_VARIANT" = "tablet" ]; then
+        sed -i 's/--profile=desktop/--profile=tablet/' "$TARGET_DIR/etc/kain/services/kain-compositor.toml"
+        sed -i '/^\[env\]/a KAIN_PROFILE = "tablet"' "$TARGET_DIR/etc/kain/services/kain-compositor.toml"
+    elif [ "$KAIN_ARCH" = "aarch64" ]; then
         sed -i 's/--profile=desktop/--profile=phone/' "$TARGET_DIR/etc/kain/services/kain-compositor.toml"
     fi
 elif [ -f "$KAIN_ROOT/services/init/units/kain-getty-tty1.toml" ]; then
