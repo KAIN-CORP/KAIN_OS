@@ -36,7 +36,7 @@ QEMU_CORES   := 4
 KERNEL_IMG   := $(IMAGES_DIR)/kain-desktop/bzImage
 ROOTFS_IMG   := $(IMAGES_DIR)/kain-desktop/rootfs.ext4
 
-.PHONY: all clean qemu qemu-phone qemu-watch vm-laptop vm-phone screenshot test benchmark \
+.PHONY: all clean qemu qemu-phone qemu-watch vm-laptop vm-phone vm-live-uefi screenshot test benchmark \
         buildroot-download buildroot-build image image-desktop image-phone \
         compositor services sdk docs run demo resume devshell
 
@@ -107,6 +107,10 @@ vm-laptop:
 vm-phone:
 	@echo [QEMU-BENCH] Booting aarch64 Phone VM...
 	$(PYTHON) "$(ROOT_DIR)/tools/qemu/qemu_bench.py" --arch aarch64 --gui
+
+vm-live-uefi:
+	@echo [QEMU-BENCH] Booting x86_64 Live USB under OVMF UEFI...
+	$(PYTHON) "$(ROOT_DIR)/tools/qemu/qemu_bench.py" --profile kain-live-uefi --gui
 
 screenshot:
 	@echo [QEMU-BENCH] Booting and capturing x86_64 and aarch64 QEMU screenshots...

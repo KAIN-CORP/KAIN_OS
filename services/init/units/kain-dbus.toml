@@ -1,0 +1,7 @@
+name = "kain-dbus"
+description = "KAIN_OS System D-Bus Message Bus"
+exec = "/usr/bin/dbus-daemon"
+args = ["--system", "--nofork", "--nopidfile"]
+after = []
+restart = "always"
+user = "root"

@@ -1,11 +1,8 @@
 # KAIN_OS Step-by-Step Boot Guide — LAPTOP (`x86_64`)
 
 ## Status Banner
-- **QEMU Virtual Machine Boot (`x86_64`):** **`VERIFIED-ON-VM`** — Compiles Linux `6.6.37` (`bzImage`, `13 MB`), Buildroot `rootfs.ext4` (`512 MB`), `kain-init` (PID 1), `kain-compositor` (`wlroots 0.16.2`), `kain-shell`, `kain-sandbox`, and `nftables`, and boots to login + `1280x720` Wayland display in QEMU.
-- **Bare-Metal USB / Lenovo Real Hardware Boot:** **`UNVERIFIED`** — **Cannot boot natively on a physical laptop from USB today.** What is still missing for bare-metal USB boot:
-  1. `build_baremetal_linux_usb.sh` currently builds loose `bzImage` + `rootfs.ext4` **without** an `initramfs` + live hybrid `.iso` or partitioned GPT `.img`.
-  2. `build_device_pendrives.py` overwrites `dist/pendrive/laptop_pendrive/EFI/BOOT/` with a placeholder `grub.cfg` (`vmlinuz-6.8.0-kain` / `UUID=KAIN-ROOT-UUID`) and deletes `BOOTX64.EFI`.
-  3. Bare-metal Wi-Fi (`iwd`/`linux-firmware`), Bluetooth (`bluez`), audio (`PipeWire`), Intel/AMD display drivers, and touchpad/suspend have not been built or tested on hardware.
+- **QEMU Virtual Machine Boot (`x86_64`):** **`VERIFIED-ON-VM`** — Compiles Linux `6.12.121` LTS (`bzImage`, `14 MB`), `initramfs.cpio.gz` (`22 KB`), Buildroot `rootfs.ext4` (`698 MB`) & `rootfs.squashfs` (`129 MB`), GPT live disk `kain-os-x86_64-live.img` (`861 MB`), and hybrid live ISO `kain-os-x86_64-live.iso` (`154 MB`). Boots end-to-end through OVMF UEFI (`edk2-x86_64-code.fd`) -> GRUB2 `BOOTX64.EFI` -> `live_init` RAM OverlayFS -> `kain-init` -> `dbus`/`iwd`/`bluetoothd`/`upowerd`/`pipewire`/`wireplumber`/`kain-compositor`/`kain-shell`.
+- **Bare-Metal USB / Lenovo 83KF Real Hardware Boot:** **`UNVERIFIED`** — Hardware drivers (`i915`/`xe`, Mesa `iris`, `iwlwifi` BE200, `btusb`/`ibt`, Intel `SOF`/ALC287, `I2C-HID`, `NVMe`/`VMD`) and firmware are staged, awaiting first physical USB boot test. See [FIRST_HARDWARE_BOOT.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/FIRST_HARDWARE_BOOT.md) for safe Lenovo `83KF` flashing steps.
 
 ---
 
@@ -78,18 +75,19 @@ Check the log `evidence\phase1\kain_x86_64_serial.log` to confirm `[PASS] Kernel
 
 ---
 
-## 3. Part B: Real Hardware (Lenovo Laptop USB Boot) — `UNVERIFIED`
+## 3. Part B: Real Hardware (Lenovo 83KF Live USB Boot) — `UNVERIFIED`
 
-> **Current Reality Check:** Follow Part B **only after** a hybrid live `.iso` (with `initramfs` + `BOOTX64.EFI` + matching `grub.cfg` kernel path) is generated. With today's loose `bzImage` + `rootfs.ext4`, USB boot on bare metal is **`UNVERIFIED`**. *(If you only want the Windows UI preview today, run `python tools\simulator\kain_live_desktop.py` instead — safe and non-destructive.)*
+> **See [FIRST_HARDWARE_BOOT.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/FIRST_HARDWARE_BOOT.md) for Lenovo 83KF hardware IDs (`Arc 140T`, `BE200`, `WD PC SN7100S`), exact PowerShell flash safety checks, and photo instructions.**
 
-### Step B1 — Build Bootable USB / EFI Staging (`PARTIAL` / `UNVERIFIED` on HW)
-1. Build the UEFI `BOOTX64.EFI` + `bzImage` + `rootfs.ext4`:
+### Step B1 — Build GPT Live USB `.img` & Hybrid `.iso` (`VERIFIED-ON-VM`)
+1. Build the Linux 6.12 LTS kernel, live `initramfs`, `BOOTX64.EFI`, `kain-os-x86_64-live.img`, and `kain-os-x86_64-live.iso`:
    ```powershell
    wsl -d Ubuntu-24.04 --cd "d:\KAIN CORP\KAIN_OS" -- bash tools/release/build_baremetal_linux_usb.sh
    ```
-   *(Do **not** run `make test` after this before copying to USB, because `test_osdev_and_pendrives.py` overwrites `dist\pendrive\laptop_pendrive\EFI\BOOT\` with test placeholder files.)*
-2. Verify `dist\pendrive\laptop_pendrive\EFI\BOOT\BOOTX64.EFI` exists and is non-zero before continuing.
-3. Package a hybrid `.iso` with `xorriso`/`grub-mkrescue` (once initramfs/live-overlay packaging is added in a follow-up update). **`[UNVERIFIED]`**
+2. Verify both VM UEFI boot and outputs:
+   ```powershell
+   python tools\qemu\qemu_bench.py --profile kain-live-uefi
+   ```
 
 ### Step B2 — Confirm Your USB Disk Before Writing (DO NOT SKIP) **`[UNVERIFIED]`**
 Plug in your **empty >= 8 GB USB pendrive**, then list all disks in PowerShell (or WSL):

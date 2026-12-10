@@ -1,0 +1,7 @@
+name = "kain-bluetooth"
+description = "KAIN_OS BlueZ Bluetooth Daemon"
+exec = "/usr/libexec/bluetooth/bluetoothd"
+args = ["-n"]
+after = ["kain-dbus"]
+restart = "always"
+user = "root"

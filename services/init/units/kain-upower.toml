@@ -1,0 +1,7 @@
+name = "kain-upower"
+description = "KAIN_OS UPower Battery & Power Supply Daemon"
+exec = "/usr/libexec/upowerd"
+args = []
+after = ["kain-dbus"]
+restart = "always"
+user = "root"

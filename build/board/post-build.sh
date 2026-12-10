@@ -27,7 +27,20 @@ fi
 echo "[KAIN POST-BUILD] Staging KAIN_OS ($KAIN_ARCH / $RUST_TARGET) binaries into $TARGET_DIR (from $KAIN_ROOT)..."
 
 install -d "$TARGET_DIR/sbin" "$TARGET_DIR/usr/bin" "$TARGET_DIR/etc/kain/services" "$TARGET_DIR/run/user/1000" \
-    "$TARGET_DIR/var/kain-update" "$TARGET_DIR/data/apps"
+    "$TARGET_DIR/run/dbus" "$TARGET_DIR/var/lib/iwd" "$TARGET_DIR/etc/iwd" \
+    "$TARGET_DIR/var/kain-update" "$TARGET_DIR/data/apps" "$TARGET_DIR/lib/firmware"
+
+# Enable iwd built-in DHCP network configuration for standalone Wi-Fi bring-up
+cat > "$TARGET_DIR/etc/iwd/main.conf" <<'EOF'
+[General]
+EnableNetworkConfiguration=true
+EOF
+
+# Stage extra upstream firmware (Lenovo 83KF BE200 / i915-xe / IBT / SOF) if fetched
+if [ -n "${KAIN_FW_EXTRA_DIR:-}" ] && [ -d "${KAIN_FW_EXTRA_DIR}" ]; then
+    echo "[KAIN POST-BUILD] Overlaying upstream firmware from ${KAIN_FW_EXTRA_DIR}..."
+    cp -af "${KAIN_FW_EXTRA_DIR}/." "$TARGET_DIR/lib/firmware/"
+fi
 
 # Preserve busybox init as fallback and install kain-init as primary PID 1
 if [ -f "$KAIN_ROOT/services/init/target/$RUST_TARGET/release/kain-init" ]; then
@@ -75,6 +88,24 @@ for unit in kain-power.toml kain-network.toml kain-firewall.toml kain-update.tom
         sed -i 's/\r$//' "$TARGET_DIR/etc/kain/services/$unit"
     fi
 done
+
+# Stage optional hardware daemons only when their binaries exist in TARGET_DIR
+for pair in \
+    "/usr/bin/dbus-daemon:kain-dbus.toml" \
+    "/usr/libexec/iwd:kain-iwd.toml" \
+    "/usr/libexec/bluetooth/bluetoothd:kain-bluetooth.toml" \
+    "/usr/libexec/upowerd:kain-upower.toml" \
+    "/usr/bin/pipewire:kain-pipewire.toml" \
+    "/usr/bin/wireplumber:kain-wireplumber.toml"
+do
+    bin_rel="${pair%%:*}"
+    unit_name="${pair#*:}"
+    if [ -x "$TARGET_DIR$bin_rel" ] && [ -f "$KAIN_ROOT/services/init/units/$unit_name" ]; then
+        install -m 0644 "$KAIN_ROOT/services/init/units/$unit_name" "$TARGET_DIR/etc/kain/services/$unit_name"
+        sed -i 's/\r$//' "$TARGET_DIR/etc/kain/services/$unit_name"
+    fi
+done
+
 if [ -x "$TARGET_DIR/usr/bin/kain-compositor" ] && [ -f "$KAIN_ROOT/services/init/units/kain-compositor.toml" ]; then
     install -m 0644 "$KAIN_ROOT/services/init/units/kain-compositor.toml" "$TARGET_DIR/etc/kain/services/kain-compositor.toml"
     sed -i 's/\r$//' "$TARGET_DIR/etc/kain/services/kain-compositor.toml"
@@ -93,7 +124,7 @@ fi
 echo "$HOSTNAME_STR" > "$TARGET_DIR/etc/hostname"
 cat > "$TARGET_DIR/etc/issue" <<EOF
 ========================================
-  KAIN_OS v0.1 (Linux 6.6 LTS $ISSUE_ARCH)
+  KAIN_OS v0.2 (Linux 6.12 LTS $ISSUE_ARCH)
   Init: kain-init (PID 1)
 ========================================
 EOF

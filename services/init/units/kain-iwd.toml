@@ -1,0 +1,7 @@
+name = "kain-iwd"
+description = "KAIN_OS iNet Wireless Daemon (Wi-Fi)"
+exec = "/usr/libexec/iwd"
+args = []
+after = ["kain-dbus"]
+restart = "always"
+user = "root"
