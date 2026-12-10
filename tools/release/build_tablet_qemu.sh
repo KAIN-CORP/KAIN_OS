@@ -28,6 +28,7 @@ if [[ -f "$BR_PHONE/images/Image" && -x "$BR_PHONE/host/bin/aarch64-linux-gcc" ]
     BR_SCAN="$BR_PHONE/host/bin/wayland-scanner"
     make -C "$ROOT_DIR/compositor" clean && make -C "$ROOT_DIR/compositor" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
     make -C "$ROOT_DIR/shell/wayland" clean && make -C "$ROOT_DIR/shell/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
+    make -C "$ROOT_DIR/apps/wayland" clean && make -C "$ROOT_DIR/apps/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
     for dir in services/power services/networking services/notifications security/firewall security/boot; do
         make -C "$ROOT_DIR/$dir" clean && make -C "$ROOT_DIR/$dir" CC="$BR_CC" LDFLAGS="" all
     done
@@ -56,6 +57,7 @@ if [[ -f "$BR_DESK/images/bzImage" && -x "$BR_DESK/host/bin/x86_64-linux-gcc" ]]
     BR_SCAN="$BR_DESK/host/bin/wayland-scanner"
     make -C "$ROOT_DIR/compositor" clean && make -C "$ROOT_DIR/compositor" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
     make -C "$ROOT_DIR/shell/wayland" clean && make -C "$ROOT_DIR/shell/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
+    make -C "$ROOT_DIR/apps/wayland" clean && make -C "$ROOT_DIR/apps/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
     make -C "$ROOT_DIR/services/power" clean && make -C "$ROOT_DIR/services/power" all
     make -C "$ROOT_DIR/services/networking" clean && make -C "$ROOT_DIR/services/networking" all
     make -C "$ROOT_DIR/services/notifications" clean && make -C "$ROOT_DIR/services/notifications" all
