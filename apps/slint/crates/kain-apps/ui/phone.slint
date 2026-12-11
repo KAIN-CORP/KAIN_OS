@@ -1,0 +1,92 @@
+import { KainTheme, NeonCard, NeonPill } from "../../../ui/theme.slint";
+
+export component KainPhoneApp inherits Window {
+    title: "KAIN Phone";
+    preferred-width: 820px;
+    preferred-height: 540px;
+    background: KainTheme.bg-void;
+
+    in-out property <string> modem-status: "Probing ModemManager / WWAN...";
+    in-out property <string> dial-digits: "";
+    in-out property <string> call-state: "IDLE — Ready";
+    in-out property <bool> has-modem: false;
+
+    callback digit-pressed(string);
+    callback call-pressed();
+    callback hangup-pressed();
+    callback clear-pressed();
+
+    property <bool> compact: root.width < 600px;
+
+    VerticalLayout {
+        x: 0px; y: 0px; width: 100%; height: 100%;
+        padding: 12px;
+        spacing: 10px;
+
+        // Emergency 112 / 911 Hardware-Ready Strip
+        Rectangle {
+            height: 38px;
+            border-radius: 8px;
+            background: #2C0B16;
+            border-width: 1px;
+            border-color: KainTheme.accent-red;
+            HorizontalLayout {
+                padding-left: 12px; padding-right: 12px; spacing: 8px;
+                Text { text: "KAIN PHONE"; color: KainTheme.accent-cyan; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+                Text { text: root.modem-status; color: root.has-modem ? KainTheme.accent-green : KainTheme.accent-amber; font-size: 11px; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                NeonPill { label: "SOS 112"; accent: KainTheme.accent-red; clicked => { root.dial-digits = "112"; root.call-pressed(); } }
+            }
+        }
+
+        HorizontalLayout {
+            vertical-stretch: 1;
+            spacing: 10px;
+
+            // Dialpad Card
+            NeonCard {
+                accent: KainTheme.accent-cyan;
+                horizontal-stretch: 1;
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+                    Rectangle {
+                        height: 44px;
+                        border-radius: 8px;
+                        background: KainTheme.bg-elevated;
+                        Text {
+                            text: root.dial-digits == "" ? "Enter number..." : root.dial-digits;
+                            color: root.dial-digits == "" ? KainTheme.text-muted : KainTheme.text-primary;
+                            font-size: 18px;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                    HorizontalLayout { spacing: 6px; NeonPill { label: "1"; horizontal-stretch: 1; clicked => { root.digit-pressed("1"); } } NeonPill { label: "2 ABC"; horizontal-stretch: 1; clicked => { root.digit-pressed("2"); } } NeonPill { label: "3 DEF"; horizontal-stretch: 1; clicked => { root.digit-pressed("3"); } } }
+                    HorizontalLayout { spacing: 6px; NeonPill { label: "4 GHI"; horizontal-stretch: 1; clicked => { root.digit-pressed("4"); } } NeonPill { label: "5 JKL"; horizontal-stretch: 1; clicked => { root.digit-pressed("5"); } } NeonPill { label: "6 MNO"; horizontal-stretch: 1; clicked => { root.digit-pressed("6"); } } }
+                    HorizontalLayout { spacing: 6px; NeonPill { label: "7 PQRS"; horizontal-stretch: 1; clicked => { root.digit-pressed("7"); } } NeonPill { label: "8 TUV"; horizontal-stretch: 1; clicked => { root.digit-pressed("8"); } } NeonPill { label: "9 WXYZ"; horizontal-stretch: 1; clicked => { root.digit-pressed("9"); } } }
+                    HorizontalLayout { spacing: 6px; NeonPill { label: "*"; horizontal-stretch: 1; clicked => { root.digit-pressed("*"); } } NeonPill { label: "0 +"; horizontal-stretch: 1; clicked => { root.digit-pressed("0"); } } NeonPill { label: "#"; horizontal-stretch: 1; clicked => { root.digit-pressed("#"); } } }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        NeonPill { label: "CALL"; accent: KainTheme.accent-green; active: true; horizontal-stretch: 2; clicked => { root.call-pressed(); } }
+                        NeonPill { label: "END"; accent: KainTheme.accent-red; horizontal-stretch: 1; clicked => { root.hangup-pressed(); } }
+                        NeonPill { label: "CLR"; horizontal-stretch: 1; clicked => { root.clear-pressed(); } }
+                    }
+                }
+            }
+
+            if !root.compact : NeonCard {
+                accent: KainTheme.accent-violet;
+                horizontal-stretch: 1;
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+                    Text { text: "TELEPHONY / MODEM STATE"; color: KainTheme.accent-violet; font-size: 12px; font-weight: 700; }
+                    Text { text: root.call-state; color: KainTheme.text-primary; font-size: 13px; wrap: word-wrap; }
+                    Text { text: "Backend: /sys/class/net/wwan* + ModemManager D-Bus (/usr/bin/mmcli)"; color: KainTheme.text-secondary; font-size: 11px; wrap: word-wrap; }
+                    Text { text: "Emergency (112/911/E911) bypasses lockscreen & sim checks when cellular hardware is attached."; color: KainTheme.text-muted; font-size: 11px; wrap: word-wrap; }
+                }
+            }
+        }
+    }
+}

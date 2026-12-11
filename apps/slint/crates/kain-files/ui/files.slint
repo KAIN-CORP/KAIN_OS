@@ -1,0 +1,162 @@
+import { KainTheme, NeonCard, NeonPill } from "../../../ui/theme.slint";
+import { ScrollView } from "std-widgets.slint";
+
+export struct FileRow {
+    name: string,
+    kind: string,
+    size-str: string,
+    is-dir: bool,
+}
+
+export component KainFilesApp inherits Window {
+    title: "KAIN Files";
+    preferred-width: 920px;
+    preferred-height: 560px;
+    background: KainTheme.bg-void;
+
+    in-out property <string> current-path: "/";
+    in-out property <string> storage-str: "RootFS";
+    in-out property <string> selected-info: "Select a file or directory to inspect.";
+    in-out property <[FileRow]> entries: [];
+
+    callback open-entry(int);
+    callback go-up();
+    callback jump-to(string);
+
+    property <bool> wide: root.width >= 720px;
+
+    VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        padding: 12px;
+        spacing: 10px;
+
+        // Top Navigation Bar
+        Rectangle {
+            height: 44px;
+            border-radius: 10px;
+            background: KainTheme.bg-panel;
+            border-width: 1px;
+            border-color: KainTheme.border-subtle;
+
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                spacing: 8px;
+
+                NeonPill {
+                    label: "UP";
+                    accent: KainTheme.accent-cyan;
+                    clicked => { root.go-up(); }
+                }
+                NeonPill {
+                    label: "/";
+                    clicked => { root.jump-to("/"); }
+                }
+                NeonPill {
+                    label: "/etc/kain";
+                    clicked => { root.jump-to("/etc/kain"); }
+                }
+                NeonPill {
+                    label: "/usr/bin";
+                    clicked => { root.jump-to("/usr/bin"); }
+                }
+                Text {
+                    text: root.current-path;
+                    color: KainTheme.accent-green;
+                    font-size: 13px;
+                    font-weight: 700;
+                    horizontal-stretch: 1;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                Text {
+                    text: root.storage-str;
+                    color: KainTheme.text-secondary;
+                    font-size: 11px;
+                    vertical-alignment: center;
+                    visible: root.wide;
+                }
+            }
+        }
+
+        // Main Split Area (responsive two-pane on desktop/tablet, single on phone)
+        HorizontalLayout {
+            vertical-stretch: 1;
+            spacing: 10px;
+
+            NeonCard {
+                accent: KainTheme.accent-cyan;
+                horizontal-stretch: 2;
+
+                ScrollView {
+                    VerticalLayout {
+                        padding: 8px;
+                        spacing: 4px;
+                        for entry[idx] in root.entries : Rectangle {
+                            height: 30px;
+                            border-radius: 6px;
+                            background: KainTheme.bg-elevated;
+
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 10px;
+                                spacing: 10px;
+                                Text {
+                                    text: entry.kind;
+                                    color: entry.is-dir ? KainTheme.accent-cyan : KainTheme.accent-violet;
+                                    font-size: 11px;
+                                    font-weight: 700;
+                                    width: 38px;
+                                    vertical-alignment: center;
+                                }
+                                Text {
+                                    text: entry.name;
+                                    color: KainTheme.text-primary;
+                                    font-size: 12px;
+                                    horizontal-stretch: 1;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                }
+                                Text {
+                                    text: entry.size-str;
+                                    color: KainTheme.text-secondary;
+                                    font-size: 11px;
+                                    vertical-alignment: center;
+                                }
+                            }
+
+                            TouchArea {
+                                clicked => { root.open-entry(idx); }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if root.wide : NeonCard {
+                accent: KainTheme.accent-violet;
+                width: 250px;
+
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+                    Text {
+                        text: "INSPECTOR";
+                        color: KainTheme.accent-violet;
+                        font-size: 12px;
+                        font-weight: 700;
+                    }
+                    Text {
+                        text: root.selected-info;
+                        color: KainTheme.text-primary;
+                        font-size: 12px;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+        }
+    }
+}

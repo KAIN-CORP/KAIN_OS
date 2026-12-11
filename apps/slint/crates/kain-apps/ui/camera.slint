@@ -1,0 +1,72 @@
+import { KainTheme, NeonCard, NeonPill } from "../../../ui/theme.slint";
+
+export component KainCameraApp inherits Window {
+    title: "KAIN Camera";
+    preferred-width: 820px;
+    preferred-height: 540px;
+    background: KainTheme.bg-void;
+
+    in-out property <string> device-status: "Probing /dev/video* (V4L2)...";
+    in-out property <string> driver-info: "Checking VIDIOC_QUERYCAP...";
+    in-out property <bool> has-camera: false;
+    in-out property <string> capture-msg: "No captures yet.";
+
+    callback rescan-camera();
+    callback capture-frame();
+
+    VerticalLayout {
+        x: 0px; y: 0px; width: 100%; height: 100%;
+        padding: 12px;
+        spacing: 10px;
+
+        Rectangle {
+            height: 40px; border-radius: 8px; background: KainTheme.bg-panel;
+            border-width: 1px; border-color: KainTheme.border-subtle;
+            HorizontalLayout {
+                padding-left: 12px; padding-right: 12px; spacing: 8px;
+                Text { text: "KAIN CAMERA (V4L2)"; color: KainTheme.accent-cyan; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+                Text { text: root.device-status; color: root.has-camera ? KainTheme.accent-green : KainTheme.accent-amber; font-size: 12px; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                NeonPill { label: "RESCAN"; clicked => { root.rescan-camera(); } }
+            }
+        }
+
+        NeonCard {
+            accent: root.has-camera ? KainTheme.accent-green : KainTheme.accent-amber;
+            vertical-stretch: 1;
+            VerticalLayout {
+                padding: 16px;
+                spacing: 10px;
+                alignment: center;
+                Text {
+                    text: root.has-camera ? "LIVE V4L2 CAMERA SENSOR READY" : "NO HARDWARE CAMERA DETECTED (/dev/video*)";
+                    color: root.has-camera ? KainTheme.accent-green : KainTheme.accent-amber;
+                    font-size: 16px; font-weight: 700;
+                    horizontal-alignment: center;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: root.driver-info;
+                    color: KainTheme.text-primary;
+                    font-size: 12px;
+                    horizontal-alignment: center;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: root.capture-msg;
+                    color: KainTheme.text-secondary;
+                    font-size: 12px;
+                    horizontal-alignment: center;
+                }
+                HorizontalLayout {
+                    alignment: center;
+                    NeonPill {
+                        label: "SHUTTER / CAPTURE";
+                        accent: KainTheme.accent-cyan;
+                        active: root.has-camera;
+                        clicked => { root.capture-frame(); }
+                    }
+                }
+            }
+        }
+    }
+}

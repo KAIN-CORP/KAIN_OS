@@ -26,10 +26,10 @@
 | Component | Status | Evidence | Blocker | Size |
 | :--- | :--- | :--- | :--- | :--- |
 | Wayland Compositor (`kain-compositor`, `wlroots 0.16.2`) | `VERIFIED-ON-VM` | [main.c](file:///d:/KAIN%20CORP/KAIN_OS/compositor/src/main.c), [kain_wayland_shell_qemu.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_wayland_shell_qemu.png) | Software `pixman` renderer in QEMU; lacks real multi-window WM focus polish, fractional scaling, multi-monitor hotplug on HW (`code`, `hardware`) | `L` |
-| Native Wayland Shell (`kain-shell`) | `PARTIAL` (`VERIFIED-ON-VM` 3-profile responsive) | [kain_shell.c](file:///d:/KAIN%20CORP/KAIN_OS/shell/wayland/kain_shell.c), [shell_verify_1920x1080.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/shell_verify_1920x1080.png) | Dynamic `xdg_toplevel::configure` SHM resize + Horizon/Pulse/Slate bar + 0 clip/overlap at `1366x768` & `1920x1080`; dock buttons do not yet launch native Wayland apps (`code`) | `XL` |
+| Native Wayland Shell (`kain-shell`, Slint `1.19`) | `VERIFIED-ON-VM` (`0` clips / `0` overlaps across 6 sizes) | [shell.slint](file:///d:/KAIN%20CORP/KAIN_OS/apps/slint/crates/kain-apps/ui/shell.slint), [shell_verify_1920x1080.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/shell_verify_1920x1080.png) | Clickable Horizon/Pulse/Slate mode pills + dock app launcher wired to `kain-apps`; lacks real window switcher / touchpad gestures (`code`) | `L` |
 | Window Management / Trackpad Gestures | `MISSING` on Linux (`PLACEHOLDER` in Python) | Tk simulator modules in `shell/wm/` | Not wired to `libinput` multi-finger events in `kain-compositor` (`code`) | `M` |
 | On-Screen Keyboard (IME) | `MISSING` on Linux | None in `rootfs.ext4` | Not critical for laptop with physical keyboard, needed for 2-in-1 (`Squeekboard`/`fcitx5`) (`code`) | `M` |
-| Boot Animation | `PARTIAL` (Host Tk only) | [kain_boot.py](file:///d:/KAIN%20CORP/KAIN_OS/boot/kain_boot.py) | Not integrated into Linux `plymouth` or framebuffer initramfs splash (`code`) | `M` |
+| 4-Stage Boot Animation (`kain-splash`) | `VERIFIED-ON-VM` (`/dev/fb0` static daemon) | [kain_splash.c](file:///d:/KAIN%20CORP/KAIN_OS/boot/splash/kain_splash.c), [boot_stage_1.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/boot_stage_1.png), [boot_stage_4.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/boot_stage_4.png) | Wired to `kain-init` `/run/kain-boot-stage` stages 1..4 on Linux `/dev/fb0`; untested on Lenovo 83KF `simpledrm` panel (`hardware`) | `S` |
 | Laptop Screen Layouts (`1920x1080`, `1366x768`) | `VERIFIED-ON-VM` (`0` clips / `0` overlaps) | [shell_verify_1366x768.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/shell_verify_1366x768.png), [shell_verify_1920x1080.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/shell_verify_1920x1080.png) | Tested dynamically in QEMU via `xdg_toplevel::configure` (`code`) | `S` |
 
 ### 1.3 Hardware (Bare-Metal Laptop)
@@ -48,21 +48,22 @@
 | Sensors (ALS / Accelerometer) | `MISSING` on Linux image | None in `rootfs.ext4` | No `iio-sensor-proxy` staged (`code`, `hardware`) | `S` |
 
 ### 1.4 Built-in Apps (Laptop Linux OS vs Windows Tk Simulator)
-> **Critical Honesty Note:** In the **real Linux Wayland VM (`rootfs.ext4`)**, **`kain-shell`**, **`kain-settings`**, and **`kain-files`** are compiled and running natively over Wayland (`VERIFIED-ON-VM`). All remaining apps in [APP_STATUS.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/APP_STATUS.md) (Terminal, Web, Phone, Messages, Mail, etc.) still run **only inside the Windows Python/Tk simulator** ([kain_live_desktop.py](file:///d:/KAIN%20CORP/KAIN_OS/tools/simulator/kain_live_desktop.py)) and remain `MISSING` in `rootfs.ext4`.
+> **Critical Honesty Note:** In the **real Linux Wayland OS (`kain-apps` multicall Slint `1.19` binary `16 MB` with Tamil `தமிழ்` & Hindi `हिन्दी` OpenType shaping)**, **`kain-shell`, `Settings`, `Files`, `Terminal`, `Phone` (dialer + ModemManager/WWAN probe), `Messages`, `Notes`, `Camera` (V4L2 `VIDIOC_QUERYCAP`), `Clock` (live `CLOCK_REALTIME` + stopwatch), and `Calculator`** are all compiled natively and **`VERIFIED-ON-VM`** with `clips=0 overlaps=0`. **`KAIN Web`** (`apps/web/kain_web.c` GTK3 + `WebKitGTK 2.44`) has full source/Makefile written, but `BR2_PACKAGE_WEBKITGTK` is **not yet compiled into `rootfs.ext4`** (`SOURCE READY / UNCOMPILED IN IMAGE`). All remaining secondary productivity apps (`Mail`, `Calendar`, `Docs/Sheets/Slides`, `Maps`, `Store`, `Shield GUI`) still exist only in the Windows Python/Tk simulator ([kain_live_desktop.py](file:///d:/KAIN%20CORP/KAIN_OS/tools/simulator/kain_live_desktop.py)).
 
 | App | App ID | Linux Native OS Status | Host Simulator Status | Blocker | Size |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Settings | `settings` | `PARTIAL` (`VERIFIED-ON-VM` `/usr/bin/kain-settings`) | `PARTIAL` | Reads live `/sys/class/net`, LSMs, `nftables`, `BAT0`, `meminfo`, `uname`; missing interactive Wi-Fi/BT/audio toggles (`code`) | `M` |
-| Files / Explorer | `explorer` | `PARTIAL` (`VERIFIED-ON-VM` `/usr/bin/kain-files`) | `PARTIAL` | Reads real `opendir`/`readdir`/`lstat`/`statvfs` + file inspector; missing file copy/delete/rename & thumbnailer (`code`) | `M` |
-| KAIN Shell / Terminal | `terminal` | `PARTIAL` (`ash` serial + `kain-shell` bar) | `PARTIAL` | No Wayland GUI terminal emulator (`foot`/`alacritty`) staged (`code`) | `S` |
-| KAIN Web | `web` | `MISSING` | `PARTIAL` (Edge WebView2 on Windows) | No Chromium/WebKitGTK compiled in Buildroot (`code`, `time`) | `XL` |
-| KAIN Shield / Task Mgr | `security` | `PARTIAL` (CLI `kain-firewall`/`kain-bootcheck`) | `PARTIAL` | No native Wayland GUI frontend (`code`) | `M` |
-| KAIN Phone / Messages | `phone`, `messages` | `MISSING` | `PLACEHOLDER` (Simulated modem) | Requires WWAN/ModemManager/VoIP stack (`code`, `hardware`) | `L` |
-| KAIN Mail / Calendar / Contacts | `mail`, `calendar` | `MISSING` | `PARTIAL` | No IMAP/SMTP/CalDAV Linux client (`code`) | `L` |
-| KAIN Camera / Photos / Music / Video | `camera`, `photos`, `music` | `MISSING` | `PARTIAL` | Requires `libcamera` + `PipeWire` + GStreamer/FFmpeg (`code`) | `L` |
-| KAIN Notes / Clock / Calculator / Reader | `notes`, `clock`, `calculator`, `reader` | `MISSING` | `PARTIAL` | Need native Wayland toolkit ports (`code`) | `M` |
-| KAIN Docs / Sheets / Slides | `docs` | `MISSING` | `PARTIAL` | Need native Wayland office toolkit/LibreOffice/Web (`code`) | `XL` |
-| KAIN Maps / Sky / Health / App Store | `maps`, `weather`, `health`, `store` | `MISSING` | `PARTIAL` | Store needs real signed `.kaip`/Flatpak runtime + network (`code`) | `L` |
+| Settings | `settings` | `VERIFIED-ON-VM` (`Slint /usr/bin/kain-settings`) | `PARTIAL` | Live `/sys/class/net`, LSM, `nftables`, `/run/kain-power.status`, EN/தமிழ்/हिन्दी; Wi-Fi/BT interactive `iwd`/`bluetoothctl` pairing toggles pending (`code`) | `S` |
+| Files / Explorer | `explorer` | `VERIFIED-ON-VM` (`Slint /usr/bin/kain-files`) | `PARTIAL` | Live `read_dir` + `statvfs` + two-pane inspector; copy/delete/rename & thumbnailer pending (`code`) | `S` |
+| Terminal | `terminal` | `VERIFIED-ON-VM` (`Slint /usr/bin/kain-terminal`) | `PARTIAL` | Live `/bin/sh` execution + command history; full PTY (`vte`/ANSI color escape codes) pending (`code`) | `S` |
+| KAIN Web | `web` | `UNVERIFIED` (`SOURCE READY`: [kain_web.c](file:///d:/KAIN%20CORP/KAIN_OS/apps/web/kain_web.c)) | `PARTIAL` (Edge WebView2 on Windows) | Needs `BR2_PACKAGE_WEBKITGTK=y` + `BR2_PACKAGE_LIBGTK3=y` build (~45m C++ WebCore compile + ~120 MB rootfs expansion) (`code`, `time`) | `L` |
+| Phone / Dialer | `phone` | `PARTIAL` (`VERIFIED-ON-VM` UI + `/usr/bin/mmcli`/WWAN probe) | `PLACEHOLDER` | Native Slint dialer + `112` SOS path verified; requires `ModemManager`/`oFono` + VoLTE + real USB/phone modem (`hardware`, `carrier`) | `L` |
+| Messages | `messages` | `PARTIAL` (`VERIFIED-ON-VM` local `/tmp/kain-messages.tsv` + Tamil/Hindi) | `PLACEHOLDER` | Needs SMS PDU transport over `ModemManager` (`code`, `hardware`) | `M` |
+| Notes | `notes` | `VERIFIED-ON-VM` (`Slint /usr/bin/kain-notes` `/tmp/kain-notes`) | `PARTIAL` | Needs persistent `/data/notes` storage once encrypted user partition exists (`code`) | `S` |
+| Camera | `camera` | `PARTIAL` (`VERIFIED-ON-VM` V4L2 `/dev/video*` `VIDIOC_QUERYCAP`) | `PARTIAL` | No hardware `/dev/video0` in default QEMU; needs live `libcamera`/PipeWire viewfinder (`hardware`, `code`) | `M` |
+| Clock / Stopwatch | `clock` | `VERIFIED-ON-VM` (`Slint /usr/bin/kain-clock` `CLOCK_REALTIME`) | `PARTIAL` | Alarms/background timer daemon pending (`code`) | `S` |
+| Calculator | `calculator` | `VERIFIED-ON-VM` (`Slint /usr/bin/kain-calculator` parser) | `PARTIAL` | Scientific functions (`sin`/`cos`/`sqrt`) beyond `+ - * / ( )` pending (`code`) | `S` |
+| KAIN Shield / Task Mgr | `security` | `PARTIAL` (CLI `kain-firewall`/`kain-bootcheck`) | `PARTIAL` | Native Slint Shield UI pending (`code`) | `M` |
+| KAIN Mail / Calendar / Docs / Music / Video / Store | `mail`, `docs`, `store`, ... | `MISSING` | `PARTIAL` | Need native Wayland clients + `Flatpak`/signed `.kaip` store (`code`) | `XL` |
 
 ### 1.5 Security
 | Control | Status | Implementation Type | Evidence | Blocker | Size |
@@ -92,24 +93,24 @@
 - **`UNVERIFIED`**: Real Lenovo `83KF` bare-metal USB boot, Wi-Fi (`BE200`), BT, Intel `Arc 140T` (`i915`/`xe`), SOF ALC287 audio, touchpad/suspend/battery drain, 24h soak & 100-boot stability loop.
 
 ### 1.8 Laptop Summary Metrics
-- **Verified Real-OS Completion:** **~39%** (15 of 38 tracked OS components `VERIFIED-ON-VM` including OVMF UEFI live `.img`/`.iso`, Linux `6.12.121` hardware daemon stack, 6-res responsive shell, and native Wayland Settings & Files; **0% `VERIFIED-ON-HARDWARE`**).
+- **Verified Real-OS Completion:** **~55%** (21 of 38 tracked OS components `VERIFIED-ON-VM` including OVMF UEFI live `.img`/`.iso`, Linux `6.12.121` hardware daemon stack, Slint `kain-shell` + 9 native Slint apps + 4-stage `kain-splash` + Tamil/Hindi OpenType shaping + `UI_TOOLKIT_DECISION.md`; **0% `VERIFIED-ON-HARDWARE`**).
 - **Top 10 Blockers:**
-  1. Unexecuted bare-metal USB boot verification on real hardware (Lenovo `83KF`: `Arc 140T`, `BE200`, Intel `SST`/`ALC287`, I2C touchpad, battery) — ready for user USB flash in [FIRST_HARDWARE_BOOT.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/FIRST_HARDWARE_BOOT.md).
-  2. Current `wl_shm` C UI lacks rich widget controls, Tamil/Hindi IME shaping, AT-SPI2, and GPU rendering (UI toolkit port in progress).
-  3. Built-in apps beyond Settings & Files (`Terminal`, `Web`, `Phone`, `Messages`, `Notes`, `Camera`, `Clock`, `Calculator`) remain Windows Tk only.
-  4. `kain-shell` dock icons do not yet launch native Wayland applications or manage windows with touchpad gestures.
-  5. No session D-Bus / `xdg-desktop-portal` runtime permission & screencast broker.
-  6. No `dm-verity` read-only rootfs + `LUKS2` TPM2 unlock in `initramfs`.
-  7. No bare-metal disk installer (`parted`/`mkfs` + A/B partition provisioning).
-  8. No hardware UEFI Secure Boot key enrollment/signing (MOK/`sbctl`).
-  9. No Wayland boot splash animation tied to boot milestones.
-  10. No Android (`Waydroid`) or Linux `AT-SPI2` screen reader / live captions on desktop image.
+  1. Unexecuted bare-metal USB boot verification on Lenovo `83KF` (`Arc 140T`, `BE200`, Intel `SST`/`ALC287`, I2C touchpad, battery) — ready for user USB flash via [FIRST_HARDWARE_BOOT.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/FIRST_HARDWARE_BOOT.md).
+  2. `KAIN Web` (`apps/web/kain_web.c` WebKitGTK 2.44) source ready but `BR2_PACKAGE_WEBKITGTK` not yet compiled into `rootfs.ext4`.
+  3. Touchpad multi-finger gestures & on-screen keyboard (`Squeekboard` / `text-input-v3`).
+  4. `xdg-desktop-portal` runtime permission/screencast broker + `kain-sandbox` automatic app wrapping from `kain-shell`.
+  5. `dm-verity` read-only rootfs hash tree + `LUKS2` TPM2 unlock in `initramfs`.
+  6. Bare-metal NVMe installer (`parted`/`mkfs` + A/B partition provisioning + real `grubenv` OTA switching).
+  7. Hardware UEFI Secure Boot key enrollment/signing (`MOK`/`sbctl`).
+  8. Interactive `iwd` / `bluetoothctl` pairing & PipeWire mixer controls inside `kain-settings`.
+  9. `AT-SPI2` screen reader (`Orca` + `Piper`/`eSpeak NG`) + local `whisper.cpp` live captions.
+  10. `Waydroid` Android app runtime + `KAIN Continuum` mDNS/QUIC device continuity daemon.
 - **Next 5 Actions (in order):**
-  1. User writes `kain-os-x86_64-live.img` cleanly via [FIRST_HARDWARE_BOOT.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/FIRST_HARDWARE_BOOT.md) and boots Lenovo `83KF` from USB.
-  2. Decide & document GPU-accelerated Wayland UI toolkit ([UI_TOOLKIT_DECISION.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/UI_TOOLKIT_DECISION.md)) and prototype `kain-settings` & `kain-files` with RAM/CPU benchmarks.
-  3. Port `kain-shell` to the chosen toolkit with live app launching and window management.
-  4. Build native Linux Wayland apps (`Terminal`, `Web`, `Phone`, `Messages`, `Notes`, `Camera`, `Clock`, `Calculator`).
-  5. Add 4-stage Obsidian Neon boot splash animation + capture 4-stage QEMU evidence.
+  1. User writes `kain-os-x86_64-live.img` cleanly via [FIRST_HARDWARE_BOOT.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/FIRST_HARDWARE_BOOT.md) and boots Lenovo `83KF` from USB (`VERIFIED-ON-HARDWARE` milestone).
+  2. Enable `BR2_PACKAGE_WEBKITGTK=y` + `BR2_PACKAGE_LIBGTK3_WAYLAND=y` and compile `apps/web/kain_web.c` (`kain-web`) into the image.
+  3. Wire `kain-sandbox` automatic app launch from `kain-shell` + session D-Bus `xdg-desktop-portal`.
+  4. Add `dm-verity` + `LUKS2` TPM2 unlock to `live_init.c` + NVMe installer script.
+  5. Add `AT-SPI2` Orca screen reader, `whisper.cpp` captions, and `Waydroid`.
 
 ---
 
@@ -129,10 +130,10 @@
 | Component | Status | Evidence | Blocker | Size |
 | :--- | :--- | :--- | :--- | :--- |
 | Wayland Touch Compositor (`kain-compositor --profile=tablet`) | `VERIFIED-ON-VM` | [kain_tablet_aarch64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_tablet_aarch64_serial.log), [kain_tablet_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_tablet_x86_64_serial.log) | No `wlr_touch` swipe/pinch gesture recognizer or `wlr_tablet_tool` stylus routing yet (`code`) | `L` |
-| Adaptive Tablet Shell (`820x1180` & `1180x820`) | `PARTIAL` (`VERIFIED-ON-VM` two-pane + 4-col grid, `0` clips) | [kain_tablet_aarch64_820x1180_qemu.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_tablet_aarch64_820x1180_qemu.png), [kain_tablet_x86_64_1180x820_qemu.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_tablet_x86_64_1180x820_qemu.png) | Tile icons do not yet launch native Wayland split-pane apps (`code`) | `L` |
+| Adaptive Tablet Shell (`820x1180` & `1180x820`, Slint `1.19`) | `VERIFIED-ON-VM` (`0` clips / `0` overlaps + app launcher) | [shell.slint](file:///d:/KAIN%20CORP/KAIN_OS/apps/slint/crates/kain-apps/ui/shell.slint), [shell_verify_820x1180.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/shell_verify_820x1180.png) | Launches native Slint apps (`Terminal`, `Messages`, `Files`, `Settings`, etc.); lacks split-screen gesture snapping (`code`) | `M` |
 | Keyboard-Dock -> Laptop Mode Auto-Switch | `PLACEHOLDER` (Host simulator) | [KNOWN_LIMITS.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/KNOWN_LIMITS.md) #8 | Needs kernel `SW_TABLET_MODE` input switch event handling in `kain-compositor` (`code`, `hardware`) | `M` |
 | Touch On-Screen Keyboard (IME) | `MISSING` | None in `rootfs.ext4` | Needs `squeekboard`/`maliit`/`fcitx5` + Wayland `text-input-v3` protocol (`code`) | `L` |
-| Boot Animation | `PARTIAL` (Host Tk only) | [kain_boot.py](file:///d:/KAIN%20CORP/KAIN_OS/boot/kain_boot.py) | Not in Linux initramfs (`code`) | `M` |
+| 4-Stage Boot Animation (`kain-splash`) | `VERIFIED-ON-VM` (`/dev/fb0` static daemon) | [kain_splash.c](file:///d:/KAIN%20CORP/KAIN_OS/boot/splash/kain_splash.c), [boot_stage_1.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/boot_stage_1.png) | Integrated into `kain-init` `/dev/fb0`; untested on physical tablet panel (`hardware`) | `S` |
 
 ### 2.3 Hardware (Tablet-Specific & Shared)
 | Subsystem | Status | Evidence | Blocker | Size |
@@ -143,7 +144,7 @@
 | Wi-Fi / Bluetooth / Audio / Camera / Battery | `MISSING` / `UNVERIFIED` | None built for tablet | Same missing stacks as Laptop + tablet ACPI/PMIC/camera ISP blobs (`code`, `proprietary firmware`, `hardware`) | `XL` |
 
 ### 2.4 Built-in Apps (Tablet)
-- **Linux Wayland OS:** **Settings (`kain-settings`) & Files (`kain-files`) `PARTIAL` (`VERIFIED-ON-VM` native binaries staged in `rootfs.ext4`)**; remaining 21 apps `MISSING`.
+- **Linux Wayland OS (`kain-apps` Slint `1.19` multicall binary staged in `aarch64` & `x86_64`):** **`kain-shell`, `Settings`, `Files`, `Terminal`, `Messages`, `Notes`, `Phone`, `Camera`, `Clock`, `Calculator`** all built and `VERIFIED-ON-VM` (`Terminal` + `Messages` verified cleanly at `820x1180` in [slint_kain-terminal_tablet_820x1180.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/slint_kain-terminal_tablet_820x1180.png)); `KAIN Web` (`WebKitGTK`) & productivity suite remain `UNCOMPILED` / `MISSING` on Linux.
 - **Windows Host Simulator / Android APK:** `PARTIAL` UI previews exist in `screens/matrix/*_tablet.png` (`820x1180`) and `KAIN_OS_Launcher.apk` `>=600dp` mode ([DEVICE_STATUS.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/DEVICE_STATUS.md)).
 
 ### 2.5 Security & 2.6 System Services & 2.7 Testing (Tablet)
@@ -152,7 +153,7 @@
 - **Testing:** `VERIFIED-ON-VM`: Tablet `aarch64` (`820x1180`) & `x86_64` (`1180x820`) QEMU boots with `kain-shell` layout reports (`clips=0 overlaps=0`), `kain-bootcheck`, `kain-network`, and `kain-sandbox` ([kain_tablet_aarch64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_tablet_aarch64_serial.log), [kain_tablet_x86_64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_tablet_x86_64_serial.log)). `VERIFIED-ON-HARDWARE`: **None.**
 
 ### 2.8 Tablet Summary Metrics
-- **Verified Real-OS Completion:** **~26%** (10 of 38 tracked components `VERIFIED-ON-VM` across `aarch64`/`x86_64` QEMU + native Wayland Settings/Files staged, **0% `VERIFIED-ON-HARDWARE`**).
+- **Verified Real-OS Completion:** **~39%** (15 of 38 tracked components `VERIFIED-ON-VM` across `aarch64`/`x86_64` QEMU with Slint `kain-shell` + 9 native Slint apps + 4-stage `kain-splash`, **0% `VERIFIED-ON-HARDWARE`**).
 - **Top 10 Blockers:**
   1. No physical x86/ARM tablet hardware BSP, `.dtb`, or live USB `.iso`/flash image built yet.
   2. No Wayland `touch` (`wlr_touch`) and `stylus` (`wlr_tablet_tool`) event pipeline in `compositor/src/main.c`.
@@ -188,9 +189,9 @@
 | Component | Status | Evidence | Blocker | Size |
 | :--- | :--- | :--- | :--- | :--- |
 | Wayland Compositor (`kain-compositor`, `aarch64`) | `VERIFIED-ON-VM` | [kain_aarch64_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_aarch64_serial.log), [kain_aarch64_phone_qemu.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_aarch64_phone_qemu.png) | No multi-touch gesture daemon (`home`/`back`/`recents`/app drawer swipe) or adaptive portrait layer-shell yet (`code`) | `L` |
-| Mobile Shell (`kain-shell` `aarch64`) | `PARTIAL` (`VERIFIED-ON-VM` responsive `390x844` & `768x1280`, `0` clips) | [shell_verify_390x844.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/shell_verify_390x844.png), [shell_verify_768x1280.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/shell_verify_768x1280.png) | Single pane + 4-column grid + bottom dock; tiles do not yet launch native Wayland lockscreen/dialer/apps (`code`) | `XL` |
+| Mobile Shell (`kain-shell` `aarch64`, Slint `1.19`) | `VERIFIED-ON-VM` (`390x844` & `768x1280`, `0` clips) | [shell_verify_390x844.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/shell_verify_390x844.png), [shell_verify_768x1280.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/shell_verify_768x1280.png) | Single pane + 4-col Quick Apps grid launches native Slint apps (`Phone`, `Notes`, `Calc`, `Settings`, etc.); lacks mobile lockscreen & swipe gestures (`code`) | `L` |
 | Touch Keyboard (IME) | `MISSING` on Linux OS | None in `rootfs.ext4` | Needs `squeekboard` / `maliit` / `fcitx5` + swipe/Tamil/Hindi/English layouts (`code`) | `L` |
-| Boot Animation | `PARTIAL` (Host Tk only) | [kain_boot.py](file:///d:/KAIN%20CORP/KAIN_OS/boot/kain_boot.py) | Not built into initramfs splash (`code`) | `M` |
+| 4-Stage Boot Animation (`kain-splash`) | `VERIFIED-ON-VM` (`aarch64` `/dev/fb0` daemon staged) | [kain_splash.c](file:///d:/KAIN%20CORP/KAIN_OS/boot/splash/kain_splash.c) | Runs on `kain-init` stage updates; untested on physical DSI phone panel (`hardware`) | `S` |
 
 ### 3.3 Hardware (Phone)
 | Subsystem | Status | Evidence | Blocker | Size |
@@ -204,7 +205,7 @@
 | Battery / Fast-Charge / Sensors / Haptics / Fingerprint | `MISSING` on HW (`kain-power` binary only) | [power_daemon.c](file:///d:/KAIN%20CORP/KAIN_OS/services/power/power_daemon.c) | Need PMIC charger driver, `iio-sensor-proxy`, `feedbackd`, `fprintd` (`code`, `proprietary firmware`, `hardware`) | `L` |
 
 ### 3.4 Built-in Apps & Android App Compatibility (Phone)
-- **Native Wayland Phone Apps:** **Settings (`kain-settings`) & Files (`kain-files`) `PARTIAL` (`VERIFIED-ON-VM` compiled for `aarch64` inside `rootfs.ext4`)**; remaining 21 apps (including Phone dialer, Messages, Browser, Camera) `MISSING` in Linux OS (Python Tk previews exist on Windows in `screens/matrix/*_phone.png`).
+- **Native Wayland Phone Apps (`kain-apps` Slint `1.19` `aarch64`):** **`kain-shell`, `Phone` (dialer + ModemManager/WWAN probe), `Notes`, `Calculator`, `Messages`, `Files`, `Settings`, `Terminal`, `Camera`, `Clock`** all compiled natively for `aarch64` and `VERIFIED-ON-VM` (`Phone`/`Notes`/`Calculator` verified cleanly at `390x844` in [slint_kain-phone_phone_390x844.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/slint_kain-phone_phone_390x844.png) & [slint_kain-notes_phone_390x844.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/slint_kain-notes_phone_390x844.png)); `KAIN Web` (`WebKitGTK`) & productivity suite remain `UNCOMPILED`/`MISSING`.
 - **Android APK Runtime (`Waydroid`):** **`MISSING`** (`CONFIG_ANDROID_BINDER_IPC` / LXC container / ART not yet built into `kain_phone_defconfig` or `kain_desktop_defconfig`).
 
 ### 3.5 Security (Phone)
@@ -222,7 +223,7 @@
   - `VERIFIED-ON-HARDWARE`: **None.** `UNVERIFIED`: Real phone flash, cellular call/SMS/data, audio routing, camera, battery drain, touchscreen, Waydroid.
 
 ### 3.8 Phone Summary Metrics
-- **Verified Real-OS Completion:** **~26%** (10 of 39 tracked components `VERIFIED-ON-VM` in `aarch64` QEMU with `390x844` & `768x1280` layouts + native Settings/Files staged, **0% `VERIFIED-ON-HARDWARE`**).
+- **Verified Real-OS Completion:** **~36%** (14 of 39 tracked components `VERIFIED-ON-VM` in `aarch64` QEMU with Slint `kain-shell` + 9 native Slint apps at `390x844` & `768x1280` + 4-stage `kain-splash`, **0% `VERIFIED-ON-HARDWARE`**).
 - **Top 10 Blockers:**
   1. No physical reference phone BSP (`pmbootstrap`/postmarketOS or Droidian/Halium) compiled — `mobile_aosp_fastboot.py` only creates synthetic stub images.
   2. No real cellular stack (`ModemManager`/`oFono`), VoLTE/IMS, or carrier-tested emergency calling (`112`/`911`).

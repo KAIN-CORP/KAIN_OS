@@ -1,0 +1,53 @@
+import { KainTheme, NeonCard, NeonPill } from "../../../ui/theme.slint";
+
+export component KainClockApp inherits Window {
+    title: "KAIN Clock";
+    preferred-width: 780px;
+    preferred-height: 500px;
+    background: KainTheme.bg-void;
+
+    in-out property <string> local-time: "00:00:00";
+    in-out property <string> date-str: "2026-12-11 UTC";
+    in-out property <string> world-clocks: "Chennai IST +05:30  |  London GMT  |  New York EST  |  Tokyo JST";
+    in-out property <string> sw-str: "00:00.0";
+    in-out property <bool> sw-running: false;
+
+    callback toggle-sw();
+    callback reset-sw();
+
+    VerticalLayout {
+        x: 0px; y: 0px; width: 100%; height: 100%;
+        padding: 14px;
+        spacing: 12px;
+
+        NeonCard {
+            accent: KainTheme.accent-cyan;
+            vertical-stretch: 1;
+            VerticalLayout {
+                padding: 16px;
+                spacing: 8px;
+                alignment: center;
+                Text { text: "SYSTEM CLOCK (CLOCK_REALTIME)"; color: KainTheme.accent-cyan; font-size: 12px; font-weight: 700; horizontal-alignment: center; }
+                Text { text: root.local-time; color: KainTheme.text-primary; font-size: 46px; font-weight: 700; horizontal-alignment: center; }
+                Text { text: root.date-str; color: KainTheme.text-secondary; font-size: 14px; horizontal-alignment: center; }
+                Text { text: root.world-clocks; color: KainTheme.accent-violet; font-size: 12px; horizontal-alignment: center; wrap: word-wrap; }
+            }
+        }
+
+        NeonCard {
+            accent: KainTheme.accent-green;
+            height: 120px;
+            VerticalLayout {
+                padding: 12px;
+                spacing: 8px;
+                Text { text: "STOPWATCH: " + root.sw-str; color: KainTheme.accent-green; font-size: 20px; font-weight: 700; horizontal-alignment: center; }
+                HorizontalLayout {
+                    spacing: 10px;
+                    alignment: center;
+                    NeonPill { label: root.sw-running ? "PAUSE" : "START"; active: root.sw-running; accent: KainTheme.accent-green; clicked => { root.toggle-sw(); } }
+                    NeonPill { label: "RESET"; clicked => { root.reset-sw(); } }
+                }
+            }
+        }
+    }
+}

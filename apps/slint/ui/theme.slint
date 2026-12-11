@@ -1,0 +1,61 @@
+// Obsidian Neon Shared Design Tokens (Slint 1.x)
+export global KainTheme {
+    // Core Obsidian Neon Palette
+    out property <brush> bg-void: #070A12;
+    out property <brush> bg-panel: #0E1424;
+    out property <brush> bg-card: #131B2E;
+    out property <brush> bg-elevated: #1A243D;
+    out property <brush> border-subtle: #243356;
+    out property <brush> border-cyan: #00F0FF;
+    out property <brush> accent-cyan: #00F0FF;
+    out property <brush> accent-green: #2DFF9E;
+    out property <brush> accent-violet: #A855F7;
+    out property <brush> accent-amber: #F59E0B;
+    out property <brush> accent-red: #FF4D6D;
+    out property <brush> text-primary: #F1F5FF;
+    out property <brush> text-secondary: #94A3B8;
+    out property <brush> text-muted: #64748B;
+}
+
+export component NeonCard inherits Rectangle {
+    in property <brush> accent: KainTheme.border-subtle;
+    background: KainTheme.bg-card;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: KainTheme.border-subtle;
+    clip: true;
+
+    Rectangle {
+        y: 0px;
+        height: 2px;
+        width: parent.width;
+        background: root.accent;
+    }
+}
+
+export component NeonPill inherits Rectangle {
+    in property <string> label;
+    in property <bool> active: false;
+    in property <brush> accent: KainTheme.accent-cyan;
+    callback clicked;
+
+    height: 30px;
+    min-width: 68px;
+    border-radius: 7px;
+    border-width: 1px;
+    border-color: root.active ? root.accent : KainTheme.border-subtle;
+    background: root.active ? #12314A : KainTheme.bg-elevated;
+
+    Text {
+        text: root.label;
+        color: root.active ? root.accent : KainTheme.text-primary;
+        font-size: 12px;
+        font-weight: root.active ? 700 : 500;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    TouchArea {
+        clicked => { root.clicked(); }
+    }
+}

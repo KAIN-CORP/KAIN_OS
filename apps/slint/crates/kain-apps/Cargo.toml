@@ -1,0 +1,12 @@
+[package]
+name = "kain-apps"
+version = "0.2.0"
+edition = "2021"
+
+[dependencies]
+slint = { workspace = true }
+kain-theme = { path = "../kain-theme" }
+libc = { workspace = true }
+
+[build-dependencies]
+slint-build = { workspace = true }

@@ -1,0 +1,70 @@
+import { KainTheme, NeonCard, NeonPill } from "../../../ui/theme.slint";
+import { Palette, ScrollView, LineEdit } from "std-widgets.slint";
+
+export component KainTerminalApp inherits Window {
+    title: "KAIN Terminal";
+    preferred-width: 920px;
+    preferred-height: 560px;
+    background: KainTheme.bg-void;
+    init => { Palette.color-scheme = ColorScheme.dark; }
+
+    in-out property <string> cwd: "/";
+    in-out property <string> output-text: "KAIN_OS Shell Session (/bin/sh)\nType any command below or tap a quick command.";
+    in-out property <string> cmd-input: "";
+
+    callback run-command(string);
+
+    VerticalLayout {
+        x: 0px; y: 0px; width: 100%; height: 100%;
+        padding: 12px;
+        spacing: 8px;
+
+        Rectangle {
+            height: 40px;
+            border-radius: 8px;
+            background: KainTheme.bg-panel;
+            border-width: 1px;
+            border-color: KainTheme.border-subtle;
+            HorizontalLayout {
+                padding-left: 12px; padding-right: 12px; spacing: 8px;
+                Text { text: "KAIN TERMINAL"; color: KainTheme.accent-cyan; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+                Text { text: root.cwd; color: KainTheme.accent-green; font-size: 12px; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                NeonPill { label: "uname"; clicked => { root.run-command("uname -a"); } }
+                NeonPill { label: "ip"; clicked => { root.run-command("ip -brief addr"); } }
+                NeonPill { label: "free"; clicked => { root.run-command("free -m"); } }
+            }
+        }
+
+        NeonCard {
+            accent: KainTheme.accent-green;
+            vertical-stretch: 1;
+            ScrollView {
+                VerticalLayout {
+                    padding: 12px;
+                    Text {
+                        text: root.output-text;
+                        color: KainTheme.accent-green;
+                        font-size: 12px;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            height: 36px;
+            spacing: 8px;
+            LineEdit {
+                horizontal-stretch: 1;
+                placeholder-text: "Enter shell command (e.g. ps, ls /etc/kain, df -h)...";
+                text <=> root.cmd-input;
+                accepted(t) => { root.run-command(t); root.cmd-input = ""; }
+            }
+            NeonPill {
+                label: "RUN";
+                accent: KainTheme.accent-cyan;
+                clicked => { root.run-command(root.cmd-input); root.cmd-input = ""; }
+            }
+        }
+    }
+}

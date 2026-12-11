@@ -120,5 +120,5 @@ Depending on your tablet hardware, tablets boot via one of two paths:
 | Input (Multi-touch, Stylus, Keyboard Dock) | **`MISSING`** (`qemu-xhci` USB kbd/tablet only in VM) | **`UNVERIFIED`** | Missing `wlr_touch` gestures, `wlr_tablet_tool`, `Squeekboard` |
 | Wi-Fi / Bluetooth / Audio / Camera | **`MISSING`** (`eth0` wired only in VM) | **`UNVERIFIED`** | Not yet added to Buildroot image |
 | Battery telemetry | **`MISSING`** | **`UNVERIFIED`** | Untested on hardware PMIC |
-| Built-in apps open | **`MISSING`** (Host Tk only) | **`UNVERIFIED`** | Porting Settings & Files next |
+| Built-in apps open | **`VERIFIED-ON-VM`** (Slint `kain-shell` + 9 native Slint apps; `WebKitGTK` source unbuilt) | **`UNVERIFIED`** | `Terminal`, `Messages`, `Settings`, `Files`, `Notes`, `Phone`, `Camera`, `Clock`, `Calculator` run cleanly in `820x1180`/`1180x820` |
 | Reboot works | **`VERIFIED-ON-VM`** | **`UNVERIFIED`** | Clean ACPI/QEMU shutdown & reboot |

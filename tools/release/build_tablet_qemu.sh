@@ -17,6 +17,8 @@ export KAIN_OS_ROOT="$ROOT_DIR"
 sed -i 's/\r$//' "$ROOT_DIR/build/board/post-build.sh"
 chmod +x "$ROOT_DIR/build/board/post-build.sh"
 cp -f "$ROOT_DIR/build/board/post-build.sh" "$EXT_DIR/board/post-build.sh"
+export KAIN_FW_EXTRA_DIR="${KAIN_FW_EXTRA_DIR:-$BUILD_BASE/fw-extra}"
+export KAIN_FONTS_DIR="${KAIN_FONTS_DIR:-$BUILD_BASE/fonts}"
 
 # 1. Stage Tablet ARM64 variant
 BR_PHONE="$BUILD_BASE/br-output/phone"
@@ -26,10 +28,12 @@ if [[ -f "$BR_PHONE/images/Image" && -x "$BR_PHONE/host/bin/aarch64-linux-gcc" ]
     BR_CC="$BR_PHONE/host/bin/aarch64-linux-gcc"
     BR_PKG="$BR_PHONE/host/bin/pkg-config"
     BR_SCAN="$BR_PHONE/host/bin/wayland-scanner"
+    export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER="$BR_CC"
+    make -C "$ROOT_DIR/services/init" TARGET="aarch64-unknown-linux-gnu" all
     make -C "$ROOT_DIR/compositor" clean && make -C "$ROOT_DIR/compositor" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
     make -C "$ROOT_DIR/shell/wayland" clean && make -C "$ROOT_DIR/shell/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
     make -C "$ROOT_DIR/apps/wayland" clean && make -C "$ROOT_DIR/apps/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
-    for dir in services/power services/networking services/notifications security/firewall security/boot; do
+    for dir in services/power services/networking services/notifications security/firewall security/boot boot/splash; do
         make -C "$ROOT_DIR/$dir" clean && make -C "$ROOT_DIR/$dir" CC="$BR_CC" LDFLAGS="" all
     done
     make -C "$ROOT_DIR/security/sandbox" clean && make -C "$ROOT_DIR/security/sandbox" CC="$BR_CC" all
@@ -55,6 +59,8 @@ if [[ -f "$BR_DESK/images/bzImage" && -x "$BR_DESK/host/bin/x86_64-linux-gcc" ]]
     BR_CC="$BR_DESK/host/bin/x86_64-linux-gcc"
     BR_PKG="$BR_DESK/host/bin/pkg-config"
     BR_SCAN="$BR_DESK/host/bin/wayland-scanner"
+    make -C "$ROOT_DIR/services/init" all
+    make -C "$ROOT_DIR/boot/splash" clean && make -C "$ROOT_DIR/boot/splash" all
     make -C "$ROOT_DIR/compositor" clean && make -C "$ROOT_DIR/compositor" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
     make -C "$ROOT_DIR/shell/wayland" clean && make -C "$ROOT_DIR/shell/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
     make -C "$ROOT_DIR/apps/wayland" clean && make -C "$ROOT_DIR/apps/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all

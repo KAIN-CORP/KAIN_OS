@@ -50,6 +50,8 @@ make -C "$ROOT_DIR/services/networking" clean
 make -C "$ROOT_DIR/services/networking" all
 make -C "$ROOT_DIR/services/notifications" clean
 make -C "$ROOT_DIR/services/notifications" all
+make -C "$ROOT_DIR/boot/splash" clean
+make -C "$ROOT_DIR/boot/splash" all
 make -C "$ROOT_DIR/boot/initramfs" clean
 make -C "$ROOT_DIR/boot/initramfs" all
 
@@ -183,6 +185,7 @@ if [[ -x "$BR_OUT/host/bin/x86_64-linux-gcc" && -d "$BR_OUT/host/x86_64-buildroo
     make -C "$ROOT_DIR/security/firewall" CC="$BR_CC" all
     make -C "$ROOT_DIR/security/boot" clean
     make -C "$ROOT_DIR/security/boot" CC="$BR_CC" all
+    bash "$ROOT_DIR/apps/slint/build-target.sh" x86_64 -p kain-apps
 fi
 
 make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" -j"$(nproc)"

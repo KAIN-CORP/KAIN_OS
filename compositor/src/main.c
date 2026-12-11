@@ -57,6 +57,7 @@
 #include <wlr/types/wlr_viewporter.h>
 #include <wlr/types/wlr_xcursor_manager.h>
 #include <wlr/types/wlr_xdg_output_v1.h>
+#include <wlr/types/wlr_xdg_decoration_v1.h>
 #include <wlr/types/wlr_xdg_shell.h>
 #include <wlr/util/box.h>
 #include <wlr/util/log.h>
@@ -97,6 +98,7 @@ struct kain_server {
     struct wlr_screencopy_manager_v1 *screencopy;
     struct wlr_viewporter      *viewporter;
     struct wlr_xdg_output_manager_v1 *xdg_output_manager;
+    struct wlr_xdg_decoration_manager_v1 *xdg_decoration_manager;
 
     /* Lists */
     struct wl_list outputs;     /* kain_output list */
@@ -116,6 +118,7 @@ struct kain_server {
     /* Listeners */
     struct wl_listener new_output;
     struct wl_listener new_xdg_surface;
+    struct wl_listener new_toplevel_decoration;
     struct wl_listener new_layer_surface;
     struct wl_listener new_input;
     struct wl_listener cursor_motion;
@@ -188,6 +191,7 @@ static void output_frame(struct wl_listener *listener, void *data);
 static void output_request_state(struct wl_listener *listener, void *data);
 static void output_destroy(struct wl_listener *listener, void *data);
 static void server_new_output(struct wl_listener *listener, void *data);
+static void server_new_toplevel_decoration(struct wl_listener *listener, void *data);
 static void server_new_xdg_surface(struct wl_listener *listener, void *data);
 static void server_new_input(struct wl_listener *listener, void *data);
 static void cursor_motion(struct wl_listener *listener, void *data);
@@ -433,6 +437,14 @@ static void server_new_output(struct wl_listener *listener, void *data)
 
 /* ─── XDG surface: new app window ────────────────────────────────────────────
  */
+static void server_new_toplevel_decoration(struct wl_listener *listener, void *data)
+{
+    KAIN_UNUSED(listener);
+    struct wlr_xdg_toplevel_decoration_v1 *dec = data;
+    wlr_xdg_toplevel_decoration_v1_set_mode(
+        dec, WLR_XDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
+}
+
 static void server_new_xdg_surface(struct wl_listener *listener, void *data)
 {
     struct kain_server *server =
@@ -887,6 +899,11 @@ int main(int argc, char *argv[])
     server.viewporter = wlr_viewporter_create(server.display);
     server.xdg_output_manager =
         wlr_xdg_output_manager_v1_create(server.display, server.output_layout);
+    server.xdg_decoration_manager =
+        wlr_xdg_decoration_manager_v1_create(server.display);
+    server.new_toplevel_decoration.notify = server_new_toplevel_decoration;
+    wl_signal_add(&server.xdg_decoration_manager->events.new_toplevel_decoration,
+        &server.new_toplevel_decoration);
 
     /* ── Signals ── */
     signal(SIGINT,  on_signal);

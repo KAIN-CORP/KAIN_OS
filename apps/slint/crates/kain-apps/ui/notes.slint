@@ -1,0 +1,68 @@
+import { KainTheme, NeonCard, NeonPill } from "../../../ui/theme.slint";
+import { Palette, ScrollView, TextEdit } from "std-widgets.slint";
+
+export component KainNotesApp inherits Window {
+    title: "KAIN Notes";
+    preferred-width: 880px;
+    preferred-height: 540px;
+    background: KainTheme.bg-void;
+    init => { Palette.color-scheme = ColorScheme.dark; }
+
+    in-out property <[string]> note-files: [];
+    in-out property <string> active-file: "welcome.txt";
+    in-out property <string> note-body: "";
+    in-out property <string> status-msg: "Ready (/tmp/kain-notes)";
+
+    callback select-note(int);
+    callback save-note(string);
+    callback new-note();
+
+    property <bool> wide: root.width >= 640px;
+
+    VerticalLayout {
+        x: 0px; y: 0px; width: 100%; height: 100%;
+        padding: 12px;
+        spacing: 8px;
+
+        Rectangle {
+            height: 40px; border-radius: 8px; background: KainTheme.bg-panel;
+            border-width: 1px; border-color: KainTheme.border-subtle;
+            HorizontalLayout {
+                padding-left: 12px; padding-right: 12px; spacing: 8px;
+                Text { text: "KAIN NOTES"; color: KainTheme.accent-amber; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+                Text { text: root.active-file + " — " + root.status-msg; color: KainTheme.text-secondary; font-size: 11px; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                NeonPill { label: "NEW"; clicked => { root.new-note(); } }
+                NeonPill { label: "SAVE"; accent: KainTheme.accent-green; clicked => { root.save-note(root.note-body); } }
+            }
+        }
+
+        HorizontalLayout {
+            vertical-stretch: 1;
+            spacing: 10px;
+            if root.wide : NeonCard {
+                accent: KainTheme.accent-amber;
+                width: 210px;
+                ScrollView {
+                    VerticalLayout {
+                        padding: 8px; spacing: 4px;
+                        for nf[idx] in root.note-files : NeonPill {
+                            label: nf;
+                            active: nf == root.active-file;
+                            clicked => { root.select-note(idx); }
+                        }
+                    }
+                }
+            }
+            NeonCard {
+                accent: KainTheme.accent-cyan;
+                horizontal-stretch: 1;
+                TextEdit {
+                    x: 6px; y: 6px;
+                    width: parent.width - 12px;
+                    height: parent.height - 12px;
+                    text <=> root.note-body;
+                }
+            }
+        }
+    }
+}
