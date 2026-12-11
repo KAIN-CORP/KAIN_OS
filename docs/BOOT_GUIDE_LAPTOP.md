@@ -165,5 +165,5 @@ Get-Disk | Format-Table Number, FriendlyName, BusType, @{Name="SizeGB";Expressio
 | Bluetooth | **MISSING** in image | `UNVERIFIED` | Requires adding `bluez` |
 | Audio | **MISSING** (`No soundcards`) | `UNVERIFIED` | Requires `pipewire` + `wireplumber` + `aplay -l` |
 | Battery telemetry | **N/A in VM** (`power_daemon` runs) | `UNVERIFIED` | Check `cat /sys/class/power_supply/BAT0/capacity` on laptop |
-| Built-in apps open | **FAIL in Linux VM** (`kain-shell` status overlay only; apps are Windows Tk only) | `UNVERIFIED` | Port or install native Wayland apps inside `rootfs.ext4` |
+| Built-in apps open | **PARTIAL** (`VERIFIED-ON-VM` Slint `kain-shell` + 9 native Slint apps; `KAIN Web` WebKitGTK source in `apps/web/`, remaining 12 productivity apps host-only) | `UNVERIFIED` | Run `/usr/bin/kain-settings`, `kain-files`, `kain-terminal`, `kain-notes`, `kain-clock`, `kain-calculator`, `kain-camera`, `kain-phone`, `kain-messages` |
 | Reboot cleanly works | **PASS** (`reboot` / ACPI shutdown in VM) | `UNVERIFIED` | Run `reboot` inside VM / unplug USB -> confirm Windows boots |

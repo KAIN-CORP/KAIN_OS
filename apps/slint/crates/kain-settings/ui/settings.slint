@@ -1,0 +1,200 @@
+import { KainTheme, NeonCard, NeonPill } from "../../../ui/theme.slint";
+import { ScrollView } from "std-widgets.slint";
+
+export struct NetIfaceRow {
+    name: string,
+    state: string,
+    ip: string,
+    mac: string,
+}
+
+export component KainSettingsApp inherits Window {
+    title: "KAIN Settings";
+    preferred-width: 920px;
+    preferred-height: 560px;
+    background: KainTheme.bg-void;
+
+    // 0 = EN, 1 = TA (Tamil), 2 = HI (Hindi)
+    in-out property <int> lang-idx: 0;
+    in-out property <string> active-profile: "Balanced";
+    in-out property <string> kernel-str: "Linux 6.12.121 x86_64";
+    in-out property <string> hostname-str: "kain-os";
+    in-out property <string> mem-str: "110 / 1967 MB";
+    in-out property <string> lsm-str: "landlock,lockdown,yama,apparmor";
+    in-out property <string> fw-str: "nftables inet kain_shield: ACTIVE";
+    in-out property <string> power-str: "AC / Balanced | Backlight: auto";
+    in-out property <[NetIfaceRow]> ifaces: [];
+
+    callback refresh-requested();
+    callback profile-selected(string);
+
+    property <bool> compact: root.width < 640px;
+
+    VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        padding: 12px;
+        spacing: 10px;
+
+        // Top Header Bar
+        Rectangle {
+            height: 44px;
+            border-radius: 10px;
+            background: KainTheme.bg-panel;
+            border-width: 1px;
+            border-color: KainTheme.border-subtle;
+
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 12px;
+                spacing: 8px;
+                alignment: space-between;
+
+                HorizontalLayout {
+                    spacing: 10px;
+                    Text {
+                        text: root.lang-idx == 1 ? "KAIN அமைப்புகள்" :
+                              root.lang-idx == 2 ? "KAIN सेटिंग्स" : "KAIN SETTINGS";
+                        color: KainTheme.accent-cyan;
+                        font-size: 15px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        text: root.hostname-str;
+                        color: KainTheme.text-secondary;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                        visible: !root.compact;
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 6px;
+                    alignment: end;
+                    NeonPill {
+                        label: "EN";
+                        active: root.lang-idx == 0;
+                        clicked => { root.lang-idx = 0; }
+                    }
+                    NeonPill {
+                        label: "தமிழ்";
+                        active: root.lang-idx == 1;
+                        clicked => { root.lang-idx = 1; }
+                    }
+                    NeonPill {
+                        label: "हिन्दी";
+                        active: root.lang-idx == 2;
+                        clicked => { root.lang-idx = 2; }
+                    }
+                    NeonPill {
+                        label: "SYNC";
+                        active: false;
+                        accent: KainTheme.accent-green;
+                        clicked => { root.refresh-requested(); }
+                    }
+                }
+            }
+        }
+
+        // Scrollable Body
+        ScrollView {
+            vertical-stretch: 1;
+
+            VerticalLayout {
+                spacing: 10px;
+                padding: 2px;
+
+                // System & Security Card
+                NeonCard {
+                    accent: KainTheme.accent-cyan;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 6px;
+                        Text {
+                            text: root.lang-idx == 1 ? "கணினி & பாதுகாப்பு (LIVE)" :
+                                  root.lang-idx == 2 ? "सिस्टम और सुरक्षा (LIVE)" : "SYSTEM & KERNEL SECURITY (LIVE)";
+                            color: KainTheme.accent-cyan;
+                            font-size: 12px;
+                            font-weight: 700;
+                        }
+                        Text { text: "Kernel: " + root.kernel-str; color: KainTheme.text-primary; font-size: 12px; wrap: word-wrap; }
+                        Text { text: "Memory: " + root.mem-str; color: KainTheme.text-primary; font-size: 12px; }
+                        Text { text: "LSM Stack: " + root.lsm-str; color: KainTheme.accent-green; font-size: 12px; wrap: word-wrap; }
+                        Text { text: "Firewall: " + root.fw-str; color: KainTheme.accent-violet; font-size: 12px; wrap: word-wrap; }
+                    }
+                }
+
+                // Network Interfaces Card (real /sys/class/net + getifaddrs)
+                NeonCard {
+                    accent: KainTheme.accent-green;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 6px;
+                        Text {
+                            text: root.lang-idx == 1 ? "வலையமைப்பு (/sys/class/net)" :
+                                  root.lang-idx == 2 ? "नेटवर्क इंटरफेस (/sys/class/net)" : "NETWORK INTERFACES (/sys/class/net)";
+                            color: KainTheme.accent-green;
+                            font-size: 12px;
+                            font-weight: 700;
+                        }
+                        for row in root.ifaces : Rectangle {
+                            height: 28px;
+                            border-radius: 6px;
+                            background: KainTheme.bg-elevated;
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 10px;
+                                spacing: 10px;
+                                Text { text: row.name; color: KainTheme.accent-cyan; font-size: 12px; font-weight: 700; width: 72px; vertical-alignment: center; }
+                                Text { text: row.state; color: row.state == "up" ? KainTheme.accent-green : KainTheme.text-secondary; font-size: 12px; width: 52px; vertical-alignment: center; }
+                                Text { text: row.ip; color: KainTheme.text-primary; font-size: 12px; horizontal-stretch: 1; vertical-alignment: center; }
+                                Text { text: row.mac; color: KainTheme.text-muted; font-size: 11px; vertical-alignment: center; visible: !root.compact; }
+                            }
+                        }
+                    }
+                }
+
+                // Power & Governor Card
+                NeonCard {
+                    accent: KainTheme.accent-amber;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 8px;
+                        Text {
+                            text: root.lang-idx == 1 ? "சக்தி மற்றும் செயல்திறன்" :
+                                  root.lang-idx == 2 ? "पावर और थर्मल प्रबंधन" : "POWER & THERMAL PROFILE";
+                            color: KainTheme.accent-amber;
+                            font-size: 12px;
+                            font-weight: 700;
+                        }
+                        Text { text: root.power-str; color: KainTheme.text-primary; font-size: 12px; wrap: word-wrap; }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            NeonPill {
+                                label: "Power Save";
+                                active: root.active-profile == "Save";
+                                accent: KainTheme.accent-green;
+                                clicked => { root.active-profile = "Save"; root.profile-selected("powersave"); }
+                            }
+                            NeonPill {
+                                label: "Balanced";
+                                active: root.active-profile == "Balanced";
+                                accent: KainTheme.accent-cyan;
+                                clicked => { root.active-profile = "Balanced"; root.profile-selected("schedutil"); }
+                            }
+                            NeonPill {
+                                label: "Performance";
+                                active: root.active-profile == "Perf";
+                                accent: KainTheme.accent-amber;
+                                clicked => { root.active-profile = "Perf"; root.profile-selected("performance"); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

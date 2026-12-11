@@ -172,5 +172,5 @@ Verify `evidence\phase1\kain_aarch64_serial.log` shows `Linux kain-phone 6.6.37 
 | Wi-Fi / Bluetooth / GPS / NFC / Camera | **`MISSING`** (`eth0` wired VM only) | `UNVERIFIED` | Needs `iwd`, `bluez`, `geoclue`, `libcamera`, blobs |
 | Audio | **`MISSING`** | `UNVERIFIED` | Needs `PipeWire` + ALSA `UCM2` |
 | Battery telemetry | **`N/A in VM`** | `UNVERIFIED` | Untested on hardware PMIC |
-| Apps open (Wayland + Android/Waydroid) | **FAIL** (`kain-shell` telemetry only; Waydroid `MISSING`) | `UNVERIFIED` | Optional `KAIN_OS_Launcher.apk` runs on stock Android only |
+| Apps open (Wayland + Android/Waydroid) | **PARTIAL** (`VERIFIED-ON-VM` Slint `kain-shell` + 9 Slint apps; `WebKitGTK` source & `Waydroid` `MISSING`) | `UNVERIFIED` | Optional `KAIN_OS_Launcher.apk` runs on stock Android only |
 | Reboot works | **PASS** (`VERIFIED-ON-VM`) | `UNVERIFIED` | Clean ACPI/reboot in QEMU |

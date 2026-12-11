@@ -70,13 +70,14 @@ export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER="$BR_CC"
 make -C "$ROOT_DIR/services/init" TARGET="aarch64-unknown-linux-gnu" all
 make -C "$ROOT_DIR/services/updates" TARGET="aarch64-unknown-linux-gnu" all
 
-for dir in services/power services/networking services/notifications security/firewall security/boot; do
+for dir in services/power services/networking services/notifications security/firewall security/boot boot/splash; do
     make -C "$ROOT_DIR/$dir" clean
     make -C "$ROOT_DIR/$dir" CC="$BR_CC" LDFLAGS="" all
 done
 
 make -C "$ROOT_DIR/security/sandbox" clean
 make -C "$ROOT_DIR/security/sandbox" CC="$BR_CC" all
+bash "$ROOT_DIR/apps/slint/build-target.sh" aarch64 -p kain-apps
 
 cp -f "$BR_OUT/host/aarch64-buildroot-linux-gnu/sysroot/usr/share/wayland-protocols/stable/xdg-shell/xdg-shell.xml" \
     "$ROOT_DIR/compositor/protocols/xdg-shell.xml" 2>/dev/null || true

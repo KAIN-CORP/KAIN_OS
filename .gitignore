@@ -21,7 +21,10 @@ compositor/protocols/*.c
 shell/wayland/kain-shell
 apps/wayland/kain-settings
 apps/wayland/kain-files
+apps/slint/dist/
+apps/web/kain-web
 boot/initramfs/init
+boot/splash/kain-splash
 *.o
 *.a
 *.so

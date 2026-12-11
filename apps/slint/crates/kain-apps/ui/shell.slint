@@ -1,0 +1,291 @@
+import { KainTheme, NeonCard, NeonPill } from "../../../ui/theme.slint";
+import { ScrollView } from "std-widgets.slint";
+
+export struct DaemonRow {
+    name: string,
+    active: bool,
+}
+
+export component KainShellApp inherits Window {
+    title: "KAIN_OS Shell";
+    no-frame: true;
+    preferred-width: 1280px;
+    preferred-height: 720px;
+    background: KainTheme.bg-void;
+
+    in-out property <string> kernel-ver: "6.12.121";
+    in-out property <string> arch-str: "x86_64";
+    in-out property <string> output-str: "Wayland DRM/KMS";
+    in-out property <string> mem-str: "109/1967 MB";
+    in-out property <string> up-str: "UP 6.0s";
+    in-out property <string> lsm-str: "Landlock + AppArmor";
+    in-out property <string> fw-str: "nftables active";
+    in-out property <string> net-str: "eth0 up";
+    in-out property <int> mode-override: 0; // 0=auto, 1=horizon, 2=pulse, 3=slate
+    in-out property <[DaemonRow]> daemons: [
+        { name: "kain-init (PID 1)", active: true },
+        { name: "kain-compositor", active: true },
+        { name: "kain-power", active: true },
+        { name: "kain-network", active: true },
+        { name: "kain-notifications", active: true },
+    ];
+
+    callback launch-app(string);
+
+    property <bool> is-phone: root.mode-override == 2 || (root.mode-override == 0 && root.width < 780px);
+    property <bool> is-tablet: root.mode-override == 3 || (root.mode-override == 0 && root.width >= 780px && root.width < 1200px);
+    property <bool> is-desktop: !root.is-phone && !root.is-tablet;
+
+    VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        padding: root.is-phone ? 10px : 14px;
+        spacing: root.is-phone ? 8px : 12px;
+
+        // Top Obsidian Neon Status / Mode Bar
+        Rectangle {
+            height: 44px;
+            border-radius: 10px;
+            background: KainTheme.bg-panel;
+            border-width: 1px;
+            border-color: KainTheme.border-subtle;
+
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                spacing: 8px;
+
+                Text {
+                    text: "KAIN_OS";
+                    color: KainTheme.accent-cyan;
+                    font-size: 14px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+
+                if !root.is-phone : HorizontalLayout {
+                    spacing: 6px;
+                    NeonPill {
+                        label: "HORIZON";
+                        active: root.is-desktop;
+                        clicked => { root.mode-override = 1; }
+                    }
+                    NeonPill {
+                        label: "PULSE";
+                        active: root.is-phone;
+                        clicked => { root.mode-override = 2; }
+                    }
+                    NeonPill {
+                        label: "SLATE";
+                        active: root.is-tablet;
+                        clicked => { root.mode-override = 3; }
+                    }
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    height: 28px;
+                    border-radius: 14px;
+                    background: KainTheme.bg-card;
+                    border-width: 1px;
+                    border-color: KainTheme.accent-green;
+                    Text {
+                        text: root.is-phone ? "wlroots | LOCK" : "wlroots DRM  |  " + root.lsm-str;
+                        color: KainTheme.accent-green;
+                        font-size: 11px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                }
+
+                Text {
+                    text: root.mem-str + "  " + root.up-str;
+                    color: KainTheme.text-secondary;
+                    font-size: 11px;
+                    vertical-alignment: center;
+                    visible: !root.is-phone;
+                }
+            }
+        }
+
+        // Main Responsive Content Area (Phone 1-col / Tablet 2-pane / Laptop 3-col)
+        ScrollView {
+            vertical-stretch: 1;
+
+            if root.is-phone : VerticalLayout {
+                spacing: 8px;
+                NeonCard {
+                    accent: KainTheme.accent-cyan;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 4px;
+                        Text { text: "MOBILE PULSE (" + Math.round(root.width / 1px) + "x" + Math.round(root.height / 1px) + ")"; color: KainTheme.accent-cyan; font-size: 12px; font-weight: 700; }
+                        Text { text: "Linux " + root.kernel-ver + " " + root.arch-str; color: KainTheme.text-primary; font-size: 12px; }
+                        Text { text: "Network: " + root.net-str + " | " + root.fw-str; color: KainTheme.accent-green; font-size: 11px; }
+                        Text { text: "Memory: " + root.mem-str + " | " + root.up-str; color: KainTheme.text-secondary; font-size: 11px; }
+                    }
+                }
+                NeonCard {
+                    accent: KainTheme.accent-green;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 6px;
+                        Text { text: "QUICK APPS"; color: KainTheme.accent-green; font-size: 12px; font-weight: 700; }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            NeonPill { label: "Files"; horizontal-stretch: 1; clicked => { root.launch-app("kain-files"); } }
+                            NeonPill { label: "Term"; horizontal-stretch: 1; clicked => { root.launch-app("kain-terminal"); } }
+                            NeonPill { label: "Web"; horizontal-stretch: 1; clicked => { root.launch-app("kain-web"); } }
+                            NeonPill { label: "Phone"; horizontal-stretch: 1; clicked => { root.launch-app("kain-phone"); } }
+                        }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            NeonPill { label: "Msg"; horizontal-stretch: 1; clicked => { root.launch-app("kain-messages"); } }
+                            NeonPill { label: "Notes"; horizontal-stretch: 1; clicked => { root.launch-app("kain-notes"); } }
+                            NeonPill { label: "Cam"; horizontal-stretch: 1; clicked => { root.launch-app("kain-camera"); } }
+                            NeonPill { label: "Clock"; horizontal-stretch: 1; clicked => { root.launch-app("kain-clock"); } }
+                        }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            NeonPill { label: "Calc"; horizontal-stretch: 1; clicked => { root.launch-app("kain-calculator"); } }
+                            NeonPill { label: "Config"; accent: KainTheme.accent-amber; horizontal-stretch: 1; clicked => { root.launch-app("kain-settings"); } }
+                        }
+                    }
+                }
+                NeonCard {
+                    accent: KainTheme.accent-violet;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 4px;
+                        Text { text: "SYSTEM DAEMONS (LIVE)"; color: KainTheme.accent-violet; font-size: 12px; font-weight: 700; }
+                        for d in root.daemons : HorizontalLayout {
+                            Text { text: d.name; color: KainTheme.text-primary; font-size: 11px; horizontal-stretch: 1; }
+                            Text { text: d.active ? "ACTIVE" : "DOWN"; color: d.active ? KainTheme.accent-green : KainTheme.accent-red; font-size: 11px; font-weight: 700; }
+                        }
+                    }
+                }
+            }
+
+            if root.is-tablet : HorizontalLayout {
+                spacing: 10px;
+                NeonCard {
+                    accent: KainTheme.accent-cyan;
+                    horizontal-stretch: 1;
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 8px;
+                        alignment: start;
+                        Text { text: "TABLET SLATE (" + Math.round(root.width / 1px) + "x" + Math.round(root.height / 1px) + ")"; color: KainTheme.accent-cyan; font-size: 13px; font-weight: 700; }
+                        Text { text: "Kernel: Linux " + root.kernel-ver + " (" + root.arch-str + ")"; color: KainTheme.text-primary; font-size: 12px; }
+                        Text { text: "Display: " + root.output-str; color: KainTheme.accent-green; font-size: 12px; }
+                        Text { text: "LSM: " + root.lsm-str + " | " + root.fw-str; color: KainTheme.accent-violet; font-size: 12px; wrap: word-wrap; }
+                        Text { text: "DAEMONS"; color: KainTheme.accent-green; font-size: 12px; font-weight: 700; }
+                        for d in root.daemons : HorizontalLayout {
+                            Text { text: d.name; color: KainTheme.text-primary; font-size: 11px; horizontal-stretch: 1; }
+                            Text { text: d.active ? "ACTIVE" : "DOWN"; color: KainTheme.accent-green; font-size: 11px; font-weight: 700; }
+                        }
+                    }
+                }
+                NeonCard {
+                    accent: KainTheme.accent-violet;
+                    horizontal-stretch: 1;
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 8px;
+                        alignment: start;
+                        Text { text: "SLATE LAUNCHER"; color: KainTheme.accent-violet; font-size: 13px; font-weight: 700; }
+                        HorizontalLayout { spacing: 8px; NeonPill { label: "Files"; horizontal-stretch: 1; clicked => { root.launch-app("kain-files"); } } NeonPill { label: "Terminal"; horizontal-stretch: 1; clicked => { root.launch-app("kain-terminal"); } } }
+                        HorizontalLayout { spacing: 8px; NeonPill { label: "Web"; horizontal-stretch: 1; clicked => { root.launch-app("kain-web"); } } NeonPill { label: "Phone"; horizontal-stretch: 1; clicked => { root.launch-app("kain-phone"); } } }
+                        HorizontalLayout { spacing: 8px; NeonPill { label: "Messages"; horizontal-stretch: 1; clicked => { root.launch-app("kain-messages"); } } NeonPill { label: "Notes"; horizontal-stretch: 1; clicked => { root.launch-app("kain-notes"); } } }
+                        HorizontalLayout { spacing: 8px; NeonPill { label: "Camera"; horizontal-stretch: 1; clicked => { root.launch-app("kain-camera"); } } NeonPill { label: "Clock"; horizontal-stretch: 1; clicked => { root.launch-app("kain-clock"); } } }
+                        HorizontalLayout { spacing: 8px; NeonPill { label: "Calc"; horizontal-stretch: 1; clicked => { root.launch-app("kain-calculator"); } } NeonPill { label: "Settings"; accent: KainTheme.accent-amber; horizontal-stretch: 1; clicked => { root.launch-app("kain-settings"); } } }
+                    }
+                }
+            }
+
+            if root.is-desktop : HorizontalLayout {
+                spacing: 12px;
+                NeonCard {
+                    accent: KainTheme.accent-cyan;
+                    horizontal-stretch: 1;
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 10px;
+                        alignment: start;
+                        Text { text: "KERNEL & DISPLAY"; color: KainTheme.accent-cyan; font-size: 13px; font-weight: 700; }
+                        Text { text: "Linux " + root.kernel-ver + " (" + root.arch-str + ")"; color: KainTheme.text-primary; font-size: 12px; }
+                        Text { text: "Compositor: kain-compositor (wlroots)"; color: KainTheme.text-primary; font-size: 12px; wrap: word-wrap; }
+                        Text { text: "Toolkit: Slint 1.19 Wayland + AT-SPI2"; color: KainTheme.text-secondary; font-size: 12px; wrap: word-wrap; }
+                        Text { text: "Output: " + root.output-str; color: KainTheme.accent-green; font-size: 12px; }
+                        Text { text: "Network: " + root.net-str; color: KainTheme.text-primary; font-size: 12px; }
+                    }
+                }
+                NeonCard {
+                    accent: KainTheme.accent-green;
+                    horizontal-stretch: 1;
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 8px;
+                        alignment: start;
+                        Text { text: "SYSTEM DAEMONS (LIVE)"; color: KainTheme.accent-green; font-size: 13px; font-weight: 700; }
+                        for d in root.daemons : Rectangle {
+                            height: 30px;
+                            border-radius: 6px;
+                            background: KainTheme.bg-elevated;
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 10px;
+                                Text { text: d.name; color: KainTheme.text-primary; font-size: 12px; horizontal-stretch: 1; vertical-alignment: center; }
+                                Text { text: d.active ? "ACTIVE" : "DOWN"; color: d.active ? KainTheme.accent-green : KainTheme.accent-red; font-size: 11px; font-weight: 700; vertical-alignment: center; }
+                            }
+                        }
+                    }
+                }
+                NeonCard {
+                    accent: KainTheme.accent-violet;
+                    horizontal-stretch: 1;
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 10px;
+                        alignment: start;
+                        Text { text: "SECURITY & CONTINUITY"; color: KainTheme.accent-violet; font-size: 13px; font-weight: 700; }
+                        Text { text: "LSM: " + root.lsm-str; color: KainTheme.text-primary; font-size: 12px; wrap: word-wrap; }
+                        Text { text: "Sandbox: Landlock v3 + Seccomp-BPF"; color: KainTheme.text-primary; font-size: 12px; wrap: word-wrap; }
+                        Text { text: "Firewall: " + root.fw-str; color: KainTheme.accent-green; font-size: 12px; }
+                        Text { text: "Telemetry: ZERO (Offline Local-First)"; color: KainTheme.accent-cyan; font-size: 12px; }
+                        Text { text: "Tamil / Hindi Shaping: Active (HarfRust)"; color: KainTheme.text-secondary; font-size: 12px; }
+                    }
+                }
+            }
+        }
+
+        // Bottom Interactive App Dock
+        Rectangle {
+            height: 46px;
+            border-radius: 12px;
+            background: KainTheme.bg-panel;
+            border-width: 1px;
+            border-color: KainTheme.border-subtle;
+
+            HorizontalLayout {
+                padding: 7px;
+                spacing: 6px;
+                alignment: center;
+
+                NeonPill { label: "Files"; clicked => { root.launch-app("kain-files"); } }
+                NeonPill { label: "Term"; clicked => { root.launch-app("kain-terminal"); } }
+                NeonPill { label: "Web"; clicked => { root.launch-app("kain-web"); } }
+                if !root.is-phone : NeonPill { label: "Phone"; clicked => { root.launch-app("kain-phone"); } }
+                if !root.is-phone : NeonPill { label: "Msg"; clicked => { root.launch-app("kain-messages"); } }
+                if !root.is-phone : NeonPill { label: "Notes"; clicked => { root.launch-app("kain-notes"); } }
+                if !root.is-phone : NeonPill { label: "Cam"; clicked => { root.launch-app("kain-camera"); } }
+                if !root.is-phone : NeonPill { label: "Clock"; clicked => { root.launch-app("kain-clock"); } }
+                if !root.is-phone : NeonPill { label: "Calc"; clicked => { root.launch-app("kain-calculator"); } }
+                NeonPill { label: "Settings"; accent: KainTheme.accent-amber; clicked => { root.launch-app("kain-settings"); } }
+            }
+        }
+    }
+}

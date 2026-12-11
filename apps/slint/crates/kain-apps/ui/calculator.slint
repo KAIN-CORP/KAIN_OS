@@ -1,0 +1,45 @@
+import { KainTheme, NeonCard, NeonPill } from "../../../ui/theme.slint";
+
+export component KainCalculatorApp inherits Window {
+    title: "KAIN Calculator";
+    preferred-width: 480px;
+    preferred-height: 580px;
+    background: KainTheme.bg-void;
+
+    in-out property <string> expr: "0";
+    in-out property <string> result: "= 0";
+
+    callback key-tap(string);
+
+    VerticalLayout {
+        x: 0px; y: 0px; width: 100%; height: 100%;
+        padding: 12px;
+        spacing: 8px;
+
+        NeonCard {
+            accent: KainTheme.accent-cyan;
+            height: 112px;
+            VerticalLayout {
+                padding: 12px;
+                spacing: 4px;
+                Text { text: "KAIN CALCULATOR"; color: KainTheme.accent-cyan; font-size: 11px; font-weight: 700; }
+                Text { text: root.expr; color: KainTheme.text-primary; font-size: 24px; font-weight: 700; horizontal-alignment: right; overflow: elide; }
+                Text { text: root.result; color: KainTheme.accent-green; font-size: 16px; horizontal-alignment: right; }
+            }
+        }
+
+        NeonCard {
+            accent: KainTheme.accent-violet;
+            vertical-stretch: 1;
+            VerticalLayout {
+                padding: 10px;
+                spacing: 8px;
+                HorizontalLayout { spacing: 6px; NeonPill { label: "C"; accent: KainTheme.accent-red; horizontal-stretch: 1; clicked => { root.key-tap("C"); } } NeonPill { label: "("; horizontal-stretch: 1; clicked => { root.key-tap("("); } } NeonPill { label: ")"; horizontal-stretch: 1; clicked => { root.key-tap(")"); } } NeonPill { label: "/"; accent: KainTheme.accent-violet; horizontal-stretch: 1; clicked => { root.key-tap("/"); } } }
+                HorizontalLayout { spacing: 6px; NeonPill { label: "7"; horizontal-stretch: 1; clicked => { root.key-tap("7"); } } NeonPill { label: "8"; horizontal-stretch: 1; clicked => { root.key-tap("8"); } } NeonPill { label: "9"; horizontal-stretch: 1; clicked => { root.key-tap("9"); } } NeonPill { label: "*"; accent: KainTheme.accent-violet; horizontal-stretch: 1; clicked => { root.key-tap("*"); } } }
+                HorizontalLayout { spacing: 6px; NeonPill { label: "4"; horizontal-stretch: 1; clicked => { root.key-tap("4"); } } NeonPill { label: "5"; horizontal-stretch: 1; clicked => { root.key-tap("5"); } } NeonPill { label: "6"; horizontal-stretch: 1; clicked => { root.key-tap("6"); } } NeonPill { label: "-"; accent: KainTheme.accent-violet; horizontal-stretch: 1; clicked => { root.key-tap("-"); } } }
+                HorizontalLayout { spacing: 6px; NeonPill { label: "1"; horizontal-stretch: 1; clicked => { root.key-tap("1"); } } NeonPill { label: "2"; horizontal-stretch: 1; clicked => { root.key-tap("2"); } } NeonPill { label: "3"; horizontal-stretch: 1; clicked => { root.key-tap("3"); } } NeonPill { label: "+"; accent: KainTheme.accent-violet; horizontal-stretch: 1; clicked => { root.key-tap("+"); } } }
+                HorizontalLayout { spacing: 6px; NeonPill { label: "0"; horizontal-stretch: 2; clicked => { root.key-tap("0"); } } NeonPill { label: "."; horizontal-stretch: 1; clicked => { root.key-tap("."); } } NeonPill { label: "="; accent: KainTheme.accent-green; active: true; horizontal-stretch: 1; clicked => { root.key-tap("="); } } }
+            }
+        }
+    }
+}

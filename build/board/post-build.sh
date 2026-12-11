@@ -57,7 +57,14 @@ if [ -f "$KAIN_ROOT/services/updates/target/$RUST_TARGET/release/kain-update" ];
         "$TARGET_DIR/usr/bin/kain-update"
 fi
 
-# Install C daemons, security enforcement binaries, compositor, and Wayland shell
+# Install C daemons, security enforcement binaries, compositor, and multicall Slint kain-apps
+SLINT_DIST="$KAIN_ROOT/apps/slint/dist/$KAIN_ARCH"
+SHELL_BIN="$KAIN_ROOT/shell/wayland/kain-shell"
+SETTINGS_BIN="$KAIN_ROOT/apps/wayland/kain-settings"
+FILES_BIN="$KAIN_ROOT/apps/wayland/kain-files"
+[ -x "$SLINT_DIST/kain-settings" ] && SETTINGS_BIN="$SLINT_DIST/kain-settings"
+[ -x "$SLINT_DIST/kain-files" ] && FILES_BIN="$SLINT_DIST/kain-files"
+
 for bin_path in \
     "$KAIN_ROOT/services/power/kain-power" \
     "$KAIN_ROOT/services/networking/kain-network" \
@@ -65,15 +72,30 @@ for bin_path in \
     "$KAIN_ROOT/security/sandbox/kain-sandbox" \
     "$KAIN_ROOT/security/firewall/kain-firewall" \
     "$KAIN_ROOT/security/boot/kain-bootcheck" \
+    "$KAIN_ROOT/boot/splash/kain-splash" \
     "$KAIN_ROOT/compositor/kain-compositor" \
-    "$KAIN_ROOT/shell/wayland/kain-shell" \
-    "$KAIN_ROOT/apps/wayland/kain-settings" \
-    "$KAIN_ROOT/apps/wayland/kain-files"
+    "$SHELL_BIN" \
+    "$SETTINGS_BIN" \
+    "$FILES_BIN" \
+    "$KAIN_ROOT/apps/web/kain-web"
 do
     if [ -f "$bin_path" ]; then
         install -m 0755 "$bin_path" "$TARGET_DIR/usr/bin/$(basename "$bin_path")"
     fi
 done
+
+if [ -x "$SLINT_DIST/kain-apps" ]; then
+    install -m 0755 "$SLINT_DIST/kain-apps" "$TARGET_DIR/usr/bin/kain-apps"
+    for applet in kain-shell kain-settings kain-files kain-terminal kain-phone kain-messages kain-notes kain-camera kain-clock kain-calculator; do
+        ln -sf /usr/bin/kain-apps "$TARGET_DIR/usr/bin/$applet"
+    done
+fi
+
+# Stage Tamil & Devanagari (Hindi) OpenType fonts for Slint/Parley shaping
+if [ -d "${KAIN_FONTS_DIR:-$HOME/kain-build/fonts}" ]; then
+    install -d "$TARGET_DIR/usr/share/fonts/kain"
+    cp -f "${KAIN_FONTS_DIR:-$HOME/kain-build/fonts}/"*.ttf "$TARGET_DIR/usr/share/fonts/kain/" 2>/dev/null || true
+fi
 
 if [ -f "$KAIN_ROOT/security/firewall/firewall.nft" ]; then
     install -m 0644 "$KAIN_ROOT/security/firewall/firewall.nft" "$TARGET_DIR/etc/kain/firewall.nft"

@@ -1,0 +1,80 @@
+import { KainTheme, NeonCard, NeonPill } from "../../../ui/theme.slint";
+import { Palette, ScrollView, LineEdit } from "std-widgets.slint";
+
+export struct MsgRow {
+    sender: string,
+    body: string,
+    stamp: string,
+}
+
+export component KainMessagesApp inherits Window {
+    title: "KAIN Messages";
+    preferred-width: 880px;
+    preferred-height: 540px;
+    background: KainTheme.bg-void;
+    init => { Palette.color-scheme = ColorScheme.dark; }
+
+    in-out property <string> peer-name: "+1-555-KAIN (Local Store)";
+    in-out property <string> transport-info: "Store: /tmp/kain-messages.log";
+    in-out property <string> draft-text: "";
+    in-out property <[MsgRow]> messages: [];
+
+    callback send-message(string);
+
+    VerticalLayout {
+        x: 0px; y: 0px; width: 100%; height: 100%;
+        padding: 12px;
+        spacing: 8px;
+
+        Rectangle {
+            height: 40px; border-radius: 8px; background: KainTheme.bg-panel;
+            border-width: 1px; border-color: KainTheme.border-subtle;
+            HorizontalLayout {
+                padding-left: 12px; padding-right: 12px; spacing: 8px;
+                Text { text: "KAIN MESSAGES"; color: KainTheme.accent-cyan; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+                Text { text: root.peer-name; color: KainTheme.text-primary; font-size: 12px; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                Text { text: root.transport-info; color: KainTheme.text-muted; font-size: 11px; vertical-alignment: center; }
+            }
+        }
+
+        NeonCard {
+            accent: KainTheme.accent-cyan;
+            vertical-stretch: 1;
+            ScrollView {
+                VerticalLayout {
+                    padding: 10px;
+                    spacing: 6px;
+                    for m in root.messages : Rectangle {
+                        height: 48px;
+                        border-radius: 8px;
+                        background: KainTheme.bg-elevated;
+                        VerticalLayout {
+                            padding: 8px;
+                            spacing: 2px;
+                            HorizontalLayout {
+                                Text { text: m.sender; color: KainTheme.accent-cyan; font-size: 11px; font-weight: 700; horizontal-stretch: 1; }
+                                Text { text: m.stamp; color: KainTheme.text-muted; font-size: 10px; }
+                            }
+                            Text { text: m.body; color: KainTheme.text-primary; font-size: 12px; overflow: elide; }
+                        }
+                    }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            height: 36px; spacing: 8px;
+            LineEdit {
+                horizontal-stretch: 1;
+                placeholder-text: "Write SMS / தமிழ் / हिन्दी message...";
+                text <=> root.draft-text;
+                accepted(t) => { root.send-message(t); root.draft-text = ""; }
+            }
+            NeonPill {
+                label: "SEND";
+                accent: KainTheme.accent-green;
+                clicked => { root.send-message(root.draft-text); root.draft-text = ""; }
+            }
+        }
+    }
+}
