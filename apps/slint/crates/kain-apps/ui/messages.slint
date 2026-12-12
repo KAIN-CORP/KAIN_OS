@@ -14,12 +14,13 @@ export component KainMessagesApp inherits Window {
     background: KainTheme.bg-void;
     init => { Palette.color-scheme = ColorScheme.dark; }
 
-    in-out property <string> peer-name: "+1-555-KAIN (Local Store)";
-    in-out property <string> transport-info: "Store: /tmp/kain-messages.log";
+    in-out property <string> peer-name: "KAIN SMS / Local Thread";
+    in-out property <string> transport-info: "[MODEM SIMULATOR] Stored: /var/lib/kain/messages";
     in-out property <string> draft-text: "";
     in-out property <[MsgRow]> messages: [];
 
     callback send-message(string);
+    callback simulate-reply();
 
     VerticalLayout {
         x: 0px; y: 0px; width: 100%; height: 100%;
@@ -33,7 +34,8 @@ export component KainMessagesApp inherits Window {
                 padding-left: 12px; padding-right: 12px; spacing: 8px;
                 Text { text: "KAIN MESSAGES"; color: KainTheme.accent-cyan; font-size: 13px; font-weight: 700; vertical-alignment: center; }
                 Text { text: root.peer-name; color: KainTheme.text-primary; font-size: 12px; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
-                Text { text: root.transport-info; color: KainTheme.text-muted; font-size: 11px; vertical-alignment: center; }
+                Text { text: root.transport-info; color: KainTheme.accent-amber; font-size: 10px; vertical-alignment: center; overflow: elide; }
+                NeonPill { label: "SIM RX"; accent: KainTheme.accent-violet; clicked => { root.simulate-reply(); } }
             }
         }
 

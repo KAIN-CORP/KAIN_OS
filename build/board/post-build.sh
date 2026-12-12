@@ -77,12 +77,19 @@ for bin_path in \
     "$SHELL_BIN" \
     "$SETTINGS_BIN" \
     "$FILES_BIN" \
-    "$KAIN_ROOT/apps/web/kain-web"
+    "$KAIN_ROOT/apps/web/kain-web" \
+    "$KAIN_ROOT/tools/hwreport/kain-hwreport"
 do
     if [ -f "$bin_path" ]; then
         install -m 0755 "$bin_path" "$TARGET_DIR/usr/bin/$(basename "$bin_path")"
     fi
 done
+sed -i 's/\r$//' "$TARGET_DIR/usr/bin/kain-hwreport" 2>/dev/null || true
+
+if [ -f "$KAIN_ROOT/apps/web/test_page.html" ]; then
+    install -d "$TARGET_DIR/usr/share/kain/web"
+    install -m 0644 "$KAIN_ROOT/apps/web/test_page.html" "$TARGET_DIR/usr/share/kain/web/index.html"
+fi
 
 if [ -x "$SLINT_DIST/kain-apps" ]; then
     install -m 0755 "$SLINT_DIST/kain-apps" "$TARGET_DIR/usr/bin/kain-apps"
@@ -104,7 +111,7 @@ fi
 
 # Stage unit TOML files (tty1 runs compositor when installed, otherwise getty-tty1)
 rm -f "$TARGET_DIR/etc/kain/services/"*.toml
-for unit in kain-power.toml kain-network.toml kain-firewall.toml kain-update.toml kain-notifications.toml "$SERIAL_UNIT"; do
+for unit in kain-power.toml kain-network.toml kain-firewall.toml kain-update.toml kain-notifications.toml kain-hwreport.toml "$SERIAL_UNIT"; do
     if [ -f "$KAIN_ROOT/services/init/units/$unit" ]; then
         install -m 0644 "$KAIN_ROOT/services/init/units/$unit" "$TARGET_DIR/etc/kain/services/$unit"
         sed -i 's/\r$//' "$TARGET_DIR/etc/kain/services/$unit"

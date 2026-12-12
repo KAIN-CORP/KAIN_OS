@@ -160,12 +160,14 @@ if [[ -f "$BR_OUT/images/bzImage" && "$CUR_KSTAMP" != "$PREV_KSTAMP" ]]; then
     make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" linux-reconfigure -j"$(nproc)" || true
 fi
 
-if [[ ! -x "$BR_OUT/host/bin/x86_64-linux-gcc" ]]; then
+if [[ ! -x "$BR_OUT/host/bin/x86_64-linux-gcc" ]] || \
+   ! "$BR_OUT/host/bin/pkg-config" --exists webkit2gtk-4.1 2>/dev/null; then
+    echo "[5/7] Compiling Buildroot target libraries (incl. GTK3 Wayland + WebKitGTK 2.44)..."
     make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" -j"$(nproc)"
 fi
 
 if [[ -x "$BR_OUT/host/bin/x86_64-linux-gcc" && -d "$BR_OUT/host/x86_64-buildroot-linux-gnu/sysroot" ]]; then
-    echo "[5b/7] Building kain-compositor, kain-shell, apps, and security binaries against Buildroot sysroot..."
+    echo "[5b/7] Building kain-compositor, kain-shell, apps (incl. kain-web), and security binaries against Buildroot sysroot..."
     BR_CC="$BR_OUT/host/bin/x86_64-linux-gcc"
     BR_PKG="$BR_OUT/host/bin/pkg-config"
     BR_SCAN="$BR_OUT/host/bin/wayland-scanner"
@@ -179,6 +181,12 @@ if [[ -x "$BR_OUT/host/bin/x86_64-linux-gcc" && -d "$BR_OUT/host/x86_64-buildroo
     make -C "$ROOT_DIR/shell/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
     make -C "$ROOT_DIR/apps/wayland" clean
     make -C "$ROOT_DIR/apps/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
+    if "$BR_PKG" --exists gtk+-3.0 webkit2gtk-4.1; then
+        make -C "$ROOT_DIR/apps/web" clean
+        make -C "$ROOT_DIR/apps/web" CC="$BR_CC" PKG_CONFIG="$BR_PKG" all
+    else
+        echo "[WARN] webkit2gtk-4.1 pkg-config not found in Buildroot staging; skipping kain-web."
+    fi
     make -C "$ROOT_DIR/security/sandbox" clean
     make -C "$ROOT_DIR/security/sandbox" CC="$BR_CC" all
     make -C "$ROOT_DIR/security/firewall" clean

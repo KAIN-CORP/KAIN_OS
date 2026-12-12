@@ -1,0 +1,5 @@
+name = "kain-hwreport"
+description = "KAIN_OS Hardware & Firmware Diagnostic Export to USB KAIN_EFI"
+exec = "/usr/bin/kain-hwreport"
+after = ["dbus"]
+restart = "never"

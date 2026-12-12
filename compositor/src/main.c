@@ -802,6 +802,12 @@ int main(int argc, char *argv[])
         wlr_log(WLR_ERROR, "Failed to create renderer");
         return 1;
     }
+    if (getenv("WLR_RENDERER") && strcmp(getenv("WLR_RENDERER"), "pixman") == 0) {
+        FILE *sw = fopen("/run/kain-sw-renderer", "w");
+        if (sw) { fputs("pixman\n", sw); fclose(sw); }
+    } else {
+        unlink("/run/kain-sw-renderer");
+    }
     wlr_renderer_init_wl_display(server.renderer, server.display);
 
     /* ── Allocator ── */

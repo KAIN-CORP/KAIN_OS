@@ -9,12 +9,15 @@ export component KainPhoneApp inherits Window {
     in-out property <string> modem-status: "Probing ModemManager / WWAN...";
     in-out property <string> dial-digits: "";
     in-out property <string> call-state: "IDLE — Ready";
+    in-out property <string> call-log-text: "Recent Call Log (Stored): none yet";
     in-out property <bool> has-modem: false;
+    in-out property <bool> sim-mode: false;
 
     callback digit-pressed(string);
     callback call-pressed();
     callback hangup-pressed();
     callback clear-pressed();
+    callback toggle-sim-mode();
 
     property <bool> compact: root.width < 600px;
 
@@ -34,6 +37,7 @@ export component KainPhoneApp inherits Window {
                 padding-left: 12px; padding-right: 12px; spacing: 8px;
                 Text { text: "KAIN PHONE"; color: KainTheme.accent-cyan; font-size: 13px; font-weight: 700; vertical-alignment: center; }
                 Text { text: root.modem-status; color: root.has-modem ? KainTheme.accent-green : KainTheme.accent-amber; font-size: 11px; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                NeonPill { label: root.sim-mode ? "MODEM: SIM ON" : "MODEM: HW"; active: root.sim-mode; accent: KainTheme.accent-violet; clicked => { root.toggle-sim-mode(); } }
                 NeonPill { label: "SOS 112"; accent: KainTheme.accent-red; clicked => { root.dial-digits = "112"; root.call-pressed(); } }
             }
         }
@@ -83,8 +87,8 @@ export component KainPhoneApp inherits Window {
                     spacing: 8px;
                     Text { text: "TELEPHONY / MODEM STATE"; color: KainTheme.accent-violet; font-size: 12px; font-weight: 700; }
                     Text { text: root.call-state; color: KainTheme.text-primary; font-size: 13px; wrap: word-wrap; }
-                    Text { text: "Backend: /sys/class/net/wwan* + ModemManager D-Bus (/usr/bin/mmcli)"; color: KainTheme.text-secondary; font-size: 11px; wrap: word-wrap; }
-                    Text { text: "Emergency (112/911/E911) bypasses lockscreen & sim checks when cellular hardware is attached."; color: KainTheme.text-muted; font-size: 11px; wrap: word-wrap; }
+                    Text { text: root.call-log-text; color: KainTheme.accent-cyan; font-size: 11px; wrap: word-wrap; }
+                    Text { text: "Backend: /sys/class/net/wwan* + ModemManager (/usr/bin/mmcli) | Stored: /var/lib/kain/phone"; color: KainTheme.text-secondary; font-size: 10px; wrap: word-wrap; }
                 }
             }
         }

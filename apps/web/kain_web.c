@@ -49,7 +49,26 @@ static void on_load_changed(WebKitWebView *wv, WebKitLoadEvent ev, gpointer user
     if (ev == WEBKIT_LOAD_COMMITTED && wv == current_webview() && g_url_entry) {
         const char *uri = webkit_web_view_get_uri(wv);
         if (uri) gtk_entry_set_text(g_url_entry, uri);
+    } else if (ev == WEBKIT_LOAD_FINISHED) {
+        const char *uri = webkit_web_view_get_uri(wv);
+        const char *title = webkit_web_view_get_title(wv);
+        fprintf(stderr, "[KAIN_WEB] LOAD_FINISHED uri=%s title=%s\n",
+                uri ? uri : "(null)", title ? title : "(null)");
+        fflush(stderr);
     }
+}
+
+static gboolean on_load_failed(WebKitWebView *wv, WebKitLoadEvent ev, gchar *uri, GError *err, gpointer d) {
+    (void)wv; (void)ev; (void)d;
+    fprintf(stderr, "[KAIN_WEB] LOAD_FAILED uri=%s err=%s\n", uri ? uri : "?", err ? err->message : "?");
+    fflush(stderr);
+    return FALSE;
+}
+
+static void on_web_terminated(WebKitWebView *wv, WebKitWebProcessTerminationReason reason, gpointer d) {
+    (void)wv; (void)d;
+    fprintf(stderr, "[KAIN_WEB] WEB_PROCESS_TERMINATED reason=%d\n", (int)reason);
+    fflush(stderr);
 }
 
 static void load_target(WebKitWebView *wv, const char *input) {
@@ -79,6 +98,10 @@ static void add_tab(const char *initial_url) {
     WebKitSettings *settings = webkit_settings_new();
     webkit_settings_set_enable_javascript(settings, TRUE);
     webkit_settings_set_enable_webgl(settings, FALSE);
+    if (access("/run/kain-sw-renderer", F_OK) == 0) {
+        webkit_settings_set_hardware_acceleration_policy(
+            settings, WEBKIT_HARDWARE_ACCELERATION_POLICY_NEVER);
+    }
     GtkWidget *wv = webkit_web_view_new_with_settings(settings);
 
     GtkWidget *tab_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
@@ -90,6 +113,8 @@ static void add_tab(const char *initial_url) {
 
     g_signal_connect(wv, "notify::title", G_CALLBACK(on_title_changed), lbl);
     g_signal_connect(wv, "load-changed", G_CALLBACK(on_load_changed), NULL);
+    g_signal_connect(wv, "load-failed", G_CALLBACK(on_load_failed), NULL);
+    g_signal_connect(wv, "web-process-terminated", G_CALLBACK(on_web_terminated), NULL);
     g_signal_connect(close_btn, "clicked", G_CALLBACK(on_close_tab), wv);
 
     int idx = gtk_notebook_append_page(g_notebook, wv, tab_box);
@@ -132,6 +157,12 @@ static gboolean emit_report(gpointer data) {
 
 int main(int argc, char **argv) {
     setenv("GDK_BACKEND", "wayland", 1);
+    setenv("GDK_GL", "gles", 0);
+    if (access("/run/kain-sw-renderer", F_OK) == 0) {
+        setenv("WEBKIT_DISABLE_COMPOSITING_MODE", "1", 0);
+        setenv("WEBKIT_DISABLE_DMABUF_RENDERER", "1", 0);
+        setenv("LIBGL_ALWAYS_SOFTWARE", "1", 0);
+    }
     gtk_init(&argc, &argv);
 
     GtkCssProvider *css = gtk_css_provider_new();
@@ -154,7 +185,11 @@ int main(int argc, char **argv) {
     GtkWidget *btn_rel = gtk_button_new_with_label("R");
     GtkWidget *btn_tab = gtk_button_new_with_label("+");
     GtkWidget *entry = gtk_entry_new();
-    gtk_entry_set_text(GTK_ENTRY(entry), argc > 1 ? argv[1] : "about:kain");
+    const char *default_uri = (access("/usr/share/kain/web/index.html", R_OK) == 0)
+        ? "file:///usr/share/kain/web/index.html"
+        : "about:kain";
+    const char *start_uri = (argc > 1) ? argv[1] : default_uri;
+    gtk_entry_set_text(GTK_ENTRY(entry), start_uri);
     g_url_entry = GTK_ENTRY(entry);
 
     gtk_box_pack_start(GTK_BOX(bar), btn_back, FALSE, FALSE, 2);
@@ -175,7 +210,7 @@ int main(int argc, char **argv) {
     g_signal_connect(entry, "activate", G_CALLBACK(on_url_activate), NULL);
     g_signal_connect(g_notebook, "switch-page", G_CALLBACK(on_switch_page), NULL);
 
-    add_tab(argc > 1 ? argv[1] : "about:kain");
+    add_tab(start_uri);
     if (argc > 2) add_tab(argv[2]);
 
     gtk_widget_show_all(win);

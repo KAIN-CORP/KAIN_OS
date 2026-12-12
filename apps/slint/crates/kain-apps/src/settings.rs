@@ -1,5 +1,5 @@
 use crate::{schedule_app_report, KainSettingsApp, NetIfaceRow};
-use kain_theme::{read_mem_mb, read_trimmed};
+use kain_theme::{kain_store_dir, read_mem_mb, read_trimmed, write_synced};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::collections::HashMap;
 use std::ffi::CStr;
@@ -74,8 +74,43 @@ fn populate(ui: &KainSettingsApp) {
     ui.set_ifaces(ModelRc::from(Rc::new(VecModel::from(collect_ifaces()))));
 }
 
+fn load_prefs() -> (i32, bool, String) {
+    let (dir, _) = kain_store_dir("settings");
+    let mut lang = 0i32;
+    let mut reduced = std::path::Path::new("/etc/kain/reduced_motion").exists()
+        || std::path::Path::new("/run/kain-reduced-motion").exists();
+    let mut prof = "Balanced".to_string();
+    if let Ok(txt) = fs::read_to_string(dir.join("prefs.conf")) {
+        for line in txt.lines() {
+            if let Some(v) = line.strip_prefix("lang=") {
+                lang = v.trim().parse().unwrap_or(0);
+            } else if let Some(v) = line.strip_prefix("reduced_motion=") {
+                reduced = v.trim() == "1";
+            } else if let Some(v) = line.strip_prefix("profile=") {
+                prof = v.trim().to_string();
+            }
+        }
+    }
+    (lang, reduced, prof)
+}
+
+fn save_prefs(lang: i32, reduced: bool, prof: &str) {
+    let (dir, _) = kain_store_dir("settings");
+    let body = format!("lang={}\nreduced_motion={}\nprofile={}\n", lang, if reduced { 1 } else { 0 }, prof);
+    let _ = write_synced(&dir.join("prefs.conf"), &body);
+    if reduced {
+        let _ = fs::write("/run/kain-reduced-motion", "1\n");
+    } else {
+        let _ = fs::remove_file("/run/kain-reduced-motion");
+    }
+}
+
 pub fn run() {
     let ui = KainSettingsApp::new().expect("create KainSettingsApp");
+    let (lang, reduced, prof) = load_prefs();
+    ui.set_lang_idx(lang);
+    ui.set_reduced_motion(reduced);
+    ui.set_active_profile(SharedString::from(prof));
     populate(&ui);
 
     let ui_weak = ui.as_weak();
@@ -84,8 +119,26 @@ pub fn run() {
             populate(&app);
         }
     });
-    ui.on_profile_selected(|gov| {
+    let ui_w2 = ui.as_weak();
+    ui.on_profile_selected(move |gov| {
         let _ = fs::write("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor", format!("{}\n", gov));
+        if let Some(app) = ui_w2.upgrade() {
+            save_prefs(app.get_lang_idx(), app.get_reduced_motion(), app.get_active_profile().as_str());
+        }
+    });
+    let ui_w3 = ui.as_weak();
+    ui.on_lang_selected(move |idx| {
+        if let Some(app) = ui_w3.upgrade() {
+            save_prefs(idx, app.get_reduced_motion(), app.get_active_profile().as_str());
+        }
+    });
+    let ui_w4 = ui.as_weak();
+    ui.on_toggle_reduced_motion(move || {
+        if let Some(app) = ui_w4.upgrade() {
+            let next = !app.get_reduced_motion();
+            app.set_reduced_motion(next);
+            save_prefs(app.get_lang_idx(), next, app.get_active_profile().as_str());
+        }
     });
 
     ui.show().expect("show KainSettingsApp");

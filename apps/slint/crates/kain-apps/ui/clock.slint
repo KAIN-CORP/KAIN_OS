@@ -11,9 +11,15 @@ export component KainClockApp inherits Window {
     in-out property <string> world-clocks: "Chennai IST +05:30  |  London GMT  |  New York EST  |  Tokyo JST";
     in-out property <string> sw-str: "00:00.0";
     in-out property <bool> sw-running: false;
+    in-out property <string> timer-str: "01:00";
+    in-out property <bool> timer-running: false;
+    in-out property <string> timer-status: "Countdown ready (persisted)";
 
     callback toggle-sw();
     callback reset-sw();
+    callback toggle-timer();
+    callback reset-timer();
+    callback set-timer-secs(int);
 
     VerticalLayout {
         x: 0px; y: 0px; width: 100%; height: 100%;
@@ -34,18 +40,42 @@ export component KainClockApp inherits Window {
             }
         }
 
-        NeonCard {
-            accent: KainTheme.accent-green;
-            height: 120px;
-            VerticalLayout {
-                padding: 12px;
-                spacing: 8px;
-                Text { text: "STOPWATCH: " + root.sw-str; color: KainTheme.accent-green; font-size: 20px; font-weight: 700; horizontal-alignment: center; }
-                HorizontalLayout {
-                    spacing: 10px;
-                    alignment: center;
-                    NeonPill { label: root.sw-running ? "PAUSE" : "START"; active: root.sw-running; accent: KainTheme.accent-green; clicked => { root.toggle-sw(); } }
-                    NeonPill { label: "RESET"; clicked => { root.reset-sw(); } }
+        HorizontalLayout {
+            spacing: 10px;
+            height: 136px;
+
+            NeonCard {
+                accent: KainTheme.accent-green;
+                horizontal-stretch: 1;
+                VerticalLayout {
+                    padding: 10px;
+                    spacing: 8px;
+                    Text { text: "STOPWATCH: " + root.sw-str; color: KainTheme.accent-green; font-size: 18px; font-weight: 700; horizontal-alignment: center; }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: center;
+                        NeonPill { label: root.sw-running ? "PAUSE" : "START"; active: root.sw-running; accent: KainTheme.accent-green; clicked => { root.toggle-sw(); } }
+                        NeonPill { label: "RESET"; clicked => { root.reset-sw(); } }
+                    }
+                }
+            }
+
+            NeonCard {
+                accent: KainTheme.accent-amber;
+                horizontal-stretch: 1;
+                VerticalLayout {
+                    padding: 10px;
+                    spacing: 6px;
+                    Text { text: "TIMER: " + root.timer-str; color: KainTheme.accent-amber; font-size: 18px; font-weight: 700; horizontal-alignment: center; }
+                    Text { text: root.timer-status; color: KainTheme.text-secondary; font-size: 10px; horizontal-alignment: center; overflow: elide; }
+                    HorizontalLayout {
+                        spacing: 6px;
+                        alignment: center;
+                        NeonPill { label: "1m"; clicked => { root.set-timer-secs(60); } }
+                        NeonPill { label: "5m"; clicked => { root.set-timer-secs(300); } }
+                        NeonPill { label: root.timer-running ? "PAUSE" : "START"; active: root.timer-running; accent: KainTheme.accent-amber; clicked => { root.toggle-timer(); } }
+                        NeonPill { label: "RST"; clicked => { root.reset-timer(); } }
+                    }
                 }
             }
         }

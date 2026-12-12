@@ -346,7 +346,7 @@ fn main() -> Result<()> {
         let _ = std::process::Command::new("/usr/bin/dbus-uuidgen").arg("--ensure").status();
     }
 
-    fn emit_boot_stage(stage: u8) {
+    fn emit_boot_stage(stage: &str) {
         let _ = fs::write("/run/kain-boot-stage", format!("{}\n", stage));
         if Path::new("/usr/bin/kain-splash").exists() {
             let _ = std::process::Command::new("/usr/bin/kain-splash")
@@ -354,7 +354,7 @@ fn main() -> Result<()> {
                 .status();
         }
     }
-    emit_boot_stage(1);
+    emit_boot_stage("1");
 
     // Bring up eudev if installed so DRM/libinput nodes get udev tags before compositor starts
     if Path::new("/sbin/udevd").exists() {
@@ -366,7 +366,7 @@ fn main() -> Result<()> {
         }
         info!("[INIT] udevd initialized");
     }
-    emit_boot_stage(2);
+    emit_boot_stage("2");
 
     // ── Phase 2: Load service units ──
     let services_dir = PathBuf::from("/etc/kain/services");
@@ -388,7 +388,7 @@ fn main() -> Result<()> {
     let mut services: Vec<Service> = units.into_iter().map(Service::new).collect();
 
     // ── Phase 3: Start services in order ──
-    emit_boot_stage(3);
+    emit_boot_stage("3");
     // Simple: start all Pending services whose dependencies are Running
     let mut all_started = false;
     let mut iterations = 0;
@@ -432,7 +432,8 @@ fn main() -> Result<()> {
         }
     }
 
-    emit_boot_stage(4);
+    emit_boot_stage("4");
+    emit_boot_stage("fade");
     info!("[INIT] All services started. Entering main loop.");
 
     // ── Phase 4: Main event loop ──

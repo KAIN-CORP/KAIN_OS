@@ -11,11 +11,12 @@ export component KainNotesApp inherits Window {
     in-out property <[string]> note-files: [];
     in-out property <string> active-file: "welcome.txt";
     in-out property <string> note-body: "";
-    in-out property <string> status-msg: "Ready (/tmp/kain-notes)";
+    in-out property <string> status-msg: "Ready (/var/lib/kain/notes)";
 
     callback select-note(int);
     callback save-note(string);
     callback new-note();
+    callback delete-note();
 
     property <bool> wide: root.width >= 640px;
 
@@ -33,6 +34,7 @@ export component KainNotesApp inherits Window {
                 Text { text: root.active-file + " — " + root.status-msg; color: KainTheme.text-secondary; font-size: 11px; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
                 NeonPill { label: "NEW"; clicked => { root.new-note(); } }
                 NeonPill { label: "SAVE"; accent: KainTheme.accent-green; clicked => { root.save-note(root.note-body); } }
+                NeonPill { label: "DEL"; accent: KainTheme.accent-red; clicked => { root.delete-note(); } }
             }
         }
 

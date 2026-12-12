@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>KAIN_OS Web — Local Engine Verification</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px;
+      background: radial-gradient(circle at 20% 20%, #0D253F 0%, #070A12 70%);
+      color: #F1F5FF;
+      font-family: system-ui, "DejaVu Sans", "Lohit Tamil", "Lohit Devanagari", sans-serif;
+    }
+    .grid {
+      max-width: 860px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .card {
+      background: #0E1424;
+      border: 1px solid #1E2C4A;
+      border-top: 3px solid #00F0FF;
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card.violet { border-top-color: #A855F7; }
+    .card.green  { border-top-color: #2DFF9E; grid-column: span 2; }
+    h1 { margin: 0 0 8px 0; font-size: 20px; color: #00F0FF; letter-spacing: 0.5px; }
+    h2 { margin: 0 0 8px 0; font-size: 13px; color: #A855F7; text-transform: uppercase; }
+    p  { margin: 6px 0; font-size: 13px; color: #CBD5E1; line-height: 1.45; }
+    code { color: #2DFF9E; background: #131B2E; padding: 2px 6px; border-radius: 4px; }
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(45, 255, 158, 0.14);
+      color: #2DFF9E;
+      border: 1px solid #2DFF9E;
+    }
+    svg { width: 42px; height: 42px; vertical-align: middle; margin-right: 10px; }
+  </style>
+</head>
+<body>
+  <div class="grid">
+    <div class="card green">
+      <h1>
+        <svg viewBox="0 0 64 64" fill="none">
+          <polygon points="32,4 60,32 32,60 4,32" stroke="#00F0FF" stroke-width="4" fill="#071B2A"/>
+          <polygon points="32,16 48,32 32,48 16,32" stroke="#A855F7" stroke-width="2.5"/>
+        </svg>
+        KAIN_OS Web Browser (WebKitGTK 2.44 Wayland)
+      </h1>
+      <p><span id="js-status" class="pill">Checking JavaScript Runtime...</span></p>
+      <p id="ua-line">User-Agent pending...</p>
+    </div>
+
+    <div class="card">
+      <h2>Engine &amp; Security</h2>
+      <p>Backend: <code>GTK3 Wayland + WebKit2GTK 4.1</code></p>
+      <p>Telemetry: <code>ZERO (Offline Local-First)</code></p>
+      <p>Firewall: <code>nftables inet kain_shield</code></p>
+      <p>Screen Size: <code id="vp-line">--</code></p>
+    </div>
+
+    <div class="card violet">
+      <h2>Unicode &amp; Multilingual</h2>
+      <p>English: Ready for offline &amp; live HTTPS browsing.</p>
+      <p>Tamil: தமிழ் எழுத்துரு (Lohit-Tamil HarfBuzz)</p>
+      <p>Hindi: हिन्दी देवनागरी (Lohit-Devanagari)</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var st = document.getElementById("js-status");
+      var ua = document.getElementById("ua-line");
+      var vp = document.getElementById("vp-line");
+      st.textContent = "VERIFIED: WebKitGTK DOM + CSS Grid + JS Active";
+      ua.textContent = "Engine UA: " + navigator.userAgent;
+      vp.textContent = window.innerWidth + "x" + window.innerHeight + " (DPR " + (window.devicePixelRatio || 1) + ")";
+    })();
+  </script>
+</body>
+</html>

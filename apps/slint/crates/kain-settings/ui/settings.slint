@@ -17,6 +17,7 @@ export component KainSettingsApp inherits Window {
     // 0 = EN, 1 = TA (Tamil), 2 = HI (Hindi)
     in-out property <int> lang-idx: 0;
     in-out property <string> active-profile: "Balanced";
+    in-out property <bool> reduced-motion: false;
     in-out property <string> kernel-str: "Linux 6.12.121 x86_64";
     in-out property <string> hostname-str: "kain-os";
     in-out property <string> mem-str: "110 / 1967 MB";
@@ -27,6 +28,8 @@ export component KainSettingsApp inherits Window {
 
     callback refresh-requested();
     callback profile-selected(string);
+    callback lang-selected(int);
+    callback toggle-reduced-motion();
 
     property <bool> compact: root.width < 640px;
 
@@ -77,17 +80,17 @@ export component KainSettingsApp inherits Window {
                     NeonPill {
                         label: "EN";
                         active: root.lang-idx == 0;
-                        clicked => { root.lang-idx = 0; }
+                        clicked => { root.lang-idx = 0; root.lang-selected(0); }
                     }
                     NeonPill {
                         label: "தமிழ்";
                         active: root.lang-idx == 1;
-                        clicked => { root.lang-idx = 1; }
+                        clicked => { root.lang-idx = 1; root.lang-selected(1); }
                     }
                     NeonPill {
                         label: "हिन्दी";
                         active: root.lang-idx == 2;
-                        clicked => { root.lang-idx = 2; }
+                        clicked => { root.lang-idx = 2; root.lang-selected(2); }
                     }
                     NeonPill {
                         label: "SYNC";
@@ -190,6 +193,12 @@ export component KainSettingsApp inherits Window {
                                 active: root.active-profile == "Perf";
                                 accent: KainTheme.accent-amber;
                                 clicked => { root.active-profile = "Perf"; root.profile-selected("performance"); }
+                            }
+                            NeonPill {
+                                label: root.reduced-motion ? "Motion: Reduced" : "Motion: Full";
+                                active: root.reduced-motion;
+                                accent: KainTheme.accent-violet;
+                                clicked => { root.toggle-reduced-motion(); }
                             }
                         }
                     }
