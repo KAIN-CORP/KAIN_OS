@@ -124,9 +124,11 @@ Write-Host "Flashed safely to $devPath"
 
 ---
 
-## 6. What to Photograph & Report Back
+## 6. What to Photograph & Automatic Hardware Report (`kain-hwreport`)
 
-If booted, please take photos with your phone and share:
+On boot (and whenever you run `/usr/bin/kain-hwreport` in `KAIN Terminal`), KAIN_OS prints a **one-page hardware & missing-firmware diagnostic report** (GPU, Wi-Fi chip, Bluetooth, Audio/SOF, Touchpad, Battery, and `dmesg` missing firmware check) **and automatically saves it as `/kain-hwreport.txt` on your USB stick's FAT32 `KAIN_EFI` partition** (Windows reads it directly when you plug the USB back in!).
+
+If booted, please take photos with your phone and share along with `kain-hwreport.txt` from the USB drive:
 1. The **GRUB2 menu screen**.
 2. Either:
    - The **KAIN_OS Wayland Desktop screen** (and test touching the **touchpad** and pressing **keys**), OR

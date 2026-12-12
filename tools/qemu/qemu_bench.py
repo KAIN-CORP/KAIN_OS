@@ -882,17 +882,24 @@ def boot_kain_live_uefi(
             )
             _send_serial_lines(ser_sock, checks)
             deadline = time.time() + 15.0
+            done_seen_at = None
             while time.time() < deadline:
                 try:
                     chunk = ser_sock.recv(4096)
                     if chunk:
                         buf += chunk.decode("utf-8", errors="ignore")
-                        if "===LIVE_UEFI_DONE===" in buf:
+                        if "===LIVE_UEFI_DONE===" in buf and done_seen_at is None:
+                            done_seen_at = time.time()
+                        if done_seen_at is not None and "KAIN_SHELL_LAYOUT" in buf:
                             time.sleep(0.5)
+                            break
+                        if done_seen_at is not None and (time.time() - done_seen_at) > 15.0:
                             break
                     else:
                         time.sleep(0.1)
                 except OSError:
+                    if done_seen_at is not None and (time.time() - done_seen_at) > 15.0:
+                        break
                     time.sleep(0.1)
 
             _send_hmp(mon_port, f'screendump "{png_path.as_posix()}" -f png')
@@ -900,9 +907,12 @@ def boot_kain_live_uefi(
             _send_hmp(mon_port, "quit")
             proc.wait(timeout=5)
 
-            if "overlay" not in buf:
+            full_log = serial_log.read_text(errors="ignore") if serial_log.exists() else buf
+            if len(buf) > len(full_log):
+                full_log = buf
+            if "overlay" not in full_log:
                 raise RuntimeError("Live UEFI boot did not mount overlayfs RAM root")
-            layout_info = _parse_and_check_layout(buf, xres, yres, png_path)
+            layout_info = _parse_and_check_layout(full_log, xres, yres, png_path)
             return {
                 "arch": "x86_64-uefi-live",
                 "uefi_fw": str(uefi_fw),

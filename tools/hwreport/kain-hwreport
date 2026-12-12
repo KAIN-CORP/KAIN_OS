@@ -1,0 +1,118 @@
+#!/bin/sh
+# kain-hwreport — KAIN_OS Hardware & Missing-Firmware One-Page Diagnostic Reporter
+# Collects GPU, Wi-Fi, Bluetooth, Audio, Touchpad, Battery, Input, and kernel firmware load
+# status; prints cleanly on stdout AND writes /kain-hwreport.txt to the FAT32 USB boot
+# partition (LABEL=KAIN_EFI) if attached (never touching Windows NVMe Disk 0).
+# SPDX-License-Identifier: MIT
+
+OUT_TMP="/run/kain-hwreport.txt"
+mkdir -p /run /tmp
+
+{
+echo "================ KAIN_OS HARDWARE DIAGNOSTIC REPORT ================"
+echo "Date/Kernel: $(uname -a)"
+DMI_V=$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || echo "unknown")
+DMI_P=$(cat /sys/class/dmi/id/product_name 2>/dev/null || echo "unknown")
+DMI_B=$(cat /sys/class/dmi/id/bios_version 2>/dev/null || echo "unknown")
+CPU_M=$(awk -F: '/model name|Hardware/{print $2; exit}' /proc/cpuinfo 2>/dev/null | sed 's/^ //')
+MEM_T=$(awk '/MemTotal/{printf "%.0f MB", $2/1024}' /proc/meminfo 2>/dev/null)
+echo "Machine:     $DMI_V | $DMI_P | BIOS $DMI_B"
+echo "CPU / RAM:   ${CPU_M:-unknown} | ${MEM_T:-unknown}"
+
+echo "--- [GPU & Display] ---"
+if command -v lspci >/dev/null 2>&1; then
+    lspci -nnk 2>/dev/null | awk '/VGA|3D|Display/{p=4} p>0{print "  " $0; p--}'
+fi
+for c in /sys/class/drm/card*; do
+    [ -e "$c" ] || continue
+    drv=$(basename "$(readlink -f "$c/device/driver" 2>/dev/null)" 2>/dev/null || echo "none")
+    echo "  DRM $(basename "$c"): driver=$drv modes=$(cat "$c"*/modes 2>/dev/null | head -n 3 | tr '\n' ' ')"
+done
+echo "  Backlight: $(ls /sys/class/backlight 2>/dev/null | tr '\n' ' ')"
+
+echo "--- [Wi-Fi & Bluetooth] ---"
+if command -v lspci >/dev/null 2>&1; then
+    lspci -nnk 2>/dev/null | awk '/Network|Ethernet|Wireless/{p=4} p>0{print "  " $0; p--}'
+fi
+for n in /sys/class/net/*; do
+    [ -e "$n" ] || continue
+    bn=$(basename "$n")
+    [ "$bn" = "lo" ] && continue
+    drv=$(basename "$(readlink -f "$n/device/driver" 2>/dev/null)" 2>/dev/null || echo "virtual")
+    echo "  Net $bn: state=$(cat "$n/operstate" 2>/dev/null) driver=$drv mac=$(cat "$n/address" 2>/dev/null)"
+done
+if command -v lsusb >/dev/null 2>&1; then
+    lsusb 2>/dev/null | sed 's/^/  USB: /' | head -n 8
+fi
+echo "  BT HCI: $(ls /sys/class/bluetooth 2>/dev/null | tr '\n' ' ')"
+
+echo "--- [Audio (SOF / HDA / PipeWire)] ---"
+if [ -r /proc/asound/cards ] && [ -s /proc/asound/cards ]; then
+    sed 's/^/  /' /proc/asound/cards
+else
+    echo "  No ALSA soundcards registered (/proc/asound/cards empty)"
+fi
+if command -v lspci >/dev/null 2>&1; then
+    lspci -nnk 2>/dev/null | awk '/Audio|Multimedia/{p=3} p>0{print "  " $0; p--}'
+fi
+
+echo "--- [Touchpad, Keyboard & Sensors] ---"
+awk -F'"' '/^N: Name=/{n=$2} /^H: Handlers=/{print "  Input: " n " -> " $0}' /proc/bus/input/devices 2>/dev/null | head -n 10
+echo "  IIO Sensors: $(ls /sys/bus/iio/devices 2>/dev/null | tr '\n' ' ')"
+
+echo "--- [Battery & Thermal] ---"
+for ps in /sys/class/power_supply/*; do
+    [ -e "$ps" ] || continue
+    echo "  $(basename "$ps"): status=$(cat "$ps/status" 2>/dev/null) cap=$(cat "$ps/capacity" 2>/dev/null)% type=$(cat "$ps/type" 2>/dev/null)"
+done
+[ ! -e /sys/class/power_supply/* ] 2>/dev/null && echo "  No battery power_supply sysfs nodes (VM or AC only)"
+
+echo "--- [Firmware Needed & Missing (dmesg + /lib/firmware)] ---"
+FW_MISS=$(dmesg 2>/dev/null | grep -iE 'firmware.*fail|Direct firmware load.*failed|no suitable firmware|sof.*error|iwlwifi.*err|xe.*error|i915.*fail' | tail -n 12)
+if [ -n "$FW_MISS" ]; then
+    echo "$FW_MISS" | sed 's/^/  MISS/ERR: /'
+else
+    echo "  dmesg firmware errors: NONE observed"
+fi
+for fwcheck in \
+    "intel/iwlwifi/iwlwifi-gl-c0-fm-c0-92.ucode" \
+    "intel/ibt-0190-0291-pci.sfi" \
+    "intel/sof-ipc4/arl" \
+    "intel/sof-ipc4/mtl" \
+    "i915/mtl_dmc.bin" \
+    "xe/lnl_guc_70.bin"
+do
+    [ -e "/lib/firmware/$fwcheck" ] && st="PRESENT" || st="MISSING"
+    printf "  FW %-44s : %s\n" "$fwcheck" "$st"
+done
+echo "===================================================================="
+} > "$OUT_TMP"
+
+cp -f "$OUT_TMP" /tmp/kain-hwreport.txt 2>/dev/null || true
+cat "$OUT_TMP"
+
+# Safely export report onto removable USB FAT32 ESP partition (LABEL=KAIN_EFI ONLY)
+EFI_DEV=""
+if command -v blkid >/dev/null 2>&1; then
+    EFI_DEV=$(blkid -L KAIN_EFI 2>/dev/null | head -n 1)
+    [ -z "$EFI_DEV" ] && EFI_DEV=$(blkid 2>/dev/null | awk -F: '/LABEL="KAIN_EFI"/{print $1; exit}')
+fi
+if [ -z "$EFI_DEV" ] && [ -x /sbin/blkid ]; then
+    EFI_DEV=$(/sbin/blkid -L KAIN_EFI 2>/dev/null | head -n 1)
+    [ -z "$EFI_DEV" ] && EFI_DEV=$(/sbin/blkid 2>/dev/null | awk -F: '/LABEL="KAIN_EFI"/{print $1; exit}')
+fi
+
+if [ -n "$EFI_DEV" ] && [ -b "$EFI_DEV" ]; then
+    mkdir -p /mnt/kain-efi-report
+    if mount -t vfat -o rw "$EFI_DEV" /mnt/kain-efi-report 2>/dev/null && \
+       cp -f "$OUT_TMP" /mnt/kain-efi-report/kain-hwreport.txt 2>/dev/null; then
+        sync
+        umount /mnt/kain-efi-report 2>/dev/null || true
+        echo "[KAIN-HWREPORT] Saved USB FAT32 report to $EFI_DEV -> /kain-hwreport.txt"
+    else
+        umount /mnt/kain-efi-report 2>/dev/null || true
+        echo "[KAIN-HWREPORT] Note: $EFI_DEV (KAIN_EFI) is read-only or busy; saved at $OUT_TMP"
+    fi
+else
+    echo "[KAIN-HWREPORT] KAIN_EFI FAT32 partition not attached; saved at $OUT_TMP"
+fi

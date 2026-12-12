@@ -9,10 +9,13 @@ export component KainTerminalApp inherits Window {
     init => { Palette.color-scheme = ColorScheme.dark; }
 
     in-out property <string> cwd: "/";
-    in-out property <string> output-text: "KAIN_OS Shell Session (/bin/sh)\nType any command below or tap a quick command.";
+    in-out property <string> pty-name: "/dev/pts/0";
+    in-out property <string> output-text: "KAIN_OS Interactive PTY Shell\n";
     in-out property <string> cmd-input: "";
 
     callback run-command(string);
+    callback send-ctrl-c();
+    callback clear-output();
 
     VerticalLayout {
         x: 0px; y: 0px; width: 100%; height: 100%;
@@ -28,10 +31,11 @@ export component KainTerminalApp inherits Window {
             HorizontalLayout {
                 padding-left: 12px; padding-right: 12px; spacing: 8px;
                 Text { text: "KAIN TERMINAL"; color: KainTheme.accent-cyan; font-size: 13px; font-weight: 700; vertical-alignment: center; }
-                Text { text: root.cwd; color: KainTheme.accent-green; font-size: 12px; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                Text { text: root.cwd + " [" + root.pty-name + "]"; color: KainTheme.accent-green; font-size: 12px; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
                 NeonPill { label: "uname"; clicked => { root.run-command("uname -a"); } }
-                NeonPill { label: "ip"; clicked => { root.run-command("ip -brief addr"); } }
-                NeonPill { label: "free"; clicked => { root.run-command("free -m"); } }
+                NeonPill { label: "tty"; clicked => { root.run-command("tty && pwd"); } }
+                NeonPill { label: "Ctrl+C"; accent: KainTheme.accent-amber; clicked => { root.send-ctrl-c(); } }
+                NeonPill { label: "Clear"; clicked => { root.clear-output(); } }
             }
         }
 

@@ -1,7 +1,7 @@
 # KAIN_OS Step-by-Step Boot Guide — LAPTOP (`x86_64`)
 
 ## Status Banner
-- **QEMU Virtual Machine Boot (`x86_64`):** **`VERIFIED-ON-VM`** — Compiles Linux `6.12.121` LTS (`bzImage`, `14 MB`), `initramfs.cpio.gz` (`22 KB`), Buildroot `rootfs.ext4` (`698 MB`) & `rootfs.squashfs` (`129 MB`), GPT live disk `kain-os-x86_64-live.img` (`861 MB`), and hybrid live ISO `kain-os-x86_64-live.iso` (`154 MB`). Boots end-to-end through OVMF UEFI (`edk2-x86_64-code.fd`) -> GRUB2 `BOOTX64.EFI` -> `live_init` RAM OverlayFS -> `kain-init` -> `dbus`/`iwd`/`bluetoothd`/`upowerd`/`pipewire`/`wireplumber`/`kain-compositor`/`kain-shell`.
+- **QEMU Virtual Machine Boot (`x86_64`):** **`VERIFIED-ON-VM`** — Compiles Linux `6.12.121` LTS (`bzImage`, `13.58 MiB`), `initramfs.cpio.gz` (`21.3 KiB`), Buildroot `rootfs.ext4` (`1.16 GiB`) & `rootfs.squashfs` (`197 MiB`), GPT live disk `kain-os-x86_64-live.img` (`1.30 GiB`), and hybrid live ISO `kain-os-x86_64-live.iso` (`222 MiB`). Boots end-to-end through OVMF UEFI (`edk2-x86_64-code.fd`) -> GRUB2 `BOOTX64.EFI` -> `live_init` RAM OverlayFS -> `kain-init` -> cinematic `kain-splash` -> `dbus`/`iwd`/`bluetoothd`/`upowerd`/`pipewire`/`wireplumber`/`kain-compositor`/`kain-shell` + 10 native Wayland apps (incl. `WebKitGTK 2.44.2` `kain-web`) + `kain-hwreport`.
 - **Bare-Metal USB / Lenovo 83KF Real Hardware Boot:** **`UNVERIFIED`** — Hardware drivers (`i915`/`xe`, Mesa `iris`, `iwlwifi` BE200, `btusb`/`ibt`, Intel `SOF`/ALC287, `I2C-HID`, `NVMe`/`VMD`) and firmware are staged, awaiting first physical USB boot test. See [FIRST_HARDWARE_BOOT.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/FIRST_HARDWARE_BOOT.md) for safe Lenovo `83KF` flashing steps.
 
 ---
