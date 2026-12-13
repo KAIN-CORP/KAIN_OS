@@ -37,6 +37,7 @@ if [[ -f "$BR_PHONE/images/Image" && -x "$BR_PHONE/host/bin/aarch64-linux-gcc" ]
         make -C "$ROOT_DIR/$dir" clean && make -C "$ROOT_DIR/$dir" CC="$BR_CC" LDFLAGS="" all
     done
     make -C "$ROOT_DIR/security/sandbox" clean && make -C "$ROOT_DIR/security/sandbox" CC="$BR_CC" all
+    bash "$ROOT_DIR/apps/slint/build-target.sh" aarch64 -p kain-apps
 
     export KAIN_TARGET_ARCH="aarch64"
     export KAIN_RUST_TARGET="aarch64-unknown-linux-gnu"
@@ -70,6 +71,7 @@ if [[ -f "$BR_DESK/images/bzImage" && -x "$BR_DESK/host/bin/x86_64-linux-gcc" ]]
     make -C "$ROOT_DIR/security/sandbox" clean && make -C "$ROOT_DIR/security/sandbox" CC="$BR_CC" all
     make -C "$ROOT_DIR/security/firewall" clean && make -C "$ROOT_DIR/security/firewall" CC="$BR_CC" all
     make -C "$ROOT_DIR/security/boot" clean && make -C "$ROOT_DIR/security/boot" CC="$BR_CC" all
+    bash "$ROOT_DIR/apps/slint/build-target.sh" x86_64 -p kain-apps
 
     export KAIN_TARGET_ARCH="x86_64"
     export KAIN_RUST_TARGET="x86_64-unknown-linux-musl"
@@ -82,6 +84,17 @@ if [[ -f "$BR_DESK/images/bzImage" && -x "$BR_DESK/host/bin/x86_64-linux-gcc" ]]
     export KAIN_PROFILE_VARIANT="default"
     make -C "$BR_DIR" O="$BR_DESK" BR2_EXTERNAL="$EXT_DIR" target-finalize rootfs-ext2 -j"$(nproc)"
     cp -f "$BR_DESK/images/rootfs.ext4" "$ROOT_DIR/images/kain-desktop/rootfs.ext4"
+    /sbin/e2label "$ROOT_DIR/images/kain-desktop/rootfs.ext4" "KAIN_LIVE_ROOT" 2>/dev/null || e2label "$ROOT_DIR/images/kain-desktop/rootfs.ext4" "KAIN_LIVE_ROOT" 2>/dev/null || true
+    (
+        cd "$ROOT_DIR/images/kain-desktop"
+        files=()
+        for f in bzImage initramfs.cpio.gz rootfs.ext4 rootfs.squashfs kain-os-x86_64-live.img kain-os-x86_64-live.iso; do
+            [[ -f "$f" ]] && files+=("$f")
+        done
+        if [[ ${#files[@]} -gt 0 ]]; then
+            sha256sum "${files[@]}" > SHA256SUMS.tmp && mv -f SHA256SUMS.tmp SHA256SUMS
+        fi
+    )
 fi
 
 echo "[SUCCESS] Tablet QEMU images staged:"

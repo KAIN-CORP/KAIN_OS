@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT))
 
 from boot.kain_boot import (  # noqa: E402
     BOOT_THEMES, HANDOFF_MS, MIN_BOOT_MS, BootDirector, BootTheme, DIAMOND,
-    diamond_points, render_boot,
+    _progress_geometry, diamond_points, render_boot,
 )
 
 
@@ -38,6 +38,45 @@ def test_diamond_mark_original():
 def test_min_boot_and_handoff_timing():
     assert MIN_BOOT_MS >= 2000
     assert HANDOFF_MS > 0
+
+
+def test_progress_status_is_below_ring_across_form_factors():
+    theme = BootTheme.load("neon_pulse")
+    for w, h in [(787, 641), (390, 844), (820, 1180), (1920, 1080)]:
+        base_y, radius, status_y = _progress_geometry(w, h, theme)
+        assert status_y >= base_y + radius + 8, (w, h, base_y, radius, status_y)
+        assert status_y + 18 <= h, (w, h, status_y)
+
+
+def test_rendered_progress_status_clears_ring_at_reference_screenshot_size():
+    # Exercise render_boot itself without a display server and assert the
+    # actual canvas commands keep the label below the circular progress ring.
+    class CanvasRecorder:
+        def __init__(self):
+            self.items = []
+
+        def delete(self, *_args):
+            self.items.clear()
+
+        def __getattr__(self, name):
+            if name.startswith("create_"):
+                def record(*coords, **options):
+                    self.items.append((name, coords, options))
+                return record
+            raise AttributeError(name)
+
+    canvas = CanvasRecorder()
+    theme = BootTheme.load("neon_pulse")
+    for w, h in [(787, 641), (390, 844), (820, 1180), (1920, 1080)]:
+        render_boot(canvas, w, h, elapsed_ms=3200, progress=0.5,
+                    status="KAIN_OS Ready (NORMAL)", theme=theme)
+        arcs = [item for item in canvas.items if item[0] == "create_arc"]
+        status = [item for item in canvas.items
+                  if item[0] == "create_text" and item[2].get("text") == "KAIN_OS Ready (NORMAL)"]
+        assert len(arcs) == 2 and len(status) == 1
+        ring_bottom = max(item[1][3] for item in arcs)
+        status_top = status[0][1][1]
+        assert status_top >= ring_bottom + 8, (w, h, ring_bottom, status_top)
 
 
 def test_render_stages_when_display_available():

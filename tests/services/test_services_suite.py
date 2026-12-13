@@ -117,7 +117,6 @@ def test_ab_update_and_rollback():
     assert ab.meta["slot_good"] == True
     assert ab.meta["rollback_count"] == 1
     print("  ✓ A/B Automatic Rollback verified (100% resilient on faulty update)")
-    return True
 
 # ─── 2. Power & Thermal Management ─────────────────────────────────────────────
 class PowerManager:
@@ -153,7 +152,6 @@ def test_power_management():
     assert pm.profile == "balanced"
     assert pm.governor == "schedutil"
     print("  ✓ Power & Thermal Management verified")
-    return True
 
 # ─── 3. Network Broker ─────────────────────────────────────────────────────────
 class NetworkBroker:
@@ -184,7 +182,6 @@ def test_network_broker():
     net.connect_wifi("KainHome_5G", "supersecret")
     assert net.interfaces["wlan0"]["up"] == True
     print("  ✓ Network Broker verified")
-    return True
 
 # ─── 4. Notification Service ───────────────────────────────────────────────────
 class NotificationService:
@@ -221,7 +218,6 @@ def test_notification_service():
     assert len(ns.get_urgent()) == 1
     assert ns.get_urgent()[0]["id"] == n2
     print("  ✓ Notification Service verified")
-    return True
 
 # ─── 5. Crash Isolation Supervisor ─────────────────────────────────────────────
 class ServiceSupervisor:
@@ -261,17 +257,16 @@ def test_crash_supervisor():
     assert sup.handle_service_crash("kain-shell", 139) == "FAILED"
     assert sup.services["kain-shell"]["status"] == "failed"
     print("  ✓ Crash Isolation Supervisor verified")
-    return True
 
 def main():
     print("====================================================")
     print("  KAIN_OS Phase 4 System Services Test Suite")
     print("====================================================")
-    assert test_ab_update_and_rollback()
-    assert test_power_management()
-    assert test_network_broker()
-    assert test_notification_service()
-    assert test_crash_supervisor()
+    test_ab_update_and_rollback()
+    test_power_management()
+    test_network_broker()
+    test_notification_service()
+    test_crash_supervisor()
     print("====================================================")
     print("  ALL 5 SYSTEM SERVICE TESTS PASSED — 100% SUCCESS")
     print("====================================================")

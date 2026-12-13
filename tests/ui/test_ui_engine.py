@@ -52,7 +52,6 @@ def test_spring_physics():
     times = [i * step_120hz for i in range(60)]
     displacements = [spring.evaluate(t) for t in times]
     assert len(displacements) == 60
-    return True
 
 # ─── 2. Gesture Recognizer ─────────────────────────────────────────────────────
 class GestureRecognizer:
@@ -91,7 +90,6 @@ def test_gestures():
     assert rec.classify_gesture(50, 200, 320, 200, 130) == "SWIPE_RIGHT"
     assert rec.classify_gesture(100, 100, 102, 101, 600) == "LONG_PRESS"
     assert rec.classify_gesture(100, 100, 101, 102, 80) == "TAP"
-    return True
 
 # ─── 3. WCAG Contrast Calculation ──────────────────────────────────────────────
 def hex_to_rgb(hex_str):
@@ -131,7 +129,6 @@ def test_theming_and_contrast():
     ratio_light = contrast_ratio(bg_light, text_light)
     assert ratio_light >= 7.0, f"Light mode primary text ratio too low: {ratio_light:.2f} (expected >= 7.0:1 for AAA)"
 
-    return True
 
 # ─── 4. Adaptive Layout Breakpoints ────────────────────────────────────────────
 def resolve_profile(width, height):
@@ -152,7 +149,6 @@ def test_adaptive_breakpoints():
     assert resolve_profile(1600, 2560) == "tablet"
     assert resolve_profile(1920, 1080) == "desktop"
     assert resolve_profile(3840, 2160) == "tv"
-    return True
 
 # ─── 5. Component Library Showcase Visual Rendering ───────────────────────────
 def render_component_showcase(output_path):
@@ -249,13 +245,13 @@ def render_component_showcase(output_path):
 
 def main():
     print("=== Running KAIN_OS Phase 2 UI Engine Tests ===")
-    assert test_spring_physics(), "Spring physics test failed"
+    test_spring_physics()
     print("  [PASS] Spring Physics & 60/120Hz Pacing Simulator")
-    assert test_gestures(), "Gesture recognition test failed"
+    test_gestures()
     print("  [PASS] Velocity Gesture Classifier (Swipes, Pinches, Long Press)")
-    assert test_theming_and_contrast(), "Theming & WCAG contrast failed"
+    test_theming_and_contrast()
     print("  [PASS] Theming Engine & WCAG 2.1 AAA Contrast Ratios (Dark & Light)")
-    assert test_adaptive_breakpoints(), "Adaptive layout breakpoints failed"
+    test_adaptive_breakpoints()
     print("  [PASS] Adaptive Layout Resolution (Watch, Phone, Tablet, Desktop, TV)")
 
     showcase_path = SCREENSHOT_DIR / "kain_components_showcase.png"

@@ -70,12 +70,17 @@ for d in /sys/bus/spi/devices/* /sys/bus/i2c/devices/*; do
     case "$(basename "$d")" in *ELAN7001*|*ELAN70A1*) FP_SPI="$(basename "$d")";; esac
 done
 if [ -n "$FP_USB" ]; then
-    echo "  VERDICT: SUPPORTED_USB (libfprint family present)"
+    echo "  VERDICT: READER_FOUND_USB (vendor family; driver support NOT proven)"
     echo "$FP_USB" | sed 's/^/  USB: /'
+    echo "  Match the exact USB ID at https://fprint.freedesktop.org/supported-devices.html"
+    echo "  Hardware fingerprint status: UNTESTED (run fprintd-enroll on this machine)"
 elif [ -n "$FP_SPI" ]; then
-    echo "  VERDICT: SUPPORTED_SPI ($FP_SPI)"
+    echo "  VERDICT: READER_FOUND_SPI ($FP_SPI; driver support NOT proven)"
+    echo "  Hardware fingerprint status: UNTESTED (run fprintd-enroll on this machine)"
 else
-    echo "  VERDICT: NO_READER_DETECTED (no libfprint-family USB/SPI fingerprint device enumerated)"
+    echo "  VERDICT: NO_READER_DETECTED"
+    echo "  Target Lenovo 83KF (PSREF model 83KF003PKG) lists no fingerprint reader."
+    echo "  If your exact unit differs, report the lsusb USB ID."
 fi
 echo "  Cameras (IR face if present): $(ls /sys/class/video4linux 2>/dev/null | tr '\n' ' ')"
 if command -v fprintd >/dev/null 2>&1; then

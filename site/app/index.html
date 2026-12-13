@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080c14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="KAIN Web is an installable, offline-capable KAIN experience for phones, tablets, computers, and compatible TV browsers.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-180.png">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <title>KAIN Web</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <span id="clock" aria-label="Local time"></span>
+      <strong>KAIN<span>_OS</span></strong>
+      <span id="network" role="status">Checking connection</span>
+    </header>
+
+    <section class="welcome" aria-labelledby="welcome-title">
+      <div><p class="eyebrow">KAIN WEB · BROWSER APP</p><h1 id="welcome-title">Your KAIN space</h1>
+        <p class="subhead">Works on this device in its browser. Install it from your browser menu for a home-screen shortcut.</p></div>
+      <button id="install" class="button primary" hidden>Install KAIN</button>
+    </section>
+
+    <label class="search-wrap"><span class="sr-only">Search KAIN tools</span>
+      <input id="search" type="search" placeholder="Find a tool" autocomplete="off">
+    </label>
+
+    <section class="grid" id="tools" aria-label="KAIN tools">
+      <button class="tile" data-tool="notes"><span class="icon">N</span><span>Notes</span><small>Saved on this device</small></button>
+      <button class="tile" data-tool="calculator"><span class="icon orange">∑</span><span>Calculator</span><small>Basic arithmetic</small></button>
+      <button class="tile" data-tool="camera"><span class="icon violet">◉</span><span>Camera</span><small>Browser permission required</small></button>
+      <button class="tile" data-tool="dialer"><span class="icon green">☎</span><span>Phone</span><small>Uses this device’s phone app</small></button>
+      <button class="tile" data-tool="messages"><span class="icon teal">✉</span><span>Messages</span><small>Uses this device’s messaging app</small></button>
+      <a class="tile" data-tool="docs" href="../index.html#downloads"><span class="icon blue">K</span><span>Get KAIN</span><small>Supported install options</small></a>
+    </section>
+
+    <p class="notice">KAIN Web is a browser app, not a replacement for Android, iOS, or your TV’s operating system. Phone, SMS, and camera features depend on browser and device support.</p>
+    <p class="install-help">Install on iPhone or iPad with Safari’s <b>Share → Add to Home Screen</b>. On Android, use the browser menu’s <b>Install app</b> or <b>Add to Home screen</b>. On other devices, open KAIN in a browser.</p>
+    <footer><span>Offline-ready after your first visit</span><button id="about" class="text-button">About device support</button></footer>
+  </main>
+
+  <dialog id="tool-dialog" aria-labelledby="dialog-title">
+    <form method="dialog" class="dialog-head"><h2 id="dialog-title">Tool</h2><button class="button">Close</button></form>
+    <div id="dialog-content" class="dialog-content"></div>
+  </dialog>
+  <script src="./app.js" defer></script>
+</body>
+</html>

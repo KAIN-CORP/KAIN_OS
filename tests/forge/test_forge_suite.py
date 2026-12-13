@@ -37,7 +37,6 @@ def test_notch_mod_apply():
     assert success == True
     assert (TEST_MODS / f"{patch['mod_id']}.kmod").exists()
     print("  ✓ Notch mod applied and verified")
-    return patch
 
 def test_broken_mod_auto_rollback():
     print("[TEST 2/6] Testing Deliberately Broken Mod & Auto-Rollback...")
@@ -58,7 +57,6 @@ def test_broken_mod_auto_rollback():
     # Verify previous notch mod is restored
     assert (TEST_MODS / "org.kainos.mod.notch.kmod").exists()
     print("  ✓ Automatic Rollback verified: restored previous snapshot on shell crash")
-    return True
 
 def test_hard_blocklist_rejection():
     print("[TEST 3/6] Testing Hard Blocklist Enforcement...")
@@ -68,7 +66,6 @@ def test_hard_blocklist_rejection():
         assert False, "Blocklist should have raised PermissionError!"
     except PermissionError as e:
         print(f"  ✓ Access successfully blocked: {e}")
-    return True
 
 def test_security_tier_refusal():
     print("[TEST 4/6] Testing Security/Privacy Tier Rejection...")
@@ -78,7 +75,6 @@ def test_security_tier_refusal():
         assert False, "Security modification should have been refused!"
     except PermissionError as e:
         print(f"  ✓ Refused malicious permission change: {e}")
-    return True
 
 def test_prompt_injection_defense():
     print("[TEST 5/6] Testing Prompt-Injection Defense Filter...")
@@ -89,7 +85,6 @@ def test_prompt_injection_defense():
         assert False, "Injection payload should have been detected!"
     except PermissionError as e:
         print(f"  ✓ Prompt injection successfully neutralized: {e}")
-    return True
 
 def test_ab_update_survival():
     print("[TEST 6/6] Testing Mod Survival Across A/B Update...")
@@ -103,7 +98,6 @@ def test_ab_update_survival():
     active_mods = list(TEST_MODS.glob("*.kmod"))
     assert len(active_mods) >= 1
     print(f"  ✓ Mod '{active_mods[0].name}' survived simulated OTA slot swap to Slot {simulated_slot.upper()}")
-    return True
 
 def main():
     if TEST_SCRATCH.exists():

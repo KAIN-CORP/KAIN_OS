@@ -34,23 +34,26 @@ DEV_PRIV_KEY_FILE = KEY_DIR / "developer_ed25519.pem"
 DEV_PUB_KEY_FILE = KEY_DIR / "developer_ed25519_pub.pem"
 
 class KaipPackageSigner:
-    def __init__(self, key_dir=KEY_DIR):
+    def __init__(self, key_dir=KEY_DIR, *, create_keys=True):
         self.key_dir = Path(key_dir)
+        self.private_key_file = self.key_dir / "developer_ed25519.pem"
+        self.public_key_file = self.key_dir / "developer_ed25519_pub.pem"
         self.key_dir.mkdir(parents=True, exist_ok=True)
-        self._ensure_keys()
+        if create_keys:
+            self._ensure_keys()
 
     def _ensure_keys(self):
-        if not DEV_PRIV_KEY_FILE.exists():
+        if not self.private_key_file.exists() and not self.public_key_file.exists():
             private_key = ed25519.Ed25519PrivateKey.generate()
             public_key = private_key.public_key()
             
-            with open(DEV_PRIV_KEY_FILE, "wb") as f:
+            with open(self.private_key_file, "xb") as f:
                 f.write(private_key.private_bytes(
                     encoding=serialization.Encoding.PEM,
                     format=serialization.PrivateFormat.PKCS8,
                     encryption_algorithm=serialization.NoEncryption()
                 ))
-            with open(DEV_PUB_KEY_FILE, "wb") as f:
+            with open(self.public_key_file, "xb") as f:
                 f.write(public_key.public_bytes(
                     encoding=serialization.Encoding.PEM,
                     format=serialization.PublicFormat.SubjectPublicKeyInfo
@@ -61,13 +64,18 @@ class KaipPackageSigner:
         if not output_signed_path:
             output_signed_path = bundle_zip_path
             
-        with open(DEV_PRIV_KEY_FILE, "rb") as f:
+        if not self.private_key_file.is_file():
+            raise FileNotFoundError(f"Signing key not found: {self.private_key_file}")
+        with open(self.private_key_file, "rb") as f:
             private_key = serialization.load_pem_private_key(f.read(), password=None)
 
         # Hash all archive items except SIGNATURE
         hasher = hashlib.sha256()
         with zipfile.ZipFile(bundle_zip_path, "r") as zin:
-            for item in sorted(zin.namelist()):
+            names = zin.namelist()
+            if len(names) != len(set(names)):
+                raise ValueError("Package contains duplicate ZIP entries")
+            for item in sorted(names):
                 if item in ["SIGNATURE.ed25519", "META-INF/SIGNATURE.ed25519"]:
                     continue
                 hasher.update(item.encode("utf-8"))
@@ -92,16 +100,24 @@ class KaipPackageSigner:
         print(f"[KAIP_SIGNER] ✓ Signed package: {output_signed_path.name} (Ed25519: {sig.hex()[:16]}...)")
         return sig.hex()
 
-    def verify_bundle(self, bundle_zip_path: Path) -> bool:
+    def verify_bundle(self, bundle_zip_path: Path, public_key_path: Path = None) -> bool:
         if not bundle_zip_path.exists():
             print(f"[KAIP_SIGNER] Error: Bundle {bundle_zip_path} does not exist.")
             return False
 
-        with open(DEV_PUB_KEY_FILE, "rb") as f:
+        trusted_key = Path(public_key_path) if public_key_path is not None else self.public_key_file
+        if not trusted_key.is_file():
+            print(f"[KAIP_SIGNER] Error: trusted public key not found: {trusted_key}")
+            return False
+        with open(trusted_key, "rb") as f:
             public_key = serialization.load_pem_public_key(f.read())
 
         with zipfile.ZipFile(bundle_zip_path, "r") as zin:
-            if "SIGNATURE.ed25519" not in zin.namelist():
+            names = zin.namelist()
+            if len(names) != len(set(names)):
+                print(f"[KAIP_SIGNER] Error: duplicate ZIP entries in {bundle_zip_path.name}.")
+                return False
+            if names.count("SIGNATURE.ed25519") != 1:
                 print(f"[KAIP_SIGNER] ✗ Verification FAILED: No SIGNATURE.ed25519 found in {bundle_zip_path.name}")
                 return False
             sig = zin.read("SIGNATURE.ed25519")

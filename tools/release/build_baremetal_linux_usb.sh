@@ -19,6 +19,11 @@ BR_OUT="$BUILD_BASE/br-output/desktop"
 EXT_DIR="$BUILD_BASE/br-external"
 FW_EXTRA="$BUILD_BASE/fw-extra"
 IMG_DIR="$ROOT_DIR/images/kain-desktop"
+BUILD_JOBS="${KAIN_BUILD_JOBS:-4}"
+if [[ ! "$BUILD_JOBS" =~ ^[1-9][0-9]*$ ]]; then
+    echo "[ERROR] KAIN_BUILD_JOBS must be a positive integer (got: $BUILD_JOBS)." >&2
+    exit 2
+fi
 PENDRIVE_DIR="$ROOT_DIR/dist/pendrive/laptop_pendrive"
 
 echo "============================================================"
@@ -138,6 +143,10 @@ echo "[4/7] Configuring Buildroot defconfig..."
 export KAIN_OS_ROOT="$ROOT_DIR"
 make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" \
     BR2_DEFCONFIG="$EXT_DIR/configs/kain_desktop_defconfig" defconfig
+# Keep memory-heavy CMake packages such as WebKitGTK within a predictable
+# per-package job limit. The outer make job count alone does not control Ninja.
+sed -i "s/^BR2_JLEVEL=.*/BR2_JLEVEL=$BUILD_JOBS/" "$BR_OUT/.config"
+make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" olddefconfig
 
 if [[ "${CONFIG_ONLY:-0}" == "1" ]]; then
     echo "[CONFIG-ONLY] Defconfig complete at $BR_OUT/.config"
@@ -157,13 +166,13 @@ if [[ -f "$BR_OUT/images/bzImage" && "$CUR_KSTAMP" != "$PREV_KSTAMP" ]]; then
     echo "[5a/7] Kernel/defconfig updated; syncing Buildroot linux target..."
     # Remove old linux version build stamps if kernel version changed
     rm -rf "$BR_OUT/build/linux-6.6."* 2>/dev/null || true
-    make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" linux-reconfigure -j"$(nproc)" || true
+    make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" BR2_JLEVEL="$BUILD_JOBS" linux-reconfigure -j"$BUILD_JOBS" || true
 fi
 
 if [[ ! -x "$BR_OUT/host/bin/x86_64-linux-gcc" ]] || \
    ! "$BR_OUT/host/bin/pkg-config" --exists webkit2gtk-4.1 2>/dev/null; then
     echo "[5/7] Compiling Buildroot target libraries (incl. GTK3 Wayland + WebKitGTK 2.44)..."
-    make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" -j"$(nproc)"
+    make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" BR2_JLEVEL="$BUILD_JOBS" -j"$BUILD_JOBS"
 fi
 
 if [[ -x "$BR_OUT/host/bin/x86_64-linux-gcc" && -d "$BR_OUT/host/x86_64-buildroot-linux-gnu/sysroot" ]]; then
@@ -196,7 +205,7 @@ if [[ -x "$BR_OUT/host/bin/x86_64-linux-gcc" && -d "$BR_OUT/host/x86_64-buildroo
     bash "$ROOT_DIR/apps/slint/build-target.sh" x86_64 -p kain-apps
 fi
 
-make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" -j"$(nproc)"
+make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" BR2_JLEVEL="$BUILD_JOBS" -j"$BUILD_JOBS"
 echo "$CUR_KSTAMP" > "$KERNEL_STAMP"
 
 # 6. Label ext4, build squashfs, stage GRUB2 UEFI BOOTX64.EFI

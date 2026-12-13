@@ -13,6 +13,7 @@ Tests:
 import sys
 import os
 import shutil
+import warnings
 import zipfile
 from pathlib import Path
 
@@ -46,7 +47,6 @@ def test_verified_boot():
     kernel_dummy.write_bytes(b"KAIN_OS_KERNEL_IMAGE_V6.6_TAMPERED_BY_MALWARE_BYTE")
     assert validator.verify_boot(str(kernel_dummy), str(kernel_sig)) == False, "Tampered kernel was NOT rejected!"
     print("  ✓ Verified Boot passed (Tamper detection confirmed)")
-    return True
 
 def test_permission_broker():
     print("[TEST 2/5] Testing Capability-Based Permission Broker...")
@@ -70,7 +70,6 @@ def test_permission_broker():
     reloaded_broker = PermissionBroker(db_path=str(db_file))
     assert reloaded_broker.check_permission(app_id, "camera") == True, "Permission persistence failed!"
     print("  ✓ Permission Broker passed (Lifecycle & persistence verified)")
-    return True
 
 def test_storage_crypto():
     print("[TEST 3/5] Testing Storage Encryption Subsystem...")
@@ -86,7 +85,6 @@ def test_storage_crypto():
     assert mgr.unlock_volume(correct_pass) == True, "Failed to unlock with correct passphrase!"
 
     print("  ✓ Storage Encryption passed (AES-256-XTS envelope & key wrapping verified)")
-    return True
 
 def test_kaip_package_signing():
     print("[TEST 4/5] Testing Signed App Package (.kaip) Ed25519 Signatures...")
@@ -112,8 +110,17 @@ def test_kaip_package_signing():
                 zout.writestr(item, zin.read(item.filename))
 
     assert signer.verify_bundle(tampered_bundle) == False, "Tampered package was NOT rejected!"
+
+    duplicate_bundle = TEST_SCRATCH / "sample_app_duplicate_entries.kaip"
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UserWarning)
+        with zipfile.ZipFile(duplicate_bundle, "w") as zf:
+            zf.writestr("manifest.toml", 'id = "org.kainos.clock"\nversion = "1.0.0"\nname = "Clock"')
+            zf.writestr("payload.txt", "first")
+            zf.writestr("payload.txt", "second")
+            zf.writestr("SIGNATURE.ed25519", b"invalid")
+    assert signer.verify_bundle(duplicate_bundle) is False, "Duplicate ZIP entries were accepted!"
     print("  ✓ Signed Package system passed (Ed25519 integrity & tamper rejection verified)")
-    return True
 
 def test_sandbox_rules():
     print("[TEST 5/5] Testing Sandbox Policies (Landlock & Seccomp)...")
@@ -123,19 +130,23 @@ def test_sandbox_rules():
     content = sandbox_c.read_text(encoding="utf-8")
     assert "PR_SET_NO_NEW_PRIVS" in content
     assert "LANDLOCK_ACCESS_FS_READ_FILE" in content
-    assert "SECCOMP_SET_MODE_FILTER" in content
+    # This implementation uses libseccomp's portable API rather than issuing
+    # seccomp(2) directly. Verify that it builds a filter, adds restrictions,
+    # and loads the filter into the child process.
+    assert "seccomp_init(" in content
+    assert "seccomp_rule_add(" in content
+    assert "seccomp_load(" in content
     print("  ✓ Sandbox Policies passed (no_new_privs, Landlock, Seccomp verified)")
-    return True
 
 def main():
     print("====================================================")
     print("  KAIN_OS Phase 3 Security Architecture Test Suite")
     print("====================================================")
-    assert test_verified_boot()
-    assert test_permission_broker()
-    assert test_storage_crypto()
-    assert test_kaip_package_signing()
-    assert test_sandbox_rules()
+    test_verified_boot()
+    test_permission_broker()
+    test_storage_crypto()
+    test_kaip_package_signing()
+    test_sandbox_rules()
     print("====================================================")
     print("  ALL 5 SECURITY TESTS PASSED — 100% SUCCESS")
     print("====================================================")
