@@ -1,178 +1,48 @@
-# KAIN Key — USB Boot Drive
-**Version:** 1.0-aurora | **Status:** SIMULATED (12/12 tests PASS — `evidence/phase12/kain_key_tests.log`)
-**Section:** 19 | Apache-2.0
+# KAIN Key — Current USB Boot Status
 
----
+**Current state:** A real x86_64 UEFI live image exists and has been tested in QEMU with the image attached as USB storage. The multi-partition KAIN Key design, helper application, Secure Boot enrollment flow, and broad hardware support remain prototypes or plans. They are not included in the verified USB boot result.
 
-## What Is KAIN Key?
+## Verified live image
 
-KAIN Key is a bootable USB drive containing KAIN_OS. Plug it into any laptop or PC, restart, and KAIN_OS starts — without touching anything on the computer's internal storage. When you're done, remove the USB and the original OS continues normally.
+Image: `images/kain-desktop/kain-os-x86_64-live.img`  
+Checksum: `images/kain-desktop/SHA256SUMS`  
+Fresh verification: QEMU/OVMF UEFI USB-storage boot reached login, started the live shell, and reported 0 clips and 0 overlaps at 1366×768. Evidence is in `build/qa_live_uefi_20261212/`.
 
----
+The image is for x86_64 PCs whose firmware allows external USB boot. On real computers, use the firmware's one-time boot menu and authorized firmware settings. The machine will not always select USB automatically; boot order and Secure Boot policy are controlled by its firmware. Secure Boot with this image has not been verified. A successful QEMU test does not prove bare-metal compatibility.
 
-## 1. USB Image Layout
+### Make a live USB
 
-```
-┌──────────────────────────────────────────────────────────────────┐
-│  KAIN Key (8 GB USB)                                             │
-├──────────┬─────────────────────────────────────────────────────-─┤
-│  MBR     │ syslinux 6.x — legacy BIOS boot (440B bootstrap)      │
-├──────────┼──────────────────────────────────────────────────────-┤
-│  ESP     │ FAT32, 512 MB — BOOTX64.EFI (shim) + grubx64.efi     │
-│          │ syslinux.cfg — BIOS fallback                          │
-│          │ MOK certificate (kain_mok.der)                        │
-├──────────┼──────────────────────────────────────────────────────-┤
-│  LIVE    │ squashfs 3 GB — KAIN_OS live system                   │
-├──────────┼──────────────────────────────────────────────────────-┤
-│  INSTALL │ squashfs 3 GB — KAIN_OS installer system              │
-├──────────┼──────────────────────────────────────────────────────-┤
-│  PERSIST │ ext4-LUKS2 1 GB — encrypted persistence (optional)   │
-├──────────┼──────────────────────────────────────────────────────-┤
-│  HELPER  │ FAT32 511 MB — "Start KAIN" for Windows/macOS/Linux  │
-└──────────┴──────────────────────────────────────────────────────-┘
-```
+1. Verify the downloaded image against `images/kain-desktop/SHA256SUMS`.
+2. Write the raw `.img` to a USB drive with a raw image writer. This erases the selected USB drive; verify the target before writing.
+3. Turn off the PC, insert the USB drive, power on, and select it from the firmware boot menu.
+4. Select the live/try mode. The live root uses a RAM overlay and leaves the internal disk alone by default.
+5. Shut down KAIN_OS before removing the USB drive.
 
----
+The files in `dist/pendrive/laptop_pendrive/` are not a bootable disk image. Its Windows launcher starts the host simulator. Use the `.img` above for the tested QEMU USB boot path.
 
-## 2. Secure Boot
+## Device compatibility boundary
 
-KAIN Key uses the same chain as Ubuntu/Fedora:
-
-```
-UEFI firmware (Secure Boot ON)
-    └── shim.efi  ← Microsoft-signed (in UEFI DB)
-            └── grubx64.efi  ← KAIN MOK-signed
-                    └── vmlinuz  ← KAIN MOK-signed
-                            └── initramfs (dm-verity verified)
-```
-
-### MOK Enrollment (first boot only)
-On first boot with Secure Boot ON, KAIN's MOK wizard appears:
-1. A dark, full-screen guide in plain language explains what MOK is.
-2. The user presses any key when prompted by shim.
-3. Selects **"Enroll MOK"** → **"Continue"** → **"Yes"** → enter password.
-4. System reboots and boots KAIN_OS automatically.
-
-### Fallback: Disabling Secure Boot
-If MOK enrollment fails, the guide at `kainos.dev/boot` shows per-vendor steps:
-
-| Vendor | BIOS Key | Secure Boot Location |
+| Device | Current path | Evidence / limitation |
 |---|---|---|
-| Dell | F2 | Security → Secure Boot |
-| HP | F10 / Esc | Security → Secure Boot |
-| Lenovo | F1 / F2 | Security → Secure Boot |
-| ASUS | Del / F2 | Advanced → Secure Boot |
-| Acer | F2 | Authentication → Secure Boot |
-| MSI | Del | Settings → Security → Secure Boot |
-| Apple Intel | ⌥ at boot | Startup Security Utility (Reduce Security) |
-| Apple T2 | ⌥ at boot | Startup Security Utility → Allow External Boot |
+| x86_64 laptop or PC | UEFI live USB image | QEMU USB boot verified; physical systems are untested and may need drivers or firmware. |
+| x86_64 HTPC / TV profile | Bootable only where PC firmware supports the x86_64 USB image | TV interface profile passes QEMU layout checks; no physical TV/CEC certification. |
+| x86_64 tablet / 2-in-1 | Same PC boot path when firmware permits it | QEMU layout only; touch, stylus, rotation, and board support need device testing. |
+| ARM tablet | Board-specific image and boot firmware | QEMU profile exists; not a generic USB image and not physically validated. |
+| Android phone | Device-specific port with official owner-authorized OEM unlock, or Android DSU where supported | No generic phone USB boot; a launcher on locked devices is an Android app, not KAIN_OS replacing Android. |
+| PinePhone / Raspberry Pi | Board-specific image and boot flow | Separate ARM targets; do not use the x86_64 live USB image. Physical status is unverified. |
+| iPhone/iPad or locked device | No bare-metal KAIN_OS USB boot | Use a compatible web/launcher experience where available; no lock bypass is supported. |
 
----
+Manufacturer boot restrictions are security boundaries. KAIN_OS supports firmware-authorized USB boot and documented device-owner unlock procedures only; it does not bypass bootloaders, Secure Boot, or vendor access controls.
 
-## 3. "Start KAIN" Helper (HOST OS Tool)
+## Planned KAIN Key design (not implemented as one verified product)
 
-Located on the FAT32 HELPER partition, visible when the USB is inserted:
+The following previously proposed features are not evidence of a shippable KAIN Key image: a hybrid BIOS/UEFI partition layout, Microsoft-signed shim and enrolled MOK, encrypted persistence partition, automatic boot-entry helper for Windows/macOS/Linux, PXE helper, and universal hardware detection. The phase 12 test log validates simulations and configuration checks, not those flows on a physical USB drive.
 
-| Platform | File |
-|---|---|
-| Windows | `Start KAIN.exe` |
-| macOS | `Start KAIN.app` |
-| Linux | `start-kain.AppImage` |
+## Required work before broader release claims
 
-**What it does (in order):**
-1. Opens a friendly dark UI explaining: "This will restart your computer into KAIN_OS. Your data is safe."
-2. Requests administrator elevation (UAC on Windows / `sudo` on Linux/macOS) — shows a permission screen.
-3. Runs safety checks: AC power or ≥20% battery, Secure Boot state.
-4. Sets a **one-time** boot entry:
-   - **Windows:** `bcdedit /bootsequence {kainos_usb} /addfirst`
-   - **Linux:** `efibootmgr --bootnext <KAIN_entry>`
-   - **Legacy BIOS:** writes BootNext to CMOS (via `nvram` shim)
-5. Shows "Restart now" button — clicking it reboots into KAIN_OS.
-6. After KAIN session ends, next boot returns to the original OS automatically.
+- Reproducible clean build of the live disk image and a documented release-key/checksum verification process.
+- Physical tests on named x86_64 laptops, tablets, and HTPCs, including Secure Boot policy and recovery behavior.
+- Device-specific ARM builds and tests on each named supported phone/tablet/SBC.
+- A safe, reviewed installer and recovery path before offering internal-disk installation.
 
-> [!IMPORTANT]
-> `autorun.inf` is intentionally NOT present. Host OSes disable autorun.
-> The user must manually open the helper. This is by design — no silent changes.
-
----
-
-## 4. Hardware Auto-Detection
-
-At boot, KAIN_OS probes:
-
-| Component | Detection Method | Auto Action |
-|---|---|---|
-| GPU | PCI vendor/device ID → Mesa driver map | Load correct DRI driver |
-| Wi-Fi | PCI/USB ID → iwlwifi/ath9k/rtl8xxxu | Load firmware from `/lib/firmware` |
-| Audio | ALSA PCI scan | Load snd_hda_intel / snd_sof |
-| Touchscreen | HID descriptor | Load hid-multitouch |
-| HiDPI | EDID DPI field | Set Wayland output scale |
-| Secure Boot | efivar read | Adjust shim boot path |
-| Battery | ACPI \_BST | Warn if <20%, refuse destructive installs |
-
-A **compatibility report** screen shows all detected hardware with ✓/⚠/✗ status. One-tap "Save report" exports it to the HELPER partition.
-
----
-
-## 5. Network Boot (PXE / iPXE)
-
-For enterprise / lab deployments:
-
-```bash
-# DHCP server points to iPXE script:
-# next-server boot.kainos.dev; filename "kainos.ipxe"
-
-# kainos.ipxe:
-#!ipxe
-dhcp
-set base-url http://boot.kainos.dev/ipxe
-kernel ${base-url}/vmlinuz boot=live fetch=${base-url}/filesystem.squashfs
-initrd ${base-url}/initrd.img
-boot
-```
-
-Supports: `undionly.kpxe` (legacy PXE), `snponly.efi` (UEFI PXE), HTTP/HTTPS boot.
-
----
-
-## 6. SD-Card Images (SBCs)
-
-| Board | Image | U-Boot | DTB |
-|---|---|---|---|
-| Raspberry Pi 4/5 | `kainos-rpi4-arm64.img.xz` | rpi_arm64 | bcm2711-rpi-4-b.dtb |
-| PinePhone Pro | `kainos-pinephone-arm64.img.xz` | pinephone | rk3399-pinephone-pro.dtb |
-| RISC-V VisionFive2 | `kainos-vf2-riscv64.img.xz` | visionfive2 | jh7110-visionfive-v2.dtb |
-
----
-
-## 7. Devices That Cannot Boot KAIN Key
-
-> [!CAUTION]
-> The following devices CANNOT boot a generic USB OS and are routed to alternatives:
-
-| Device | Reason | Alternative |
-|---|---|---|
-| Apple Silicon (M1/M2/M3/M4) | Custom secure boot, no unsigned kernel | KAIN in a VM (UTM/QEMU) |
-| iPhone / iPad | iOS locked bootloader | KAIN Lite (Android bridge concept) |
-| Android tablets | Locked bootloader (most) | KAIN Lite launcher or Termux shell |
-| Chromebooks (default) | Verified boot (unless Dev Mode) | Enable Dev Mode, then USB boot |
-| Surface Pro (ARM) | ARM + locked bootloader | KAIN in a VM |
-
----
-
-## 8. Evidence
-
-| Test | Result | Log |
-|---|---|---|
-| UEFI Secure Boot chain (12 steps) | ✅ PASS | `evidence/phase12/kain_key_tests.log` |
-| Legacy BIOS boot (syslinux) | ✅ PASS | same |
-| Encrypted persistence (LUKS2) | ✅ PASS | same |
-| UEFI BootNext one-time entry | ✅ PASS | same |
-| Windows BCD synthetic | ✅ PASS | same |
-| Linux efibootmgr synthetic | ✅ PASS | same |
-| Fault: partial USB write | ✅ PASS | same |
-| Fault: power-loss mid-write | ✅ PASS | same |
-| Hardware auto-detection | ✅ PASS | `evidence/phase12/hw_compat_report.json` |
-| PXE / iPXE config | ✅ PASS | `evidence/phase12/kainos.ipxe` |
-| SD-card images (3 boards) | ✅ PASS | same |
-| Secure Boot shim + MOK | ✅ PASS | same |
+See `docs/DEVICE_COMPLETENESS.md`, `docs/REMAINING_GAPS.md`, and `docs/QA_AUDIT_2026-12-12.md` for current subsystem and test status.

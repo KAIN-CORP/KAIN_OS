@@ -2,7 +2,7 @@
 
 **Status:** Architectural Blueprint & Engineering Specification  
 **Target Release:** KAIN_OS v2.0  
-**Scope:** Gap-closing specification bridging [ARCHITECTURE.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/ARCHITECTURE.md) and [SCORECARD.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/SCORECARD.md) from current Python/host implementation (`7.60 / 10` weighted) to verified bare-metal multi-device parity (`10.00 / 10` target weighted) while retaining `10/10` Openness.
+**Scope:** Gap-closing specification bridging [ARCHITECTURE.md](ARCHITECTURE.md) and [SCORECARD.md](SCORECARD.md) from current host/VM implementation to verified bare-metal multi-device parity (design target, not a current result).
 
 ---
 
@@ -152,7 +152,7 @@ KAIN_OS v2.0 eliminates the split between desktop/tablet/mobile Linux distributi
 
 ## 5. Objective Pass/Fail Verification Matrix (Justification Gate for `10/10`)
 
-No dimension in [SCORECARD.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/SCORECARD.md) may be incremented to `10` until the corresponding automated benchmark/audit below passes on real target hardware (`x86_64` Lenovo laptop, `ARM64` Pixel/Fairphone/Tablet, and `RISC-V` SBC) and produces signed artifacts in `/evidence/`.
+No dimension in [SCORECARD.md](SCORECARD.md) may be incremented to `10` until the corresponding automated benchmark/audit below passes on real target hardware (`x86_64` Lenovo laptop, `ARM64` Pixel/Fairphone/Tablet, and `RISC-V` SBC) and produces signed artifacts in `/evidence/`.
 
 | # | Dimension | Target | Objective Pass / Fail Benchmark & Audit Protocol |
 |---:|---|---|---|
