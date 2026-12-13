@@ -77,3 +77,26 @@ security/boot/signing-key.gpg
 # ─── CI ───────────────────────────────────────────────────────────────────────
 build/ci-*.log
 /tmp/
+
+# ─── Generated bundles and runtime state (rebuildable) ────────────────────────
+dist/pendrive/
+build/qa_*/
+build/temp_zip/
+build/boot_setup/
+build/test_auth_demo*.json
+build/test_forge_scratch/snaps/
+services/init/boot_state.json
+services/init/device_profile.json
+services/settings/kain_settings.db
+services/store/installed_apps.json
+security/boot/kain-bootcheck
+security/firewall/kain-firewall
+security/sandbox/kain-sandbox
+mobile/*/build_out/
+*.jks
+build/test_kain_ui_storage/
+build/test_security_scratch/sample_app_duplicate_entries.kaip
+evidence/**/*_stderr.log
+images/kain-tablet/
+images/kain-tv/
+images/release/*.img
