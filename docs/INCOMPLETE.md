@@ -87,16 +87,16 @@ Done and evidenced:
 
 Not done (do not claim):
 1. **Buildroot image rebuild** with the service (x86_64/aarch64): not run in
-   this environment. The package is a skeleton; the full Rust daemon port is
-   incomplete.
+   this environment. The package skeleton is at `build/packages/kain-authd/`; the
+   full Rust daemon port is incomplete.
 2. **PAM/polkit/D-Bus inside the image**: the shipped rootfs has no PAM stack;
-   the D-Bus service is not implemented yet. Only the bridge script is tested.
+   the D-Bus service is not implemented yet. Only the bridge script is tested
+   against the daemon socket (correct PIN → exit 0, wrong/empty → exit 1).
 3. **fprintd/libfprint**: the Lenovo 83KF unit exposes no fingerprint reader to
    Windows (IR camera + TPM2 only). Virtual fixture only; hardware UNVERIFIED.
-4. **Slint lock screen / Settings > Security pages + screenshots**: not done;
-   no image viewing available to this agent.
+4. **Slint lock screen / Settings > Security pages + screenshots**: not done; no image
+   viewing available to this agent.
 5. **TPM2 + LUKS2 with swtpm**: not tested.
-6. **xdg-desktop-portal permission broker + PipeWire indicators**: policy
-   module only.
+6. **xdg-desktop-portal permission broker + PipeWire indicators**: policy module only.
 7. **Face unlock**: not implemented (IR camera exists; off-by-default design
    documented only).
