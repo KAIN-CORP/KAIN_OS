@@ -1,76 +1,81 @@
-# KAIN_OS Features (`docs/FEATURES.md`)
+# KAIN_OS Feature Register
 
-Honest feature registry for the fingerprint-security + researched-features
-addendum. Labels: `VERIFIED-ON-VM` (logic ran in host/VM tests),
-`VERIFIED-ON-HARDWARE` (named physical device), `UNVERIFIED`.
-This model has no image input, so UI screenshots are **not** visually verified.
+> Every row states what is real, how it is checked, and its limit. A feature is
+> only "implemented" when a test or a captured machine state proves it.
+> Hardware rows are `NOT PRESENT` unless a device was actually touched.
 
-## Authentication & biometrics
+Legend: **BUILT** = code + automated test on this host. **PARTIAL** = state or
+logic only. **NOT BUILT** = no code. **BLOCKED** = needs hardware we do not have.
 
-### KAIN Authentication Service (`security/auth/kain_authd.py`)
-- What: single broker for PIN/passphrase, fingerprint gating, app lock,
-  Private Space, lockdown, duress-decoy, tamper-evident audit chain.
-- How: PBKDF2-HMAC-SHA256 credential vault (600k iterations default),
-  service-side exponential throttling, PIN/passphrase strength policy
-  (common/sequence PINs rejected), biometric allowed only same-boot +
-  <24h since credential success + <5 biometric failures.
-- Limits: PAM/polkit/D-Bus production wiring is Linux-image work; **not**
-  verified here. Face unlock intentionally not implemented as a high-risk
-  factor (see `docs/FEATURE_RESEARCH.md` F24).
-- Status: **VERIFIED-ON-VM** (`tests/security/test_kain_authd.py`).
+---
 
-### Virtual fingerprint device
-- What: deterministic synthetic matcher (`VirtualFingerprintProvider`) for
-  QEMU/VM enrolment/unlock flow testing. Clearly labelled; stores only an
-  averaged synthetic feature vector.
-- Status: **VERIFIED-ON-VM**. Real matching via fprintd is
-  **UNVERIFIED-ON-HARDWARE** (no reader enumerated on the Lenovo 83KF unit).
+## 1. Authentication and security
 
-### Fingerprint hardware report
-- What: `services/hardware/kain_fingerprint_report.py` +
-  `tools/hwreport/kain-hwreport` section. Classifies USB VID:PID / SPI ACPI
-  IDs against libfprint families.
-- Host verdict (2026-12-13): **FACE_IR_ONLY** (no fingerprint reader; IR camera + TPM
-  present; no fingerprint device). Re-run on KAIN boot for the Linux view.
-- Status: detector **VERIFIED-ON-VM** (synthetic classify tests + live host run).
+| Feature | Status | Evidence / test | Limit |
+| :--- | :--- | :--- | :--- |
+| `kain-authd` credential core (merged) | **BUILT** | `tests/security/test_kain_authd.py` (26 tests) | Not yet launched by PID 1; no PAM/D-Bus wiring |
+| PIN policy (length, common, repeated, sequential) | **BUILT** | `test_common_and_sequential_pins_rejected` | 4-digit PINs are inherently weak; policy is a floor |
+| Password/passphrase policy + strength meter | **BUILT** | `test_password_policy_and_strength` | Local heuristic, not a breach-corpus check |
+| Pattern policy | **BUILT** | `test_pattern_policy` | Points are hashed as text, not a graphical UI |
+| Brute-force throttle (5 failures, 30 s, 60 s, cap 1 h) | **BUILT** | `test_exponential_throttle_enforced_in_service` | Wall clock can be moved by an attacker with physical access |
+| Fingerprint enroll / verify / rename / delete | **BUILT (virtual)** | `test_fingerprint_requires_pin_after_reboot`, `test_five_bad_touches_lock_biometrics_until_pin`, `test_guided_enrollment_six_captures_and_vector_unlock` | Virtual fixture only; no libfprint hardware |
+| Biometrics invalid after reboot | **BUILT** | `test_fingerprint_requires_pin_after_reboot` | Uses kernel boot id; on host it is per-process |
+| Biometrics expire after 24 h | **BUILT** | `test_fingerprint_expires_after_24h` | Clock is trusted |
+| Biometric lockout after 5 failures | **BUILT** | `test_five_bad_touches_lock_biometrics_until_pin` | — |
+| Replay rejection on virtual reader | **BUILT** | `test_virtual_device_replay_rejected` | Fixture only |
+| Duress PIN -> decoy + panic lock | **BUILT** | `test_duress_pin_opens_decoy_and_panic_lock` | No wipe; decoy profile content is not implemented |
+| Private Space gate (hidden until auth) | **BUILT** | `test_private_space_hidden_until_unlock` | Not a separate encrypted volume yet |
+| Per-app lock gate | **BUILT** | `test_app_lock_gate` | Gate only; compositor does not call it yet |
+| Lockdown state (biometrics/USB/network/camera/mic/notifications) | **PARTIAL** | `test_lockdown_requires_pin_and_sets_flags` | Flags change; nftables/rfkill/USB enforcement not wired |
+| Permission timeline + tamper-evident chain | **BUILT** | `test_permission_timeline_is_hash_chained` | Local file; an attacker with root can replace the whole chain |
+| Permission broker (once / while-using / revoke / receipts / auto-revoke) | **BUILT (policy core)** | `test_feature_modules.py` | Portal/PipeWire enforcement not wired |
+| Audit log + tamper detection | **BUILT** | `test_audit_chain_detects_tamper` | Not remote-attested |
+| Local socket API | **BUILT** | `test_local_socket_round_trip_and_token` | Development transport; no peer credential check on AF_UNIX |
+| PAM / polkit / D-Bus integration | **NOT BUILT** | — | Production requirement for lock screen and sudo |
+| TPM2 + LUKS2 PIN unlock | **NOT BUILT** | — | Needs initramfs work; no encrypted root yet |
+| FIDO2 / WebAuthn passkeys | **NOT BUILT** | — | Needs libfido2 + authenticator UI |
+| Hardware fingerprint | **NOT PRESENT** | Lenovo PSREF 83KF003PKG says "No fingerprint reader" | If a USB ID appears, re-test with libfprint |
+| Face unlock (IR) | **NOT BUILT** | — | No IR camera on the target laptop |
+| Find My Device | **NOT BUILT** | — | Needs a relay and a phone |
+| Hardware kill switches | **NOT BUILT** | — | No documented switch on 83KF |
 
-### Lockdown / Private Space / App Lock / Duress decoy
-- What: one-tap lockdown disables biometrics + locks Private Space;
-  Private Space unlock via credential or (gated) biometric; per-app lock
-  requirements; duress PIN opens decoy and keeps real space locked.
-- Limits: no irreversible wipe by default (legal/safety). USB/PipeWire/
-  camera enforcement is Linux-image work.
-- Status: **VERIFIED-ON-VM** (policy tests).
+## 2. Privacy and network
 
-### Permission broker, timeline, Privacy receipts
-- What: `security/privacy/kain_permission_broker.py` — once/while-using/
-  always grants, access timeline (hash-stamped), daily plain-language
-  receipts, auto-revoke after idle period, indicator states from an injected
-  provider (`unknown` when unwired — never faked).
-- Status: **VERIFIED-ON-VM**. Portal/PipeWire/kernel enforcement on Linux:
-  **UNVERIFIED**.
+| Feature | Status | Limit |
+| :--- | :--- | :--- |
+| Per-app network control (nftables + cgroup) | **NOT BUILT** | Needs cgroup v2 per-app launch; firewall exists but not per-app |
+| Always-on VPN + kill switch | **NOT BUILT** | WireGuard not staged |
+| System tracker blocking | **NOT BUILT** | DNS filter not staged |
+| MAC/hostname randomization | **PARTIAL (upstream)** | `iwd` supports it; no KAIN UI or test |
+| Clipboard guard | **NOT BUILT** | Needs compositor data-device hook |
+| Metadata scrubber | **NOT BUILT** | exiftool/mat2 not staged |
+| Encrypted backup / snapshots | **NOT BUILT** | No btrfs install path |
+| Offline-first apps | **PARTIAL** | Notes/files/clock/calculator store locally; no sync layer |
 
-## Unique KAIN features built (logic layer)
+## 3. Everyday and unique features
 
-| Feature | Module | Status | Limits |
-|---|---|---|---|
-| KAIN Pulse health strip + explainer | `services/system/kain_pulse.py` | VERIFIED-ON-VM | Explainer is rule-based with confidence labels; per-app attribution needs cgroup accounting on Linux |
-| Black Box recorder | `services/system/kain_blackbox.py` | VERIFIED-ON-VM | Local ring file only; scrubber covers secrets/emails, not arbitrary PII |
-| Settings Time Machine | `services/backup/kain_time_machine.py` | VERIFIED-ON-VM | Local snapshots only; encrypted/cloud backends not wired |
-| Safe Install profiler + trial sandbox | `sdk/kain_safe_install.py` | VERIFIED-ON-VM | Renders plain language + fake-seed trial dir; executes nothing; bubblewrap enforcement on Linux image |
+| Feature | Status | Limit |
+| :--- | :--- | :--- |
+| Universal search | **NOT BUILT** | Needs a local index (Tracker/localsearch) |
+| Focus modes / smart DND | **NOT BUILT** | Notification daemon only prints a banner |
+| Notification intelligence | **NOT BUILT** | No `org.freedesktop.Notifications` implementation |
+| Battery/thermal brain | **PARTIAL** | `kain-power` reads sysfs; no per-app accounting |
+| Accessibility (Orca, captions) | **NOT BUILT** | No AT-SPI2/whisper.cpp in rootfs |
+| KAIN Pulse health view | **BUILT (logic only)** | `services/system/kain_pulse.py`, `test_feature_modules.py` | No ECG-style UI strip; missing sensors report unknown |
+| Continuum | **NOT BUILT** | Python simulation only |
+| Time Machine (settings/app snapshots) | **BUILT (local files)** | `services/backup/kain_time_machine.py`, `test_feature_modules.py` | No btrfs/A-B, no encryption |
+| Safe Install (plain words + trial dir) | **BUILT (rendering)** | `sdk/kain_safe_install.py`, `test_feature_modules.py` | Creates a trial dir; does not execute an app under bubblewrap |
+| Black Box recorder | **BUILT (logic only)** | `services/system/kain_blackbox.py`, `test_feature_modules.py` | No kernel log/power feed yet; scrub is regex-based |
+| Hardware truth report (`kain-hwreport`) | **BUILT (script)** | Adds fingerprint detection now; untested on metal |
 
-## Researched but NOT yet built (see FEATURE_RESEARCH.md + INCOMPLETE.md)
-Per-app nftables enforcement, WireGuard kill-switch enforcement, tracker DNS
-filter enforcement, MAC randomization daemon, clipboard guard in compositor,
-LUKS2+TPM2 enrolment flow, passkey/FIDO2 manager, universal-search index,
-focus/notification intelligence, battery-brain accounting, full accessibility
-stack (Orca/whisper.cpp live captions), Continuum transport, Find My relay,
-offline translation/maps, parental controls, kids/guest profiles UI.
-Each remains tracked with a plan in `docs/INCOMPLETE.md`; none is claimed done.
+## 4. What "done" would require for the P1 list
 
-## Licences
-New KAIN code in this addendum is original Apache-2.0. Target components
-(libfprint/fprintd LGPL, PAM, polkit, xdg-desktop-portal, PipeWire, nftables,
-WireGuard, tpm2-tools, libfido2, whisper.cpp, Piper, restic/btrfs) keep their
-own licences — see `THIRD_PARTY_NOTICES.md`. No third-party code was copied;
-research techniques were re-implemented.
+1. Package `kain-authd` into the Buildroot image with Python (or port to C/Rust),
+   start it from `kain-init`, and expose a D-Bus interface.
+2. Wire `pam_fprintd`-style PAM + polkit to it and test sudo/lock screen on QEMU.
+3. Add portal-based permission prompts and a real camera/mic indicator from
+   PipeWire state.
+4. Enforce lockdown with nftables and USB gadget mode; test each flag.
+5. Implement per-app network cgroups and test with a blocked app.
+6. Add TPM2 + LUKS2 on a disposable VM disk and test recovery keys.
+7. Only then claim P1 complete. None of that is claimed here.

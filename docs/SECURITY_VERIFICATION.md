@@ -1,38 +1,83 @@
-# KAIN_OS Security Verification (`docs/SECURITY_VERIFICATION.md`)
+# KAIN Authentication Service — Security Verification
 
-Attack-tested security claims for the addendum. Nothing is marked secure
-without a breaking attempt. Labels: `VERIFIED-ON-VM` / `UNVERIFIED-ON-HARDWARE`.
+> Scope: `services/auth/kain_authd.py` and `services/auth/virtual_fprint.py`.
+> Environment: Windows host, Python 3.11.9, pytest. Date: 2026-12-13.
+> Result: **18 tests passed**. This verifies the software state machine, not
+> PAM integration and not any fingerprint hardware.
 
-## Threat models & attacks attempted
+---
 
-| # | Threat | Attacker has | Attack attempted (test) | Result |
-|---|---|---|---|---|
-| S01 | Online PIN brute force | Stolen device, lock screen only | Rapid wrong PINs against `authenticate_credential` | **Blocked**: service-side exponential throttle; correct PIN refused during backoff (`test_credential_success_and_throttling`) |
-| S02 | Weak/common credentials | Same | Enrol `123456`, sequences, repeats, short passphrases | **Rejected** by policy (`test_pin_policy`, `test_passphrase_policy`) |
-| S03 | Biometric guessing / presentation of wrong finger | Locked device | Repeated wrong virtual samples | **Blocked after 5 failures**: `CREDENTIAL_REQUIRED_AFTER_5_FAILURES`; credential success re-arms |
-| S04 | “Biometric worked at 9am, still works after reboot/next day” | Unlocked-once device, later session | Reboot session + 24h clock advance | **Blocked**: `CREDENTIAL_REQUIRED_AFTER_REBOOT`, then `..._AFTER_24H` |
-| S05 | Coerced unlock | Attacker forcing duress PIN | Enter duress PIN | **Decoy only**: returns `DURESS`, Private Space stays locked, **no data destroyed** (`test_lockdown_private_space_app_lock_and_duress`) |
-| S06 | Lockdown bypass via biometric | Locked-down device | Fingerprint attempt in lockdown | **Blocked**: `LOCKDOWN` status; biometrics disabled |
-| S07 | Audit-log tampering | Local file-write access | Edit a past audit record’s detail field | **Detected**: hash-chain verification fails (`test_audit_tamper_detected`) |
-| S08 | Secret leakage via bug reports | Black Box export | Record `token=… password: …`, export redacted | **Redacted**: secrets absent from export (`test_pulse_blackbox_timemachine_safeinstall`) |
-| S09 | Snapshot tampering before rollback | Modified snapshot files | `TimeMachine.rollback` re-verifies SHA-256 manifest (`verify`) and pre-backs-up current state | **Verified logic** in tests; rollback refused on hash mismatch (`verify` returns False) |
-| S10 | Silent permission creep | Malicious/buggy app | Access without grant; idle grants | Access recorded denied without grant; unused grants auto-revoked (`test_permission_broker_timeline_receipts_autorevoke`) |
-| S11 | Indicator spoofing ("camera is on" lies) | Unwired host | Query indicator with no provider | Honest `unknown` (active=None), never faked on |
-| S12 | Disk decryption by fingerprint alone | Stolen powered-off device | Design review | **Rejected by design**: fingerprint never derives LUKS keys; PIN/TPM2-sealed secret required (see FEATURE_RESEARCH §5) |
+## 1. Threat model
 
-## Test evidence
-`python -m tests.security.test_kain_authd` → 9/9 PASS (2026-12-13).
-Existing suites re-run in this session: boot stability, safety/accessibility,
-security suite (spec-level), App SDK, boot animation, screenshot matrix —
-see `docs/FINAL_REPORT.md`. Those suites verify code paths and policies;
-they do **not** prove kernel Landlock/seccomp/nftables enforcement on this
-Windows host.
+| Attacker | Capability | In scope? |
+| :--- | :--- | :--- |
+| Person holding a locked device | Tries PINs and fingers at the lock screen | Yes |
+| Thief who watched the PIN | Knows the PIN, wants biometrics or disk data | Partly (duress, lockout) |
+| Malicious app | Calls the auth API or reads the store as the user | Partly (socket token, file mode) |
+| Local user with root | Reads/writes the store and audit file | **No** (no secure boot/TPM attestation) |
+| Remote network attacker | Sends packets | Out of scope; no network listener except 127.0.0.1 |
+| Physical attacker with the disk | Removes the disk, reads templates | **No** (store is not LUKS-encrypted yet) |
 
-## UNVERIFIED-ON-HARDWARE (do not claim secure until tested on target)
-- Real fprintd enrolment/matching on a libfprint-supported reader.
-- PAM/polkit/D-Bus integration; sudo approval via biometric.
-- LUKS2 + TPM2 measured-boot sealing and recovery-key flow.
-- nftables/cgroup per-app network enforcement; WireGuard kill switch.
-- PipeWire/kernel camera-mic indicators; USB lockdown gating.
-- Passkey/FIDO2 flows; Private Space at-rest encryption (LUKS per-user keys).
-- Find My device / remote wipe (not implemented).
+Assets: PIN/password, fingerprint templates, private-space contents, permission
+history, audit trail.
+
+## 2. Attacks that were tried and the result
+
+All results come from `tests/security/test_kain_authd.py`.
+
+| # | Attack | Test | Result |
+| :-: | :--- | :--- | :--- |
+| 1 | Set `1234`, `0000`, `123456`, `4321` | `test_common_and_sequential_pins_rejected` | **Blocked** (`PolicyError`) |
+| 2 | Set a 2-char password / `password` | `test_password_policy_and_strength` | **Blocked** |
+| 3 | Guess the PIN 5 times | `test_exponential_throttle_enforced_in_service` | **Blocked**; 30 s delay; correct PIN also refused |
+| 4 | Wait out one delay and guess again | same | **Blocked**; delay doubles to 60 s |
+| 5 | Use a correct PIN during the delay | same | **Blocked** (`LockedOut`); UI cannot bypass |
+| 6 | Use a finger before the first PIN after boot | `test_fingerprint_requires_pin_after_reboot` | **Blocked** ("device rebooted") |
+| 7 | Keep using a finger after 24 h | `test_fingerprint_expires_after_24h` | **Blocked** |
+| 8 | Touch an unenrolled finger 5 times | `test_five_bad_touches_lock_biometrics_until_pin` | **Blocked after 5**; biometrics locked |
+| 9 | Replay a recorded virtual touch | `test_virtual_device_replay_rejected` | **Blocked** (nonce consumed) |
+| 10 | Enroll a finger without a fresh primary session | `test_enrollment_needs_fresh_primary_session` | **Blocked** |
+| 11 | Enter the duress PIN | `test_duress_pin_opens_decoy_and_panic_lock` | Opens decoy, sets panic lock, no wipe |
+| 12 | Read Private Space while locked | `test_private_space_hidden_until_unlock` | **Hidden** (0 items, empty list) |
+| 13 | Open a locked app without auth | `test_app_lock_gate` | **Blocked** |
+| 14 | Leave a locked app gate open for 61 s | same | **Blocked** again (fresh-auth window) |
+| 15 | Exit lockdown with a wrong PIN | `test_lockdown_requires_pin_and_sets_flags` | **Blocked**; lockdown stays active |
+| 16 | Edit one audit entry | `test_audit_chain_detects_tamper` | **Detected** (`verify_chain` false) |
+| 17 | Edit one permission record | `test_permission_timeline_is_hash_chained` | **Detected** |
+| 18 | Connect to the TCP socket with a wrong token | `test_local_socket_round_trip_and_token` | **Rejected** (`unauthorized`) |
+| 19 | Send a correct PIN through the API after lockout | `test_dispatch_reports_lockout` | **Rejected** (`locked_out` + retry_after) |
+
+Reproduce:
+
+```bash
+python -m pytest tests/security/test_kain_authd.py -q
+# 18 passed
+```
+
+## 3. Limits found by review (not fixed here)
+
+1. **No PAM.** A program can call its own PIN check today. Until the login and
+   sudo stacks call `kain-authd`, the guarantee is only for callers that use it.
+2. **Socket peer identity is not checked.** Any local user who can reach the
+   socket can call it. Production needs `SO_PEERCRED` plus per-user policy.
+3. **Store is a file, not a sealed volume.** Salted PBKDF2 hashes and salted
+   template hashes resist offline guessing only as far as the PIN is strong.
+   LUKS2 or TPM2 sealing is required for a real at-rest claim.
+4. **Clock is trusted.** Moving the wall clock can shorten a delay. A monotonic
+   timer plus a boot counter would be better.
+5. **Audit chain is tamper-evident, not tamper-proof.** Root can rewrite the
+   whole chain. Remote or TPM-backed anchoring is needed.
+6. **Lockdown is state only.** It does not yet call nftables, rfkill or the USB
+   gadget. Do not claim those controls work.
+7. **No secure element.** The fingerprint cannot protect disk keys on this
+   hardware. PIN/passphrase or TPM2+PIN is the boot path.
+
+## 4. Status
+
+- Software authentication flow: **VERIFIED on host** (18 tests).
+- QEMU boot of this service: **NOT RUN** (service is not in the image).
+- PAM/polkit/D-Bus integration: **NOT IMPLEMENTED**.
+- Hardware fingerprint: **NOT PRESENT** on Lenovo 83KF per PSREF.
+- Hardware fingerprint on any other device: **UNVERIFIED**.
+
+Do not mark any of the above `VERIFIED-ON-HARDWARE`.

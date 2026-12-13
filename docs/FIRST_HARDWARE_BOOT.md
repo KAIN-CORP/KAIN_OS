@@ -1,7 +1,7 @@
 # KAIN_OS First Real Hardware Boot Guide — Lenovo 83KF (UEFI Live USB)
 
 > **HONEST STATUS BANNER**
-> - Image build + OVMF UEFI VM boot (`images/kain-desktop/kain-os-x86_64-live.img` GPT USB disk & `images/kain-desktop/kain-os-x86_64-live.iso` Hybrid ISO): **`VERIFIED-ON-VM`** ([kain_live_uefi_ovmf.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_live_uefi_ovmf.png), [kain_live_uefi_iso_ovmf.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_live_uefi_iso_ovmf.png), [kain_live_uefi_serial.log](file:///d:/KAIN%20CORP/KAIN_OS/evidence/phase1/kain_live_uefi_serial.log))
+> - Image build + OVMF UEFI VM boot (`images/kain-desktop/kain-os-x86_64-live.img` GPT USB disk & `images/kain-desktop/kain-os-x86_64-live.iso` Hybrid ISO): **`VERIFIED-ON-VM`** ([kain_live_uefi_ovmf.png](../images/screenshots/kain_live_uefi_ovmf.png), [kain_live_uefi_iso_ovmf.png](../images/screenshots/kain_live_uefi_iso_ovmf.png), [kain_live_uefi_serial.log](../evidence/phase1/kain_live_uefi_serial.log))
 > - Lenovo 83KF real bare-metal USB boot: **`UNVERIFIED`** (awaiting user flash & hardware test — we never write to your physical disks automatically)
 
 ---
@@ -32,6 +32,7 @@ Probed from your Windows host hardware registry:
 | **Bluetooth** | Intel BE200 BT (`8086:272B` companion) | `btusb` / `btintel` + `bluetoothd` + `ibt-0190-0291-*` | `UNVERIFIED` on metal |
 | **Audio** | Intel SST (`8086:7728`) + Realtek ALC287 | `SND_SOC_SOF_PCI=m`, `SND_SOC_SOF_METEORLAKE=m`, `SND_HDA_INTEL=y`, PipeWire + WirePlumber + `sof-bin` | `UNVERIFIED` on metal |
 | **Input / Power** | I2C-HID Touchpad, ACPI Battery, Backlight | `CONFIG_I2C_HID_ACPI=y`, `CONFIG_HID_MULTITOUCH=y`, `UPower`, `kain-power` | `UNVERIFIED` on metal |
+| **Fingerprint** | **None listed** for PSREF model `83KF003PKG` | Not staged. `kain-hwreport` detects a reader if your unit has one | `NOT PRESENT` (check `lsusb` on your exact unit) |
 | **Internal Disk** | `WD PC SN7100S SDFPMSL-1T00-1101` (1 TB NVMe) | Untouched by live boot (`KAIN_LIVE_ROOT` overlayfs) | `PROTECTED` |
 
 ---
@@ -142,3 +143,16 @@ If booted, please take photos with your phone and share along with `kain-hwrepor
 2. Unplug the USB flash drive.
 3. Turn on the laptop -> Windows 11 boots normally from `WD PC SN7100S`.
 4. *(Optional)* Press `F2` during power-on and re-enable **Secure Boot** if desired.
+
+---
+
+## 8. Fingerprint check on first KAIN boot (addendum 2026-12-13)
+
+`kain-hwreport.txt` now contains a **Fingerprint / Biometrics (libfprint)**
+section with a one-line verdict (`SUPPORTED_USB` / `SUPPORTED_SPI` /
+`NO_READER_DETECTED`) plus fprintd/D-Bus presence. On the Lenovo 83KF unit
+probed under Windows, no fingerprint reader was enumerated (IR camera + TPM
+only), so expect `NO_READER_DETECTED` unless Linux exposes a reader Windows
+did not. **Do not enrol fingerprints until the report shows a supported
+reader**; the VM virtual fingerprint fixture is for testing only. See
+`docs/FEATURE_RESEARCH.md` §5.
