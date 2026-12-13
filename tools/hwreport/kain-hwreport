@@ -61,28 +61,36 @@ awk -F'"' '/^N: Name=/{n=$2} /^H: Handlers=/{print "  Input: " n " -> " $0}' /pr
 echo "  IIO Sensors: $(ls /sys/bus/iio/devices 2>/dev/null | tr '\n' ' ')"
 
 echo "--- [Fingerprint / Biometrics (libfprint)] ---"
+echo "  RAW EVIDENCE (enumeration only; verdict is derived from it, never guessed)"
+if command -v lsusb >/dev/null 2>&1; then
+    echo "  lsusb (all devices):"
+    lsusb 2>/dev/null | sed 's/^/    /'
+else
+    echo "  lsusb: NOT AVAILABLE on this system"
+fi
+echo "  SPI/I2C device names + modalias:"
+for d in /sys/bus/spi/devices/* /sys/bus/i2c/devices/*; do
+    [ -e "$d" ] || continue
+    echo "    $(basename "$d") modalias=$(cat "$d/modalias" 2>/dev/null)"
+done
 FP_USB=""; FP_SPI=""
 if command -v lsusb >/dev/null 2>&1; then
-    FP_USB=$(lsusb 2>/dev/null | grep -iE '04f3:|06cb:|27c6:|2808:|1c7a:|10a5:|0bda:581|2541:fa03' | head -n 3)
+    FP_USB=$(lsusb 2>/dev/null | grep -iE '04f3:|06cb:|27c6:|2808:|1c7a:|10a5:|0bda:581|2541:fa03')
 fi
 for d in /sys/bus/spi/devices/* /sys/bus/i2c/devices/*; do
     [ -e "$d" ] || continue
     case "$(basename "$d")" in *ELAN7001*|*ELAN70A1*) FP_SPI="$(basename "$d")";; esac
 done
 if [ -n "$FP_USB" ]; then
-    echo "  VERDICT: READER_FOUND_USB (vendor family; driver support NOT proven)"
-    echo "$FP_USB" | sed 's/^/  USB: /'
+    echo "  VERDICT: READER_FOUND_USB (vendor family present in raw lsusb; driver support NOT proven)"
     echo "  Match the exact USB ID at https://fprint.freedesktop.org/supported-devices.html"
     echo "  Hardware fingerprint status: UNTESTED (run fprintd-enroll on this machine)"
 elif [ -n "$FP_SPI" ]; then
     echo "  VERDICT: READER_FOUND_SPI ($FP_SPI; driver support NOT proven)"
     echo "  Hardware fingerprint status: UNTESTED (run fprintd-enroll on this machine)"
 else
-    echo "  VERDICT: NO_READER_DETECTED"
-    echo "  Target Lenovo 83KF (PSREF model 83KF003PKG) lists no fingerprint reader."
-    echo "  If your exact unit differs, report the lsusb USB ID."
+    echo "  VERDICT: NO_READER_DETECTED (no fingerprint device in the raw evidence above)"
 fi
-echo "  Cameras (IR face if present): $(ls /sys/class/video4linux 2>/dev/null | tr '\n' ' ')"
 if command -v fprintd >/dev/null 2>&1; then
     echo "  fprintd: PRESENT ($(command -v fprintd))"
 else
@@ -90,6 +98,42 @@ else
 fi
 [ -S /run/dbus/system_bus_socket ] && echo "  D-Bus system bus: PRESENT" || echo "  D-Bus system bus: absent"
 echo "  Supported list: https://fprint.freedesktop.org/supported-devices.html"
+
+echo "--- [IR Camera / Face unlock (optional, off by default)] ---"
+if [ -d /sys/class/video4linux ]; then
+    for v in /sys/class/video4linux/*; do
+        [ -e "$v" ] || continue
+        echo "  $(basename "$v"): name=$(cat "$v/name" 2>/dev/null) index=$(cat "$v/index" 2>/dev/null)"
+    done
+else
+    echo "  /sys/class/video4linux: absent (no camera)"
+fi
+echo "  dmesg camera lines (raw):"
+dmesg 2>/dev/null | grep -iE 'uvcvideo|infrared|camera' | tail -n 6 | sed 's/^/    /'
+IR_NAMES=""
+for v in /sys/class/video4linux/*; do
+    [ -e "$v" ] || continue
+    name=$(cat "$v/name" 2>/dev/null)
+    case "$name" in *[Ii][Rr]*|*[Ii]nfrared*) IR_NAMES="$IR_NAMES $name";; esac
+done
+if [ -n "$IR_NAMES" ]; then
+    echo "  VERDICT: IR_CAMERA_LISTED raw names:$IR_NAMES (liveness/driver support NOT proven)"
+else
+    echo "  VERDICT: NO_IR_CAMERA_EVIDENCE (no V4L2 device name contains IR/infrared)"
+fi
+echo "  Note: IR face unlock is OPTIONAL, OFF BY DEFAULT and weaker than PIN/fingerprint;"
+echo "        it must never unlock the disk or approve admin actions."
+
+echo "--- [TPM 2.0] ---"
+if [ -e /dev/tpm0 ]; then echo "  /dev/tpm0: PRESENT"; else echo "  /dev/tpm0: absent"; fi
+if [ -e /dev/tpmrm0 ]; then echo "  /dev/tpmrm0: PRESENT"; else echo "  /dev/tpmrm0: absent"; fi
+if [ -d /sys/class/tpm/tpm0 ]; then
+    echo "  /sys/class/tpm/tpm0: version=$(cat /sys/class/tpm/tpm0/tpm_version_major 2>/dev/null).$(cat /sys/class/tpm/tpm0/tpm_version_minor 2>/dev/null) vendor=$(cat /sys/class/tpm/tpm0/device/vendor 2>/dev/null) pcr-lines=$(cat /sys/class/tpm/tpm0/pcrs 2>/dev/null | wc -l)"
+else
+    echo "  /sys/class/tpm/tpm0: absent"
+fi
+echo "  dmesg TPM lines (raw):"
+dmesg 2>/dev/null | grep -i tpm | tail -n 6 | sed 's/^/    /'
 
 echo "--- [Battery & Thermal] ---"
 for ps in /sys/class/power_supply/*; do
