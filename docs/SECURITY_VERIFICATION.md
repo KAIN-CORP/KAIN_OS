@@ -86,3 +86,24 @@ python -m pytest tests/security/test_kain_authd.py -q
 - Hardware fingerprint on any other device: **UNVERIFIED**.
 
 Do not mark any of the above `VERIFIED-ON-HARDWARE`.
+
+## In-VM execution (2026-12-13) — VERIFIED-ON-VM
+The subset auth proof was executed **inside the real KAIN Linux image** in QEMU
+(kernel 6.12.121, PID 1, uid 0), not as a Python unit test:
+
+- serial_auth_proof.log (evidence/auth_vm/): **PROOF SUMMARY pass=14 fail=0**
+  - P1 common PIN rejected; P2 strong PIN enrolled; P3 PIN auth; P4 wrong PIN rejected
+  - P5 throttling after 5 wrong attempts; P6 correct PIN refused while throttled
+    (UI bypass cannot skip the service delay)
+  - P7 biometric unlock same boot; P8 biometric refused after reboot (new boot id);
+    P9 PIN re-arms; P10 biometric lockout after 5 failures
+  - P11 audit hash chain valid; P12 tampered audit entry detected
+  - P13 root can read the 0600 vault; **P14 a process dropped to uid 65534 cannot**
+    (kernel-enforced DAC denial inside the VM)
+- PAM bridge against the real daemon socket (host): correct PIN exit 0, wrong
+  PIN exit 1, empty exit 1 (services/auth/test_pam_bridge.py).
+
+Still **UNVERIFIED**: PAM login inside the image (no PAM stack in the shipped
+rootfs), polkit, D-Bus service, real fprintd hardware, TPM2/LUKS2 with swtpm,
+Slint lock-screen/Settings screens, xdg-desktop-portal/PipeWire indicators.
+The in-VM proof uses a Rust *subset* harness, not the full daemon.

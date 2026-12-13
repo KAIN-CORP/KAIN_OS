@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""
+kain-pam-bridge — PAM bridge to kain-authd (fails closed).
+
+Intended PAM stack (see pam.d-kain-auth):
+
+    auth required pam_exec.so quiet expose_authtok /usr/libexec/kain-pam-bridge
+
+Reads the password/PIN from stdin (pam_exec expose_authtok), asks kain-authd,
+exits 0 only on an explicit primary-profile success. A DURESS result exits 1
+here (the decoy session is opened by the shell, not by PAM). The secret is
+never logged or written to disk.
+
+KAIN_AUTHD_SOCKET (default /run/kain-authd.sock) for production;
+KAIN_AUTHD_PORT + KAIN_AUTHD_TOKEN for host development tests only.
+
+Apache-2.0 | KAIN CORP
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import socket
+import sys
+
+
+def _ask(request: dict) -> dict:
+    sock_path = os.environ.get("KAIN_AUTHD_SOCKET", "/run/kain-authd.sock")
+    port = os.environ.get("KAIN_AUTHD_PORT")
+    token = os.environ.get("KAIN_AUTHD_TOKEN", "")
+    if port:
+        conn = socket.create_connection(("127.0.0.1", int(port)), timeout=5)
+        request = {**request, "token": token}
+    else:
+        conn = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        conn.settimeout(5)
+        conn.connect(sock_path)
+    with conn:
+        conn.sendall(json.dumps(request).encode("utf-8") + b"\n")
+        line = conn.makefile().readline()
+    return json.loads(line) if line else {}
+
+
+def main() -> int:
+    user = os.environ.get("PAM_USER", "")
+    secret = sys.stdin.readline().rstrip("\r\n")
+    if not user or not secret:
+        return 1
+    try:
+        resp = _ask({"cmd": "authenticate", "args": {"user": user, "secret": secret}})
+    except Exception:
+        return 1  # fail closed
+    result = resp.get("result") or {}
+    if resp.get("ok") and result.get("ok") and not result.get("duress"):
+        return 0
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

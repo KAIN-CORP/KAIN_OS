@@ -1,0 +1,6 @@
+# KAIN authentication PAM stack (example; include from login/gdm/sudo/polkit-1)
+# The daemon enforces throttling and policy, not this file.
+auth       required   pam_exec.so quiet expose_authtok /usr/libexec/kain-pam-bridge
+auth       required   pam_deny.so
+account    required   pam_permit.so
+session    optional   pam_permit.so

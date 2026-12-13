@@ -1,0 +1,695 @@
+[90m[[0m2026-12-13T11:18:44.104Z [32mINFO [0m kain_init[90m][0m ==============================================
+[90m[[0m2026-12-13T11:18:44.113Z [32mINFO [0m kain_init[90m][0m   KAIN_OS Init Daemon v0.1.0
+[90m[[0m2026-12-13T11:18:44.113Z [32mINFO [0m kain_init[90m][0m   PID: 1
+[90m[[0m2026-12-13T11:18:44.113Z [32mINFO [0m kain_init[90m][0m ==============================================
+[90m[[0m2026-12-13T11:18:44.122Z [32mINFO [0m kain_init[90m][0m [INIT] Mounted proc on /proc
+[90m[[0m2026-12-13T11:18:44.123Z [32mINFO [0m kain_init[90m][0m [INIT] Mounted sysfs on /sys
+[90m[[0m2026-12-13T11:18:44.124Z [33mWARN [0m kain_init[90m][0m [INIT] Mount devtmpfs on /dev: EBUSY: Device or resource busy (may already be mounted)
+[90m[[0m2026-12-13T11:18:44.124Z [32mINFO [0m kain_init[90m][0m [INIT] Mounted tmpfs on /run
+[90m[[0m2026-12-13T11:18:44.126Z [32mINFO [0m kain_init[90m][0m [INIT] Mounted tmpfs on /tmp
+[90m[[0m2026-12-13T11:18:44.132Z [32mINFO [0m kain_init[90m][0m [INIT] Hostname: kain-os
+KAIN_SPLASH stage=1 anim_pct=100 reduced_motion=0 size=1920x1080
+[90m[[0m2026-12-13T11:18:44.479Z [32mINFO [0m kain_init[90m][0m [INIT] udevd initialized
+KAIN_SPLASH stage=2 anim_pct=100 reduced_motion=0 size=1920x1080
+[90m[[0m2026-12-13T11:18:44.579Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-getty-ttyS0 (KAIN_OS Serial Console Login)
+[90m[[0m2026-12-13T11:18:44.584Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-power (KAIN_OS Power Management & Thermal Regulation Daemon)
+[90m[[0m2026-12-13T11:18:44.586Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-pipewire (KAIN_OS PipeWire Audio & Media Daemon)
+[90m[[0m2026-12-13T11:18:44.588Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-iwd (KAIN_OS iNet Wireless Daemon (Wi-Fi))
+[90m[[0m2026-12-13T11:18:44.591Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-network (KAIN_OS Network Connectivity Daemon)
+[90m[[0m2026-12-13T11:18:44.594Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-dbus (KAIN_OS System D-Bus Message Bus)
+[90m[[0m2026-12-13T11:18:44.596Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-firewall (KAIN_OS Kernel Netfilter Stealth Firewall (nftables))
+[90m[[0m2026-12-13T11:18:44.598Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-wireplumber (KAIN_OS WirePlumber PipeWire Session Manager)
+[90m[[0m2026-12-13T11:18:44.599Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-hwreport (KAIN_OS Hardware & Firmware Diagnostic Export to USB KAIN_EFI)
+[90m[[0m2026-12-13T11:18:44.601Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-upower (KAIN_OS UPower Battery & Power Supply Daemon)
+[90m[[0m2026-12-13T11:18:44.602Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-compositor (KAIN_OS Wayland Compositor (wlroots DRM/KMS))
+[90m[[0m2026-12-13T11:18:44.603Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-notifications (KAIN_OS Notification Daemon)
+[90m[[0m2026-12-13T11:18:44.605Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-update (KAIN_OS A/B Atomic Update & Rollback Daemon)
+[90m[[0m2026-12-13T11:18:44.606Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-bluetooth (KAIN_OS BlueZ Bluetooth Daemon)
+KAIN_SPLASH stage=3 anim_pct=100 reduced_motion=0 size=1920x1080
+[90m[[0m2026-12-13T11:18:44.692Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-power
+[90m[[0m2026-12-13T11:18:44.696Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-power started with PID 108
+[90m[[0m2026-12-13T11:18:44.697Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-network
+[90m[[0m2026-12-13T11:18:44.698Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-network started with PID 109
+[90m[[0m2026-12-13T11:18:44.698Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-dbus
+[90m[[0m2026-12-13T11:18:44.700Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-dbus started with PID 110
+[90m[[0m2026-12-13T11:18:44.701Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-hwreport
+[90m[[0m2026-12-13T11:18:44.702Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-hwreport started with PID 111
+[kain-power] KAIN_OS Power Daemon v0.2.0 starting...
+[kain-power] Applying governor: schedutil
+[KAIN_NETWORK] Starting real kernel netlink/sysfs network daemon...
+[90m[[0m2026-12-13T11:18:44.804Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-getty-ttyS0
+[90m[[0m2026-12-13T11:18:44.804Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-getty-ttyS0 started with PID 134
+[90m[[0m2026-12-13T11:18:44.805Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-pipewire
+[90m[[0m2026-12-13T11:18:44.808Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-pipewire started with PID 135
+[90m[[0m2026-12-13T11:18:44.809Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-iwd
+[90m[[0m2026-12-13T11:18:44.810Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-iwd started with PID 136
+[90m[[0m2026-12-13T11:18:44.811Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-firewall
+[90m[[0m2026-12-13T11:18:44.812Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-firewall started with PID 137
+[90m[[0m2026-12-13T11:18:44.815Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-upower
+[90m[[0m2026-12-13T11:18:44.819Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-upower started with PID 141
+[90m[[0m2026-12-13T11:18:44.823Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-compositor
+[90m[[0m2026-12-13T11:18:44.828Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-compositor started with PID 143
+[90m[[0m2026-12-13T11:18:44.829Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-update
+[90m[[0m2026-12-13T11:18:44.830Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-update started with PID 145
+[90m[[0m2026-12-13T11:18:44.831Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-bluetooth
+[90m[[0m2026-12-13T11:18:44.832Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-bluetooth started with PID 146
+[90m[[0m2026-12-13T11:18:44Z [32mINFO [0m kain_update[90m][0m ==============================================
+[90m[[0m2026-12-13T11:18:44Z [32mINFO [0m kain_update[90m][0m   KAIN_OS Update Service v0.1.0
+[90m[[0m2026-12-13T11:18:44Z [32mINFO [0m kain_update[90m][0m ==============================================
+[90m[[0m2026-12-13T11:18:44Z [32mINFO [0m kain_update[90m][0m [UPDATE] Running in QEMU mode — using file-based slot simulation
+[90m[[0m2026-12-13T11:18:44Z [32mINFO [0m kain_update[90m][0m [UPDATE] Starting update daemon (check interval: 4h)
+00:00:00.000 [1;34m[src/main.c:775] ==============================================[0m
+00:00:00.002 [1;34m[src/main.c:776]   kain-compositor v0.1.0 (wlroots 0.16.2)[0m
+00:00:00.003 [1;34m[src/main.c:777] ==============================================[0m
+00:00:00.004 [1;34m[src/main.c:796] [COMPOSITOR] Profile: desktop[0m
+00:00:00.006 [1;34m[backend/backend.c:297] Loading user-specified backends due to WLR_BACKENDS: drm,libinput[0m
+[90m[[0m2026-12-13T11:18:44Z [32mINFO [0m kain_update[90m][0m [UPDATE] Running in QEMU mode — using file-based slot simulation
+[90m[[0m2026-12-13T11:18:44Z [33mWARN [0m kain_update[90m][0m [UPDATE] No slot metadata at /var/kain-update/slot-metadata.toml; using defaults
+[90m[[0m2026-12-13T11:18:44Z [32mINFO [0m kain_update[90m][0m [UPDATE] Checking for updates at: https://updates.kain-os.dev/v1/latest.toml
+[90m[[0m2026-12-13T11:18:44Z [32mINFO [0m kain_update[90m][0m [UPDATE] No local update manifest found. Production server check not implemented in QEMU mode.
+[90m[[0m2026-12-13T11:18:44Z [32mINFO [0m kain_update[90m][0m [UPDATE] Place /var/kain-update/update.toml to test updates.
+[90m[[0m2026-12-13T11:18:44Z [32mINFO [0m kain_update[90m][0m [UPDATE] No updates.
+
+========================================
+  KAIN_OS v0.2 (Linux 6.12 LTS x86_64)
+  Init: kain-init (PID 1)
+========================================
+kain-os login: 00:00:00.016 [1;34m[libseat] [seatd/seat.c:39] Created VT-bound seat seat0[0m
+00:00:00.021 [1;34m[libseat] [seatd/server.c:145] New client connected (pid: 143, uid: 0, gid: 0)[0m
+00:00:00.022 [1;34m[libseat] [libseat/backend/seatd.c:633] Started embedded seatd[0m
+[90m[[0m2026-12-13T11:18:44.937Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-wireplumber
+00:00:00.033 [1;34m[libseat] [seatd/seat.c:170] Added client 1 to seat0[0m
+[90m[[0m2026-12-13T11:18:44.943Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-wireplumber started with PID 152
+00:00:00.043 [1;34m[libseat] [seatd/seat.c:480] Opened client 1 on seat0[90m[[0m2026-12-13T11:18:44.949Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-notifications
+00:00:00.044 [1;34m[libseat] [libseat/libseat.c:62] Seat opened with backend 'builtin'[0m
+00:00:00.049 [1;31m[E][00002.954991] spa.dbus     | [          dbus.c:  332 impl_connection_get()] Failed to connect to session bus: Using X11 for dbus-daemon autolaunch was disabled at compile time, set your DBUS_SESSION_BUS_ADDRESS instead[0m
+[1;34m[libseat] [libseat/backend/seatd.c:212] Enabling seat[0m
+[1;31m[E][00002.955642] mod.portal   | [ module-portal.c:  326 pipewire__module_init()] Failed to connect to session bus: Input/output error[0m
+[0m
+00:00:00.055 [1;34m[backend/session/session.c:109] Successfully loaded libseat session[0m
+[90m[[0m2026-12-13T11:18:44.950Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-notifications started with PID 154
+[kain-notify] KAIN_OS Notification Daemon v0.1.0 starting...
+[kain-notify] [system.update] Notification #1 posted: KAIN_OS Ready - System update v0.1.0 available
+[kain-notify] [system.security] Notification #2 posted: Sandbox Active - Landlock security verified
+[KAIN_FIREWALL] Loaded kernel nftables stealth ruleset (/etc/kain/firewall.nft)
+00:00:00.091 [1;34m[backend/backend.c:220] Found 1 GPUs[0m
+00:00:00.098 [1;34m[backend/drm/backend.c:200] Initializing DRM backend for /dev/dri/card0 (virtio_gpu)[0m
+00:00:00.100 [1;90m[backend/drm/drm.c:88] Using atomic DRM interface[0m
+00:00:00.100 [1;90m[backend/drm/drm.c:100] ADDFB2 modifiers unsupported[0m
+00:00:00.101 [1;34m[backend/drm/drm.c:253] Found 1 DRM CRTCs[0m
+00:00:00.106 [1;34m[backend/drm/drm.c:180] Found 1 DRM planes[0m
+00:00:00.113 [1;34m[util/env.c:25] Loading WLR_RENDERER option: pixman[0m
+00:00:00.114 [1;34m[render/pixman/renderer.c:515] Creating pixman renderer[0m
+00:00:00.123 [1;90m[render/allocator/allocator.c:131] Trying to create drm dumb allocator[0m
+00:00:00.127 [1;90m[render/allocator/drm_dumb.c:235] Created DRM dumb allocator[0m
+00:00:00.140 [1;90m[xcursor/wlr_xcursor.c:243] Loaded cursor theme 'default' at size 24 (26 available cursors)[0m
+00:00:00.147 [1;34m[backend/drm/drm.c:1338] Scanning DRM connectors on /dev/dri/card0[0m
+bluetoothd[146]: Bluetooth daemon 5.72
+00:00:00.155 [1;34m[backend/drm/drm.c:1389] Found connector 'Virtual-1'[0m
+00:00:00.155 [1;34m[backend/drm/drm.c:1414] 'Virtual-1' connected[0m
+00:00:00.156 [1;90m[backend/drm/drm.c:1220] Current CRTC: 36[0m
+00:00:00.156 [1;34m[util/env.c:9] Loading WLR_NO_HARDWARE_CURSORS option: 1[0m
+00:00:00.157 [1;90m[types/output/output.c:382] WLR_NO_HARDWARE_CURSORS set, forcing software cursors[0m
+00:00:00.161 [1;34m[backend/drm/drm.c:1230] Physical size: 480x270[0m
+00:00:00.168 [1;34m[backend/drm/drm.c:1287] Detected modes:[0m
+00:00:00.171 [1;34m[backend/drm/drm.c:1315]   1920x1080 @ 74.998 Hz (preferred)[0m
+00:00:00.172 [1;34m[backend/drm/drm.c:1315]   5120x2160 @ 50.000 Hz [0m
+00:00:00.174 [1;34m[backend/drm/drm.c:1315]   4096x2160 @ 50.000 Hz [0m
+00:00:00.174 [1;34m[backend/drm/drm.c:1315]   3840x2160 @ 60.000 Hz [0m
+00:00:00.174 [1;34m[backend/drm/drm.c:1315]   3840x2160 @ 59.940 Hz [0m
+00:00:00.175 [1;34m[backend/drm/drm.c:1315]   3840x2160 @ 50.000 Hz [0m
+00:00:00.175 [1;34m[backend/drm/drm.c:1315]   1920x1440 @ 60.000 Hz [0m
+00:00:00.175 [1;34m[backend/drm/drm.c:1315]   2560x1080 @ 50.000 Hz [0m
+00:00:00.176 [1;34m[backend/drm/drm.c:1315]   1856x1392 @ 59.995 Hz [0m
+00:00:00.176 [1;34m[backend/drm/drm.c:1315]   1792x1344 @ 60.000 Hz [0m
+00:00:00.177 [1;34m[backend/drm/drm.c:1315]   2048x1152 @ 60.000 Hz [0m
+00:00:00.177 [1;34m[backend/drm/drm.c:1315]   1920x1200 @ 59.885 Hz [0m
+00:00:00.177 [1;34m[backend/drm/drm.c:1315]   1920x1080 @ 60.000 Hz [0m
+00:00:00.178 [1;34m[backend/drm/drm.c:1315]   1920x1080 @ 50.000 Hz [0m
+00:00:00.178 [1;34m[backend/drm/drm.c:1315]   1600x1200 @ 60.000 Hz [0m
+00:00:00.178 [1;34m[backend/drm/drm.c:1315]   1680x1050 @ 59.954 Hz [0m
+00:00:00.178 [1;34m[backend/drm/drm.c:1315]   1400x1050 @ 59.978 Hz [0m
+00:00:00.179 [1;34m[backend/drm/drm.c:1315]   1280x1024 @ 60.020 Hz [0m
+00:00:00.179 [1;34m[backend/drm/drm.c:1315]   1440x900 @ 59.887 Hz [0m
+00:00:00.179 [1;34m[backend/drm/drm.c:1315]   1280x960 @ 60.000 Hz [0m
+00:00:00.179 [1;34m[backend/drm/drm.c:1315]   1360x768 @ 60.015 Hz [0m
+00:00:00.180 [1;34m[backend/drm/drm.c:1315]   1280x768 @ 59.870 Hz [0m
+00:00:00.180 [1;34m[backend/drm/drm.c:1315]   1024x768 @ 60.004 Hz [0m
+00:00:00.180 [1;34m[backend/drm/drm.c:1315]   800x600 @ 60.317 Hz [0m
+00:00:00.181 [1;34m[backend/drm/drm.c:1315]   640x480 @ 60.000 Hz [0m
+00:00:00.181 [1;34m[backend/drm/drm.c:1315]   640x480 @ 59.940 Hz [0m
+00:00:00.181 [1;90m[backend/drm/drm.c:1011] Reallocating CRTCs[0m
+00:00:00.182 [1;90m[backend/drm/drm.c:1022] State before reallocation:[0m
+00:00:00.182 [1;90m[backend/drm/drm.c:1036]   'Virtual-1' crtc=0 status=1 want_crtc=1[0m
+00:00:00.183 [1;90m[backend/drm/drm.c:1078] State after reallocation:[0m
+00:00:00.183 [1;90m[backend/drm/drm.c:1085]   'Virtual-1' crtc=0 status=1[0m
+00:00:00.183 [1;34m[backend/drm/drm.c:1447] connector Virtual-1: Requesting modeset[0m
+00:00:00.187 [1;34m[src/main.c:380] [OUTPUT] Virtual-1: mode 1920x1080 @ 74Hz[0m
+00:00:00.188 [1;90m[types/output/render.c:229] Attaching empty buffer to output for modeset[0m
+00:00:00.190 [1;90m[types/output/render.c:75] Choosing primary buffer format XR24 (0x34325258) for output 'Virtual-1'[0m
+00:00:00.191 [1;90m[render/swapchain.c:105] Allocating new swapchain buffer[0m
+00:00:00.245 [1;90m[render/allocator/drm_dumb.c:112] Allocated 1920x1080 DRM dumb buffer[0m
+00:00:00.246 [1;90m[render/pixman/renderer.c:120] Created pixman buffer 1920x1080[0m
+bluetoothd[146]: Starting SDP server
+00:00:00.256 [1;34m[backend/drm/drm.c:586] connector Virtual-1: Modesetting with 1920x1080 @ 74.998 Hz[0m
+00:00:00.262 [1;34m[src/main.c:432] [COMPOSITOR] Output connected: Virtual-1 (1920x1080 @ 74Hz)[0m
+00:00:00.262 [1;90m[backend/libinput/backend.c:87] Starting libinput backend[0m
+bluetoothd[146]: src/plugin.c:plugin_init() System does not support csip plugin
+bluetoothd[146]: profiles/audio/micp.c:micp_init() D-Bus experimental not enabled
+bluetoothd[146]: src/plugin.c:plugin_init() System does not support micp plugin
+bluetoothd[146]: src/plugin.c:plugin_init() System does not support vcp plugin
+bluetoothd[146]: src/plugin.c:plugin_init() System does not support mcp plugin
+[KAIN_NETWORK] Kernel network interfaces (/sys/class/net + getifaddrs):
+bluetoothd[146]: src/plugin.c:plugin_init() System does not support bass plugin
+bluetoothd[146]: src/plugin.c:plugin_init() System does not support bap plugin
+  - sit0     type=wired state=down    mac=00:00:00:00       ip=unassigned
+  - lo       type=loop  state=down    mac=00:00:00:00:00:00 ip=unassigned
+  - eth0     type=wired state=up      mac=52:54:00:12:34:56 ip=10.0.2.15
+bluetoothd[146]: profiles/network/bnep.c:bnep_init() kernel lacks bnep-protocol support
+bluetoothd[146]: src/plugin.c:plugin_init() System does not support network plugin
+KAIN_SPLASH stage=4 anim_pct=100 reduced_motion=0 size=1920x1080
+
+(upowerd:141): UPower-Linux-[1;33mWARNING[0m **: [34m11:18:45.223[0m: Could not acquire inhibitor lock: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.login1 was not provided by any .service files
+bluetoothd[146]: Bluetooth management interface 1.23 initialized
+00:00:00.382 [1;34m[util/env.c:9] Loading WLR_LIBINPUT_NO_DEVICES option: 1[0m
+00:00:00.383 [1;90m[backend/libinput/backend.c:128] libinput successfully initialized[0m
+00:00:00.383 [1;34m[src/main.c:957] [COMPOSITOR] Wayland socket: wayland-0[0m
+00:00:00.383 [1;34m[src/main.c:958] [COMPOSITOR] Running event loop...[0m
+00:00:00.387 [1;92mM 11:18:45.293163 [1;35m   m-lua-scripting [1;34m../modules/module-lua-scripting/config.c:80:load_components:[0m Faile[1;90md to open module /usr/lib/wireplumber-0.4/libwireplumber-module-logind: /usr/lib/wireplumber-0.4/libwireplumber-module-logind.so[render/swapchain.c:105] Allocating new swapchain buffer[0m
+: cannot open shared object file: No such file or directory
+00:00:00.438 [1;90m[render/allocator/drm_dumb.c:112] Allocated 1920x1080 DRM dumb buffer[0m
+00:00:00.441 [1;90m[render/pixman/renderer.c:120] Created pixman buffer 1920x1080[0m
+KAIN_SPLASH stage=fade anim_pct=100 reduced_motion=0 size=1920x1080
+[90m[[0m2026-12-13T11:18:45.359Z [32mINFO [0m kain_init[90m][0m [INIT] All services started. Entering main loop.
+[1;92mM 11:18:45.452587 [1;35m         wp-device [1;34m../lib/wp/device.c:619:wp_spa_device_new_from_spa_factory:[0m SPA handle 'api.v4l2.enum.udev' could not be loaded; is it installed?
+[1;92mM 11:18:45.454429 [1;35m       script/v4l2 [1;34mv4l2.lua:142:chunk:[0m PipeWire's V4L SPA missing or broken. Video4Linux not supported.
+[1;92mM 11:18:45.506116 [1;35m         wp-device [1;34m../lib/wp/device.c:619:wp_spa_device_new_from_spa_factory:[0m SPA handle 'api.bluez5.enum.dbus' could not be loaded; is it installed?
+[1;92mM 11:18:45.507174 [1;35m      script/bluez [1;34mbluez.lua:144:createMonitor:[0m PipeWire's BlueZ SPA missing or broken. Bluetooth not supported.
+Wireless daemon version 2.16
+Loaded configuration from /etc/iwd/main.conf
+sed: bad option in substitution expression
+================ KAIN_OS HARDWARE DIAGNOSTIC REPORT ================
+Date/Kernel: Linux kain-os 6.12.121 #3 SMP PREEMPT_DYNAMIC Thu Dec 10 14:25:32 UTC 2026 x86_64 GNU/Linux
+Machine:     QEMU | Standard PC (Q35 + ICH9, 2009) | BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org
+CPU / RAM:   QEMU TCG CPU version 2.5+ | 1972 MB
+--- [GPU & Display] ---
+  00:01.0 VGA compatible controller [0300]: Device [1234:1111] (rev 02)
+  	Subsystem: Red Hat, Inc. Device [1af4:1100]
+  00:02.0 Display controller [0380]: Red Hat, Inc. Virtio 1.0 GPU [1af4:1050] (rev 01)
+  	Subsystem: Red Hat, Inc. Virtio GPU [1af4:1100]
+  	Kernel driver in use: virtio-pci
+  00:03.0 Ethernet controller [0200]: Red Hat, Inc. Virtio network device [1af4:1000]
+  DRM card0: driver=virtio-pci modes=1920x1080 5120x2160 4096x2160 
+  DRM card0-Virtual-1: driver=driver modes=1920x1080 5120x2160 4096x2160 
+  Backlight: 
+--- [Wi-Fi & Bluetooth] ---
+  00:03.0 Ethernet controller [0200]: Red Hat, Inc. Virtio network device [1af4:1000]
+  	Subsystem: Red Hat, Inc. Virtio network device [1af4:0001]
+  	Kernel driver in use: virtio-pci
+  00:04.0 Unclassified device [00ff]: Red Hat, Inc. Virtio RNG [1af4:1005]
+  Net eth0: state=up driver=virtio_net mac=52:54:00:12:34:56
+  Net sit0: state=down driver= mac=00:00:00:00
+  BT HCI: 
+--- [Audio (SOF / HDA / PipeWire)] ---
+  No ALSA soundcards registered (/proc/asound/cards empty)
+--- [Touchpad, Keyboard & Sensors] ---
+  Input: Power Button -> H: Handlers=kbd event0 
+  Input: QEMU Virtio Keyboard -> H: Handlers=sysrq kbd leds event1 
+  Input: QEMU Virtio Mouse -> H: Handlers=event2 
+  Input: AT Translated Set 2 keyboard -> H: Handlers=sysrq kbd leds event3 
+  Input: ImExPS/2 Generic Explorer Mouse -> H: Handlers=event4 
+  IIO Sensors: 
+--- [Battery & Thermal] ---
+  No battery power_supply sysfs nodes (VM or AC only)
+--- [Firmware Needed & Missing (dmesg + /lib/firmware)] ---
+  FW intel/iwlwifi/iwlwifi-gl-c0-fm-c0-92.ucode   : PRESENT
+  FW intel/ibt-0190-0291-pci.sfi                  : PRESENT
+  FW intel/sof-ipc4/arl                           : PRESENT
+  FW intel/sof-ipc4/mtl                           : PRESENT
+  FW i915/mtl_dmc.bin                             : PRESENT
+  FW xe/lnl_guc_70.bin                            : PRESENT
+====================================================================
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+00:00:01.021 [1;90m[types/wlr_compositor.c:673] New wlr_surface 0x562292042860 (res 0x562292042bc0)[0m
+00:00:01.022 [1;90m[types/xdg_shell/wlr_xdg_surface.c:388] new xdg_surface 0x562292042c50 (res 0x562292042d80)[0m
+00:00:01.023 [1;90m[types/wlr_xdg_decoration_v1.c:207] new xdg_toplevel_decoration 0x562292043010 (res 0x5622920430f0)[0m
+[KAIN-HWREPORT] KAIN_EFI FAT32 partition not attached; saved at /run/kain-hwreport.txt
+[90m[[0m2026-12-13T11:18:46.025Z [32mINFO [0m kain_init[90m][0m [INIT] Child 111 exited with code 0
+00:00:01.348 [1;34m[src/main.c:528] [VIEW] Mapped: KAIN_OS Shell[0m
+00:00:01.352 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:01.353 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+[kain-shell] KAIN_SHELL_LAYOUT profile=LAPTOP_HORIZON size=1920x1080 rects=5 clips=0 overlaps=0
+00:00:01.364 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:01.365 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:01.453 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:01.454 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:01.465 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:01.466 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:03.050 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:03.051 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:03.057 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:03.058 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:05.075 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:05.076 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:05.083 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:05.084 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:07.031 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:07.032 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:07.039 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:07.040 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:07.059 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:07.060 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:07.064 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:07.064 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:09.022 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:09.024 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:09.030 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:09.030 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:09.049 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:09.050 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:09.056 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:09.057 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.017 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.018 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.022 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.022 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.038 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.039 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.042 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.043 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:13.013 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:13.014 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:13.019 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:13.020 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:13.031 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:13.032 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:13.036 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:13.036 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:15.013 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:15.013 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:15.019 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:15.020 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:15.033 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:15.033 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:15.036 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:15.037 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:17.026 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:17.027 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:17.031 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:17.032 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:17.044 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:17.045 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:17.049 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:17.049 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:19.024 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:19.025 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:19.031 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:19.032 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:19.045 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:19.046 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:19.049 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:19.050 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:21.051 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:21.052 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:21.056 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:21.057 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:21.076 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:21.077 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:21.081 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:21.081 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:23.047 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:23.048 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:23.053 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:23.053 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:23.077 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:23.078 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:23.082 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:23.082 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:25.035 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:25.037 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:25.041 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:25.042 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:25.061 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:25.062 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:25.066 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:25.067 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:27.040 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:27.041 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:27.044 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:27.044 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:27.063 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:27.063 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:27.067 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:27.068 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:29.057 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:29.058 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:29.063 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:29.064 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:29.081 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:29.082 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:29.087 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:29.087 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:31.051 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:31.053 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:31.060 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:31.061 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:31.081 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:31.082 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:31.086 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:31.087 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:33.055 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:33.056 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:33.059 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:33.059 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:33.077 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:33.078 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:33.083 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:33.084 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:35.034 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:35.036 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:35.040 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:35.041 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:35.056 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:35.057 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:35.060 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:35.060 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:37.056 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:37.056 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:37.061 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:37.061 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:37.077 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:37.077 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:37.081 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:37.081 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:39.053 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:39.053 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:39.058 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:39.058 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:39.074 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:39.075 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:39.078 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:39.079 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:41.042 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:41.043 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:41.046 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:41.047 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:41.064 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:41.065 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:41.068 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:41.069 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:43.063 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:43.063 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:43.068 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:43.068 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:43.084 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:43.085 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:43.088 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:43.088 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:45.072 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:45.073 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:45.077 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:45.078 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:45.099 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:45.099 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:45.104 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:45.104 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:47.061 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:47.063 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:47.069 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:47.070 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:47.088 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:47.088 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:47.094 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:47.094 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:49.074 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:49.075 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:49.078 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:49.079 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:49.101 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:49.102 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:49.106 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:49.107 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:51.072 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:51.073 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:51.079 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:51.079 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:51.099 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:51.100 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:51.105 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:51.105 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:53.071 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:53.072 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:53.077 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:53.077 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:53.093 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:53.094 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:53.098 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:53.099 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:55.054 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:55.055 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:55.057 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:55.059 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:55.074 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:55.074 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:55.077 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:55.078 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:57.048 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:57.049 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:57.053 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:57.053 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:57.070 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:57.070 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:57.073 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:57.074 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:59.082 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:59.083 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:59.089 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:59.090 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:59.110 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:59.111 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:59.115 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:59.115 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:01.075 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:01.076 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:01.080 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:01.081 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:01.100 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:01.101 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:01.106 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:01.107 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:03.090 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:03.090 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:03.095 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:03.095 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:03.114 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:03.115 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:03.120 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:03.121 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:05.074 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:05.075 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:05.078 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:05.079 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:05.100 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:05.101 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:05.105 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:05.105 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:07.078 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:07.079 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:07.086 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:07.086 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:07.100 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:07.101 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:07.105 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:07.106 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:09.081 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:09.082 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:09.088 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:09.088 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:09.103 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:09.104 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:09.107 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:09.108 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:11.085 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:11.087 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:11.093 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:11.094 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:11.114 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:11.115 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:11.120 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:11.121 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:13.090 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:13.091 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:13.095 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:13.095 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:13.111 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:13.111 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:13.115 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:13.116 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:15.090 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:15.091 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:15.095 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:15.095 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:15.111 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:15.112 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:15.116 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:15.117 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:17.086 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:17.087 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:17.091 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:17.091 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:17.113 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:17.114 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:17.119 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:17.120 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:19.087 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:19.088 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:19.091 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:19.091 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:19.110 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:19.110 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:19.116 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:19.117 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:21.104 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:21.105 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:21.111 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:21.112 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:21.127 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:21.127 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:21.131 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:21.132 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:23.076 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:23.077 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:23.080 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:23.080 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:23.095 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:23.096 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:23.099 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:23.099 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:25.090 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:25.091 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:25.096 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:25.097 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:25.115 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:25.115 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:25.119 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:25.120 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:27.103 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:27.104 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:27.109 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:27.110 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:27.128 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:27.129 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:27.134 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:27.135 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:29.099 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:29.101 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:29.105 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:29.105 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:29.122 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:29.122 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:29.127 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:29.127 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:31.108 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:31.109 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:31.114 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:31.115 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:31.132 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:31.134 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:31.138 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:31.139 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:33.111 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:33.112 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:33.118 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:33.120 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:33.141 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:33.142 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:33.147 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:33.148 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:35.108 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:35.108 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:35.112 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:35.112 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:35.139 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:35.139 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:35.144 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:35.145 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:37.100 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:37.101 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:37.105 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:37.106 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:37.124 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:37.125 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:37.128 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:37.128 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:39.087 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:39.087 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:39.091 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:39.091 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:39.107 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:39.107 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:39.111 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:39.112 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:41.098 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:41.099 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:41.103 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:41.104 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:41.120 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:41.121 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:41.124 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:41.124 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:43.094 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:43.094 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:43.097 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:43.098 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:43.112 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:43.112 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:43.116 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:43.116 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:45.102 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:45.103 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:45.107 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:45.107 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:45.123 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:45.124 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:45.126 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:45.127 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:47.101 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:47.102 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:47.109 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:47.110 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:47.131 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:47.132 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:47.138 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:47.138 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:49.087 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:49.087 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:49.090 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:49.091 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:49.106 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:49.106 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:49.109 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:49.110 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:51.094 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:51.094 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:51.097 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:51.098 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:51.118 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:51.119 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:51.123 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:51.124 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:53.091 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:53.092 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:53.094 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:53.095 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:53.110 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:53.111 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:53.114 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:53.114 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:55.096 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:55.097 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:55.100 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:55.101 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:55.114 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:55.115 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:01:55.119 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:01:55.120 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
