@@ -1,0 +1,6 @@
+name = "kain-auth-selftest"
+description = "KAIN_OS in-VM authentication attack test (only with kain.selftest=1)"
+exec = "/usr/bin/kain-auth-selftest"
+restart = "never"
+after = ["kain-authd"]
+env = { KAIN_AUTH_SOCKET = "/run/kain/auth.sock", KAIN_AUTH_STORE = "/var/lib/kain/auth-store.json" }

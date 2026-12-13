@@ -155,6 +155,135 @@ elif [ -f "$KAIN_ROOT/services/init/units/kain-getty-tty1.toml" ]; then
     sed -i 's/\r$//' "$TARGET_DIR/etc/kain/services/kain-getty-tty1.toml"
 fi
 
+# ── kain-authd: Python core, init unit, PAM bridge, D-Bus front end ──
+install -d "$TARGET_DIR/usr/lib/kain/auth" "$TARGET_DIR/var/lib/kain" \
+    "$TARGET_DIR/etc/dbus-1/system.d" "$TARGET_DIR/usr/share/polkit-1/actions" \
+    "$TARGET_DIR/etc/pam.d"
+chmod 0700 "$TARGET_DIR/var/lib/kain"
+
+if [ -d "$KAIN_ROOT/services/auth" ]; then
+    for py in "$KAIN_ROOT/services/auth"/*.py; do
+        [ -f "$py" ] || continue
+        install -m 0644 "$py" "$TARGET_DIR/usr/lib/kain/auth/$(basename "$py")"
+        sed -i 's/\r$//' "$TARGET_DIR/usr/lib/kain/auth/$(basename "$py")"
+    done
+fi
+
+cat > "$TARGET_DIR/usr/bin/kain-authd" <<'EOF'
+#!/bin/sh
+# kain-init entry point. The policy lives in /usr/lib/kain/auth/kain_authd.py.
+export PYTHONPATH=/usr/lib/kain/auth
+mkdir -p /run/kain
+chmod 0755 /run/kain
+exec /usr/bin/python3 -u /usr/lib/kain/auth/kain_authd.py \
+    --store "${KAIN_AUTH_STORE:-/var/lib/kain/auth-store.json}" \
+    --socket "${KAIN_AUTH_SOCKET:-/run/kain/auth.sock}"
+EOF
+chmod 0755 "$TARGET_DIR/usr/bin/kain-authd"
+
+cat > "$TARGET_DIR/usr/bin/kain-authctl" <<'EOF'
+#!/bin/sh
+export PYTHONPATH=/usr/lib/kain/auth
+exec /usr/bin/python3 /usr/lib/kain/auth/kain-authctl.py "$@"
+EOF
+chmod 0755 "$TARGET_DIR/usr/bin/kain-authctl"
+
+cat > "$TARGET_DIR/usr/bin/kain-pam-helper" <<'EOF'
+#!/bin/sh
+export PYTHONPATH=/usr/lib/kain/auth
+exec /usr/bin/python3 /usr/lib/kain/auth/kain_pam_helper.py
+EOF
+chmod 0755 "$TARGET_DIR/usr/bin/kain-pam-helper"
+
+if [ -f "$KAIN_ROOT/services/auth/kain-auth-selftest.sh" ]; then
+    install -m 0755 "$KAIN_ROOT/services/auth/kain-auth-selftest.sh" "$TARGET_DIR/usr/bin/kain-auth-selftest"
+    sed -i 's/\r$//' "$TARGET_DIR/usr/bin/kain-auth-selftest"
+fi
+
+for unit in kain-authd.toml kain-auth-selftest.toml; do
+    if [ -f "$KAIN_ROOT/services/init/units/$unit" ]; then
+        install -m 0644 "$KAIN_ROOT/services/init/units/$unit" "$TARGET_DIR/etc/kain/services/$unit"
+        sed -i 's/\r$//' "$TARGET_DIR/etc/kain/services/$unit"
+    fi
+done
+
+# PAM: kain-authd decides; pam_unix stays as the offline fallback for root.
+cat > "$TARGET_DIR/etc/pam.d/kain-auth" <<'EOF'
+auth     required   pam_exec.so expose_authtok quiet /usr/bin/kain-pam-helper
+account  required   pam_permit.so
+session  required   pam_permit.so
+EOF
+for svc in login sudo polkit-1; do
+    cat > "$TARGET_DIR/etc/pam.d/$svc" <<'EOF'
+auth     sufficient pam_exec.so expose_authtok quiet /usr/bin/kain-pam-helper
+auth     required   pam_unix.so try_first_pass
+account  required   pam_permit.so
+session  required   pam_permit.so
+EOF
+done
+
+cat > "$TARGET_DIR/etc/dbus-1/system.d/dev.kain.Auth1.conf" <<'EOF'
+<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<busconfig>
+  <policy user="root">
+    <allow own="dev.kain.Auth1"/>
+  </policy>
+  <policy context="default">
+    <allow send_destination="dev.kain.Auth1"/>
+  </policy>
+</busconfig>
+EOF
+sed -i 's/\r$//' "$TARGET_DIR/etc/dbus-1/system.d/dev.kain.Auth1.conf"
+
+cat > "$TARGET_DIR/usr/share/polkit-1/actions/dev.kain.auth.policy" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <action id="dev.kain.auth.unlock">
+    <description>Unlock the KAIN OS session</description>
+    <message>Authentication is required to unlock KAIN OS</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_self</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kain-authctl</annotate>
+  </action>
+</policyconfig>
+EOF
+sed -i 's/\r$//' "$TARGET_DIR/usr/share/polkit-1/actions/dev.kain.auth.policy"
+
+# Ensure the unprivileged UI/test user exists.
+if ! grep -q '^kain:' "$TARGET_DIR/etc/passwd" 2>/dev/null; then
+    echo 'kain:x:1000:1000:KAIN User:/home/kain:/bin/sh' >> "$TARGET_DIR/etc/passwd"
+    echo 'kain:x:1000:' >> "$TARGET_DIR/etc/group"
+    install -d -m 0750 -o 1000 -g 1000 "$TARGET_DIR/home/kain"
+fi
+
+# Build the two tiny C bridges with the target toolchain.
+AUTH_SRC="$KAIN_ROOT/services/auth"
+CROSS_CC="${TARGET_CROSS:-}gcc"
+if command -v "$CROSS_CC" >/dev/null 2>&1; then
+    if [ -f "$AUTH_SRC/kain-pamtest.c" ]; then
+        "$CROSS_CC" -O2 -Wall -o "$TARGET_DIR/usr/bin/kain-pamtest" "$AUTH_SRC/kain-pamtest.c" \
+            -I"$STAGING_DIR/usr/include" -L"$STAGING_DIR/usr/lib" -lpam 2>/dev/null \
+            && echo "[KAIN POST-BUILD] kain-pamtest built" || echo "[KAIN POST-BUILD] WARN: kain-pamtest not built"
+    fi
+    if [ -f "$AUTH_SRC/kain-authd-dbus.c" ]; then
+        "$CROSS_CC" -O2 -Wall -o "$TARGET_DIR/usr/bin/kain-authd-dbus" "$AUTH_SRC/kain-authd-dbus.c" \
+            -I"$STAGING_DIR/usr/include/dbus-1.0" -I"$STAGING_DIR/usr/lib/dbus-1.0/include" \
+            -L"$STAGING_DIR/usr/lib" -ldbus-1 2>/dev/null \
+            && echo "[KAIN POST-BUILD] kain-authd-dbus built" || echo "[KAIN POST-BUILD] WARN: kain-authd-dbus not built"
+    fi
+    if [ -x "$TARGET_DIR/usr/bin/kain-authd-dbus" ]; then
+        cat > "$TARGET_DIR/etc/kain/services/kain-authd-dbus.toml" <<'EOF'
+name = "kain-authd-dbus"
+description = "KAIN_OS Authentication D-Bus front end"
+exec = "/usr/bin/kain-authd-dbus"
+restart = "always"
+after = ["kain-authd", "kain-dbus"]
+EOF
+    fi
+fi
+
 # Ensure hostname & issue exist
 echo "$HOSTNAME_STR" > "$TARGET_DIR/etc/hostname"
 cat > "$TARGET_DIR/etc/issue" <<EOF
