@@ -133,7 +133,7 @@ struct kain_server {
     uint64_t frame_count;
     struct timespec last_frame_time;
     double frame_rate_hz;
-    const char *profile; /* "desktop", "phone", "tablet" */
+    const char *profile; /* "desktop", "phone", "tablet", "tv" */
 };
 
 /* ─── Per-output state ───────────────────────────────────────────────────────
@@ -757,21 +757,39 @@ static void on_signal(int sig)
         wl_display_terminate(g_display);
 }
 
+static int is_valid_profile(const char *p)
+{
+    if (!p || !*p) return 0;
+    return strcmp(p, "desktop") == 0 ||
+           strcmp(p, "phone") == 0 ||
+           strcmp(p, "tablet") == 0 ||
+           strcmp(p, "tv") == 0;
+}
+
 /* ─── main ───────────────────────────────────────────────────────────────────
  */
 int main(int argc, char *argv[])
 {
-    KAIN_UNUSED(argc);
-    KAIN_UNUSED(argv);
     wlr_log_init(WLR_DEBUG, NULL);
 
     wlr_log(WLR_INFO, "==============================================");
     wlr_log(WLR_INFO, "  %s v%s (wlroots %s)", KAIN_COMPOSITOR_NAME, KAIN_COMPOSITOR_VERSION, WLR_VERSION_STR);
     wlr_log(WLR_INFO, "==============================================");
 
-    /* Parse --profile flag */
-    const char *profile = getenv("KAIN_PROFILE");
-    if (!profile) profile = "desktop";
+    /* Resolve profile: valid KAIN_PROFILE env var > --profile=<name> CLI > "desktop" */
+    const char *env_profile = getenv("KAIN_PROFILE");
+    const char *cli_profile = NULL;
+    for (int i = 1; i < argc; i++) {
+        if (strncmp(argv[i], "--profile=", 10) == 0) {
+            cli_profile = argv[i] + 10;
+        }
+    }
+    const char *profile = "desktop";
+    if (is_valid_profile(env_profile)) {
+        profile = env_profile;
+    } else if (is_valid_profile(cli_profile)) {
+        profile = cli_profile;
+    }
 
     struct kain_server server = {0};
     server.profile = profile;
@@ -932,14 +950,16 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    /* Set WAYLAND_DISPLAY so child processes can connect */
+    /* Set WAYLAND_DISPLAY and KAIN_PROFILE so child processes receive resolved settings */
     setenv("WAYLAND_DISPLAY", socket, true);
+    setenv("KAIN_PROFILE", profile, 1);
 
     wlr_log(WLR_INFO, "[COMPOSITOR] Wayland socket: %s", socket);
     wlr_log(WLR_INFO, "[COMPOSITOR] Running event loop...");
 
     /* ── Launch shell (kain-shell) as a Wayland client ── */
     if (fork() == 0) {
+        setenv("KAIN_PROFILE", profile, 1);
         execl("/usr/bin/kain-shell", "kain-shell", NULL);
         /* Fallback: launch a terminal if kain-shell is not installed */
         execl("/usr/bin/foot", "foot", NULL);

@@ -36,8 +36,8 @@ QEMU_CORES   := 4
 KERNEL_IMG   := $(IMAGES_DIR)/kain-desktop/bzImage
 ROOTFS_IMG   := $(IMAGES_DIR)/kain-desktop/rootfs.ext4
 
-.PHONY: all clean qemu qemu-phone qemu-watch vm-laptop vm-phone vm-live-uefi screenshot test benchmark \
-        buildroot-download buildroot-build image image-desktop image-phone \
+.PHONY: all clean qemu qemu-phone qemu-watch vm-laptop vm-phone vm-live-uefi vm-tv screenshot test benchmark \
+        buildroot-download buildroot-build image image-desktop image-phone image-tv \
         compositor services sdk docs run demo resume devshell
 
 # ─── Master targets ───────────────────────────────────────────────────────────
@@ -112,14 +112,18 @@ vm-live-uefi:
 	@echo [QEMU-BENCH] Booting x86_64 Live USB under OVMF UEFI...
 	$(PYTHON) "$(ROOT_DIR)/tools/qemu/qemu_bench.py" --profile kain-live-uefi --gui
 
+vm-tv:
+	@echo [QEMU-BENCH] Booting x86_64 TV 10-Foot UI VM...
+	$(PYTHON) "$(ROOT_DIR)/tools/qemu/qemu_bench.py" --profile kain-tv --gui
+
 screenshot:
 	@echo [QEMU-BENCH] Booting and capturing x86_64 and aarch64 QEMU screenshots...
 	$(PYTHON) "$(ROOT_DIR)/tools/qemu/qemu_bench.py" --arch all
 
 # ─── Tests ────────────────────────────────────────────────────────────────────
 test:
-	@echo [TEST] Running KAIN_OS test suite...
-	$(PYTHON) -m pytest "$(ROOT_DIR)/tests/unit" "$(ROOT_DIR)/tests/boot/test_osdev_and_pendrives.py" -q
+	@echo [TEST] Running the complete KAIN_OS test suite...
+	$(PYTHON) -m pytest "$(ROOT_DIR)/tests" -q
 
 benchmark:
 	@echo "[BENCH] Running benchmark suite..."
@@ -129,6 +133,16 @@ benchmark:
 image:
 	@echo "[IMAGE] Building release disk images and live ISO..."
 	python $(ROOT_DIR)/tools/release/build_release_images.py
+
+ifeq ($(OS),Windows_NT)
+image-tv:
+	@echo [IMAGE-TV] Building TV 10-foot QEMU images via WSL2 Ubuntu-24.04...
+	wsl -d Ubuntu-24.04 --cd "$(ROOT_DIR)" -- bash tools/release/build_tv_qemu.sh
+else
+image-tv:
+	@echo "[IMAGE-TV] Building TV 10-foot QEMU images..."
+	bash $(ROOT_DIR)/tools/release/build_tv_qemu.sh
+endif
 
 run:
 	@echo "[RUN] Executing KAIN_OS in emulation harness..."
