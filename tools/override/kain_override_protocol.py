@@ -200,7 +200,19 @@ class OSOverrideEngine:
         self._record("ARM_REBOOT", "Host PC", "PASS", "Autonomous reboot trigger ARMED. System will boot into KAIN_OS on next cycle.")
         return True
 
-    def execute_mobile_override(self, device: dict, force_native: bool = False) -> bool:
+    SANCTIONED_MOBILE_MODES = (
+        "oem_unlock_fastboot",
+        "dsu_loader",
+        "pmos_halium",
+        "apk_launcher_container",
+    )
+
+    def execute_mobile_override(
+        self,
+        device: dict,
+        force_native: bool = False,
+        sanctioned_mode: str | None = None,
+    ) -> bool:
         log()
         log("==================================================================", "STAGE")
         log(f" EXECUTING OS OVERRIDE: {device['name']}", "STAGE")
@@ -211,17 +223,75 @@ class OSOverrideEngine:
             return False
         self._record("SAFETY_CHECK", device["name"], "PASS", f"Device responsive over USB, Battery {device['battery_pct']}%")
 
-        if device.get("bootloader") == "unlocked_supported" and force_native:
-            self._record("FASTBOOT_SWITCH", device["name"], "PASS", "Rebooted device into Fastboot / Bootloader mode")
+        bootloader_state = str(device.get("bootloader", "locked")).lower()
+        name_lower = str(device.get("name", "")).lower()
+        vendor_lower = str(device.get("vendor", "")).lower()
+        is_locked_or_knox = (
+            bootloader_state in ("knox_secured", "locked", "carrier_locked", "apple_secure_enclave")
+            or "knox" in bootloader_state
+            or "samsung" in vendor_lower
+            or "huawei" in vendor_lower
+            or "apple" in vendor_lower
+            or "iphone" in name_lower
+            or "ipad" in name_lower
+        )
+        is_unlockable = (bootloader_state == "unlocked_supported") and not is_locked_or_knox
+
+        self._record(
+            "SANCTIONED_MODES",
+            device["name"],
+            "PASS",
+            f"Supported sanctioned modes: {', '.join(self.SANCTIONED_MOBILE_MODES)} (R3 zero-bypass policy)",
+        )
+
+        if sanctioned_mode == "dsu_loader":
+            self._record(
+                "DSU_LOADER",
+                device["name"],
+                "PASS",
+                "adb shell am start-activity -n com.android.dynsystem/com.android.dynsystem.VerificationActivity "
+                "-a android.os.image.action.START_INSTALL (Android 10+ sanctioned DSU dual-boot)",
+            )
+            return True
+
+        if sanctioned_mode == "pmos_halium":
+            if not is_unlockable:
+                self._record(
+                    "POLICY_GUARD",
+                    device["name"],
+                    "WARN",
+                    "Locked/Knox/restricted device cannot run pmbootstrap native flash; falling back to dist/KAIN_OS_Launcher.apk",
+                )
+            else:
+                self._record(
+                    "PMOS_HALIUM_PLAN",
+                    device["name"],
+                    "PASS",
+                    "python mobile/sanctioned_deploy.py pmbootstrap-plan --device <codename> --out-dir build/pmos",
+                )
+                return True
+
+        if force_native and is_locked_or_knox:
+            self._record(
+                "POLICY_GUARD",
+                device["name"],
+                "WARN",
+                "Locked/Knox/carrier-restricted bootloader detected: native partition flash BLOCKED (zero-bypass R3 policy). "
+                "Routing to dist/KAIN_OS_Launcher.apk user-space launcher.",
+            )
+
+        if is_unlockable and force_native:
+            self._record("FASTBOOT_SWITCH", device["name"], "PASS", "Rebooted device into Fastboot / Bootloader mode (official OEM unlock)")
             for part in ["boot", "vendor_boot", "system", "userdata"]:
                 self._record("PARTITION_FLASH", f"{device['name']}:{part}", "PASS", f"fastboot flash {part} kainos_{part}.img")
             self._record("FASTBOOT_REBOOT", device["name"], "PASS", "fastboot reboot → KAIN_OS Ignition Boot Sequence engaged")
             return True
         else:
-            self._record("RUNTIME_PUSH", device["name"], "PASS", "adb push /opt/kainos/runtime /data/local/tmp/kain_runtime")
-            self._record("SHELL_INSTALL", device["name"], "PASS", "adb install -r -g packages/kain-shell-tablet-1.0.apk")
-            self._record("HOME_OVERRIDE", device["name"], "PASS", "cmd package set-home-activity org.kainos.shell/.MainActivity")
-            self._record("LAUNCH_KAIN", device["name"], "PASS", "am start -n org.kainos.shell/.MainActivity → KAIN_OS active on screen")
+            self._record("DSU_OPTION", device["name"], "PASS", "Optional Android 10+ non-destructive GSI test via dsu_loader (com.android.dynsystem)")
+            self._record("PMOS_OPTION", device["name"], "PASS", "Unlockable reference Linux targets also support pmos_halium (pmbootstrap)")
+            self._record("SHELL_INSTALL", device["name"], "PASS", "adb install -r dist/KAIN_OS_Launcher.apk")
+            self._record("HOME_OVERRIDE", device["name"], "PASS", "adb shell cmd package set-home-activity com.kaincorp.launcher/.MainActivity")
+            self._record("LAUNCH_KAIN", device["name"], "PASS", "adb shell am start -n com.kaincorp.launcher/.MainActivity → KAIN_OS active on screen")
             return True
 
     def execute_usb_key_creation(self, usb_device: dict) -> bool:

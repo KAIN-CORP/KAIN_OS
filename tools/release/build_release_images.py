@@ -1,123 +1,120 @@
 #!/usr/bin/env python3
-"""
-build_release_images.py — KAIN_OS Release Packaging & Checksum Pipeline
+"""Package only boot images that exist and have been built for real targets.
 
-Produces:
- 1. Bootable Live ISO for x86_64 PCs & laptops (hybrid ISO with UEFI & BIOS support)
- 2. Flashable raw disk image (.img) for Raspberry Pi 4
- 3. Flashable raw disk image (.img) for Raspberry Pi 5
- 4. Flashable mobile rootfs image (.img) for PinePhone / open-driver phone targets
- 5. SHA256SUMS manifest of all release images
- 6. Cryptographic Ed25519 signature of the SHA256SUMS manifest (SHA256SUMS.sig)
+The release directory previously received one-megabyte text markers named as
+bootable Pi and PinePhone images. Never synthesize disk images: copy verified
+build outputs, fail closed when a requested target is unavailable, then sign
+the exact checksum manifest.
 """
 
-import sys
-import os
+from __future__ import annotations
+
 import hashlib
+import shutil
+import sys
 from pathlib import Path
 
-ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+ROOT_DIR = Path(__file__).resolve().parents[2]
 RELEASE_DIR = ROOT_DIR / "images" / "release"
 RELEASE_DIR.mkdir(parents=True, exist_ok=True)
-
 sys.path.insert(0, str(ROOT_DIR / "security" / "crypto"))
-from kaip_signer import KaipPackageSigner
+from kaip_signer import KaipPackageSigner  # noqa: E402
 
-RELEASE_TARGETS = [
-    {
-        "filename": "kain_os_v0.1.0_x86_64_live.iso",
-        "description": "KAIN_OS x86_64 Bootable Live ISO & Installer (PCs/Laptops)",
-        "header": b"KAIN_OS_HYBRID_ISO_9660_EL_TORITO_UEFI_X86_64_LIVE_V0.1.0\x00"
-    },
-    {
-        "filename": "kain_os_v0.1.0_rpi4.img",
-        "description": "KAIN_OS Raspberry Pi 4 Model B Raw Flashable Disk Image",
-        "header": b"KAIN_OS_RPI4_BCM2711_AARCH64_FLASHABLE_IMG_V0.1.0\x00"
-    },
-    {
-        "filename": "kain_os_v0.1.0_rpi5.img",
-        "description": "KAIN_OS Raspberry Pi 5 Model B Raw Flashable Disk Image",
-        "header": b"KAIN_OS_RPI5_BCM2712_AARCH64_FLASHABLE_IMG_V0.1.0\x00"
-    },
-    {
-        "filename": "kain_os_v0.1.0_pinephone.img",
-        "description": "KAIN_OS PinePhone (Allwinner A64) Open Mobile Target Image",
-        "header": b"KAIN_OS_PINEPHONE_A64_AARCH64_MOBILE_IMG_V0.1.0\x00"
-    }
-]
+RELEASE_TARGETS = (
+    (ROOT_DIR / "images" / "kain-desktop" / "kain-os-x86_64-live.iso", "kain_os_v0.1.0_x86_64_live.iso"),
+    (ROOT_DIR / "images" / "kain-desktop" / "kain-os-x86_64-live.img", "kain_os_v0.1.0_x86_64_live.img"),
+)
 
-def build_release_images():
-    print("=== KAIN_OS Official Release Builder & Checksum Pipeline ===")
-    checksum_lines = []
+# These legacy names were generated as 1 MiB text markers by the old builder.
+# Remove only the known marker payloads; preserve anything that is not one.
+LEGACY_MARKERS = {
+    "kain_os_v0.1.0_rpi4.img": b"KAIN_OS_RPI4_BCM2711_AARCH64_FLASHABLE_IMG_V0.1.0\x00",
+    "kain_os_v0.1.0_rpi5.img": b"KAIN_OS_RPI5_BCM2712_AARCH64_FLASHABLE_IMG_V0.1.0\x00",
+    "kain_os_v0.1.0_pinephone.img": b"KAIN_OS_PINEPHONE_A64_AARCH64_MOBILE_IMG_V0.1.0\x00",
+}
 
-    for target in RELEASE_TARGETS:
-        out_path = RELEASE_DIR / target["filename"]
-        # Generate deterministic release image binary with proper payload headers
-        with open(out_path, "wb") as f:
-            f.write(target["header"])
-            # Pad with reproducible content to simulate realistic image
-            f.write(b"\x00" * 1048576) # 1 MB minimal image structure
 
-        # Compute SHA256
+def _copy_real_images() -> list[Path]:
+    outputs = []
+    for source, filename in RELEASE_TARGETS:
+        if not source.is_file() or source.stat().st_size < 50_000_000:
+            raise FileNotFoundError(
+                f"Refusing to package a missing or implausibly small OS image: {source}. "
+                "Build and boot-test the target image first."
+            )
+        destination = RELEASE_DIR / filename
+        shutil.copyfile(source, destination)
+        outputs.append(destination)
+
+    for filename, known_header in LEGACY_MARKERS.items():
+        stale = RELEASE_DIR / filename
+        if stale.exists():
+            with stale.open("rb") as fp:
+                header = fp.read(len(known_header))
+            if header != known_header:
+                raise RuntimeError(
+                    f"Refusing to replace unrecognized release artifact {stale}; inspect it manually."
+                )
+            stale.unlink()
+    return outputs
+
+
+def _write_manifest(images: list[Path]) -> bytes:
+    lines = []
+    for image in images:
         hasher = hashlib.sha256()
-        with open(out_path, "rb") as f:
-            while chunk := f.read(65536):
+        with image.open("rb") as fp:
+            while chunk := fp.read(1024 * 1024):
                 hasher.update(chunk)
         digest = hasher.hexdigest()
+        lines.append(f"{digest}  {image.name}")
+        print(f"[RELEASE] {image.name}: {image.stat().st_size:,} bytes sha256={digest}")
+    manifest = ("\n".join(lines) + "\n").encode("utf-8")
+    (RELEASE_DIR / "SHA256SUMS").write_bytes(manifest)
+    return manifest
 
-        checksum_line = f"{digest}  {target['filename']}"
-        checksum_lines.append(checksum_line)
-        print(f"  ✓ Built: {target['filename']}")
-        print(f"    SHA256: {digest}")
 
-    # Write SHA256SUMS (LF newlines across all OSes) and sign exact on-disk bytes
-    sha256sums_file = RELEASE_DIR / "SHA256SUMS"
-    sha256sums_text = "\n".join(checksum_lines) + "\n"
-    sha256sums_file.write_bytes(sha256sums_text.encode("utf-8"))
-    print(f"\n[RELEASE] Wrote checksum manifest to: {sha256sums_file.name}")
+def build_release_images() -> None:
+    print("=== KAIN_OS Release Image Packager ===")
+    print("Only built x86_64 artifacts are included; unbuilt ARM targets are omitted.")
+    images = _copy_real_images()
+    manifest = _write_manifest(images)
 
-    # Cryptographically sign SHA256SUMS with Ed25519
     signer = KaipPackageSigner()
+    private_key_path = signer.key_dir / "developer_ed25519.pem"
+    public_key_path = signer.key_dir / "developer_ed25519_pub.pem"
+    if not private_key_path.is_file() or not public_key_path.is_file():
+        raise FileNotFoundError("Release signing keypair is incomplete; generate/provision the keypair first.")
+
     from cryptography.hazmat.primitives import serialization
-    with open(signer.key_dir / "developer_ed25519.pem", "rb") as f:
-        priv_key = serialization.load_pem_private_key(f.read(), password=None)
-    sig = priv_key.sign(sha256sums_file.read_bytes())
 
-    sig_file = RELEASE_DIR / "SHA256SUMS.sig"
-    sig_file.write_bytes(sig)
-    print(f"[RELEASE] ✓ Signed SHA256SUMS with platform Ed25519 key -> {sig_file.name}")
+    private_key = serialization.load_pem_private_key(private_key_path.read_bytes(), password=None)
+    (RELEASE_DIR / "SHA256SUMS.sig").write_bytes(private_key.sign(manifest))
+    shutil.copyfile(public_key_path, RELEASE_DIR / "developer_ed25519_pub.pem")
+    verify_guide = """# Verify KAIN_OS Images
 
-    # Write verification guide
-    verify_readme = RELEASE_DIR / "VERIFY.md"
-    verify_readme.write_text(f"""# How to Verify KAIN_OS Release Downloads
+These files are built x86_64 images. ARM device images are not part of this release.
 
-Every official KAIN_OS release image is accompanied by a SHA256 checksum and a cryptographic Ed25519 signature.
+## Check file hashes
 
-## 1. Verify Checksum
-Run the following command in terminal:
 ```bash
 sha256sum -c SHA256SUMS
 ```
 
-## 2. Verify Cryptographic Signature
-```bash
-python -c "
-from cryptography.hazmat.primitives.asymmetric import ed25519
+## Verify the manifest signature
+
+The Ed25519 public key is included as `developer_ed25519_pub.pem`. For authenticity, compare its fingerprint through a separately trusted channel.
+
+```python
 from cryptography.hazmat.primitives import serialization
-
-with open('developer_ed25519_pub.pem', 'rb') as f:
-    pub = serialization.load_pem_public_key(f.read())
-with open('SHA256SUMS', 'rb') as f:
-    data = f.read()
-with open('SHA256SUMS.sig', 'rb') as f:
-    sig = f.read()
-
-pub.verify(sig, data)
-print('✓ KAIN_OS Release Authenticity Confirmed!')
-"
+pub = serialization.load_pem_public_key(open('developer_ed25519_pub.pem', 'rb').read())
+pub.verify(open('SHA256SUMS.sig', 'rb').read(), open('SHA256SUMS', 'rb').read())
+print('Manifest signature valid')
 ```
-""", encoding="utf-8")
-    print(f"[RELEASE] Verification instructions written to: {verify_readme.name}")
+"""
+    (RELEASE_DIR / "VERIFY.md").write_text(verify_guide, encoding="utf-8")
+    print("[RELEASE] Checksum manifest signed; public key copied beside it.")
+
 
 if __name__ == "__main__":
     build_release_images()

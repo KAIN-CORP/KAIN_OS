@@ -107,8 +107,8 @@
     }
   },
   "widgets": {
-    "c33d1c88": {
-      "id": "c33d1c88",
+    "79cdbe11": {
+      "id": "79cdbe11",
       "type": "ClockWidget",
       "size": "LARGE",
       "zone": "HOME_SCREEN",
@@ -116,8 +116,8 @@
       "y": 200,
       "refresh_interval_seconds": 1
     },
-    "5d69eb4b": {
-      "id": "5d69eb4b",
+    "73a64efc": {
+      "id": "73a64efc",
       "type": "WeatherWidget",
       "size": "MEDIUM",
       "zone": "HOME_SCREEN",
@@ -125,8 +125,8 @@
       "y": 0,
       "refresh_interval_seconds": 900
     },
-    "c7a4c2e0": {
-      "id": "c7a4c2e0",
+    "9d088d1e": {
+      "id": "9d088d1e",
       "type": "BatteryWidget",
       "size": "MEDIUM",
       "zone": "HOME_SCREEN",
@@ -134,8 +134,8 @@
       "y": 0,
       "refresh_interval_seconds": 60
     },
-    "f9a0381a": {
-      "id": "f9a0381a",
+    "4c218508": {
+      "id": "4c218508",
       "type": "MusicWidget",
       "size": "MEDIUM",
       "zone": "HOME_SCREEN",
@@ -143,8 +143,8 @@
       "y": 0,
       "refresh_interval_seconds": 5
     },
-    "c67bff26": {
-      "id": "c67bff26",
+    "58021fb9": {
+      "id": "58021fb9",
       "type": "CalendarWidget",
       "size": "MEDIUM",
       "zone": "HOME_SCREEN",
@@ -152,8 +152,8 @@
       "y": 0,
       "refresh_interval_seconds": 3600
     },
-    "42f560e6": {
-      "id": "42f560e6",
+    "528f015c": {
+      "id": "528f015c",
       "type": "SecurityStatusWidget",
       "size": "MEDIUM",
       "zone": "HOME_SCREEN",
@@ -161,8 +161,8 @@
       "y": 0,
       "refresh_interval_seconds": 30
     },
-    "52cbc1f2": {
-      "id": "52cbc1f2",
+    "951b5d8e": {
+      "id": "951b5d8e",
       "type": "ClockWidget",
       "size": "SMALL",
       "zone": "LOCK_SCREEN",
@@ -170,8 +170,8 @@
       "y": 0,
       "refresh_interval_seconds": 1
     },
-    "06f9fd90": {
-      "id": "06f9fd90",
+    "a1b4124d": {
+      "id": "a1b4124d",
       "type": "NotificationsWidget",
       "size": "LARGE",
       "zone": "DESKTOP_PANEL",
@@ -214,7 +214,51 @@
       "test_game_2558219390672": 12,
       "test_game_2558219390544": 5,
       "test_game_1791285693776": 12,
-      "test_game_1791285694352": 5
+      "test_game_1791285694352": 5,
+      "test_game_2879604270352": 12,
+      "test_game_2879604273040": 5,
+      "test_game_2445157754640": 12,
+      "test_game_2445157757328": 5,
+      "test_game_2891155494864": 12,
+      "test_game_2891155497680": 5,
+      "test_game_2867066493840": 12,
+      "test_game_2867066496656": 5,
+      "test_game_2014854817552": 12,
+      "test_game_2014854820240": 5,
+      "test_game_2140254281232": 12,
+      "test_game_2140254284048": 5,
+      "test_game_2269637470288": 12,
+      "test_game_2269637472976": 5,
+      "test_game_2567718000848": 12,
+      "test_game_2567718003536": 5,
+      "test_game_2182435134800": 12,
+      "test_game_2182435137488": 5,
+      "test_game_1445453962896": 12,
+      "test_game_1445453965712": 5,
+      "test_game_1810382215888": 12,
+      "test_game_1810382218576": 5,
+      "test_game_2238109014928": 12,
+      "test_game_2238109017616": 5,
+      "test_game_2330122279696": 12,
+      "test_game_2330122282384": 5,
+      "test_game_2034376727952": 12,
+      "test_game_2034376730640": 5,
+      "test_game_2867679223440": 12,
+      "test_game_2867679226128": 5,
+      "test_game_2106030317648": 12,
+      "test_game_2106030320336": 5,
+      "test_game_2553800843216": 12,
+      "test_game_2553800845904": 5,
+      "test_game_2331084349584": 12,
+      "test_game_2331084352272": 5,
+      "test_game_1730120209808": 12,
+      "test_game_1730120212496": 5,
+      "test_game_2530746193360": 12,
+      "test_game_2530746196048": 5,
+      "test_game_2466328958736": 12,
+      "test_game_2466328961424": 5,
+      "test_game_2865397456400": 12,
+      "test_game_2865397459088": 5
     },
     "limits": {
       "browser": {
@@ -249,6 +293,138 @@
       },
       "test_game_1791285693776": {
         "app_id": "test_game_1791285693776",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2879604270352": {
+        "app_id": "test_game_2879604270352",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2445157754640": {
+        "app_id": "test_game_2445157754640",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2891155494864": {
+        "app_id": "test_game_2891155494864",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2867066493840": {
+        "app_id": "test_game_2867066493840",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2014854817552": {
+        "app_id": "test_game_2014854817552",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2140254281232": {
+        "app_id": "test_game_2140254281232",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2269637470288": {
+        "app_id": "test_game_2269637470288",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2567718000848": {
+        "app_id": "test_game_2567718000848",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2182435134800": {
+        "app_id": "test_game_2182435134800",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_1445453962896": {
+        "app_id": "test_game_1445453962896",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_1810382215888": {
+        "app_id": "test_game_1810382215888",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2238109014928": {
+        "app_id": "test_game_2238109014928",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2330122279696": {
+        "app_id": "test_game_2330122279696",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2034376727952": {
+        "app_id": "test_game_2034376727952",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2867679223440": {
+        "app_id": "test_game_2867679223440",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2106030317648": {
+        "app_id": "test_game_2106030317648",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2553800843216": {
+        "app_id": "test_game_2553800843216",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2331084349584": {
+        "app_id": "test_game_2331084349584",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_1730120209808": {
+        "app_id": "test_game_1730120209808",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2530746193360": {
+        "app_id": "test_game_2530746193360",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2466328958736": {
+        "app_id": "test_game_2466328958736",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_2865397456400": {
+        "app_id": "test_game_2865397456400",
         "limit_minutes": 10,
         "used_today_minutes": 12,
         "is_blocked": true

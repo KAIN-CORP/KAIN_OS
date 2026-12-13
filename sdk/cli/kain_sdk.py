@@ -16,6 +16,7 @@ import os
 import zipfile
 import hashlib
 import json
+import tomllib
 import argparse
 from pathlib import Path
 
@@ -24,9 +25,10 @@ sys.path.insert(0, str(ROOT_DIR / "security" / "crypto"))
 from kaip_signer import KaipPackageSigner
 
 def cmd_new(name: str, app_id: str = None):
-    slug = name.lower().replace(" ", "_").replace("-", "_")
-    app_id = app_id or f"org.kainos.{slug}"
     project_dir = Path(name)
+    display_name = project_dir.name
+    slug = display_name.lower().replace(" ", "_").replace("-", "_")
+    app_id = app_id or f"org.kainos.{slug}"
     if project_dir.exists():
         print(f"Error: Directory '{name}' already exists.")
         sys.exit(1)
@@ -37,12 +39,12 @@ def cmd_new(name: str, app_id: str = None):
 
     manifest_content = f"""# KAIN_OS App Manifest
 [app]
-id = "{app_id}"
-name = "{name}"
+id = {json.dumps(app_id, ensure_ascii=False)}
+name = {json.dumps(display_name, ensure_ascii=False)}
 version = "1.0.0"
 entry = "qml/main.qml"
 author = "KAIN Developer"
-description = "{name} application built for KAIN_OS."
+description = {json.dumps(display_name + " application built for KAIN_OS.", ensure_ascii=False)}
 category = "utility"
 targets = ["watch", "phone", "tablet", "desktop", "tv"]
 
@@ -52,7 +54,7 @@ optional = ["network", "notifications"]
 """
     (project_dir / "manifest.toml").write_text(manifest_content, encoding="utf-8")
 
-    qml_content = f"""// {name} — KAIN_OS Application
+    qml_content = f"""// {display_name} — KAIN_OS Application
 import QtQuick 2.15
 import QtQuick.Controls 2.15
 import "../components"
@@ -60,7 +62,7 @@ import "../components"
 ApplicationWindow {{
     id: root
     visible: true
-    title: "{name}"
+    title: {json.dumps(display_name, ensure_ascii=False)}
     width: 480
     height: 720
     color: "#0C1018"
@@ -75,7 +77,7 @@ ApplicationWindow {{
 
         Text {{
             anchors.centerIn: parent
-            text: "{name}\\nRunning on KAIN_OS"
+            text: {json.dumps(display_name + chr(10) + "Running on KAIN_OS", ensure_ascii=False)}
             color: "#F5F8FF"
             font.pixelSize: 20
             horizontalAlignment: Text.AlignHCenter
@@ -84,7 +86,7 @@ ApplicationWindow {{
 }}
 """
     (project_dir / "qml" / "main.qml").write_text(qml_content, encoding="utf-8")
-    print(f"✓ Created new KAIN_OS project '{name}' ({app_id})")
+    print(f"✓ Created new KAIN_OS project '{project_dir}' ({app_id})")
 
 def cmd_build(source_dir: Path, output_dir: Path = None):
     source_dir = Path(source_dir)
@@ -93,15 +95,12 @@ def cmd_build(source_dir: Path, output_dir: Path = None):
         print(f"Error: No manifest.toml found in {source_dir}")
         sys.exit(1)
 
-    # Simple TOML parser for ID and Version
-    manifest_text = manifest_file.read_text(encoding="utf-8")
-    app_id = "org.kainos.app"
-    version = "1.0.0"
-    for line in manifest_text.splitlines():
-        if line.strip().startswith("id ="):
-            app_id = line.split("=")[1].strip().strip('"').strip("'")
-        elif line.strip().startswith("version ="):
-            version = line.split("=")[1].strip().strip('"').strip("'")
+    manifest_data = tomllib.loads(manifest_file.read_text(encoding="utf-8"))
+    app = manifest_data.get("app", manifest_data)
+    app_id = app.get("id", "org.kainos.app")
+    version = app.get("version", "1.0.0")
+    if not isinstance(app_id, str) or not isinstance(version, str):
+        raise ValueError("manifest.toml must define string app.id and app.version")
 
     output_dir = output_dir or (source_dir / "dist")
     output_dir.mkdir(parents=True, exist_ok=True)

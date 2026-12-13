@@ -72,7 +72,7 @@ def trial_risks(manifest: dict) -> list[str]:
         risks.append("sensors: expect visible camera/mic indicators; deny when not actively needed")
     if "storage" in perms:
         risks.append("files: broad file access can read documents/photos — prefer scoped folders")
-    if "internet" in perms or "network" in perms:
+    if "internet" in perms or "network" in perms or manifest.get("network"):
         risks.append("network: can contact servers — check the per-app network policy before enabling")
     if manifest.get("background"):
         risks.append("background: can wake the device and drain battery — review in Battery & Pulse")

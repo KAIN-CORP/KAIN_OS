@@ -23,6 +23,8 @@ from datetime import datetime
 ROOT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT_DIR / "security" / "crypto"))
 from kaip_signer import KaipPackageSigner
+sys.path.insert(0, str(ROOT_DIR / "sdk" / "cli"))
+from kain_pkg import KainPackageManager
 
 EVIDENCE_DIR = ROOT_DIR / "evidence" / "phase19"
 EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
@@ -37,7 +39,8 @@ class KainStoreEngine:
     """Manages downloading, verifying, auditing, and installing .kaip apps."""
 
     def __init__(self):
-        self.signer = KaipPackageSigner()
+        self.signer = KaipPackageSigner(create_keys=False)
+        self.package_manager = KainPackageManager(apps_dir=INSTALL_DIR, signer=self.signer)
         self.installed_apps = {}
         self.log_entries = []
 
@@ -68,13 +71,26 @@ class KainStoreEngine:
             self._log("VERIFY_PKG", "FAIL", f"File not found: {kaip_path}")
             return {"valid": False, "error": "NOT_FOUND"}
 
-        # 1. Read manifest from zip
-        with zipfile.ZipFile(kaip_path, "r") as z:
-            manifest_data = {}
-            if "manifest.json" in z.namelist():
-                manifest_data = json.loads(z.read("manifest.json").decode("utf-8"))
-            elif "manifest.toml" in z.namelist():
-                manifest_data = {"id": kaip_path.stem.split("-")[0], "name": kaip_path.stem}
+        if not self.signer.verify_bundle(kaip_path):
+            self._log("VERIFY_PKG", "FAIL", f"Untrusted or invalid signature: {kaip_path}")
+            return {"valid": False, "error": "SIGNATURE_INVALID"}
+
+        # Parse the manifest only after authenticating the package bytes.
+        try:
+            with zipfile.ZipFile(kaip_path, "r") as z:
+                if "manifest.toml" not in z.namelist():
+                    raise ValueError("manifest.toml is missing")
+                import tomllib
+                parsed = tomllib.loads(z.read("manifest.toml").decode("utf-8"))
+                manifest_data = parsed.get("app", parsed)
+                capabilities = parsed.get("capabilities", {})
+                manifest_data["permissions"] = (
+                    capabilities.get("required", []) + capabilities.get("optional", [])
+                    if isinstance(capabilities, dict) else []
+                )
+        except Exception as exc:
+            self._log("VERIFY_PKG", "FAIL", f"Invalid package manifest: {exc}")
+            return {"valid": False, "error": "MANIFEST_INVALID"}
 
         # 2. Audit Permissions
         permissions = manifest_data.get("permissions", [])
@@ -95,13 +111,11 @@ class KainStoreEngine:
             return False
 
         app_id = audit["manifest"].get("id", kaip_path.stem)
-        target_dir = INSTALL_DIR / app_id
-        if target_dir.exists():
-            shutil.rmtree(target_dir)
-        target_dir.mkdir(parents=True, exist_ok=True)
-
-        with zipfile.ZipFile(kaip_path, "r") as z:
-            z.extractall(target_dir)
+        try:
+            target_dir = self.package_manager.install_file(kaip_path, app_id)
+        except Exception as exc:
+            self._log("INSTALL_APP", "FAIL", f"Package rejected: {exc}")
+            return False
 
         self.installed_apps[app_id] = {
             "version": audit["manifest"].get("version", "1.0.0"),
@@ -112,9 +126,11 @@ class KainStoreEngine:
         return True
 
     def uninstall_package(self, app_id: str) -> bool:
-        target_dir = INSTALL_DIR / app_id
-        if target_dir.exists():
-            shutil.rmtree(target_dir)
+        try:
+            self.package_manager.uninstall(app_id)
+        except Exception as exc:
+            self._log("UNINSTALL_APP", "FAIL", str(exc))
+            return False
         if app_id in self.installed_apps:
             del self.installed_apps[app_id]
         self._log("UNINSTALL_APP", "PASS", f"Removed application container: {app_id}")

@@ -44,7 +44,10 @@ class TestLayoutAndOverlaps(unittest.TestCase):
             self.assertLessEqual(r.y2, sh - 86)
 
     def test_simulator_top_bar_pills_have_zero_overlap(self):
-        root = tk.Tk()
+        try:
+            root = tk.Tk()
+        except tk.TclError as exc:
+            self.skipTest(f"Tk runtime/display unavailable: {exc}")
         try:
             app = KainMasterOSApp(root, test_mode=True)
             for w, h in [(980, 660), (1280, 840), (1920, 1080)]:

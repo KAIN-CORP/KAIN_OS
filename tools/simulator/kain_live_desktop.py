@@ -221,8 +221,8 @@ class KainVisuals:
     _icons: dict = {}
 
     @classmethod
-    def get_wallpaper(cls, theme_name: str, mode: str, w: int, h: int) -> ImageTk.PhotoImage:
-        key = (theme_name, mode, w, h)
+    def get_wallpaper(cls, theme_name: str, mode: str, w: int, h: int, master=None) -> ImageTk.PhotoImage:
+        key = (id(master.tk) if master is not None else None, theme_name, mode, w, h)
         if key in cls._wallpapers:
             return cls._wallpapers[key]
         if len(cls._wallpapers) > 24:
@@ -251,7 +251,7 @@ class KainVisuals:
         overlay = overlay.filter(ImageFilter.GaussianBlur(radius=36))
         im = Image.alpha_composite(im, overlay).convert("RGB")
         im = im.resize((w, h), Image.Resampling.BICUBIC)
-        photo = ImageTk.PhotoImage(im)
+        photo = ImageTk.PhotoImage(im, master=master)
         cls._wallpapers[key] = photo
         return photo
 
@@ -264,8 +264,9 @@ class KainVisuals:
         fill: tuple = (20, 22, 34, 220),
         outline: tuple = (255, 255, 255, 45),
         outline_width: int = 1,
+        master=None,
     ) -> ImageTk.PhotoImage:
-        key = (w, h, radius, fill, outline, outline_width)
+        key = (id(master.tk) if master is not None else None, w, h, radius, fill, outline, outline_width)
         if key in cls._panels:
             return cls._panels[key]
         if len(cls._panels) > 260:
@@ -278,14 +279,14 @@ class KainVisuals:
         r = min(radius * scale, sw // 2 - 1, sh // 2 - 1)
         draw.rounded_rectangle([1, 1, sw - 2, sh - 2], radius=r, fill=fill, outline=outline, width=outline_width * scale)
         im = im.resize((w, h), Image.Resampling.LANCZOS)
-        photo = ImageTk.PhotoImage(im)
+        photo = ImageTk.PhotoImage(im, master=master)
         cls._panels[key] = photo
         return photo
 
     @classmethod
-    def get_icon(cls, app_id: str, theme_name: str, size: int = 52) -> ImageTk.PhotoImage:
+    def get_icon(cls, app_id: str, theme_name: str, size: int = 52, master=None) -> ImageTk.PhotoImage:
         """Generates 100% original KAIN_OS geometric icons per theme."""
-        key = (app_id, theme_name, size)
+        key = (id(master.tk) if master is not None else None, app_id, theme_name, size)
         if key in cls._icons:
             return cls._icons[key]
         if len(cls._icons) > 300:
@@ -440,7 +441,7 @@ class KainVisuals:
             draw.ellipse([38 * u, 38 * u, 62 * u, 62 * u], fill=(255, 255, 255))
 
         im = im.resize((size, size), Image.Resampling.LANCZOS)
-        photo = ImageTk.PhotoImage(im)
+        photo = ImageTk.PhotoImage(im, master=master)
         cls._icons[key] = photo
         return photo
 
@@ -1378,7 +1379,7 @@ class KainMasterOSApp:
         th = THEMES[self.theme_name]
         f = fill if fill is not None else th["glass"]
         o = outline if outline is not None else th["outline"]
-        img = KainVisuals.get_panel(max(4, int(w)), max(4, int(h)), radius, f, o, outline_width)
+        img = KainVisuals.get_panel(max(4, int(w)), max(4, int(h)), radius, f, o, outline_width, master=self.root)
         self.canvas.create_image(x, y, image=img, anchor="nw", tags=tags)
 
     # =========================================================================
@@ -1476,7 +1477,7 @@ class KainMasterOSApp:
     # 1. 💻 KAIN HORIZON (LAPTOP)
     # =========================================================================
     def render_laptop_horizon(self, th: dict):
-        wp = KainVisuals.get_wallpaper(self.theme_name, "LAPTOP", self.w, self.h - 38)
+        wp = KainVisuals.get_wallpaper(self.theme_name, "LAPTOP", self.w, self.h - 38, master=self.root)
         self.canvas.create_image(0, 38, image=wp, anchor="nw")
 
         # Horizon Status Strip (28px) with exact measured offsets + Center KAIN Capsule Notch
@@ -1506,7 +1507,7 @@ class KainMasterOSApp:
             ry = 86 + i * 74
             cur = (app_id == self.active_window and app_id in self.laptop_windows and not self.laptop_windows[app_id].get("minimized"))
             self.draw_glass(14, ry, 76, 64, radius=14, fill=th["glass_hi"] if cur else th["glass"], outline_width=2 if cur else 1, tags=f"lrail_{app_id}")
-            ic = KainVisuals.get_icon(app_id, self.theme_name, 34)
+            ic = KainVisuals.get_icon(app_id, self.theme_name, 34, master=self.root)
             self.canvas.create_image(52, ry + 24, image=ic, tags=f"lrail_{app_id}")
             lbl = dict(self.app_defs).get(app_id, app_id.title())
             self.canvas.create_text(52, ry + 50, text=lbl[:9], fill=th["text"], font=("Segoe UI", 7, "bold"), tags=f"lrail_{app_id}")
@@ -1594,7 +1595,7 @@ class KainMasterOSApp:
                     f = math.cos((dist / 96.0) * (math.pi / 2.0)) * self.hover_wave_amt
                     sz = int(base_sz + 18 * f)
                     lift = int(10 * f)
-            ic = KainVisuals.get_icon(app_id, self.theme_name, sz)
+            ic = KainVisuals.get_icon(app_id, self.theme_name, sz, master=self.root)
             self.canvas.create_image(ax, ay - lift, image=ic, tags=f"ldock_{app_id}")
             if app_id in self.laptop_windows and not self.laptop_windows[app_id].get("minimized"):
                 self.canvas.create_rectangle(ax - 8, dy + 58, ax + 8, dy + 61, fill=th["accent"], outline="")
@@ -1625,7 +1626,7 @@ class KainMasterOSApp:
             self.canvas.create_oval(cx - 38, top_y + 8, cx - 28, top_y + 18, fill="#16192C", outline="", tags="kain_capsule")
             self.canvas.create_text(cx + 4, top_y + 13, text="◆ KAIN", fill=th["accent"], font=("Segoe UI", 8, "bold"), tags="kain_capsule")
         elif self.capsule_state == 1:
-            ic = KainVisuals.get_icon("music", self.theme_name, 18)
+            ic = KainVisuals.get_icon("music", self.theme_name, 18, master=self.root)
             self.canvas.create_image(cx - 72, top_y + 14, image=ic, tags="kain_capsule")
             self.canvas.create_text(cx - 4, top_y + 14, text="Studio", fill="#FFFFFF", font=("Segoe UI", 8, "bold"), tags="kain_capsule")
             for b in range(4):
@@ -1633,7 +1634,7 @@ class KainMasterOSApp:
                 self.canvas.create_rectangle(cx + 44 + b * 6, top_y + 14 - bh, cx + 47 + b * 6, top_y + 14 + bh, fill="#10B981", outline="", tags="kain_capsule")
         elif self.capsule_state == 2 and t > 0.65:
             trk = self.audio_tracks[self.current_track_idx % len(self.audio_tracks)]
-            ic = KainVisuals.get_icon("music", self.theme_name, 44)
+            ic = KainVisuals.get_icon("music", self.theme_name, 44, master=self.root)
             self.canvas.create_image(cx - 108, top_y + 44, image=ic, tags="kain_capsule")
             self.canvas.create_text(cx - 72, top_y + 34, text=trk["name"][:20], fill="#FFFFFF", font=("Segoe UI", 10, "bold"), anchor="w", tags="kain_capsule")
             self.canvas.create_text(cx - 72, top_y + 52, text=f"{trk['rate']} Hz Lossless WAV", fill="#9499B8", font=("Segoe UI", 8), anchor="w", tags="kain_capsule")
@@ -1931,7 +1932,7 @@ class KainMasterOSApp:
             # Real WAV Music Player scanning media/audio/ & ~/Music
             trk = self.audio_tracks[self.current_track_idx % len(self.audio_tracks)]
             self.draw_glass(cx, cy, cw, 118, radius=14, fill=th["glass"])
-            ic = KainVisuals.get_icon("music", self.theme_name, 56)
+            ic = KainVisuals.get_icon("music", self.theme_name, 56, master=self.root)
             self.canvas.create_image(cx + 40, cy + 58, image=ic)
             self.canvas.create_text(cx + 80, cy + 20, text=trk["name"][:26], fill=fg, font=("Segoe UI", 11, "bold"), anchor="w")
             status_s = "Playing" if self.music_playing else "Ready"
@@ -2301,7 +2302,7 @@ class KainMasterOSApp:
                     if key not in self._gal_cache:
                         pil_im = Image.open(cur_img).convert("RGB")
                         pil_im.thumbnail((max(100, cw - 28), max(80, ch - 54)), Image.Resampling.LANCZOS)
-                        self._gal_cache[key] = ImageTk.PhotoImage(pil_im)
+                        self._gal_cache[key] = ImageTk.PhotoImage(pil_im, master=self.root)
                     self.canvas.create_image(cx + cw // 2, cy + 40 + (ch - 50) // 2, image=self._gal_cache[key])
                 except Exception as exc:
                     self.canvas.create_text(cx + cw // 2, cy + ch // 2, text=f"Preview error: {exc}", fill=muted)
@@ -2408,7 +2409,7 @@ class KainMasterOSApp:
             self.canvas.create_text(cx + cw // 2, cy + 151, text="Launch Firefox Browser", fill="#FFFFFF", font=("Segoe UI", 9, "bold"), tags="open_firefox")
 
         else:
-            ic = KainVisuals.get_icon(app_id, self.theme_name, 72)
+            ic = KainVisuals.get_icon(app_id, self.theme_name, 72, master=self.root)
             self.canvas.create_image(cx + cw // 2, cy + ch // 2 - 24, image=ic)
             title = dict(self.app_defs).get(app_id, app_id.title())
             self.canvas.create_text(cx + cw // 2, cy + ch // 2 + 34, text=f"KAIN {title}", fill=fg, font=("Segoe UI", 14, "bold"))
@@ -2422,7 +2423,7 @@ class KainMasterOSApp:
         cx = px + pw // 2
 
         self.draw_glass(px - 12, py - 12, pw + 24, ph + 24, radius=44, fill=(28, 30, 40, 255), outline=(100, 116, 139, 150), outline_width=2)
-        wp = KainVisuals.get_wallpaper(self.theme_name, "IPHONE", pw, ph)
+        wp = KainVisuals.get_wallpaper(self.theme_name, "IPHONE", pw, ph, master=self.root)
         self.canvas.create_image(px, py, image=wp, anchor="nw")
 
         if self.state == "LOCKSCREEN":
@@ -2465,7 +2466,7 @@ class KainMasterOSApp:
                 app_id, name = self.app_defs[i]
                 ax = ir.x + ir.w // 2
                 ay = ir.y + icon_sz // 2 + 2
-                ic = KainVisuals.get_icon(app_id, self.theme_name, icon_sz)
+                ic = KainVisuals.get_icon(app_id, self.theme_name, icon_sz, master=self.root)
                 self.canvas.create_image(ax, ay, image=ic, tags=f"mapp_{app_id}")
                 disp_nm = short_mob_names.get(app_id, name)
                 lbl = truncate_ellipsis(disp_nm, ir.w + 8, lambda s: self._text_w(s, 7, "bold"))
@@ -2476,7 +2477,7 @@ class KainMasterOSApp:
             self.draw_glass(dk.x, dk.y, dk.w, dk.h, radius=24, fill=th["glass"])
             for i, app_id in enumerate(["explorer", "web", "music", "terminal"]):
                 dx = dk.x + i * (dk.w // 4) + (dk.w // 8)
-                ic = KainVisuals.get_icon(app_id, self.theme_name, 44)
+                ic = KainVisuals.get_icon(app_id, self.theme_name, 44, master=self.root)
                 self.canvas.create_image(dx, dk.y + dk.h // 2, image=ic, tags=f"mapp_{app_id}")
 
         # Status Bar + Full 6-State KAIN Capsule Notch
@@ -2503,7 +2504,7 @@ class KainMasterOSApp:
         self.draw_glass(px - 12, py - 12, pw + 24, ph + 24, radius=24, fill=(24, 27, 36, 255), outline=(110, 124, 148, 165), outline_width=2)
         self.canvas.create_oval(cx - 24, py - 9, cx + 24, py - 2, fill="#0B0D14", outline="#334155")
         self.canvas.create_oval(cx - 4, py - 8, cx + 4, py - 3, fill="#1E3A8A", outline="#60A5FA")
-        wp = KainVisuals.get_wallpaper(self.theme_name, "IPAD", pw, ph)
+        wp = KainVisuals.get_wallpaper(self.theme_name, "IPAD", pw, ph, master=self.root)
         self.canvas.create_image(px, py, image=wp, anchor="nw")
 
         # ZUI 16 Status Bar
@@ -2562,7 +2563,7 @@ class KainMasterOSApp:
         ax0 = cx - apps_w // 2 + 24
         for i, app_id in enumerate(dock_apps):
             ax = ax0 + i * sp
-            ic = KainVisuals.get_icon(app_id, self.theme_name, 36)
+            ic = KainVisuals.get_icon(app_id, self.theme_name, 36, master=self.root)
             self.canvas.create_image(ax, tb_y + 24, image=ic, tags=f"tdock_{app_id}")
             if app_id == self.tablet_active_app:
                 self.canvas.create_rectangle(ax - 10, tb_y + 44, ax + 10, tb_y + 47, fill=th["accent"], outline="")
@@ -2627,7 +2628,7 @@ class KainMasterOSApp:
             bx = px + 20 + col * 122
             by = py + 92 + row * 94
             self.draw_glass(bx, by, 112, 82, radius=14, fill=th["glass"], tags=f"pal_{aid}")
-            ic = KainVisuals.get_icon(aid, self.theme_name, 38)
+            ic = KainVisuals.get_icon(aid, self.theme_name, 38, master=self.root)
             self.canvas.create_image(bx + 56, by + 30, image=ic, tags=f"pal_{aid}")
             self.canvas.create_text(bx + 56, by + 64, text=aname, fill=th["text"], font=("Segoe UI", 8, "bold"), tags=f"pal_{aid}")
 

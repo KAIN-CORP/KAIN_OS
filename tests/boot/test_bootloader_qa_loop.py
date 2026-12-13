@@ -120,8 +120,9 @@ class TestBootloaderQALoop(unittest.TestCase):
             pub.verify(arts["sig"].read_bytes(), sha_text.encode("utf-8"))
 
             flash_sh = arts["flash_sh"].read_text(encoding="utf-8")
-            self.assertIn("fastboot flash boot boot.img", flash_sh)
-            self.assertIn("fastboot flash system system.img", flash_sh)
+            self.assertIn("synthetic test payloads", flash_sh)
+            self.assertIn("exit 2", flash_sh)
+            self.assertNotIn("fastboot flash", flash_sh)
 
     def test_05_combined_cross_profile_regression_and_backend_probe(self):
         # Verify Desktop, Tablet, and Mobile artifacts share Obsidian Neon colors & recovery reachability
