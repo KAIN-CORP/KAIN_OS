@@ -53,6 +53,26 @@ third-party component library bundled.
   separate), **not relicensed**; KAIN_OS code remains Apache-2.0. Verify before
   redistribution. No engine source copied. See `SBOM.json`.
 
+## Authentication / privacy addendum (2026-12-13)
+- **New KAIN code is original** (Apache-2.0): `security/auth/kain_authd.py`,
+  `security/privacy/kain_permission_broker.py`,
+  `services/hardware/kain_fingerprint_report.py`,
+  `services/system/kain_pulse.py`, `services/system/kain_blackbox.py`,
+  `services/backup/kain_time_machine.py`, `sdk/kain_safe_install.py`.
+  **No third-party code was copied.** Research (docs/FEATURE_RESEARCH.md)
+  studied official docs; techniques were re-implemented.
+- **Target Linux components** (run as separate system components on the
+  image; keep their own licences — verify before redistribution): libfprint /
+  fprintd (LGPLv2+), PAM (BSD-style), polkit (LGPL), xdg-desktop-portal
+  (LGPL), PipeWire (MIT), nftables (GPLv2), WireGuard (GPLv2), tpm2-tools
+  (BSD-3), libfido2 (BSD-2), bubblewrap (LGPL), restic (BSD-2), btrfs-progs
+  (GPLv2), whisper.cpp (MIT), Piper/piper-phonemize (MIT), Orca (LGPL).
+- **Python `cryptography`** (already a runtime dependency; BSD/Apache-2.0)
+  is used by existing KAIN crypto; the new auth core uses stdlib PBKDF2/HMAC.
+- Supported-reader IDs in the fingerprint detector are a curated subset of
+  the public libfprint list (https://fprint.freedesktop.org/supported-devices.html);
+  no vendor firmware or proprietary template code is included.
+
 ## Full SBOM
 See `SBOM.json`.
 

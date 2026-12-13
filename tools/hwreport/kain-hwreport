@@ -60,6 +60,32 @@ echo "--- [Touchpad, Keyboard & Sensors] ---"
 awk -F'"' '/^N: Name=/{n=$2} /^H: Handlers=/{print "  Input: " n " -> " $0}' /proc/bus/input/devices 2>/dev/null | head -n 10
 echo "  IIO Sensors: $(ls /sys/bus/iio/devices 2>/dev/null | tr '\n' ' ')"
 
+echo "--- [Fingerprint / Biometrics (libfprint)] ---"
+FP_USB=""; FP_SPI=""
+if command -v lsusb >/dev/null 2>&1; then
+    FP_USB=$(lsusb 2>/dev/null | grep -iE '04f3:|06cb:|27c6:|2808:|1c7a:|10a5:|0bda:581|2541:fa03' | head -n 3)
+fi
+for d in /sys/bus/spi/devices/* /sys/bus/i2c/devices/*; do
+    [ -e "$d" ] || continue
+    case "$(basename "$d")" in *ELAN7001*|*ELAN70A1*) FP_SPI="$(basename "$d")";; esac
+done
+if [ -n "$FP_USB" ]; then
+    echo "  VERDICT: SUPPORTED_USB (libfprint family present)"
+    echo "$FP_USB" | sed 's/^/  USB: /'
+elif [ -n "$FP_SPI" ]; then
+    echo "  VERDICT: SUPPORTED_SPI ($FP_SPI)"
+else
+    echo "  VERDICT: NO_READER_DETECTED (no libfprint-family USB/SPI fingerprint device enumerated)"
+fi
+echo "  Cameras (IR face if present): $(ls /sys/class/video4linux 2>/dev/null | tr '\n' ' ')"
+if command -v fprintd >/dev/null 2>&1; then
+    echo "  fprintd: PRESENT ($(command -v fprintd))"
+else
+    echo "  fprintd: NOT INSTALLED (enrolment via fprintd/PAM on Linux image; templates stay in fprintd)"
+fi
+[ -S /run/dbus/system_bus_socket ] && echo "  D-Bus system bus: PRESENT" || echo "  D-Bus system bus: absent"
+echo "  Supported list: https://fprint.freedesktop.org/supported-devices.html"
+
 echo "--- [Battery & Thermal] ---"
 for ps in /sys/class/power_supply/*; do
     [ -e "$ps" ] || continue
