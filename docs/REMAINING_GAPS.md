@@ -1,7 +1,7 @@
 # KAIN_OS Honest Remaining Gaps Report
 
-> **Last Verified Sprint Run:** `2026-12-13T16:34:20+05:30`  
-> **Pytest Gate (`make test`):** `1206 passed in 31.12s`  
+> **Last Verified Sprint Run:** `2026-12-13T17:34:20+05:30`  
+> **Pytest Gate (`make test`):** `2 failed, 1212 passed in 25.87s`  
 > **Physical Hardware Status (`VERIFIED-ON-HARDWARE`):** **None (0%) across Laptop, Tablet, Phone, and TV.**
 
 ---
