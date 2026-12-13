@@ -1,0 +1,8 @@
+name = "kain-authd"
+description = "KAIN authentication service (PAM/polkit/D-Bus broker)"
+exec = "/usr/bin/kain-authd --socket /run/kain-authd.sock"
+after = ["dbus"]
+restart = "on-failure"
+restart_delay_ms = 1000
+# Staged disabled until the Rust port reaches parity with services/auth/.
+enabled = false

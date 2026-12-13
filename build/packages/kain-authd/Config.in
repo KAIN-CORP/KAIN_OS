@@ -1,0 +1,11 @@
+config BR2_PACKAGE_KAIN_AUTHD
+	bool "kain-authd"
+	depends on BR2_aarch64 || BR2_x86_64
+	help
+	  KAIN authentication service (PIN/passphrase, virtual/libfprint
+	  fingerprint gating, app lock, Private Space, lockdown, audit chain).
+
+	  STATUS: package skeleton. The Rust port is the shipping target
+	  (docs/ARCHITECTURE_DECISIONS.md); until it reaches parity the
+	  reference Python core in services/auth/ is used for tests only.
+	  The service is installed DISABLED at boot until the port is complete.

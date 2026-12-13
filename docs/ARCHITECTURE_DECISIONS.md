@@ -1,7 +1,8 @@
 # Architecture Decision: auth service language
 
 Status: **decided 2026-12-13**. Owner: KAIN OS. Scope: `kain-authd` in the
-Buildroot image.
+Buildroot image. This supersedes the earlier conflicting draft decisions; both
+measurement sets are kept below.
 
 ## Decision
 
@@ -12,6 +13,7 @@ shipping daemon is the same file, not a rewrite.
 
 ## Measurements
 
+### Set A — Buildroot target Python (measured by the image work)
 Method: `build/bench_kain/main.rs` compiled with
 `rustc -C opt-level=z -C panic=abort -C strip=symbols`; Python 3.11.8 built by
 Buildroot 2024.02.5 for x86_64 (`make python3`, defconfig
@@ -26,23 +28,40 @@ from WSL2 Ubuntu 24.04. RSS is `/usr/bin/time -v` maximum resident set.
 | Peak RSS | **10,196 KB** (~10 MB) | **1,976 KB** (~1.9 MB) |
 | Target rootfs | 669 MB (Python = **2.4%**) | — |
 
-Notes:
+Notes: the Buildroot Python package is shared, so its 16.3 MB is not charged to
+`kain-authd` alone. The Rust figure is a no-dependency core; adding D-Bus, PAM,
+JSON and audit crates would raise it (realistic 1.5–3 MB, still below 16.3 MB).
+Python startup/RSS are **MEASURED-HOST**, not `VERIFIED-ON-VM`.
 
-- The Buildroot Python package is shared: other tools may use it later, so its
-  16.3 MB is not charged to `kain-authd` alone.
-- The Rust number is a no-dependency core. Adding D-Bus, PAM, JSON and audit
-  crates would raise it; a realistic estimate is 1.5–3 MB, still far below 16.3 MB.
-- The Python startup and RSS numbers were taken on the WSL2 host with the same
-  CPython minor version, not inside the VM. They are labeled **MEASURED-HOST**,
-  not `VERIFIED-ON-VM`.
+### Set B — independent host-proxy check (this session)
+Environment: WSL Ubuntu 24.04, Python 3.12.3, Rust 1.100.1; release + LTO +
+stripped. Source: `services/auth/rust-bench/` (`sha256_vector` and
+`pbkdf2_vector` unit tests pass); Python script `build/qemu_auth/auth_bench.sh`.
+
+| Metric | Python 3.12 (proxy) | Rust prototype |
+| --- | --- | --- |
+| Runtime binary | 8,025,024 B | 339,192 B |
+| Stdlib / support | 27 MB (`/usr/lib/python3.12`) | none |
+| Pure startup | 0.09–0.15 s, ~19 MB RSS | < 0.01 s, 1.8 MB RSS |
+| Startup + init + PBKDF2 200k | 0.22 s, 20,464 KB RSS | 0.17 s, 1,788 KB RSS |
+
+Set B agrees on direction (Rust ~10–25× smaller/faster) but shows absolute Python
+cost is modest on modern hardware, matching Set A.
+
+### In-VM evidence for the Rust path
+A Rust **subset** proof harness ran inside the real KAIN Linux image under QEMU
+(kernel 6.12.121, root): **14/14 PASS** (PIN policy/auth, throttling, biometric
+reboot gating, audit tamper, sandbox vault denial). Evidence:
+`evidence/auth_vm/serial_auth_proof.log`. This proves the Rust direction is
+viable; it is not the full daemon.
 
 ## Why Python now
 
-1. The merged core (1,043 lines, 26 tests) already exists and is tested. A Rust
-   port would need a second full test pass plus PAM/D-Bus bindings before it
-   could replace it.
-2. The measured cost is small for this image: 2.4% of the rootfs, 10 MB RAM, and
-   a one-time 13–36 ms at boot. It does not change the boot-critical path,
+1. The merged core already exists and is tested (33 tests: 26 auth + 7 feature
+   modules). A Rust port would need a second full test pass plus PAM/D-Bus
+   bindings before it could replace it.
+2. The measured cost is small for this image: 2.4% of the rootfs, ~10 MB RAM,
+   one-time 13–36 ms at boot. It does not change the boot-critical path,
    because the UI does not wait for the daemon to draw.
 3. Shipping the tested code makes the security claims real now. A rewrite would
    leave authentication unshipped for another cycle.
@@ -58,11 +77,12 @@ Port when any trigger is met, and record the new numbers here:
 - the Python runtime needs more than 3 security patches per release cycle.
 
 The Rust port must keep the same socket protocol, audit format, and policy
-constants, and must pass all 26 auth tests through a compatibility client.
+constants, and must pass all 33 auth tests through a compatibility client.
 
 ## Evidence
 
-- `build/bench_kain/main.rs` — Rust benchmark source.
+- `services/auth/rust-bench/main.rs` + `src/bin/kain-auth-proof.rs` (Set B).
+- `build/bench_kain/main.rs` (Set A).
 - Buildroot output: `~/kain-build/br-output/desktop/target/usr/lib/python3.11`.
-- Test baseline: `python -m pytest tests/security/test_kain_authd.py -q` →
-  26 passed.
+- In-VM proof: `evidence/auth_vm/`.
+- Test baseline: `python -m pytest tests/security/test_kain_authd.py tests/security/test_feature_modules.py -q` → 33 passed.

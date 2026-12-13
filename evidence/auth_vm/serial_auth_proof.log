@@ -1,0 +1,19 @@
+=== KAIN AUTH PROOF INIT (boot_id=7133f314-7132-458b-92e9-e888fc672322) ===
+=== uid=0 user=root kernel=6.12.121 ===
+PROOF P1_policy_rejects_common_pin PASS
+PROOF P2_pin_enroll_ok PASS
+PROOF P3_pin_auth_ok PASS
+PROOF P4_pin_wrong_rejected PASS
+PROOF P5_throttle_after_5_wrong PASS
+PROOF P6_correct_pin_refused_while_throttled PASS
+PROOF P7_bio_ok_same_boot PASS
+PROOF P8_bio_refused_after_reboot PASS
+PROOF P9_pin_rearms_bio_after_reboot PASS
+PROOF P10_bio_locked_after_5_fails PASS
+PROOF P11_audit_chain_valid PASS
+PROOF P12_audit_tamper_detected PASS
+PROOF P13_root_can_read_vault PASS
+PROOF P14_sandboxed_app_denied_vault PASS
+PROOF SUMMARY pass=14 fail=0
+=== KAIN AUTH PROOF EXIT rc=0 ===
+[   29.671109] reboot: Power down

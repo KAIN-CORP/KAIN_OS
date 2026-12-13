@@ -1,0 +1,53 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<node>
+  <interface name="org.kainos.Auth1">
+    <!-- Credential authentication. Returns a JSON result: ok, duress, profile,
+         remaining, retry_after. Throttling is enforced inside the daemon. -->
+    <method name="VerifyCredential">
+      <arg name="user" type="s" direction="in"/>
+      <arg name="secret" type="s" direction="in"/>
+      <arg name="kind" type="s" direction="in"/>
+      <arg name="result" type="s" direction="out"/>
+    </method>
+    <!-- Fingerprint verification (virtual fixture in QEMU; fprintd on Linux
+         hardware). Refused unless biometric_status is available. -->
+    <method name="VerifyFingerprint">
+      <arg name="user" type="s" direction="in"/>
+      <arg name="finger_id" type="s" direction="in"/>
+      <arg name="result" type="s" direction="out"/>
+    </method>
+    <method name="Status">
+      <arg name="user" type="s" direction="in"/>
+      <arg name="result" type="s" direction="out"/>
+    </method>
+    <!-- Admin-only (polkit); denied to unprivileged callers by policy. -->
+    <method name="SetPin">
+      <arg name="user" type="s" direction="in"/>
+      <arg name="pin" type="s" direction="in"/>
+      <arg name="result" type="s" direction="out"/>
+    </method>
+    <method name="Enroll">
+      <arg name="user" type="s" direction="in"/>
+      <arg name="finger_id" type="s" direction="in"/>
+      <arg name="name" type="s" direction="in"/>
+      <arg name="result" type="s" direction="out"/>
+    </method>
+    <method name="EnterLockdown">
+      <arg name="trigger" type="s" direction="in"/>
+      <arg name="result" type="s" direction="out"/>
+    </method>
+    <method name="ExitLockdown">
+      <arg name="user" type="s" direction="in"/>
+      <arg name="pin" type="s" direction="in"/>
+      <arg name="result" type="s" direction="out"/>
+    </method>
+    <signal name="LockdownChanged">
+      <arg name="active" type="b"/>
+    </signal>
+    <signal name="BiometricLockout">
+      <arg name="user" type="s"/>
+      <arg name="reason" type="s"/>
+    </signal>
+  </interface>
+</node>

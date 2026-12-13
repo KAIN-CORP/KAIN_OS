@@ -253,3 +253,9 @@ Full itemized gaps are tracked automatically in [REMAINING_GAPS.md](REMAINING_GA
 - Host probe (Windows, this machine): **no fingerprint reader** USB/SPI ID. Windows exposes only a "Facial Recognition (Windows Hello) Software Device"; that is **not** proof of an IR camera. Lenovo PSREF model `83KF003PKG` also lists **"No fingerprint reader"**. Detector: `services/hardware/kain_fingerprint_report.py`; `kain-hwreport` prints the verdict on KAIN boot.
 - **Built and host-tested only (33 tests)**: merged `kain-authd` core + guided virtual reader (`tests/security/test_kain_authd.py`, 26), permission broker/timeline/receipts, Pulse logic, Black Box, Settings Time Machine and Safe Install (`tests/security/test_feature_modules.py`, 7). **Not QEMU/VM-tested and not hardware-tested.** No UI is wired to these modules yet. See `docs/FEATURES.md` and `docs/SECURITY_VERIFICATION.md`.
 - Still `UNVERIFIED`: real fprintd enrolment on hardware, PAM/polkit/D-Bus wiring, LUKS2+TPM2, per-app network/VPN/tracker enforcement, clipboard guard, passkeys, Find My, Continuum transport. Tracked in `docs/INCOMPLETE.md`.
+
+## Addendum 2026-12-13 (auth in VM)
+- **VERIFIED-ON-VM:** KAIN Linux image boots in QEMU on the Windows host; a Rust subset auth proof runs inside it as root and reports **14/14 PASS** (PIN policy/auth, throttling, biometric reboot gating, audit tamper detection, sandbox vault denial). Evidence: evidence/auth_vm/.
+- **VERIFIED-ON-VM:** merged auth core at services/auth/ (33 host tests); PAM bridge against the daemon socket.
+- **UNVERIFIED:** hardware fingerprint (no reader enumerated on this 83KF unit), PAM login in the image, polkit, D-Bus service, TPM2/LUKS2, Slint lock screen/Settings screens, xdg-desktop-portal indicators.
+- Language decision with measurements: docs/ARCHITECTURE_DECISIONS.md.

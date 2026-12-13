@@ -65,3 +65,35 @@ Continuum, Time Machine, Safe Install, Black Box.
 2. Write a PAM module or `pam_exec` bridge and test lock screen + `sudo` in QEMU.
 3. Run `kain-hwreport` on the 83KF and paste `/kain-hwreport.txt`; verify the
    fingerprint section says `NO FINGERPRINT READER FOUND`.
+
+## 7. Auth integration round (2026-12-13)
+
+Done and evidenced:
+- One auth core at services/auth/ (duplicate security/auth/kain_authd.py
+  deleted); 33 host tests pass.
+- KAIN Linux image booted under QEMU on the Windows host (serial log in
+  uild/qemu_auth/serial.log).
+- Rust subset auth proof executed **inside** the VM as root: 14/14 PASS
+  (evidence/auth_vm/serial_auth_proof.log).
+- PAM bridge tested against the daemon socket (fails closed).
+- Language decision recorded with measurements in
+  `docs/ARCHITECTURE_DECISIONS.md` (ship the tested Python core now on a minimal
+  runtime; Rust migration triggers documented; Rust subset proven in VM).
+- Buildroot package skeleton + kain-init unit + D-Bus interface + PAM stack
+  under `build/packages/kain-authd/`.
+
+Not done (do not claim):
+1. **Buildroot image rebuild** with the service (x86_64/aarch64): not run in
+   this environment. The package is a skeleton; the full Rust daemon port is
+   incomplete.
+2. **PAM/polkit/D-Bus inside the image**: the shipped rootfs has no PAM stack;
+   the D-Bus service is not implemented yet. Only the bridge script is tested.
+3. **fprintd/libfprint**: the Lenovo 83KF unit exposes no fingerprint reader to
+   Windows (IR camera + TPM2 only). Virtual fixture only; hardware UNVERIFIED.
+4. **Slint lock screen / Settings > Security pages + screenshots**: not done;
+   no image viewing available to this agent.
+5. **TPM2 + LUKS2 with swtpm**: not tested.
+6. **xdg-desktop-portal permission broker + PipeWire indicators**: policy
+   module only.
+7. **Face unlock**: not implemented (IR camera exists; off-by-default design
+   documented only).
