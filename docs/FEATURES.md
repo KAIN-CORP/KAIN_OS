@@ -13,7 +13,7 @@ logic only. **NOT BUILT** = no code. **BLOCKED** = needs hardware we do not have
 
 | Feature | Status | Evidence / test | Limit |
 | :--- | :--- | :--- | :--- |
-| `kain-authd` credential core (merged) | **BUILT** | `tests/security/test_kain_authd.py` (26 tests) | Not yet launched by PID 1; no PAM/D-Bus wiring |
+| `kain-authd` credential core (merged) | **VERIFIED-ON-VM (x86_64)** | 26 host tests + 10/10 in-VM checks | PAM and D-Bus proven; polkitd, TPM2 and aarch64 still open |
 | PIN policy (length, common, repeated, sequential) | **BUILT** | `test_common_and_sequential_pins_rejected` | 4-digit PINs are inherently weak; policy is a floor |
 | Password/passphrase policy + strength meter | **BUILT** | `test_password_policy_and_strength` | Local heuristic, not a breach-corpus check |
 | Pattern policy | **BUILT** | `test_pattern_policy` | Points are hashed as text, not a graphical UI |

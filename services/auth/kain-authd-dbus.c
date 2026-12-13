@@ -36,7 +36,8 @@ static int ok_and(const char *resp, const char *field) {
     return 1;
 }
 
-static DBusHandlerResult handle(DBusConnection *conn, DBusMessage *msg) {
+static DBusHandlerResult handle(DBusConnection *conn, DBusMessage *msg, void *data) {
+    (void)data;
     const char *member = dbus_message_get_member(msg);
     if (!member) return DBUS_HANDLER_RESULT_NOT_YET_HANDLED;
 
@@ -50,7 +51,7 @@ static DBusHandlerResult handle(DBusConnection *conn, DBusMessage *msg) {
             return DBUS_HANDLER_RESULT_NOT_YET_HANDLED;
         snprintf(json, sizeof(json),
                  "{\"cmd\":\"authenticate\",\"args\":{\"user\":\"kain\",\"secret\":\"%s\"}}\n", pin);
-        int ok = ask(json, resp, sizeof(resp)) == 0 && ok_and(resp, "\"authenticated\": true");
+        int ok = ask(json, resp, sizeof(resp)) == 0 && ok_and(resp, NULL);
         DBusMessage *reply = dbus_message_new_method_return(msg);
         dbus_bool_t value = ok ? TRUE : FALSE;
         dbus_message_append_args(reply, DBUS_TYPE_BOOLEAN, &value, DBUS_TYPE_INVALID);

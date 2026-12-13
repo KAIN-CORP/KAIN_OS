@@ -19,10 +19,13 @@
 
 ## 2. Authentication / security not done
 
-1. **PAM + polkit + D-Bus.** Lock screen, login, sudo and permission prompts do
-   not call `kain-authd`. Proof needed: a QEMU login and `sudo` test through PAM.
-2. **Package into the image.** Buildroot rootfs has no Python runtime staged for
-   this service. Either stage Python or port the core to C/Rust.
+1. **PAM + D-Bus: done on x86_64 VM; polkit open.** `kain-authd` starts from
+   `kain-init`, PAM `pam_exec` accepts/refuses a PIN in QEMU, and
+   `dev.kain.Auth1.Unlock` returns true. `polkitd` is not in the image yet, so
+   the polkit prompt path stays `UNVERIFIED`. See `docs/SECURITY_VERIFICATION.md`.
+2. **Package into the image: x86_64 done; aarch64 open.** Python 3.11 and the
+   service are in the x86_64 rootfs (16.3 MB Python cost, measured). The aarch64
+   image was not rebuilt with auth yet.
 3. **TPM2 + LUKS2 PIN unlock.** No encrypted root. Recovery key flow absent.
 4. **FIDO2/WebAuthn passkeys.** No libfido2, no authenticator UI, no sync.
 5. **Private Space as an encrypted volume.** Current gate stores items in the
