@@ -106,3 +106,10 @@ build/vm_images/rootfs-auth*.ext4
 build/vm_images/bzImage-auth
 build/*.tar.xz
 build/bench_kain/
+
+# agent coordination
+.agent.lock
+.agent.head
+# local generated benchmark / QEMU scratch
+build/bench_rust/
+build/qemu_auth/
