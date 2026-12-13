@@ -1,0 +1,13 @@
+{
+  "name": "heartbeat",
+  "label": "Heartbeat (ECG)",
+  "background": "#000000",
+  "accent": "#EC4899",
+  "secondary": "#22D3EE",
+  "bloom": true,
+  "particles": false,
+  "aurora": false,
+  "progress_style": "bar",
+  "shimmer": false,
+  "letter_spacing": false
+}

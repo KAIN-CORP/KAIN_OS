@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KAIN_OS Heartbeat Boot v2</title>
+<meta name="claude:search" content="Boot animation preview for KAIN_OS, a custom operating system. A realistic bedside-monitor ECG trace with a calibration pulse, medically shaped heartbeats with natural rate variation, fading phosphor trail, live bpm readout and optional heartbeat sound, ending as the last beat ignites a glowing KAIN diamond logo. Has Replay and Sound buttons.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💓</text></svg>">
+<style>
+:root{--bg:#000;--fg:#f5f3ff;--muted:#a78bfa;--accent:#ec4899;--green:#34d399}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#f5f3ff;--muted:#a78bfa;--accent:#ec4899}}
+:root[data-theme="dark"]{--bg:#000;--fg:#f5f3ff;--muted:#a78bfa;--accent:#ec4899}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hr{position:fixed;left:5%;top:calc(64px + env(safe-area-inset-top,0px));pointer-events:none}
+#hr .lead{font-size:11px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;opacity:.85}
+#hr .num{display:flex;align-items:baseline;gap:10px;margin-top:4px;font-variant-numeric:tabular-nums}
+#hr b{font-size:clamp(40px,8vw,64px);font-weight:300;color:var(--accent);text-shadow:0 0 14px rgba(236,72,153,.35);line-height:1}
+#hr i{font-style:normal;font-size:13px;color:var(--muted);letter-spacing:.15em}
+#heart{display:inline-block;color:var(--accent);font-size:clamp(22px,4vw,30px);transition:transform .28s cubic-bezier(.2,.9,.3,1.2);text-shadow:0 0 14px rgba(236,72,153,.8)}
+#brand{position:fixed;left:0;right:0;top:50%;text-align:center;font-weight:700;font-size:clamp(34px,9vw,84px);letter-spacing:.6em;opacity:0;transform:translateY(-50%);text-shadow:0 0 18px rgba(236,72,153,.45),0 0 48px rgba(139,92,246,.3);pointer-events:none;padding-left:.6em;will-change:transform,opacity}
+#brand small{display:block;margin-top:14px;font-size:clamp(11px,2.2vw,15px);letter-spacing:.35em;font-weight:400;color:var(--muted)}
+#status{position:fixed;left:0;right:0;bottom:calc(48px + env(safe-area-inset-bottom,0px));text-align:center;font-size:13px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+#bar{position:fixed;left:15%;right:15%;bottom:calc(30px + env(safe-area-inset-bottom,0px));height:2px;background:rgba(167,139,250,.2);border-radius:2px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#ec4899,#22d3ee);box-shadow:0 0 10px #ec4899}
+.btns{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;display:flex;gap:8px}
+.btns button{background:transparent;color:var(--fg);border:1px solid rgba(167,139,250,.5);border-radius:20px;padding:8px 16px;font-size:13px;cursor:pointer;opacity:.75}
+.btns button:hover,.btns button:focus-visible{opacity:1;border-color:var(--accent);outline:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Realistic heartbeat ECG boot animation"></canvas>
+<div id="hr"><div class="lead">ECG · Lead II · 25 mm/s</div><div class="num"><span id="heart">♥</span><b id="bpm">--</b><i>bpm</i></div></div>
+<div id="brand" aria-hidden="true">◆ KAIN<small>OBSIDIAN NEON</small></div>
+<div id="status">Initializing monitor</div>
+<div id="bar"><i id="fill"></i></div>
+<div class="btns"><button id="snd" type="button">Sound off</button><button id="replay" type="button">Replay</button></div>
+<script>
+(function(){
+var c=document.getElementById('c'),ctx=c.getContext('2d');
+var brand=document.getElementById('brand'),statusEl=document.getElementById('status'),fill=document.getElementById('fill');
+var hrEl=document.getElementById('hr'),bpmEl=document.getElementById('bpm'),heart=document.getElementById('heart'),barEl=document.getElementById('bar');
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var W,H,dpr,grid,mm,pxPerSec,yArr,tArr;
+var T0=.5, TC=4.6, MAXR=0;
+var start,lastTau,nextR,pulse,soundOn=false,actx=null;
+
+/* ---------- deterministic randomness so every boot is the same "person" ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var rng=mulberry32(7),beats=[];
+(function(){var tR=1.15;while(tR<24){
+  var resp=Math.sin(2*Math.PI*tR/4.6);                       /* respiratory sinus arrhythmia */
+  var RR=.83*(1+.045*resp+.024*(rng()-.5));                   /* ~72 bpm with natural variability */
+  beats.push({t:tR,RR:RR,ts:Math.sqrt(RR/.83),a:1+.04*resp+.03*(rng()-.5)});
+  tR+=RR}})();
+var tIgn=0;for(var i=0;i<beats.length;i++){if(beats[i].t>=TC-T0){tIgn=T0+beats[i].t;break}}
+
+/* ---------- ECG model: sum of Gaussians for P, Q, R, S, T (times in seconds from R peak) ---------- */
+function g(d,m,s){var x=d-m;return Math.exp(-(x*x)/(2*s*s))}
+function sstep(x){x=x<0?0:x>1?1:x;return x*x*(3-2*x)}
+function sig(tau){
+  var v=0;
+  /* 1 mV calibration pulse at the start of the strip, like a real monitor */
+  v+=.7*sstep((tau-.12)/.012)*(1-sstep((tau-.42)/.012));
+  for(var i=0;i<beats.length;i++){var b=beats[i],d=tau-b.t;if(d<-.45||d>.75)continue;var ts=b.ts;
+    v+=b.a*(.14*g(d,-.19,.022)-.10*g(d,-.032,.0085)+1.0*g(d,0,.0125)-.20*g(d,.031,.011)+.30*g(d,.27*ts,.043*ts));}
+  /* baseline wander (breathing) + tiny electrode noise */
+  v+=.028*Math.sin(6.2832*.22*tau)+.012*Math.sin(6.2832*.61*tau+1.3);
+  v+=.006*Math.sin(tau*131.7)+.004*Math.sin(tau*377.3+2.1)+.003*Math.sin(tau*811+.4);
+  return v}
+function env(tau){var e=0;for(var i=0;i<beats.length;i++){var d=tau-beats[i].t;if(d<-.3||d>.7)continue;e+=g(d,0,.05)+.55*g(d,.31,.06)}return e>1?1:e}
+
+/* ---------- sizing, cached ECG paper grid ---------- */
+function resize(){
+  dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  c.width=W*dpr;c.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  mm=Math.max(6,Math.min(W,H)/52);pxPerSec=W/3.2;MAXR=Math.hypot(W,H)*.6;
+  yArr=new Float32Array(W+2);tArr=new Float32Array(W+2).fill(-999);lastTau=null;
+  grid=document.createElement('canvas');grid.width=W*dpr;grid.height=H*dpr;
+  var gx=grid.getContext('2d');gx.setTransform(dpr,0,0,dpr,0,0);
+  var ox=0,oy=H*.52%mm;
+  for(var x=ox,n=0;x<=W;x+=mm,n++){gx.strokeStyle=n%5===0?'rgba(139,92,246,.075)':'rgba(139,92,246,.028)';gx.lineWidth=n%5===0?1:.6;gx.beginPath();gx.moveTo(x,0);gx.lineTo(x,H);gx.stroke()}
+  for(var y=oy,m=0;y<=H;y+=mm,m++){gx.strokeStyle=m%5===0?'rgba(139,92,246,.075)':'rgba(139,92,246,.028)';gx.lineWidth=m%5===0?1:.6;gx.beginPath();gx.moveTo(0,y);gx.lineTo(W,y);gx.stroke()}
+}
+addEventListener('resize',resize);
+
+/* ---------- optional heartbeat sound (lub-dub) ---------- */
+function thump(f0,f1,vol,when){
+  var o=actx.createOscillator(),gn=actx.createGain();o.type='sine';
+  o.frequency.setValueAtTime(f0,when);o.frequency.exponentialRampToValueAtTime(f1,when+.12);
+  gn.gain.setValueAtTime(0,when);gn.gain.linearRampToValueAtTime(vol,when+.008);gn.gain.exponentialRampToValueAtTime(.001,when+.16);
+  o.connect(gn);gn.connect(actx.destination);o.start(when);o.stop(when+.2)}
+function lubdub(){if(!soundOn||!actx)return;var n=actx.currentTime;thump(72,44,.55,n);thump(88,52,.32,n+.3)}
+document.getElementById('snd').addEventListener('click',function(){
+  soundOn=!soundOn;this.textContent=soundOn?'Sound on':'Sound off';
+  if(soundOn&&!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){soundOn=false}}
+  if(actx&&actx.state==='suspended')actx.resume()});
+
+/* ---------- colour helper: violet -> pink -> cyan ---------- */
+var stops=[[139,92,246],[236,72,153],[34,211,238]];
+function col(t){t=(t<0?0:t>1?1:t)*2;var i=t>=1?1:0,f=t-i,a=stops[i],b=stops[i+1];return[a[0]+(b[0]-a[0])*f|0,a[1]+(b[1]-a[1])*f|0,a[2]+(b[2]-a[2])*f|0]}
+function clamp(x){return x<0?0:x>1?1:x}
+var STAGES=[[0,'Initializing monitor'],[.15,'Starting services'],[.4,'Securing system'],[.62,'Connecting network'],[.82,'Loading apps'],[1,'Ready']];
+
+function onBeat(b){
+  pulse=1;bpmEl.textContent=Math.round(60/b.RR);
+  heart.style.transform='scale(1.4)';setTimeout(function(){heart.style.transform='scale(1)'},120);
+  lubdub()}
+
+function frame(now){
+  var t=reduce?9:(now-start)/1000,tau=t-T0;
+  ctx.clearRect(0,0,W,H);
+  var baseY=H*.52,amp=Math.min(H*.21,160);
+  var introA=clamp(t/T0),out=clamp((t-tIgn)/.9);
+  /* paper grid */
+  ctx.globalAlpha=introA*(1-.65*out);ctx.drawImage(grid,0,0,W,H);ctx.globalAlpha=1;
+  /* HUD + progress */
+  var prog=clamp((t-T0)/(tIgn-T0));
+  fill.style.width=(prog*100).toFixed(1)+'%';
+  for(var s=STAGES.length-1;s>=0;s--){if(prog>=STAGES[s][0]){if(statusEl.textContent!==STAGES[s][1])statusEl.textContent=STAGES[s][1];break}}
+  hrEl.style.opacity=(t>T0?1:0)*(1-clamp((t-tIgn)/.6));
+  barEl.style.opacity=1-out;statusEl.style.opacity=1-out*.85;
+
+  if(!reduce&&tau>=0){
+    /* feed the strip: one sample per pixel of sweep, exactly like a monitor */
+    var dt=1/pxPerSec;if(lastTau===null){lastTau=tau-dt}
+    var guard=0;
+    for(var tt=lastTau+dt;tt<=tau&&guard<400;tt+=dt,guard++){
+      var x=Math.floor((tt*pxPerSec)%W);yArr[x]=baseY-amp*sig(tt);tArr[x]=tt;lastTau=tt}
+    while(nextR<beats.length&&beats[nextR].t<=tau){if(t<tIgn+3)onBeat(beats[nextR]);nextR++}
+    pulse*=.92;
+    var headX=Math.floor((tau*pxPerSec)%W);
+    /* beat flash behind the head */
+    if(pulse>.02&&out<1){var hy=yArr[headX]||baseY;
+      var gl=ctx.createRadialGradient(headX,hy,0,headX,hy,Math.min(W,H)*.45);
+      gl.addColorStop(0,'rgba(236,72,153,'+(pulse*.12*(1-out))+')');gl.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=gl;ctx.fillRect(0,0,W,H)}
+    /* phosphor trace: fresh = bright, old = faded, with the classic erase gap ahead of the head */
+    var life=W/pxPerSec*.92,gap=Math.max(26,W*.035),CH=5;
+    ctx.lineCap='round';ctx.lineJoin='round';ctx.globalCompositeOperation='lighter';
+    for(var x0=0;x0<W-1;x0+=CH){
+      if(tArr[x0]<-900)continue;
+      var ahead=(x0-headX+W)%W;if(ahead>0&&ahead<gap)continue;
+      var age=tau-tArr[x0];if(age<0||age>life)continue;
+      var a=Math.pow(1-age/life,1.5)*(1-out);if(a<.02)continue;
+      var cc=col(x0/W);
+      ctx.beginPath();ctx.moveTo(x0,yArr[x0]);
+      var ok=true;
+      for(var j=1;j<=CH&&x0+j<W;j++){var xx=x0+j;if(tArr[xx]<-900||Math.abs(tArr[xx]-tArr[xx-1])>.06){ok=false;break}ctx.lineTo(xx,yArr[xx])}
+      if(!ok&&j<2)continue;
+      ctx.strokeStyle='rgba('+cc[0]+','+cc[1]+','+cc[2]+','+(a*.07).toFixed(3)+')';ctx.lineWidth=5;ctx.stroke();
+      ctx.strokeStyle='rgba('+Math.min(255,cc[0]+40)+','+Math.min(255,cc[1]+40)+','+Math.min(255,cc[2]+40)+','+a.toFixed(3)+')';ctx.lineWidth=1.9;ctx.stroke()}
+    ctx.globalCompositeOperation='source-over';
+    /* bright writing head */
+    if(out<1){var hy2=yArr[headX]||baseY,hg=ctx.createRadialGradient(headX,hy2,0,headX,hy2,16);
+      hg.addColorStop(0,'rgba(255,255,255,'+(.95*(1-out))+')');hg.addColorStop(.35,'rgba(244,114,182,'+(.5*(1-out))+')');hg.addColorStop(1,'rgba(244,114,182,0)');
+      ctx.fillStyle=hg;ctx.beginPath();ctx.arc(headX,hy2,16,0,7);ctx.fill()}
+  }
+  if(!reduce&&t<T0){ /* power-on dot */
+    ctx.fillStyle='rgba(196,181,253,'+(.5+.5*Math.sin(t*14))+')';ctx.beginPath();ctx.arc(3,baseY,4,0,7);ctx.fill()}
+
+  /* ignition: the last beat becomes the logo */
+  var ig=reduce?1:clamp((t-tIgn)/1.3);
+  if(ig>0){
+    var e=reduce?0:env(tau),cx=W/2,cy=H/2,R=Math.min(W,H)*(.2+.18*ig+.05*e);
+    var bg=ctx.createRadialGradient(cx,cy,0,cx,cy,R);
+    bg.addColorStop(0,'rgba(236,72,153,'+(.30*ig*(.8+.2*e))+')');bg.addColorStop(.5,'rgba(139,92,246,'+(.14*ig)+')');bg.addColorStop(1,'rgba(34,211,238,0)');
+    ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    if(!reduce){var rr=sstep(clamp((t-tIgn)/1.4))*MAXR,ra=1-clamp((t-tIgn)/1.4);
+      if(ra>0){ctx.strokeStyle='rgba(236,72,153,'+(.55*ra)+')';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(cx,cy,rr,0,7);ctx.stroke();
+        ctx.strokeStyle='rgba(34,211,238,'+(.3*ra)+')';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(cx,cy,rr*.82,0,7);ctx.stroke()}}
+    var wm=sstep(clamp((t-tIgn-.15)/1.0));
+    brand.style.opacity=wm;brand.style.letterSpacing=(.6-.3*wm)+'em';brand.style.paddingLeft=(.6-.3*wm)+'em';
+    brand.style.transform='translateY(-50%) scale('+(1+.035*e)+')';
+  }
+  if(!reduce)requestAnimationFrame(frame)}
+
+function begin(){start=performance.now();nextR=0;pulse=0;lastTau=null;tArr.fill(-999);bpmEl.textContent='--';brand.style.opacity=0;
+  fill.style.width='0%';statusEl.textContent=STAGES[0][1];
+  if(reduce){bpmEl.textContent='72'}requestAnimationFrame(frame)}
+document.getElementById('replay').addEventListener('click',begin);
+resize();begin();
+})();
+</script>
+</body>
+</html>
