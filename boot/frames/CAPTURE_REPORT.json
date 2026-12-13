@@ -1,550 +1,188 @@
 {
   "frames": [
     {
-      "theme": "neon_pulse",
+      "theme": "heartbeat",
       "size": "phone",
       "ms": 100,
-      "file": "neon_pulse_phone_100.png",
+      "file": "heartbeat_phone_100.png",
       "nonblank": true,
       "width": 390,
       "height": 844,
-      "canvas_items": 3
+      "canvas_items": 44
     },
     {
-      "theme": "neon_pulse",
+      "theme": "heartbeat",
       "size": "phone",
       "ms": 600,
-      "file": "neon_pulse_phone_600.png",
+      "file": "heartbeat_phone_600.png",
       "nonblank": true,
       "width": 390,
       "height": 844,
-      "canvas_items": 45
+      "canvas_items": 51
     },
     {
-      "theme": "neon_pulse",
+      "theme": "heartbeat",
       "size": "phone",
       "ms": 1500,
-      "file": "neon_pulse_phone_1500.png",
+      "file": "heartbeat_phone_1500.png",
       "nonblank": true,
       "width": 390,
       "height": 844,
-      "canvas_items": 53
+      "canvas_items": 87
     },
     {
-      "theme": "neon_pulse",
+      "theme": "heartbeat",
       "size": "phone",
       "ms": 2400,
-      "file": "neon_pulse_phone_2400.png",
+      "file": "heartbeat_phone_2400.png",
       "nonblank": true,
       "width": 390,
       "height": 844,
-      "canvas_items": 56
+      "canvas_items": 124
     },
     {
-      "theme": "neon_pulse",
+      "theme": "heartbeat",
       "size": "phone",
       "ms": 3200,
-      "file": "neon_pulse_phone_3200.png",
+      "file": "heartbeat_phone_3200.png",
       "nonblank": true,
       "width": 390,
       "height": 844,
-      "canvas_items": 59
+      "canvas_items": 158
     },
     {
-      "theme": "neon_pulse",
+      "theme": "heartbeat",
       "size": "phone",
       "ms": 4200,
-      "file": "neon_pulse_phone_4200.png",
+      "file": "heartbeat_phone_4200.png",
       "nonblank": true,
       "width": 390,
       "height": 844,
-      "canvas_items": 60
+      "canvas_items": 186
     },
     {
-      "theme": "neon_pulse",
+      "theme": "heartbeat",
       "size": "tablet",
       "ms": 100,
-      "file": "neon_pulse_tablet_100.png",
+      "file": "heartbeat_tablet_100.png",
       "nonblank": true,
       "width": 820,
       "height": 1180,
-      "canvas_items": 3
+      "canvas_items": 34
     },
     {
-      "theme": "neon_pulse",
+      "theme": "heartbeat",
       "size": "tablet",
       "ms": 600,
-      "file": "neon_pulse_tablet_600.png",
-      "nonblank": true,
-      "width": 820,
-      "height": 1180,
-      "canvas_items": 45
-    },
-    {
-      "theme": "neon_pulse",
-      "size": "tablet",
-      "ms": 1500,
-      "file": "neon_pulse_tablet_1500.png",
-      "nonblank": true,
-      "width": 820,
-      "height": 1180,
-      "canvas_items": 53
-    },
-    {
-      "theme": "neon_pulse",
-      "size": "tablet",
-      "ms": 2400,
-      "file": "neon_pulse_tablet_2400.png",
-      "nonblank": true,
-      "width": 820,
-      "height": 1180,
-      "canvas_items": 56
-    },
-    {
-      "theme": "neon_pulse",
-      "size": "tablet",
-      "ms": 3200,
-      "file": "neon_pulse_tablet_3200.png",
-      "nonblank": true,
-      "width": 820,
-      "height": 1180,
-      "canvas_items": 59
-    },
-    {
-      "theme": "neon_pulse",
-      "size": "tablet",
-      "ms": 4200,
-      "file": "neon_pulse_tablet_4200.png",
-      "nonblank": true,
-      "width": 820,
-      "height": 1180,
-      "canvas_items": 60
-    },
-    {
-      "theme": "neon_pulse",
-      "size": "laptop",
-      "ms": 100,
-      "file": "neon_pulse_laptop_100.png",
-      "nonblank": true,
-      "width": 1920,
-      "height": 1080,
-      "canvas_items": 3
-    },
-    {
-      "theme": "neon_pulse",
-      "size": "laptop",
-      "ms": 600,
-      "file": "neon_pulse_laptop_600.png",
-      "nonblank": true,
-      "width": 1920,
-      "height": 1080,
-      "canvas_items": 45
-    },
-    {
-      "theme": "neon_pulse",
-      "size": "laptop",
-      "ms": 1500,
-      "file": "neon_pulse_laptop_1500.png",
-      "nonblank": true,
-      "width": 1920,
-      "height": 1080,
-      "canvas_items": 53
-    },
-    {
-      "theme": "neon_pulse",
-      "size": "laptop",
-      "ms": 2400,
-      "file": "neon_pulse_laptop_2400.png",
-      "nonblank": true,
-      "width": 1920,
-      "height": 1080,
-      "canvas_items": 56
-    },
-    {
-      "theme": "neon_pulse",
-      "size": "laptop",
-      "ms": 3200,
-      "file": "neon_pulse_laptop_3200.png",
-      "nonblank": true,
-      "width": 1920,
-      "height": 1080,
-      "canvas_items": 59
-    },
-    {
-      "theme": "neon_pulse",
-      "size": "laptop",
-      "ms": 4200,
-      "file": "neon_pulse_laptop_4200.png",
-      "nonblank": true,
-      "width": 1920,
-      "height": 1080,
-      "canvas_items": 60
-    },
-    {
-      "theme": "particle_bloom",
-      "size": "phone",
-      "ms": 100,
-      "file": "particle_bloom_phone_100.png",
-      "nonblank": true,
-      "width": 390,
-      "height": 844,
-      "canvas_items": 3
-    },
-    {
-      "theme": "particle_bloom",
-      "size": "phone",
-      "ms": 600,
-      "file": "particle_bloom_phone_600.png",
-      "nonblank": true,
-      "width": 390,
-      "height": 844,
-      "canvas_items": 81
-    },
-    {
-      "theme": "particle_bloom",
-      "size": "phone",
-      "ms": 1500,
-      "file": "particle_bloom_phone_1500.png",
-      "nonblank": true,
-      "width": 390,
-      "height": 844,
-      "canvas_items": 89
-    },
-    {
-      "theme": "particle_bloom",
-      "size": "phone",
-      "ms": 2400,
-      "file": "particle_bloom_phone_2400.png",
-      "nonblank": true,
-      "width": 390,
-      "height": 844,
-      "canvas_items": 92
-    },
-    {
-      "theme": "particle_bloom",
-      "size": "phone",
-      "ms": 3200,
-      "file": "particle_bloom_phone_3200.png",
-      "nonblank": true,
-      "width": 390,
-      "height": 844,
-      "canvas_items": 95
-    },
-    {
-      "theme": "particle_bloom",
-      "size": "phone",
-      "ms": 4200,
-      "file": "particle_bloom_phone_4200.png",
-      "nonblank": true,
-      "width": 390,
-      "height": 844,
-      "canvas_items": 96
-    },
-    {
-      "theme": "particle_bloom",
-      "size": "tablet",
-      "ms": 100,
-      "file": "particle_bloom_tablet_100.png",
-      "nonblank": true,
-      "width": 820,
-      "height": 1180,
-      "canvas_items": 3
-    },
-    {
-      "theme": "particle_bloom",
-      "size": "tablet",
-      "ms": 600,
-      "file": "particle_bloom_tablet_600.png",
-      "nonblank": true,
-      "width": 820,
-      "height": 1180,
-      "canvas_items": 81
-    },
-    {
-      "theme": "particle_bloom",
-      "size": "tablet",
-      "ms": 1500,
-      "file": "particle_bloom_tablet_1500.png",
-      "nonblank": true,
-      "width": 820,
-      "height": 1180,
-      "canvas_items": 89
-    },
-    {
-      "theme": "particle_bloom",
-      "size": "tablet",
-      "ms": 2400,
-      "file": "particle_bloom_tablet_2400.png",
-      "nonblank": true,
-      "width": 820,
-      "height": 1180,
-      "canvas_items": 92
-    },
-    {
-      "theme": "particle_bloom",
-      "size": "tablet",
-      "ms": 3200,
-      "file": "particle_bloom_tablet_3200.png",
-      "nonblank": true,
-      "width": 820,
-      "height": 1180,
-      "canvas_items": 95
-    },
-    {
-      "theme": "particle_bloom",
-      "size": "tablet",
-      "ms": 4200,
-      "file": "particle_bloom_tablet_4200.png",
-      "nonblank": true,
-      "width": 820,
-      "height": 1180,
-      "canvas_items": 96
-    },
-    {
-      "theme": "particle_bloom",
-      "size": "laptop",
-      "ms": 100,
-      "file": "particle_bloom_laptop_100.png",
-      "nonblank": true,
-      "width": 1920,
-      "height": 1080,
-      "canvas_items": 3
-    },
-    {
-      "theme": "particle_bloom",
-      "size": "laptop",
-      "ms": 600,
-      "file": "particle_bloom_laptop_600.png",
-      "nonblank": true,
-      "width": 1920,
-      "height": 1080,
-      "canvas_items": 81
-    },
-    {
-      "theme": "particle_bloom",
-      "size": "laptop",
-      "ms": 1500,
-      "file": "particle_bloom_laptop_1500.png",
-      "nonblank": true,
-      "width": 1920,
-      "height": 1080,
-      "canvas_items": 89
-    },
-    {
-      "theme": "particle_bloom",
-      "size": "laptop",
-      "ms": 2400,
-      "file": "particle_bloom_laptop_2400.png",
-      "nonblank": true,
-      "width": 1920,
-      "height": 1080,
-      "canvas_items": 92
-    },
-    {
-      "theme": "particle_bloom",
-      "size": "laptop",
-      "ms": 3200,
-      "file": "particle_bloom_laptop_3200.png",
-      "nonblank": true,
-      "width": 1920,
-      "height": 1080,
-      "canvas_items": 95
-    },
-    {
-      "theme": "particle_bloom",
-      "size": "laptop",
-      "ms": 4200,
-      "file": "particle_bloom_laptop_4200.png",
-      "nonblank": true,
-      "width": 1920,
-      "height": 1080,
-      "canvas_items": 96
-    },
-    {
-      "theme": "aurora_drift",
-      "size": "phone",
-      "ms": 100,
-      "file": "aurora_drift_phone_100.png",
-      "nonblank": true,
-      "width": 390,
-      "height": 844,
-      "canvas_items": 3
-    },
-    {
-      "theme": "aurora_drift",
-      "size": "phone",
-      "ms": 600,
-      "file": "aurora_drift_phone_600.png",
-      "nonblank": true,
-      "width": 390,
-      "height": 844,
-      "canvas_items": 45
-    },
-    {
-      "theme": "aurora_drift",
-      "size": "phone",
-      "ms": 1500,
-      "file": "aurora_drift_phone_1500.png",
-      "nonblank": true,
-      "width": 390,
-      "height": 844,
-      "canvas_items": 53
-    },
-    {
-      "theme": "aurora_drift",
-      "size": "phone",
-      "ms": 2400,
-      "file": "aurora_drift_phone_2400.png",
-      "nonblank": true,
-      "width": 390,
-      "height": 844,
-      "canvas_items": 56
-    },
-    {
-      "theme": "aurora_drift",
-      "size": "phone",
-      "ms": 3200,
-      "file": "aurora_drift_phone_3200.png",
-      "nonblank": true,
-      "width": 390,
-      "height": 844,
-      "canvas_items": 59
-    },
-    {
-      "theme": "aurora_drift",
-      "size": "phone",
-      "ms": 4200,
-      "file": "aurora_drift_phone_4200.png",
-      "nonblank": true,
-      "width": 390,
-      "height": 844,
-      "canvas_items": 60
-    },
-    {
-      "theme": "aurora_drift",
-      "size": "tablet",
-      "ms": 100,
-      "file": "aurora_drift_tablet_100.png",
-      "nonblank": true,
-      "width": 820,
-      "height": 1180,
-      "canvas_items": 3
-    },
-    {
-      "theme": "aurora_drift",
-      "size": "tablet",
-      "ms": 600,
-      "file": "aurora_drift_tablet_600.png",
+      "file": "heartbeat_tablet_600.png",
       "nonblank": true,
       "width": 820,
       "height": 1180,
       "canvas_items": 45
     },
     {
-      "theme": "aurora_drift",
+      "theme": "heartbeat",
       "size": "tablet",
       "ms": 1500,
-      "file": "aurora_drift_tablet_1500.png",
+      "file": "heartbeat_tablet_1500.png",
       "nonblank": true,
       "width": 820,
       "height": 1180,
-      "canvas_items": 53
+      "canvas_items": 122
     },
     {
-      "theme": "aurora_drift",
+      "theme": "heartbeat",
       "size": "tablet",
       "ms": 2400,
-      "file": "aurora_drift_tablet_2400.png",
+      "file": "heartbeat_tablet_2400.png",
       "nonblank": true,
       "width": 820,
       "height": 1180,
-      "canvas_items": 56
+      "canvas_items": 198
     },
     {
-      "theme": "aurora_drift",
+      "theme": "heartbeat",
       "size": "tablet",
       "ms": 3200,
-      "file": "aurora_drift_tablet_3200.png",
+      "file": "heartbeat_tablet_3200.png",
       "nonblank": true,
       "width": 820,
       "height": 1180,
-      "canvas_items": 59
+      "canvas_items": 269
     },
     {
-      "theme": "aurora_drift",
+      "theme": "heartbeat",
       "size": "tablet",
       "ms": 4200,
-      "file": "aurora_drift_tablet_4200.png",
+      "file": "heartbeat_tablet_4200.png",
       "nonblank": true,
       "width": 820,
       "height": 1180,
-      "canvas_items": 60
+      "canvas_items": 319
     },
     {
-      "theme": "aurora_drift",
+      "theme": "heartbeat",
       "size": "laptop",
       "ms": 100,
-      "file": "aurora_drift_laptop_100.png",
+      "file": "heartbeat_laptop_100.png",
       "nonblank": true,
       "width": 1920,
       "height": 1080,
-      "canvas_items": 3
+      "canvas_items": 38
     },
     {
-      "theme": "aurora_drift",
+      "theme": "heartbeat",
       "size": "laptop",
       "ms": 600,
-      "file": "aurora_drift_laptop_600.png",
+      "file": "heartbeat_laptop_600.png",
       "nonblank": true,
       "width": 1920,
       "height": 1080,
-      "canvas_items": 45
+      "canvas_items": 50
     },
     {
-      "theme": "aurora_drift",
+      "theme": "heartbeat",
       "size": "laptop",
       "ms": 1500,
-      "file": "aurora_drift_laptop_1500.png",
+      "file": "heartbeat_laptop_1500.png",
       "nonblank": true,
       "width": 1920,
       "height": 1080,
-      "canvas_items": 53
+      "canvas_items": 141
     },
     {
-      "theme": "aurora_drift",
+      "theme": "heartbeat",
       "size": "laptop",
       "ms": 2400,
-      "file": "aurora_drift_laptop_2400.png",
+      "file": "heartbeat_laptop_2400.png",
       "nonblank": true,
       "width": 1920,
       "height": 1080,
-      "canvas_items": 56
+      "canvas_items": 231
     },
     {
-      "theme": "aurora_drift",
+      "theme": "heartbeat",
       "size": "laptop",
       "ms": 3200,
-      "file": "aurora_drift_laptop_3200.png",
+      "file": "heartbeat_laptop_3200.png",
       "nonblank": true,
       "width": 1920,
       "height": 1080,
-      "canvas_items": 59
+      "canvas_items": 313
     },
     {
-      "theme": "aurora_drift",
+      "theme": "heartbeat",
       "size": "laptop",
       "ms": 4200,
-      "file": "aurora_drift_laptop_4200.png",
+      "file": "heartbeat_laptop_4200.png",
       "nonblank": true,
       "width": 1920,
       "height": 1080,
-      "canvas_items": 60
+      "canvas_items": 370
     }
   ],
   "themes": [
-    "neon_pulse",
-    "particle_bloom",
-    "aurora_drift"
+    "heartbeat"
   ],
   "sizes": {
     "phone": [
