@@ -12,7 +12,7 @@
 > **Weighted Total Formula (Exact):**  
 > `(Security × 2 + Privacy × 2 + Openness × 2 + Performance + UI/UX + Stability + Customization + DeviceCoverage + DevEx + Accessibility + Continuity + AppEcosystem) / 15`
 >
-> **Current Implemented Score** reflects verified host/Python functionality today. **v2 Design Target** reflects the engineering target specified in [ARCHITECTURE_V2.md](file:///d:/KAIN%20CORP/KAIN_OS/docs/ARCHITECTURE_V2.md) and remains **unclaimed (`Pending`)** until every benchmark in Section 5 of `ARCHITECTURE_V2.md` passes on real hardware.
+> This scorecard is a dated proposal, not an independently measured comparison. The **v2 Design Target** in [ARCHITECTURE_V2.md](ARCHITECTURE_V2.md) remains **unclaimed (`Pending`)** until its benchmarks pass on real hardware.
 
 | Category | Weight | KAIN_OS (Current) | KAIN_OS (v2 Target) | iOS | Android | Windows | macOS | Linux Desktop | ChromeOS | HarmonyOS |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|

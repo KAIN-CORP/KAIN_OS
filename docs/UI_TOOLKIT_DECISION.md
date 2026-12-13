@@ -1,5 +1,7 @@
 # KAIN_OS UI Toolkit Decision & Empirical Benchmark (`docs/UI_TOOLKIT_DECISION.md`)
 
+> **Evidence boundary:** This is a design/benchmark note, not proof that every listed feature is integrated. Touch gestures, on-screen keyboard, AT-SPI, accelerated rendering, and proposed multicall packaging must be checked against the current Buildroot image/runtime before being described as shipped.
+
 > **Recommendation:** Adopt **Slint (Rust)** (`1.19.1`, `backend-winit-wayland` + `renderer-femtovg` + `renderer-software` + `accessibility`) as the primary GPU/Wayland toolkit for **`kain-shell` and all native KAIN_OS applications**, paired with **`WebKitGTK` (`libgtk3` Wayland)** strictly for the **`KAIN Web`** browser engine. Package all native Slint shell/apps inside a **multicall `kain-apps` ELF** (`/usr/bin/kain-apps` with `/usr/bin/kain-*` symlinks) so 10+ native apps share one binary footprint (`~15–18 MB` uncompressed, `~5–6 MB` zstd SquashFS).
 
 ---
@@ -31,7 +33,7 @@ Measured inside QEMU (`x86_64`, `Linux 6.12.121`, `kain-compositor` `wlroots 0.1
 | **`kain-files` `VmRSS`** | `5,380 KB` (`5.2 MB`) | `18,456 KB` (`18.0 MB`) | `RssAnon: 2,436 KB`, `RssFile: 11,428 KB`, `RssShmem: 4,592 KB` |
 | **`kain-settings` CPU (`utime`+`stime`)** | `11 + 6` ticks (`~170 ms`) | `194 + 67` ticks (`~2.6 s` cold software launch) | Includes runtime `fontconfig` scan + vector rasterization; multicall shares disk pages |
 | **`rootfs.squashfs` Image Impact** | `129.0 MB` baseline | `141.01 MB` (`+12.01 MB` for 2 ELFs + `204 KB` Tamil/Hindi TTFs) | Switching to multicall `kain-apps` keeps `rootfs.squashfs` delta near **`+5–6 MB`** for all 10+ apps! |
-| **Multilingual Shaping & Layout** | 8x8 ASCII bitmap only (`no Tamil/Hindi`) | Full HarfRust/Parley Unicode (`EN \| தமிழ் \| हिन्दी` verified) | Screenshots: [kain_app_settings_slint_qemu.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_app_settings_slint_qemu.png), [kain_app_files_slint_qemu.png](file:///C:/Users/kavin/.gemini/antigravity/brain/7d3a6ef0-d7f5-406c-ab0f-c54419a711d2/kain_app_files_slint_qemu.png) |
+| **Multilingual Shaping & Layout** | 8x8 ASCII bitmap only (`no Tamil/Hindi`) | Full HarfRust/Parley Unicode (design target) | Current QEMU screenshots: [Settings](../images/screenshots/kain_app_settings_qemu.png), [Files](../images/screenshots/kain_app_files_qemu.png) |
 
 ---
 
