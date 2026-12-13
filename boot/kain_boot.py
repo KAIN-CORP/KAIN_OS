@@ -307,25 +307,33 @@ def _draw_wordmark(canvas, cx, y, word, theme: BootTheme, *, appear: float = 1.0
         x += size * 0.62 + spacing
 
 
+def _progress_geometry(w: int, h: int, theme: BootTheme, reduced: bool = False) -> tuple[float, float, float]:
+    """Return progress indicator center, radius, and status top without overlap."""
+    size = min(w, h) * 0.16
+    base_y = h / 2 + size * 1.9
+    ring = theme.progress_style != "bar" and not reduced
+    radius = size * 0.55 if ring else 0.0
+    status_y = base_y + radius + 12 if ring else base_y + 22
+    return base_y, radius, status_y
+
+
 def _draw_progress(canvas, w, h, cx, cy, progress: float, status: str, theme: BootTheme,
                    reduced: bool, opacity: float = 1.0) -> None:
     progress = max(0.0, min(1.0, progress))
-    size = min(w, h) * 0.16
-    base_y = cy + size * 1.9
+    base_y, r, status_y = _progress_geometry(w, h, theme, reduced)
     if theme.progress_style == "bar" or reduced:
         bw = min(w * 0.5, 320); bh = 4
         x = cx - bw / 2
         canvas.create_rectangle(x, base_y, x + bw, base_y + bh, fill=theme.accent, outline="", stipple="gray50")
         canvas.create_rectangle(x, base_y, x + bw * progress, base_y + bh, fill=theme.secondary, outline="")
     else:
-        r = size * 0.55
         # track
         canvas.create_arc(cx - r, base_y - r, cx + r, base_y + r, start=0, extent=359.9, style="arc",
                           outline=theme.accent, width=3)
         # slim neon progress arc
         canvas.create_arc(cx - r, base_y - r, cx + r, base_y + r, start=90, extent=-359.9 * progress,
                           style="arc", outline=theme.secondary, width=3)
-    canvas.create_text(cx, base_y + 22, text=status, fill="#C9C4E0", font=("Segoe UI", 11), anchor="n")
+    canvas.create_text(cx, status_y, text=status, fill="#C9C4E0", font=("Segoe UI", 11), anchor="n")
 
 
 def _draw_log(canvas, w, h, lines: list[str]) -> None:

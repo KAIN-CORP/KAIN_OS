@@ -1,84 +1,61 @@
 @echo off
-REM =====================================================================
-REM KAIN_OS Universal Setup & Device Launcher
-REM Apache-2.0 | KAIN_OS Project
-REM =====================================================================
-TITLE KAIN_OS Universal Setup
+setlocal
+title KAIN_OS Tools
 
-echo ===================================================================
-echo             KAIN_OS UNIVERSAL SETUP & DEPLOYMENT WIZARD
-echo   Autonomous Operating System for PC, Laptop, Tablet, and Phone
-echo ===================================================================
+echo ================================================================
+echo KAIN_OS — Simulator and Supported Install Paths
+echo ================================================================
+echo This menu does not alter PC boot settings or bypass device locks.
+echo The simulator runs as an app inside Windows; it is not bare metal.
 echo.
+echo [1] Run the KAIN_OS Windows simulator
+echo [2] Show the x86_64 UEFI live USB instructions
+echo [3] Install the KAIN Android launcher over authorized ADB
+echo [Q] Exit
+echo.
+choice /c 123Q /n /m "Select an option: "
+if errorlevel 4 exit /b 0
+if errorlevel 3 goto android
+if errorlevel 2 goto usb
+if errorlevel 1 goto simulator
 
+:simulator
 where python >nul 2>nul
-if %ERRORLEVEL% NEQ 0 (
-    echo [ERROR] Python is not installed or not in system PATH.
-    echo Please install Python 3.10+ to run the autonomous setup wizard.
+if errorlevel 1 (
+    echo Python 3 is required to run the simulator.
     pause
     exit /b 1
 )
+python "%~dp0tools\simulator\kain_live_desktop.py"
+exit /b %ERRORLEVEL%
 
-echo CHOOSE HOW YOU WANT TO RUN KAIN_OS:
-echo -------------------------------------------------------------------
-echo  [1] TEST-DRIVE KAIN_OS LIVE ON YOUR SCREEN NOW (Interactive GUI)
-echo  [2] BARE-METAL PC / LAPTOP BOOTLOADER OVERRIDE
-echo  [3] DEPLOY KAIN_OS TO CONNECTED ANDROID TABLET / PHONE (USB)
-echo  [4] CREATE BOOTABLE USB DRIVE (KAIN Key for USB Boot)
-echo  [5] RUN FULL SECURITY, STEALTH FIREWALL & CRYPTO DIAGNOSTICS
-echo  [6] AUTO-DETECT PLUGGED DEVICE & RUN PENDRIVE OVERRIDE (TV/Tablet/Phone/PC)
-echo  [Q] Exit Setup
-echo -------------------------------------------------------------------
+:usb
 echo.
-set /p choice="Enter your choice [1-6, default=1]: "
-if "%choice%"=="" set choice=1
+echo Real x86_64 live image: images\release\kain_os_v0.1.0_x86_64_live.iso
+echo Write the ISO with a raw image writer, then select the USB from the
+echo PC firmware's one-time boot menu. Writing erases the selected USB.
+echo This image has QEMU UEFI evidence only; physical hardware is untested.
+echo Android phones, locked tablets, and TVs do not share this generic PC image.
+echo See docs\KAIN_KEY.md and docs\QA_AUDIT_2026-12-12.md.
+pause
+exit /b 0
 
-if "%choice%"=="1" (
-    echo.
-    echo [LAUNCH] Starting KAIN_OS Live Desktop Environment...
-    start "" python "%~dp0tools\simulator\kain_live_desktop.py"
-    echo [SUCCESS] KAIN_OS is now running on your screen!
+:android
+if not exist "%~dp0KAIN_OS_Launcher.apk" (
+    echo KAIN_OS_Launcher.apk is missing from this package.
     pause
-    exit /b 0
+    exit /b 1
 )
-
-if "%choice%"=="2" (
-    python "%~dp0tools\override\kain_override_protocol.py" --select 1
+echo This installs a launcher app on stock Android. It does not replace Android.
+echo Confirm USB debugging is enabled and this is your device.
+set /p INSTALL_OK="Type INSTALL to run adb install: "
+if /I not "%INSTALL_OK%"=="INSTALL" exit /b 0
+where python >nul 2>nul
+if errorlevel 1 (
+    echo Python 3 is required.
     pause
-    exit /b 0
+    exit /b 1
 )
-
-if "%choice%"=="3" (
-    python "%~dp0tools\override\kain_override_protocol.py" --select 2
-    pause
-    exit /b 0
-)
-
-if "%choice%"=="4" (
-    python "%~dp0tools\override\kain_override_protocol.py" --select 4
-    pause
-    exit /b 0
-)
-
-if "%choice%"=="5" (
-    echo.
-    echo Running Master Security & Subsystem Diagnostics...
-    python "%~dp0security\firewall\kain_firewall_audit.py"
-    pause
-    exit /b 0
-)
-
-if "%choice%"=="6" (
-    echo.
-    echo Running Universal Pendrive Auto-Detect Override...
-    python "%~dp0tools\override\kain_usb_autorun.py"
-    pause
-    exit /b 0
-)
-
-if /I "%choice%"=="Q" (
-    exit /b 0
-)
-
-REM Fallback: launch live desktop
-start "" python "%~dp0tools\simulator\kain_live_desktop.py"
+python "%~dp0mobile\sanctioned_deploy.py" install-launcher --apk "%~dp0KAIN_OS_Launcher.apk"
+pause
+exit /b %ERRORLEVEL%

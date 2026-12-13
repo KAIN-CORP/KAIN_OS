@@ -1,12 +1,12 @@
 @echo off
 REM =====================================================================
-REM KAIN_OS 1.0 — 1-Click Interactive Live Desktop Launcher
+REM KAIN_OS — Windows Simulator Launcher (not a bare-metal OS boot)
 REM Apache-2.0 | KAIN_OS Project
 REM =====================================================================
-TITLE KAIN_OS 1.0 Live Desktop
+TITLE KAIN_OS Windows Simulator
 
 echo ===================================================================
-echo             LAUNCHING KAIN_OS 1.0 LIVE ON SCREEN
+echo             LAUNCHING KAIN_OS WINDOWS SIMULATOR
 echo   Typewriter Boot * Sound Chime * Dynamic Island * Obsidian v3
 echo ===================================================================
 echo.
@@ -21,7 +21,7 @@ if %ERRORLEVEL% NEQ 0 (
 
 start "" python "%~dp0tools\simulator\kain_live_desktop.py"
 
-echo [SUCCESS] KAIN_OS Live Desktop window has been launched!
+echo [SUCCESS] KAIN_OS simulator window has been launched.
 echo Enjoy testing the Typewriter boot chime, Dynamic Island, Control Center, and Apps.
 echo.
 timeout /t 3 >nul

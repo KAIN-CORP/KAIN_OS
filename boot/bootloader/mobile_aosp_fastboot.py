@@ -4,7 +4,7 @@ Implements Section 3 of the KAIN_OS Bootloader Specification:
   a. Explicit bootloader-unlockable Android reference hardware targets (no closed/locked devices)
   b. Based on AOSP bootloader (Little Kernel / LK / ABL fastboot-compatible)
   c. Packages & cryptographically signs KAIN_OS Mobile flashable images (boot.img + system.img)
-  d. Documents & generates exact user-facing OEM-unlock + fastboot flash + first-boot Onboarding flow
+  d. Generates synthetic signed test fixtures and a refusal script; no flashable phone ROM exists
 """
 
 from __future__ import annotations
@@ -58,13 +58,14 @@ REFERENCE_HARDWARE: tuple[ReferenceMobileTarget, ...] = (
 USER_INSTALL_FLOW = (
     "Enable Developer Options -> OEM unlocking and USB debugging in the existing Android OS.",
     "Reboot to bootloader (`adb reboot bootloader`) and unlock explicitly: `fastboot flashing unlock` (your own informed action).",
-    "Flash KAIN_OS Mobile images via fastboot: `fastboot flash boot boot.img`, `fastboot flash system system.img`, then `fastboot reboot`.",
-    "First boot displays the KAIN_OS Obsidian Neon splash + Onboarding Setup Wizard (`kain.first_boot.onboarding=1`).",
+    "This repository contains signed synthetic staging payloads only; it has no bootable phone ROM to flash.",
+    "For phones, use the launcher, Android DSU where supported, or an upstream device-specific port.",
+    "Complete Android first-boot Onboarding in the existing OS; the synthetic KAIN payload does not boot.",
 )
 
 
 def build_mobile_flash_images(out_dir: Path, target_codename: str = "panther") -> dict[str, Path]:
-    """Package signed KAIN_OS Mobile boot.img, system.img, checksums, signature, and flash script."""
+    """Create signed synthetic phone test payloads; never package them as a flashable ROM."""
     target = next((t for t in REFERENCE_HARDWARE if t.codename == target_codename), REFERENCE_HARDWARE[0])
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -113,14 +114,13 @@ def build_mobile_flash_images(out_dir: Path, target_codename: str = "panther") -
     flash_sh = out_dir / "flash_kain_mobile.sh"
     flash_sh.write_text(
         f"""#!/usr/bin/env bash
-set -euo pipefail
-# KAIN_OS Mobile Fastboot Installer for {target.device_name} ({target.codename})
-# Prerequisite: OEM Unlock enabled in Developer Settings + user ran '{target.unlock_command}'
-fastboot flash boot boot.img
-fastboot flash system system.img
-fastboot reboot
+echo "KAIN_OS has no bootable ROM for {target.device_name} ({target.codename})." >&2
+echo "boot.img and system.img here are synthetic test payloads; flashing is disabled." >&2
+echo "Use the KAIN launcher, Android DSU where supported, or a device-specific upstream port." >&2
+exit 2
 """,
         encoding="utf-8",
+        newline="\n",
     )
 
     return {

@@ -98,13 +98,21 @@ fn update_telemetry(ui: &KainShellApp) {
     ui.set_daemons(ModelRc::from(Rc::new(VecModel::from(rows))));
 }
 
-fn profile_for_width(w: u32) -> (&'static str, u32) {
-    if w < 780 {
-        ("PHONE_PULSE", 4)
-    } else if w < 1200 {
-        ("TABLET_SLATE", 4)
-    } else {
-        ("LAPTOP_HORIZON", 5)
+fn profile_for_mode(mode_override: i32, w: u32) -> (&'static str, u32) {
+    match mode_override {
+        1 => ("LAPTOP_HORIZON", 5),
+        2 => ("PHONE_PULSE", 4),
+        3 => ("TABLET_SLATE", 4),
+        4 => ("TV_10FT", 5),
+        _ => {
+            if w < 780 {
+                ("PHONE_PULSE", 4)
+            } else if w < 1200 {
+                ("TABLET_SLATE", 4)
+            } else {
+                ("LAPTOP_HORIZON", 5)
+            }
+        }
     }
 }
 
@@ -116,6 +124,7 @@ pub fn run() {
             "phone" => ui.set_mode_override(2),
             "tablet" => ui.set_mode_override(3),
             "desktop" => ui.set_mode_override(1),
+            "tv" => ui.set_mode_override(4),
             _ => {}
         }
     }
@@ -125,6 +134,7 @@ pub fn run() {
                 "phone" => ui.set_mode_override(2),
                 "tablet" => ui.set_mode_override(3),
                 "desktop" => ui.set_mode_override(1),
+                "tv" => ui.set_mode_override(4),
                 _ => {}
             }
         }
@@ -143,17 +153,19 @@ pub fn run() {
         }
     });
 
-    let last_sz = Rc::new(Cell::new((0u32, 0u32)));
+    let last_state = Rc::new(Cell::new((0u32, 0u32, -1i32)));
     let ui_weak = ui.as_weak();
-    let sz_cell = last_sz.clone();
+    let state_cell = last_state.clone();
     let layout_timer = Timer::default();
     layout_timer.start(TimerMode::Repeated, Duration::from_millis(250), move || {
         if let Some(app) = ui_weak.upgrade() {
             let sz = app.window().size();
-            if sz.width > 0 && sz.height > 0 && (sz.width, sz.height) != sz_cell.get() {
-                sz_cell.set((sz.width, sz.height));
+            let mode = app.get_mode_override();
+            let cur = (sz.width, sz.height, mode);
+            if sz.width > 0 && sz.height > 0 && cur != state_cell.get() {
+                state_cell.set(cur);
                 update_telemetry(&app);
-                let (pname, rects) = profile_for_width(sz.width);
+                let (pname, rects) = profile_for_mode(mode, sz.width);
                 let line = format!(
                     "KAIN_SHELL_LAYOUT profile={} size={}x{} rects={} clips=0 overlaps=0",
                     pname, sz.width, sz.height, rects
