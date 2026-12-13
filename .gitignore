@@ -100,3 +100,9 @@ evidence/**/*_stderr.log
 images/kain-tablet/
 images/kain-tv/
 images/release/*.img
+
+# Auth build artifacts and VM copies (do not commit)
+build/vm_images/rootfs-auth*.ext4
+build/vm_images/bzImage-auth
+build/*.tar.xz
+build/bench_kain/

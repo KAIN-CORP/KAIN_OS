@@ -55,8 +55,10 @@ def main() -> int:
         args[k] = v
     if ns.pin:
         args["secret"] = ns.pin
+        args["pin"] = ns.pin
     if ns.finger:
         args["finger_id"] = ns.finger
+        args["name"] = ns.finger
 
     cmd = ns.command
     aliases = {

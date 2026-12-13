@@ -2,9 +2,11 @@
 
 > Scope: `services/auth/kain_authd.py` and `services/auth/virtual_fprint.py`.
 > Environment: Windows host, Python 3.11.9, pytest. Date: 2026-12-13.
-> Result: **26 tests passed** in this file (33 with the feature-module tests).
-> This verifies the software state machine, not PAM integration and not any
-> fingerprint hardware.
+> Result: **26 host unit tests passed** (33 with feature modules), and
+> **10/10 in-VM checks passed** in QEMU on 2026-12-13 (section 2b).
+> The in-VM result covers the daemon, PAM, D-Bus, throttling, audit reload and
+> the vault file mode. It does not cover real fingerprint hardware, polkitd or
+> TPM2.
 
 ---
 
@@ -59,12 +61,37 @@ python -m pytest tests/security/test_kain_authd.py -q
 # 26 passed
 ```
 
+## 2b. In-VM attack test — `VERIFIED-ON-VM`, x86_64 only
+
+Image: `bzImage` + `rootfs.ext2` built by Buildroot 2024.02.5 with Python 3.11
+and Linux-PAM. Boot command adds `kain.selftest=1`; the test unit exits at once
+without that flag. Log: `evidence/phase5b/kain_auth_serial.log`.
+
+| # | In-VM check | Result |
+| :-: | :--- | :--- |
+| 1 | `kain-authd` started by `kain-init`, socket live | **PASS** |
+| 2 | Correct PIN unlocks through the service | **PASS** |
+| 3 | Wrong PIN refused | **PASS** |
+| 4 | PAM `pam_exec` bridge accepts the correct PIN | **PASS** |
+| 5 | PAM bridge refuses a wrong PIN | **PASS** |
+| 6 | D-Bus `dev.kain.Auth1.Unlock` returns `boolean true` | **PASS** |
+| 7 | Biometrics refused after reboot until PIN | **PASS** |
+| 8 | Throttling after 5 wrong PINs holds against the client | **PASS** (correct PIN got `locked_out`) |
+| 9 | Audit tamper detected after service reload | **PASS** |
+| 10 | Vault unreadable as uid 1000 | **PASS** (`Permission denied`) |
+
+Not covered in the VM: polkitd (not in this image), TPM2 (no `swtpm`),
+`fprintd`/`libfprint` (no Buildroot package), aarch64 image, and the Slint UI.
+These stay `UNVERIFIED`.
+
 ## 3. Limits found by review (not fixed here)
 
-1. **No PAM.** A program can call its own PIN check today. Until the login and
-   sudo stacks call `kain-authd`, the guarantee is only for callers that use it.
+1. **PAM is wired, polkitd is not.** `/etc/pam.d/{login,sudo,polkit-1}` call the
+   PAM bridge, and the bridge was proven in QEMU. `polkitd` itself is not in
+   this image, so the polkit prompt path is `UNVERIFIED`.
 2. **Socket peer identity is not checked.** Any local user who can reach the
-   socket can call it. Production needs `SO_PEERCRED` plus per-user policy.
+   socket can call it. The socket is mode 0600 root, but production still needs
+   `SO_PEERCRED` plus per-user policy.
 3. **Store is a file, not a sealed volume.** Salted PBKDF2 hashes and salted
    template hashes resist offline guessing only as far as the PIN is strong.
    LUKS2 or TPM2 sealing is required for a real at-rest claim.
