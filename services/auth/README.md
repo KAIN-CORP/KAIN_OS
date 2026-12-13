@@ -4,10 +4,10 @@ Status: **software flow VERIFIED on host tests; not yet wired to PAM/polkit/D-Bu
 
 | Item | Status |
 | :--- | :--- |
-| Credential policy (PIN/password/passphrase/pattern) | Implemented, tested (`tests/security/test_kain_authd.py`) |
+| Credential policy (PIN 6-12/password/passphrase/pattern) | Implemented, tested (26 tests in `tests/security/test_kain_authd.py`) |
 | Brute-force throttling in the service | Implemented, tested (5 failures, 30 s then 60 s, cap 1 h) |
 | Fingerprint lockout rules (5 failures, reboot, 24 h) | Implemented, tested |
-| Virtual fingerprint reader | Implemented (`virtual_fprint.py`), replay rejected |
+| Virtual fingerprint reader + guided 6-capture enrollment | Implemented (`virtual_fprint.py`), replay rejected |
 | Duress PIN -> decoy profile + panic lock | Implemented, tested (no silent wipe) |
 | Private Space / app lock gate | Implemented, tested |
 | Lockdown state flags | Implemented, tested (state only; no kernel/USB enforcement yet) |
