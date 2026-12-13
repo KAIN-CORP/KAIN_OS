@@ -14,29 +14,29 @@
       "name": "Clock",
       "version": "1.0.0",
       "filename": "org.kainos.clock-1.0.0.kaip",
-      "sha256": "69ad7902568fbe35cc848ac5704b6b2f6acf1012b2a0bdafa012427e9fa5b20b",
-      "size_bytes": 2653
+      "sha256": "0bdd83d2170e22b6c410e7ffb970fac9e25cfdd2dc4707cb1e12acd5f3f35d5f",
+      "size_bytes": 3064
     },
     "org.kainos.notes": {
-      "name": "Notes",
+      "name": "Kain Notes",
       "version": "1.0.0",
       "filename": "org.kainos.notes-1.0.0.kaip",
-      "sha256": "bc97da18ee801adc82afe3abbf97a78e0cafea240cfc867937556ce45cc7effe",
-      "size_bytes": 2547
+      "sha256": "6004975b18dcee3fd79823876bb5327591fc0815f4a65f19d35aed2bc0493a0c",
+      "size_bytes": 2977
     },
     "org.kainos.calculator": {
       "name": "Calculator",
       "version": "1.0.0",
       "filename": "org.kainos.calculator-1.0.0.kaip",
-      "sha256": "cc86c5dc5ba72f0c6d2e1c8d6235f1d19b555ce5dd16475c2eabe8b7edff5b48",
-      "size_bytes": 2358
+      "sha256": "55f2214ddfc66481c477711fefa300ca62fddcb66bede240402d874467f20aad",
+      "size_bytes": 2766
     },
     "org.kainos.settings": {
-      "name": "Settings",
+      "name": "Kain Settings",
       "version": "1.0.0",
       "filename": "org.kainos.settings-1.0.0.kaip",
-      "sha256": "4450efc675b50214460b9c16d7e2dde20dfc9a3c20d3556affb0512d197bf625",
-      "size_bytes": 2939
+      "sha256": "5c85d8e2563a30f161afba6e4da40d0a3a2624b6b50c4e5b7263df06faefe7ce",
+      "size_bytes": 3346
     }
   }
 }

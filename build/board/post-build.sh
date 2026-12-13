@@ -22,6 +22,9 @@ fi
 if [ "$KAIN_VARIANT" = "tablet" ]; then
     HOSTNAME_STR="kain-slate"
     ISSUE_ARCH="$KAIN_ARCH Tablet (Slate)"
+elif [ "$KAIN_VARIANT" = "tv" ]; then
+    HOSTNAME_STR="kain-tv"
+    ISSUE_ARCH="$KAIN_ARCH TV (10-Foot)"
 fi
 
 echo "[KAIN POST-BUILD] Staging KAIN_OS ($KAIN_ARCH / $RUST_TARGET) binaries into $TARGET_DIR (from $KAIN_ROOT)..."
@@ -141,6 +144,9 @@ if [ -x "$TARGET_DIR/usr/bin/kain-compositor" ] && [ -f "$KAIN_ROOT/services/ini
     if [ "$KAIN_VARIANT" = "tablet" ]; then
         sed -i 's/--profile=desktop/--profile=tablet/' "$TARGET_DIR/etc/kain/services/kain-compositor.toml"
         sed -i '/^\[env\]/a KAIN_PROFILE = "tablet"' "$TARGET_DIR/etc/kain/services/kain-compositor.toml"
+    elif [ "$KAIN_VARIANT" = "tv" ]; then
+        sed -i 's/--profile=desktop/--profile=tv/' "$TARGET_DIR/etc/kain/services/kain-compositor.toml"
+        sed -i '/^\[env\]/a KAIN_PROFILE = "tv"' "$TARGET_DIR/etc/kain/services/kain-compositor.toml"
     elif [ "$KAIN_ARCH" = "aarch64" ]; then
         sed -i 's/--profile=desktop/--profile=phone/' "$TARGET_DIR/etc/kain/services/kain-compositor.toml"
     fi
