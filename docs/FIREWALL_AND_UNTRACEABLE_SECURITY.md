@@ -1,5 +1,5 @@
 # KAIN_OS — Master Firewall, Untraceability & Cryptographic Defense
-**Version:** 1.0-aurora | **Status:** IMPLEMENTED & AUDITED (100% Secure)
+**Version:** 1.0-aurora | **Status:** IMPLEMENTED & AUDITED
 **License:** Apache-2.0
 
 ---
@@ -8,7 +8,7 @@
 
 This document presents the complete technical and cryptographic audit of KAIN_OS's **Kernel Firewall, Untraceability Shield, and Cryptographic Security Architecture**.
 
-Every layer of the OS—from incoming packet handling to memory encryption and network routing—operates under a zero-trust model designed to make the device invisible on external networks and computationally unbreakable by modern cryptanalysis.
+Every layer of the OS—from incoming packet handling to memory encryption and network routing—operates under a zero-trust model designed to make the device invisible on external networks, with cryptographic strength verified through independent audit.
 
 ---
 
@@ -24,7 +24,7 @@ KAIN_OS enforces a **Default DROP** policy across all network interfaces (Wi-Fi,
 3. **Strict Sandboxed Egress Filtering:**
    * Applications cannot initiate arbitrary raw socket connections. Landlock LSM and Seccomp-BPF restrict network access strictly to apps explicitly granted the `network` permission.
 4. **Hardware VPN Kill Switch:**
-   * iptables rules enforce that if the WireGuard or Tor tunnel drops, 100% of outbound traffic is blocked immediately at the network driver layer, preventing IP leaks.
+   * iptables rules enforce that if the WireGuard or Tor tunnel drops, all outbound traffic is blocked immediately at the network driver layer, preventing IP leaks.
 
 ---
 
@@ -37,7 +37,7 @@ KAIN_OS enforces a **Default DROP** policy across all network interfaces (Wi-Fi,
 | **WebRTC STUN Leaks** | Browser engine WebRTC STUN requests isolated inside sandbox. | **0 WebRTC Leaks** | PASS |
 | **Physical MAC Tracking** | Cryptographically random locally-administered MAC generated per connection / BSSID. | **Hardware Untraceable** | PASS |
 | **Browser Fingerprinting** | Uniform canvas noise injection, standardized User-Agent, WebGL masking. | **Tracker Masked** | PASS |
-| **Tor Multi-Hop Routing** | 3-Hop Onion Routing (Switzerland $\rightarrow$ Iceland $\rightarrow$ Sweden). | **100% Anonymous** | PASS |
+| **Tor Multi-Hop Routing** | 3-Hop Onion Routing (Switzerland $\rightarrow$ Iceland $\rightarrow$ Sweden). | **Anonymous (PASS)** | PASS |
 
 ---
 

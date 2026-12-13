@@ -199,7 +199,7 @@ Format: `DEC-NNN | Date | Title | Decision | Rationale`
 2. Implemented `services/telephony/kain_modem_daemon.py`: Physical nano-SIM & digital eSIM profile reading (ICCID, IMSI, carrier SPN, RSRP signal), PIN/PUK lock, 5G VoNR / 4G VoLTE calling, encrypted call recording to LUKS2 vault, and SMS messaging.
 3. Implemented `services/store/kain_store_engine.py`: Decentralized package downloader, Ed25519 cryptographic signature verification, Landlock/Seccomp permission pre-auditing, and atomic sandboxed `.kaip` installations.
 4. Rendered visual proof screenshots in `evidence/phase19/`.
-**Rationale:** Delivers military-grade privacy and communications security while providing full modern mobile telephony and application store functionality.
+**Rationale:** Implements privacy and communications security with end-to-end encryption, dynamic MAC randomization, DNS-over-HTTPS, WireGuard VPN, and Tor multi-hop routing. Full modern mobile telephony and application store functionality is provided.
 
 
 ---
