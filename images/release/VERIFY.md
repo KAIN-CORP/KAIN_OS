@@ -1,27 +1,20 @@
-# How to Verify KAIN_OS Release Downloads
+# Verify KAIN_OS Images
 
-Every official KAIN_OS release image is accompanied by a SHA256 checksum and a cryptographic Ed25519 signature.
+These files are built x86_64 images. ARM device images are not part of this release.
 
-## 1. Verify Checksum
-Run the following command in terminal:
+## Check file hashes
+
 ```bash
 sha256sum -c SHA256SUMS
 ```
 
-## 2. Verify Cryptographic Signature
-```bash
-python -c "
-from cryptography.hazmat.primitives.asymmetric import ed25519
+## Verify the manifest signature
+
+The Ed25519 public key is included as `developer_ed25519_pub.pem`. For authenticity, compare its fingerprint through a separately trusted channel.
+
+```python
 from cryptography.hazmat.primitives import serialization
-
-with open('developer_ed25519_pub.pem', 'rb') as f:
-    pub = serialization.load_pem_public_key(f.read())
-with open('SHA256SUMS', 'rb') as f:
-    data = f.read()
-with open('SHA256SUMS.sig', 'rb') as f:
-    sig = f.read()
-
-pub.verify(sig, data)
-print('✓ KAIN_OS Release Authenticity Confirmed!')
-"
+pub = serialization.load_pem_public_key(open('developer_ed25519_pub.pem', 'rb').read())
+pub.verify(open('SHA256SUMS.sig', 'rb').read(), open('SHA256SUMS', 'rb').read())
+print('Manifest signature valid')
 ```
