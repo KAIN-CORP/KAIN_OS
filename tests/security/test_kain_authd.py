@@ -73,6 +73,22 @@ def test_common_and_sequential_pins_rejected(make_daemon):
     assert d.set_pin("kain", "730415")["ok"]
 
 
+def test_pin_policy_is_six_to_twelve_digits(make_daemon):
+    d, _, _ = make_daemon()
+    with pytest.raises(PolicyError):
+        d.set_pin("kain", "73041")
+    with pytest.raises(PolicyError):
+        d.set_pin("kain", "7304151234567")
+    assert d.set_pin("kain", "730415")["ok"]
+
+
+def test_passphrase_requires_three_classes(make_daemon):
+    d, _, _ = make_daemon()
+    with pytest.raises(PolicyError):
+        d.set_password("kain", "alllowercase12", kind="passphrase")
+    assert d.set_password("kain", "Kain-Obsidian-2026!", kind="passphrase")["ok"]
+
+
 def test_password_policy_and_strength(make_daemon):
     d, _, _ = make_daemon()
     with pytest.raises(PolicyError):
@@ -196,6 +212,62 @@ def test_enrollment_needs_fresh_primary_session(make_daemon):
         d.enroll_finger("kain", "right_index", "Right index")
 
 
+def test_guided_enrollment_six_captures_and_vector_unlock(make_daemon):
+    d, _, _ = make_daemon()
+    d.set_pin("kain", "730415")
+    unlock_with_pin(d)
+    d.begin_enrollment("kain", "right_index", "Right index")
+    sample = b"virtual-finger-sample-right-index"
+    for _ in range(5):
+        progress = d.enrollment_capture("kain", sample)
+    assert progress["captures"] == 5 and progress["complete"] is False
+    assert progress["coverage_pct"] == 83.3
+    with pytest.raises(PolicyError):
+        d.complete_enrollment("kain")
+    sixth = d.enrollment_capture("kain", sample)
+    assert sixth["complete"] is True
+    done = d.complete_enrollment("kain")
+    assert done["captures"] == 6
+    assert d.list_fingers("kain")["fingers"][0]["name"] == "Right index"
+
+    d.lock("kain")
+    assert d.authenticate_fingerprint("kain", sample)["ok"] is True
+    d.lock("kain")
+    assert d.authenticate_fingerprint("kain", b"different-sample")["ok"] is False
+    # The device path still works for the same enrolled finger.
+    d.authenticate("kain", "730415")
+    d.lock("kain")
+    assert d.verify_finger("kain", "right_index")["ok"] is True
+
+
+def test_guided_enrollment_rename_and_delete(make_daemon):
+    d, _, _ = make_daemon()
+    d.set_pin("kain", "730415")
+    unlock_with_pin(d)
+    d.begin_enrollment("kain", "left_thumb", "Left thumb")
+    for _ in range(6):
+        d.enrollment_capture("kain", b"left-thumb-sample")
+    d.complete_enrollment("kain")
+    assert d.rename_finger("kain", "left_thumb", "Work thumb")["ok"]
+    assert d.list_fingers("kain")["fingers"][0]["name"] == "Work thumb"
+    assert d.delete_finger("kain", "left_thumb")["ok"]
+    assert d.list_fingers("kain")["fingers"] == []
+
+
+def test_simulate_reboot_requires_pin(make_daemon):
+    d, _, _ = make_daemon()
+    d.set_pin("kain", "730415")
+    unlock_with_pin(d)
+    d.begin_enrollment("kain", "right_index", "Right index")
+    for _ in range(6):
+        d.enrollment_capture("kain", b"reboot-sample")
+    d.complete_enrollment("kain")
+    d.simulate_reboot()
+    assert d.biometric_status("kain")["available"] is False
+    with pytest.raises(BiometricUnavailable):
+        d.authenticate_fingerprint("kain", b"reboot-sample")
+
+
 # ── Duress / decoy ──────────────────────────────────────────────────────────
 def test_duress_pin_opens_decoy_and_panic_lock(make_daemon):
     d, _, _ = make_daemon()
@@ -210,6 +282,12 @@ def test_duress_pin_opens_decoy_and_panic_lock(make_daemon):
 
 
 # ── Private Space / app lock ────────────────────────────────────────────────
+def test_duplicate_duress_pin_rejected(make_daemon):
+    d, _, _ = make_daemon()
+    with pytest.raises(PolicyError):
+        d.set_pin("kain", "730415", duress_pin="730415")
+
+
 def test_private_space_hidden_until_unlock(make_daemon):
     d, _, clock = make_daemon()
     d.set_pin("kain", "730415")
@@ -221,6 +299,23 @@ def test_private_space_hidden_until_unlock(make_daemon):
     assert hidden["unlocked"] is False and hidden["count"] == 0 and hidden["items"] == []
     unlock_with_pin(d)
     assert d.private_space("kain")["count"] == 1
+
+
+def test_unlock_private_space_and_app_aliases(make_daemon):
+    d, _, _ = make_daemon()
+    d.set_pin("kain", "730415")
+    d.lock_app("kain", "org.kainos.vault")
+    d.add_private_item("kain", "Passport scan")
+    res = d.unlock_private_space("kain", "credential", "730415")
+    assert res["ok"] and res["private_space"]["count"] == 1
+    assert d.unlock_app("kain", "org.kainos.vault", "730415")["ok"] is True
+
+
+def test_provider_status_is_honest(make_daemon):
+    d, _, _ = make_daemon()
+    status = d.provider_status("kain")
+    assert status["hardware"] is False
+    assert "VIRTUAL" in status["reader"]
 
 
 def test_app_lock_gate(make_daemon):
