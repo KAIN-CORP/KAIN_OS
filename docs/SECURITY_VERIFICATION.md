@@ -2,8 +2,9 @@
 
 > Scope: `services/auth/kain_authd.py` and `services/auth/virtual_fprint.py`.
 > Environment: Windows host, Python 3.11.9, pytest. Date: 2026-12-13.
-> Result: **18 tests passed**. This verifies the software state machine, not
-> PAM integration and not any fingerprint hardware.
+> Result: **26 tests passed** in this file (33 with the feature-module tests).
+> This verifies the software state machine, not PAM integration and not any
+> fingerprint hardware.
 
 ---
 
@@ -46,12 +47,16 @@ All results come from `tests/security/test_kain_authd.py`.
 | 17 | Edit one permission record | `test_permission_timeline_is_hash_chained` | **Detected** |
 | 18 | Connect to the TCP socket with a wrong token | `test_local_socket_round_trip_and_token` | **Rejected** (`unauthorized`) |
 | 19 | Send a correct PIN through the API after lockout | `test_dispatch_reports_lockout` | **Rejected** (`locked_out` + retry_after) |
+| 20 | Enroll with fewer than 6 captures | `test_guided_enrollment_six_captures_and_vector_unlock` | **Blocked** until capture 6 |
+| 21 | Unlock with a different virtual sample | same | **Rejected** (score below 0.80) |
+| 22 | Use biometrics after a simulated reboot | `test_simulate_reboot_requires_pin` | **Blocked** |
+| 23 | Set the duress PIN equal to the primary PIN | `test_duplicate_duress_pin_rejected` | **Rejected** |
 
 Reproduce:
 
 ```bash
 python -m pytest tests/security/test_kain_authd.py -q
-# 18 passed
+# 26 passed
 ```
 
 ## 3. Limits found by review (not fixed here)
