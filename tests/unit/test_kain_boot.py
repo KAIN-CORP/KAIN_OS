@@ -14,7 +14,8 @@ from boot.kain_boot import (  # noqa: E402
 
 
 def test_three_candidates_present():
-    assert BOOT_THEMES == ("neon_pulse", "particle_bloom", "aurora_drift")
+    # Heartbeat is the default theme; the original cinematic candidates remain.
+    assert {"neon_pulse", "particle_bloom", "aurora_drift", "heartbeat"} <= set(BOOT_THEMES)
     for name in BOOT_THEMES:
         p = ROOT / "boot" / "themes" / name / "theme.json"
         assert p.exists(), p

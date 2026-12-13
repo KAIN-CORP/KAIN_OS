@@ -1309,10 +1309,10 @@ class KainMasterOSApp:
 
         accent = "#7C5CFF"
         try:
-            _mode = (self.settings_store.get("personalization.boot_animation", "cinematic_neon_pulse") or "cinematic_neon_pulse").lower()
+            _mode = (self.settings_store.get("personalization.boot_animation", "heartbeat") or "heartbeat").lower()
         except Exception:
-            _mode = "cinematic_neon_pulse"
-        cinematic = _mode.startswith("cinematic") or _mode in ("neon_pulse", "particle_bloom", "aurora_drift")
+            _mode = "heartbeat"
+        cinematic = _mode.startswith("cinematic") or _mode in ("heartbeat", "neon_pulse", "particle_bloom", "aurora_drift")
         if cinematic:
             # Main Linux Obsidian Neon BootDirector (reduced-motion safe, single boot chime)
             from boot.kain_boot import BootDirector

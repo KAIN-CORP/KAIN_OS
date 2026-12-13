@@ -47,7 +47,161 @@ POWER_ON_MS = 600
 DIAMOND = [(0.5, 0.06), (0.94, 0.5), (0.5, 0.94), (0.06, 0.5)]
 GLYPH_PATH_LEN = 1.0
 
-BOOT_THEMES = ("neon_pulse", "particle_bloom", "aurora_drift")
+BOOT_THEMES = ("heartbeat", "neon_pulse", "particle_bloom", "aurora_drift")
+
+# ── Heartbeat boot (ported from boot/themes/heartbeat/index.html) ───────────
+HEARTBEAT_STAGES = [
+    (0.00, "Initializing monitor"), (0.15, "Starting services"),
+    (0.40, "Securing system"), (0.62, "Connecting network"),
+    (0.82, "Loading apps"), (1.00, "Ready"),
+]
+
+
+def _mulberry32(seed: int):
+    a = seed & 0xFFFFFFFF
+    def rnd() -> float:
+        nonlocal a
+        a = (a + 0x6D2B79F5) & 0xFFFFFFFF
+        t = a
+        t = ((t ^ (t >> 15)) * (t | 1)) & 0xFFFFFFFF
+        t = (t ^ (t + (((t ^ (t >> 7)) * (t | 61)) & 0xFFFFFFFF))) & 0xFFFFFFFF
+        return ((t ^ (t >> 14)) & 0xFFFFFFFF) / 4294967296.0
+    return rnd
+
+
+def _heartbeat_model() -> list[tuple[float, float, float, float]]:
+    rng = _mulberry32(7); beats = []; t_r = 1.15
+    while t_r < 24:
+        resp = math.sin(2 * math.pi * t_r / 4.6)
+        rr = 0.83 * (1 + 0.045 * resp + 0.024 * (rng() - 0.5))
+        beats.append((t_r, rr, math.sqrt(rr / 0.83), 1 + 0.04 * resp + 0.03 * (rng() - 0.5)))
+        t_r += rr
+    return beats
+
+
+_HEART_BEATS = _heartbeat_model()
+
+
+def _gauss(d: float, m: float, s: float) -> float:
+    x = d - m
+    return math.exp(-(x * x) / (2 * s * s))
+
+
+def _sstep(x: float) -> float:
+    x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
+
+
+def _ecg_sig(tau: float) -> float:
+    """P/Q/R/S/T ECG model (same shape as the HTML theme)."""
+    v = 0.7 * _sstep((tau - 0.12) / 0.012) * (1 - _sstep((tau - 0.42) / 0.012))
+    for t, _rr, ts, a in _HEART_BEATS:
+        d = tau - t
+        if d < -0.45 or d > 0.75:
+            continue
+        v += a * (0.14 * _gauss(d, -0.19, 0.022) - 0.10 * _gauss(d, -0.032, 0.0085)
+                  + 1.0 * _gauss(d, 0, 0.0125) - 0.20 * _gauss(d, 0.031, 0.011)
+                  + 0.30 * _gauss(d, 0.27 * ts, 0.043 * ts))
+    v += 0.028 * math.sin(6.2832 * 0.22 * tau) + 0.012 * math.sin(6.2832 * 0.61 * tau + 1.3)
+    v += 0.006 * math.sin(tau * 131.7) + 0.004 * math.sin(tau * 377.3 + 2.1) + 0.003 * math.sin(tau * 811 + 0.4)
+    return v
+
+
+def _heartbeat_color(f: float) -> str:
+    stops = [(139, 92, 246), (236, 72, 153), (34, 211, 238)]
+    f = max(0.0, min(1.0, f)) * 2
+    i = 1 if f >= 1 else 0
+    k = f - i
+    a, b = stops[i], stops[i + 1]
+    return "#%02X%02X%02X" % (round(a[0] + (b[0] - a[0]) * k),
+                             round(a[1] + (b[1] - a[1]) * k),
+                             round(a[2] + (b[2] - a[2]) * k))
+
+
+def _render_heartbeat(canvas, w: int, h: int, *, elapsed_ms: int, progress: float,
+                      status: str, reduced_motion: bool, handoff_t: float) -> None:
+    canvas.delete("all")
+    canvas.create_rectangle(0, 0, w, h, fill="#000000", outline="")
+    t = elapsed_ms / 1000.0
+    base_y = h * 0.52
+    amp = min(h * 0.21, 160)
+    mm = max(6.0, min(w, h) / 52.0)
+    px_per_sec = w / 3.2
+
+    # ECG paper grid (5mm major)
+    for i, x in enumerate(range(0, w + 1, int(mm))):
+        if i % 5 == 0:
+            canvas.create_line(x, 0, x, h, fill="#0E0A1A")
+    for i, y in enumerate(range(0, h + 1, int(mm))):
+        if i % 5 == 0:
+            canvas.create_line(0, y, w, y, fill="#0E0A1A")
+
+    tau_now = 9.0 if reduced_motion else (t - 0.5)
+    step = max(3, w // 320)
+    pts = []
+    for x in range(0, w + 1, step):
+        tau = tau_now - (w - x) / px_per_sec
+        if tau < 0:
+            continue
+        pts.append((x, base_y - amp * _ecg_sig(tau)))
+    if len(pts) > 1:
+        # soft glow underlay, then gradient-colored trace
+        flat = [c for p in pts for c in p]
+        canvas.create_line(*flat, fill="#2A1230", width=6, smooth=True)
+        for i in range(len(pts) - 1):
+            (x1, y1), (x2, y2) = pts[i], pts[i + 1]
+            canvas.create_line(x1, y1, x2, y2, fill=_heartbeat_color(x1 / max(1, w)), width=2)
+        hx, hy = pts[-1]
+        canvas.create_oval(hx - 8, hy - 8, hx + 8, hy + 8, outline="#F472B6", width=2)
+        canvas.create_oval(hx - 3, hy - 3, hx + 3, hy + 3, fill="#FFFFFF", outline="")
+
+    # HUD: ECG lead + bpm
+    bpm = "--"
+    for bt, rr, _ts, _a in _HEART_BEATS:
+        if bt <= tau_now:
+            bpm = str(round(60 / rr))
+    canvas.create_text(w * 0.05, 64, text="ECG · LEAD II · 25 mm/s", fill="#A78BFA",
+                       font=("Segoe UI", 9), anchor="w")
+    canvas.create_text(w * 0.05, 92, text="♥", fill="#EC4899", font=("Segoe UI", 20, "bold"), anchor="w")
+    canvas.create_text(w * 0.05 + 28, 94, text=f"{bpm}", fill="#EC4899", font=("Segoe UI", 30), anchor="w")
+    canvas.create_text(w * 0.05 + 28 + len(bpm) * 18 + 8, 100, text="bpm", fill="#A78BFA",
+                       font=("Segoe UI", 9), anchor="w")
+
+    # progress bar + real stage status
+    bar_x0, bar_x1 = w * 0.15, w * 0.85
+    bar_y = h - 30
+    canvas.create_rectangle(bar_x0, bar_y, bar_x1, bar_y + 2, fill="#1E1230", outline="")
+    fill_w = (bar_x1 - bar_x0) * max(0.0, min(1.0, progress))
+    if fill_w > 0:
+        canvas.create_rectangle(bar_x0, bar_y, bar_x0 + fill_w * 0.5, bar_y + 2, fill="#8B5CF6", outline="")
+        canvas.create_rectangle(bar_x0 + fill_w * 0.5, bar_y, bar_x0 + fill_w, bar_y + 2, fill="#EC4899", outline="")
+    stage = status or "Initializing monitor"
+    if not status:
+        for threshold, label in HEARTBEAT_STAGES:
+            if progress >= threshold:
+                stage = label
+    canvas.create_text(w / 2, h - 48, text=stage.upper(), fill="#A78BFA", font=("Segoe UI", 10), anchor="center")
+
+    # ignition: final beat becomes the brand
+    ig = 1.0 if reduced_motion else max(0.0, min(1.0, (progress - 0.86) / 0.14))
+    if ig > 0:
+        fade = 1.0 - max(0.0, min(1.0, handoff_t))
+        cx, cy = w / 2, h / 2
+        radius = min(w, h) * (0.2 + 0.18 * ig)
+        for k in range(5, 0, -1):
+            rr = radius * k / 5
+            canvas.create_oval(cx - rr, cy - rr, cx + rr, cy + rr,
+                               outline=_mix("#EC4899", "#000000", 0.55 + 0.08 * k), width=1)
+        size = int(min(w, h) * (0.075 + 0.01 * ig) * (1 - 0.4 * (1 - fade)))
+        canvas.create_text(cx, cy, text="◆ KAIN", fill=_mix("#EC4899", "#000000", 1 - fade),
+                           font=("Segoe UI", size, "bold"), anchor="center")
+        canvas.create_text(cx, cy + size * 0.9, text="OBSIDIAN NEON", fill="#A78BFA",
+                           font=("Segoe UI", max(8, size // 5)), anchor="center")
+
+
+def _mix(a: str, b: str, t: float) -> str:
+    t = max(0.0, min(1.0, t))
+    ar, ag, ab = _hex(a); br, bg, bb = _hex(b)
+    return "#%02X%02X%02X" % (round(_lerp(ar, br, t)), round(_lerp(ag, bg, t)), round(_lerp(ab, bb, t)))
 
 
 @dataclass
@@ -107,6 +261,12 @@ def render_boot(canvas, w: int, h: int, *, elapsed_ms: int, progress: float, sta
 
     if shutdown:
         _render_shutdown(canvas, w, h, elapsed_ms, theme, reduced_motion); return
+
+    # Heartbeat theme (ported from boot/themes/heartbeat/index.html).
+    if theme.name == "heartbeat" and not low_battery:
+        _render_heartbeat(canvas, w, h, elapsed_ms=elapsed_ms, progress=progress,
+                          status=status, reduced_motion=reduced_motion, handoff_t=handoff_t)
+        return
 
     # wallpaper base
     canvas.create_rectangle(0, 0, w, h, fill=BLACK, outline="")
