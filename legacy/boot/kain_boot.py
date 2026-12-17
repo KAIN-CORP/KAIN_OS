@@ -29,7 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Optional
 
-ROOT_DIR = Path(__file__).resolve().parents[1]
+ROOT_DIR = Path(__file__).resolve().parents[2]
 THEMES_DIR = ROOT_DIR / "boot" / "themes"
 
 VIOLET = "#7C5CFF"

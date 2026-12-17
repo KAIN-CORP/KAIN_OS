@@ -12,7 +12,7 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT_DIR))
 
 from ui.layout_engine import Rect, clamp_laptop_window, compute_mobile_grid, truncate_ellipsis
-from tools.simulator.kain_live_desktop import KainMasterOSApp
+from legacy.simulator.kain_live_desktop import KainMasterOSApp
 
 
 class TestLayoutAndOverlaps(unittest.TestCase):

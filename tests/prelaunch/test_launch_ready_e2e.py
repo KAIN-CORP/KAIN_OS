@@ -14,7 +14,7 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT_DIR))
 
 from services.store.kain_app_catalog import APP_CATALOG
-from tools.simulator.kain_live_desktop import KainMasterOSApp
+from legacy.simulator.kain_live_desktop import KainMasterOSApp
 
 
 class _Evt:

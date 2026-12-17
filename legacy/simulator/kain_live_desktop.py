@@ -849,7 +849,7 @@ class KainMasterOSApp:
         return out
 
     def _launch_chrome_webview(self, url: str):
-        chrome_script = ROOT_DIR / "tools" / "simulator" / "kain_chrome_browser.py"
+        chrome_script = ROOT_DIR / "legacy" / "simulator" / "kain_chrome_browser.py"
         # real engine embed; never a fake/text-only page
         if chrome_script.exists():
             try:
@@ -859,7 +859,7 @@ class KainMasterOSApp:
                 messagebox.showerror("KAIN Web", f"Failed to launch Chromium engine: {exc}")
                 return False
         # fallback to WebView2 chromium launcher if present
-        edge_script = ROOT_DIR / "tools" / "simulator" / "kain_edge_browser.py"
+        edge_script = ROOT_DIR / "legacy" / "simulator" / "kain_edge_browser.py"
         if edge_script.exists():
             try:
                 subprocess.Popen([sys.executable, str(edge_script), url or "kain://newtab"])
@@ -1274,7 +1274,7 @@ class KainMasterOSApp:
 
     def set_boot_theme(self, name: str) -> None:
         """Settings → Personalization → Boot Animation. Persist selection."""
-        from boot.kain_boot import BOOT_THEMES
+        from legacy.boot.kain_boot import BOOT_THEMES
         name = name if name in BOOT_THEMES else "neon_pulse"
         try:
             self.settings_store.set("personalization.boot_animation", name)
@@ -1315,7 +1315,7 @@ class KainMasterOSApp:
         cinematic = _mode.startswith("cinematic") or _mode in ("heartbeat", "neon_pulse", "particle_bloom", "aurora_drift")
         if cinematic:
             # Main Linux Obsidian Neon BootDirector (reduced-motion safe, single boot chime)
-            from boot.kain_boot import BootDirector
+            from legacy.boot.kain_boot import BootDirector
             name = _mode.replace("cinematic_", "").replace("cinematic", "neon_pulse") or "neon_pulse"
             self._shell_ready = True
             self._boot_director = BootDirector(
@@ -2723,7 +2723,7 @@ class KainMasterOSApp:
                 pw_box = cw - list_w - 8
                 if px + pw_box - 170 <= x <= px + pw_box - 96 and cy + 71 <= y <= cy + 93:
                     fpath = str(Path(self.explorer_cwd) / self.explorer_preview_title)
-                    subprocess.Popen([sys.executable, str(ROOT_DIR / "tools" / "simulator" / "kain_omniviewer.py"), fpath])
+                    subprocess.Popen([sys.executable, str(ROOT_DIR / "legacy" / "simulator" / "kain_omniviewer.py"), fpath])
                     play_sound(UI_POP)
                     return True
                 if px + pw_box - 92 <= x <= px + pw_box - 10 and cy + 71 <= y <= cy + 93:
@@ -3091,12 +3091,12 @@ class KainMasterOSApp:
                     return True
             if cx + cw // 2 - 140 <= x <= cx + cw // 2 + 140 and cy + 132 <= y <= cy + 170:
                 fpath = str(Path(self.explorer_cwd) / self.explorer_preview_title) if self.explorer_preview_title else str(ROOT_DIR / "README.md")
-                subprocess.Popen([sys.executable, str(ROOT_DIR / "tools" / "simulator" / "kain_omniviewer.py"), fpath])
+                subprocess.Popen([sys.executable, str(ROOT_DIR / "legacy" / "simulator" / "kain_omniviewer.py"), fpath])
                 play_sound(UI_POP)
                 return True
         elif app_id == "firefox":
             if cx + cw // 2 - 140 <= x <= cx + cw // 2 + 140 and cy + 132 <= y <= cy + 170:
-                subprocess.Popen([sys.executable, str(ROOT_DIR / "tools" / "simulator" / "kain_firefox_browser.py"), "https://www.mozilla.org"])
+                subprocess.Popen([sys.executable, str(ROOT_DIR / "legacy" / "simulator" / "kain_firefox_browser.py"), "https://www.mozilla.org"])
                 play_sound(UI_POP)
                 return True
         return False

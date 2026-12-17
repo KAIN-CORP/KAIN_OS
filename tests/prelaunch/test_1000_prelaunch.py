@@ -41,8 +41,8 @@ from services.notifications.kain_notification_manager import Notification, Prior
 from services.settings.settings_store import SettingsStore
 from services.store.kain_app_catalog import APP_CATALOG, KainAppCatalog
 from security.permissions.permission_broker import STANDARD_CAPABILITIES, PermissionBroker
-from tools.simulator.kain_chrome_browser import normalize_url as chrome_normalize_url
-from tools.simulator.kain_firefox_browser import normalize_url as firefox_normalize_url
+from legacy.simulator.kain_chrome_browser import normalize_url as chrome_normalize_url
+from legacy.simulator.kain_firefox_browser import normalize_url as firefox_normalize_url
 from ui.layout_engine import clamp_laptop_window, compute_mobile_grid
 
 

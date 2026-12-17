@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from boot.kain_boot import (  # noqa: E402
+from legacy.boot.kain_boot import (  # noqa: E402
     BOOT_THEMES, HANDOFF_MS, MIN_BOOT_MS, BootDirector, BootTheme, DIAMOND,
     _progress_geometry, diamond_points, render_boot,
 )

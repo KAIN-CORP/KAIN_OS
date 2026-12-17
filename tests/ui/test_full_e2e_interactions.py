@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT_DIR))
 
-from tools.simulator.kain_live_desktop import KainMasterOSApp
+from legacy.simulator.kain_live_desktop import KainMasterOSApp
 
 
 class TestFullE2EInteractions(unittest.TestCase):

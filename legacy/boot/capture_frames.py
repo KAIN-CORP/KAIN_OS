@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from boot.kain_boot import BOOT_THEMES, BootTheme, render_boot  # noqa: E402
+from legacy.boot.kain_boot import BOOT_THEMES, BootTheme, render_boot  # noqa: E402
 
 SIZES = {"phone": (390, 844), "tablet": (820, 1180), "laptop": (1920, 1080)}
 STAMPS_MS = [100, 600, 1500, 2400, 3200, 4200]
