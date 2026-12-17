@@ -113,3 +113,9 @@ build/bench_kain/
 # local generated benchmark / QEMU scratch
 build/bench_rust/
 build/qemu_auth/
+build/test_*_scratch/
+build/automation/sprint.lock
+evidence/automation/sprint_*.log
+security/permissions/kain-portal
+services/accessibility/kain-access
+tools/continuum/kain-continuumd
