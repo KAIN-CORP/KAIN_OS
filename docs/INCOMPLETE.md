@@ -1,102 +1,70 @@
-# KAIN_OS — Incomplete Work Register
+# KAIN_OS — Incomplete Work Register (Reality Reset Baseline)
 
-> Consolidated, honest list as of **2026-12-13**. This file replaces the
-> missing `docs/INCOMPLETE.md` referenced by the work order.
-> Nothing here is a promise. Each item names what would prove it done.
+> **Updated:** **2026-12-17** (Branch: `reality-reset`)  
+> **Rule:** Nothing here is a promise. Every claim cites an evidence path and carries `VERIFIED-ON-VM`, `VERIFIED-ON-HOST`, `VERIFIED-ON-HARDWARE`, or `UNVERIFIED`.
 
-## 1. Built this session (software only)
+---
 
-| Item | Evidence | Not proven |
-| :--- | :--- | :--- |
-| `services/auth/kain_authd.py` core (merged) | `tests/security/test_kain_authd.py` — 26 passed | Not started by `kain-init`; no PAM/polkit/D-Bus |
-| Virtual fingerprint reader | `services/auth/virtual_fprint.py`; replay test | No libfprint hardware |
-| `kain-hwreport` fingerprint detection | `tools/hwreport/kain-hwreport` (shell syntax checked) | Not run on metal |
-| Research + priorities | `docs/FEATURE_RESEARCH.md` | — |
-| Feature register | `docs/FEATURES.md` | Most P1 features not built |
-| Security review | `docs/SECURITY_VERIFICATION.md` | No kernel/LSM attack tests |
-| Permission broker policy | `security/privacy/kain_permission_broker.py`; 7 tests | Portal/PipeWire enforcement absent |
-| Pulse / Black Box / Time Machine / Safe Install logic | `services/system/`, `services/backup/`, `sdk/kain_safe_install.py`; 7 tests | No UI, no kernel feed, no encrypted snapshot, no sandbox execution |
+## 1. Reality Reset Baseline & App Consolidation (R1 §2.3)
 
-## 2. Authentication / security not done
+### Frozen Legacy Prototypes (`legacy/`)
+- Windows Tk desktop simulator (`tools/simulator/**`), legacy Tk boot shims (`boot/kain_boot.py`, `boot/tools/capture_frames.py`, `boot/preview.html`), Pillow animation script (`tools/animations/kain_boot_animations.py`), and splash shims (`tools/splash/**`) are **frozen** in `legacy/` (`git mv`, zero deletions per Approval Gate A).
+- See `docs/REALITY_AUDIT.md` and `docs/CODE_SMELLS.md` for item-by-item `REAL` / `STORED` / `FAKE` verdicts and all 257 active code smell hits.
 
-1. **PAM + D-Bus: done on x86_64 VM; polkit open.** `kain-authd` starts from
-   `kain-init`, PAM `pam_exec` accepts/refuses a PIN in QEMU, and
-   `dev.kain.Auth1.Unlock` returns true. `polkitd` is not in the image yet, so
-   the polkit prompt path stays `UNVERIFIED`. See `docs/SECURITY_VERIFICATION.md`.
-2. **Package into the image: x86_64 done; aarch64 open.** Python 3.11 and the
-   service are in the x86_64 rootfs (16.3 MB Python cost, measured). The aarch64
-   image was not rebuilt with auth yet.
-3. **TPM2 + LUKS2 PIN unlock.** No encrypted root. Recovery key flow absent.
-4. **FIDO2/WebAuthn passkeys.** No libfido2, no authenticator UI, no sync.
-5. **Private Space as an encrypted volume.** Current gate stores items in the
-   same JSON file as the audit log.
-6. **Duress decoy profile.** Only a session flag; no second profile or data set.
-7. **Lockdown enforcement.** Flags only. No nftables, rfkill, USB gadget, mic or
-   camera control.
-8. **Find My Device.** No relay, no phone build.
-9. **Face unlock.** No IR camera.
-10. **Audit anchoring.** Hash chain is local; root can replace it.
-11. **Duplicate auth cores: resolved 2026-12-13.** The policy-only
-    `security/auth/kain_authd.py` was merged into `services/auth/kain_authd.py`
-    and deleted. One core now has the socket API, guided 6-capture enrollment,
-    virtual vector matching, reboot simulation, duress, Private Space, lockdown
-    and audit. 26 auth tests pass. This is still host-tested only.
+### Consolidated Core Application Set (9 Native Apps)
+1. **`kain-files`** (`UNIFIED` target in M5) — All-in-one Files + Document/Media Viewer/Editor + Photos + `Notes` folder + `xdg-desktop-portal` `FileChooser` + encrypted Safe Folder + XDG Trash. Currently `VERIFIED-ON-VM` only as a minimal read-only directory lister (`apps/slint/crates/kain-apps/src/files.rs`).
+2. **`kain-web`** (`VERIFIED-ON-VM` basic WebKitGTK `2.44.2` local page; full browser features `UNVERIFIED` until M6) — Multi-tab sandboxed browser (`apps/web/kain_web.c`). Currently has unstyled cream `GtkNotebook` tab bar and hardcoded `clips=0 overlaps=0`.
+3. **`kain-settings`** (`VERIFIED-ON-VM` read-only sysfs + governor + prefs) — System, Network, Bluetooth, Display/Theme/Scale/Language, Boot Animation toggle, Security & Privacy (`Shield` portal/lockdown folded here in M3), Power, Accessibility, About/Update. Currently displays raw `/run/kain-power.status` `key=value` debug text (`kain_app_settings_qemu.png`).
+4. **`kain-terminal`** (`VERIFIED-ON-VM`) — Real `/dev/ptmx` -> `/dev/pts/N` POSIX PTY + `/bin/sh`; lacks 2D VT100 terminal grid and dark `LineEdit` styling.
+5. **`kain-calculator`** (`VERIFIED-ON-VM`) — Expression parser + persisted tape.
+6. **`kain-phone`** (`VERIFIED-ON-VM`) — Real `mmcli`/WWAN probe + persisted `call_log.tsv` + explicit `[MODEM SIM]` toggle. Header clips at `390x844`.
+7. **`kain-messages`** (`VERIFIED-ON-VM`) — Persisted UTF-8 threads + `[MODEM SIM]` tag. Contains hardcoded `"+1-555-KAIN"` header string (fix in M3) and unstyled grey `LineEdit`.
+8. **`kain-camera`** (`VERIFIED-ON-VM` V4L2 probe) — Probes `/dev/video0..7` via `VIDIOC_QUERYCAP`; PipeWire viewfinder & physical capture `UNVERIFIED`.
+9. **`kain-clock`** (`VERIFIED-ON-VM`) — `CLOCK_REALTIME`, stopwatch, persisted countdown timer.
 
-## 3. Privacy / network not done
+### Consolidated / Folded Apps (Removed as Standalone Apps)
+- `Docs`, `Sheets`, `Slides`, `Reader`, `OmniViewer / WPS Office`, `Studio`, `Notes` -> **folded into `KAIN Files`** (`Notes` becomes a `Notes` folder + Markdown/text editor inside `KAIN Files`).
+- `Shield` (from `auth-integration` `universal.rs`) -> **folded into `kain-settings` > Security & Privacy**.
 
-Per-app network control, always-on VPN + kill switch, tracker blocking, MAC
-randomization UI, clipboard guard, camera/mic indicators, metadata scrubber,
-encrypted backup, btrfs snapshots.
+### Deferred Apps (Not Shipped in Primary Shell Dock)
+- **`KAIN Store`** (`universal.rs` static 6-item catalog; `legacy/` web catalog) — Deferred until real signed `.kaip` / package repository backend exists.
+- **`KAIN Continuum`** (`tools/continuum/kain_continuumd.c` + `universal.rs`) — Deferred until mDNS discovery + E2E encrypted QUIC/TLS transport is implemented and verified.
+- **`KAIN Installer`** (`universal.rs` — currently hardcodes `"kain-os-default-luks2-key"` on L571 and lacks real guided NVMe partition UI) — Deferred until safe bare-metal installer verification.
+- Legacy host-only prototypes (`Mail`, `Calendar`, `Maps`, `Health`, `Sky`) — Remain frozen in `legacy/simulator/`.
 
-## 4. Everyday / unique features not done
+---
 
-Universal search, Focus modes, notification intelligence, battery brain,
-accessibility, offline maps/translation, voice assistant, Pulse health view,
-Continuum, Time Machine, Safe Install, Black Box.
+## 2. Current Verification & Test Baseline
 
-## 5. Hardware validation still missing
+- **Pytest Collection (`2026-12-17` on `reality-reset`):** `1,228` tests collected (`0` import errors after `legacy/` move).
+  - `tests/unit/test_universal_os_subsystems.py`: **14 passed** (`VERIFIED-ON-HOST`).
+  - `tests/ui/test_layout_overlaps.py` + `tests/unit/test_kain_boot.py` + `tests/store/test_app_catalog.py`: **14 passed** (`VERIFIED-ON-HOST`).
+  - Last full `make test` run recorded in `docs/REMAINING_GAPS.md` (`2026-12-16`): `2 failed, 1219 passed` (`61.59s`).
+- **QEMU VM Profiles (from `docs/REMAINING_GAPS.md` & `images/screenshots/` inspection):**
+  - `kain-live-uefi` (`x86_64`): `VERIFIED-ON-VM` (`images/screenshots/kain_live_uefi_ovmf.png`).
+  - `kain-tablet-aarch64` (`aarch64`, `820x1180`): Boots (`VERIFIED-ON-VM`), **FAILS visual layout** (top bar pills overlap in `kain_tablet_aarch64_820x1180_qemu.png`).
+  - `kain-phone` (`aarch64`, `768x1280` & `390x844`): Boots (`VERIFIED-ON-VM`), **FAILS visual layout** (`QUICK APPS` stretched void in `kain_aarch64_phone_qemu.png`, `shell_verify_390x844.png`; clipped phone header in `slint_kain-phone_phone_390x844.png`).
+  - `kain-tv` (`x86_64` dedicated image): **BROKEN** — `images/screenshots/kain_tv_x86_64_1920x1080_qemu.png` ends in `Kernel panic - not syncing: VFS: Unable to mount root fs on "/dev/vda"` (truncated `121 MB` `rootfs.ext4`).
+  - `kain-desktop` (`x86_64`), `kain-tablet-x86_64`: `UNVERIFIED` in last sprint log (`docs/REMAINING_GAPS.md`).
+- **Boot Splash (`boot/splash/kain_splash.c`):** `VERIFIED-ON-VM` on `/dev/fb0`, but **NON-COMPLIANT** with Heartbeat ECG design (`boot/themes/heartbeat/index.html`) — renders diamond + `FONT5X7` + vertical bloom seam (`images/screenshots/splash_1_diamond_draw.png`). Needs full rebuild + SSIM >= 0.95 verification in M4.
+- **Physical Hardware (`VERIFIED-ON-HARDWARE`):** **0% (None) across Laptop (Lenovo 83KF), Tablet, Phone, and TV.** First boot on metal has not happened.
 
-- No `VERIFIED-ON-HARDWARE` item on any device.
-- Lenovo 83KF fingerprint: **NOT PRESENT** per PSREF model 83KF003PKG.
-- No reference phone or tablet selected.
-- First boot on metal has not happened.
+---
 
-## 6. Next three concrete steps
+## 3. Open Subsystem Gaps (Pending M2–M7)
 
-1. Add a Buildroot package/unit for `kain-authd`, boot it in QEMU, capture a
-   serial log and screenshot of `status`.
-2. Write a PAM module or `pam_exec` bridge and test lock screen + `sudo` in QEMU.
-3. Run `kain-hwreport` on the 83KF and paste `/kain-hwreport.txt`; verify the
-   fingerprint section says `NO FINGERPRINT READER FOUND`.
-
-## 7. Auth integration round (2026-12-13)
-
-Done and evidenced:
-- One auth core at services/auth/ (duplicate security/auth/kain_authd.py
-  deleted); 33 host tests pass.
-- KAIN Linux image booted under QEMU on the Windows host (serial log in
-  uild/qemu_auth/serial.log).
-- Rust subset auth proof executed **inside** the VM as root: 14/14 PASS
-  (evidence/auth_vm/serial_auth_proof.log).
-- PAM bridge tested against the daemon socket (fails closed).
-- Language decision recorded with measurements in
-  `docs/ARCHITECTURE_DECISIONS.md` (ship the tested Python core now on a minimal
-  runtime; Rust migration triggers documented; Rust subset proven in VM).
-- Buildroot package skeleton + kain-init unit + D-Bus interface + PAM stack
-  under `build/packages/kain-authd/`.
-
-Not done (do not claim):
-1. **Buildroot image rebuild** with the service (x86_64/aarch64): not run in
-   this environment. The package skeleton is at `build/packages/kain-authd/`; the
-   full Rust daemon port is incomplete.
-2. **PAM/polkit/D-Bus inside the image**: the shipped rootfs has no PAM stack;
-   the D-Bus service is not implemented yet. Only the bridge script is tested
-   against the daemon socket (correct PIN → exit 0, wrong/empty → exit 1).
-3. **fprintd/libfprint**: the Lenovo 83KF unit exposes no fingerprint reader to
-   Windows (IR camera + TPM2 only). Virtual fixture only; hardware UNVERIFIED.
-4. **Slint lock screen / Settings > Security pages + screenshots**: not done; no image
-   viewing available to this agent.
-5. **TPM2 + LUKS2 with swtpm**: not tested.
-6. **xdg-desktop-portal permission broker + PipeWire indicators**: policy module only.
-7. **Face unlock**: not implemented (IR camera exists; off-by-default design
-   documented only).
+1. **Architecture & Browser Decisions (M2 / Gate B):** `docs/RESEARCH.md`, `docs/STACK_DECISION.md`, and `docs/BROWSER_DECISION.md` not yet written.
+2. **Compositor Layering, Shell Layout & Fake Telemetry Removal (M3):**
+   - Pin `kain-shell` to bottom layer and enforce `/run/kain/workarea.json` margins in `compositor/src/main.c`.
+   - Remove hardcoded `"1234"` PIN fallback (`shell.rs:234`), hardcoded `clips=0 overlaps=0` (`main.rs`, `shell.rs`, `kain_web.c`), fabricated portal grants (`universal.rs:35-51`), hardcoded `"+1-555-KAIN"` (`messages.slint`), and raw debug `power_str` (`settings.rs`).
+   - Fix `820x1180` top-bar pill overlap, `390x844`/`768x1280` `ScrollView` stretching, white `sctk-adwaita` CSD titlebars, and unstyled light-grey Slint `LineEdit`/`TextEdit` controls.
+   - Add `IsUnlocked`, `VaultSeal`, `VaultUnseal`, `LockdownEnter`, `LockdownExit` D-Bus methods in `services/auth/kain-authd-dbus.c` and `org.freedesktop.Notifications` bridge.
+3. **Heartbeat Boot Animation (M4):** Deterministic `?t=SECONDS` capture in `boot/themes/heartbeat/index.html`, Playwright golden frames (`boot/golden/`), and C/Rust framebuffer/DRM `kain-splash` port achieving SSIM >= 0.95 and `<300 ms` boot overhead.
+4. **KAIN Files All-in-One Suite (M5):** Rust/C++ core (`apps/kain-files-core`), `tests/fixtures/files/` corpus, viewers/editors/Photos/`Notes` folder, XDG `.trashinfo`, `kain-authd` Safe Folder, `kain-portal` `FileChooser` D-Bus wiring, Playwright + performance tests (`<1s` for 10k files).
+5. **KAIN Web Sandboxed Browser (M6):** Fix cream `GtkNotebook` tab bar, real `GtkAllocation` geometry check, bookmarks/history/downloads, content filter ad/tracker block, `kain-portal` permissions, `kain-authd` vault, PipeWire audio, YouTube/HTML5/HLS + PWA Playwright E2E, security update pipeline.
+6. **OS Packaging, Security & `make test-all` T1–T9 (M7):**
+   - **PAM/polkit:** `polkitd` not yet staged in Buildroot image.
+   - **TPM2 + LUKS2 / `dm-verity`:** No encrypted root or verified boot root hash tree yet.
+   - **Cellular Telephony & Waydroid:** No `ModemManager`/`oFono`/VoLTE/112 or `Waydroid`/LXC container runtime in rootfs.
+   - **Accessibility & Localization:** Dynamic EN/தமிழ்/हिन्दी switching across all UI + `AT-SPI2` (`at-spi2-core`) verification pending.
+   - **Lenovo 83KF Hardware Readiness:** Lenovo 83KF (`83KF003PKG`) has **no fingerprint reader** (IR camera + TPM2 only); hardware validation pending user physical device run (`kain-hwreport`).
