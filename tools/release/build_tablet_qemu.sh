@@ -33,7 +33,7 @@ if [[ -f "$BR_PHONE/images/Image" && -x "$BR_PHONE/host/bin/aarch64-linux-gcc" ]
     make -C "$ROOT_DIR/compositor" clean && make -C "$ROOT_DIR/compositor" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
     make -C "$ROOT_DIR/shell/wayland" clean && make -C "$ROOT_DIR/shell/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
     make -C "$ROOT_DIR/apps/wayland" clean && make -C "$ROOT_DIR/apps/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
-    for dir in services/power services/networking services/notifications security/firewall security/boot boot/splash; do
+    for dir in services/power services/networking services/notifications services/accessibility security/permissions tools/continuum security/firewall security/boot boot/splash; do
         make -C "$ROOT_DIR/$dir" clean && make -C "$ROOT_DIR/$dir" CC="$BR_CC" LDFLAGS="" all
     done
     make -C "$ROOT_DIR/security/sandbox" clean && make -C "$ROOT_DIR/security/sandbox" CC="$BR_CC" all
@@ -68,6 +68,9 @@ if [[ -f "$BR_DESK/images/bzImage" && -x "$BR_DESK/host/bin/x86_64-linux-gcc" ]]
     make -C "$ROOT_DIR/services/power" clean && make -C "$ROOT_DIR/services/power" all
     make -C "$ROOT_DIR/services/networking" clean && make -C "$ROOT_DIR/services/networking" all
     make -C "$ROOT_DIR/services/notifications" clean && make -C "$ROOT_DIR/services/notifications" all
+    make -C "$ROOT_DIR/services/accessibility" clean && make -C "$ROOT_DIR/services/accessibility" all
+    make -C "$ROOT_DIR/security/permissions" clean && make -C "$ROOT_DIR/security/permissions" all
+    make -C "$ROOT_DIR/tools/continuum" clean && make -C "$ROOT_DIR/tools/continuum" all
     make -C "$ROOT_DIR/security/sandbox" clean && make -C "$ROOT_DIR/security/sandbox" CC="$BR_CC" all
     make -C "$ROOT_DIR/security/firewall" clean && make -C "$ROOT_DIR/security/firewall" CC="$BR_CC" all
     make -C "$ROOT_DIR/security/boot" clean && make -C "$ROOT_DIR/security/boot" CC="$BR_CC" all

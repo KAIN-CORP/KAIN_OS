@@ -1,0 +1,7 @@
+name = "kain-portal"
+description = "KAIN_OS Runtime Permission & Scoped Content Broker"
+exec = "/usr/bin/kain-portal"
+args = ["--daemon"]
+after = []
+restart = "always"
+user = "root"

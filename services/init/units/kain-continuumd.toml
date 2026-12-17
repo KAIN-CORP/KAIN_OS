@@ -1,0 +1,7 @@
+name = "kain-continuumd"
+description = "KAIN_OS Cross-Device Continuity & Encrypted File Drop Daemon"
+exec = "/usr/bin/kain-continuumd"
+args = ["--daemon"]
+after = ["kain-network", "kain-notifications"]
+restart = "always"
+user = "root"

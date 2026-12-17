@@ -1,6 +1,6 @@
 {
-  "last_run_at": "2026-12-13T17:34:20+05:30",
-  "last_vm_verified_at": "2026-12-13T17:36:49+05:30",
+  "last_run_at": "2026-12-16T20:25:34+05:30",
+  "last_vm_verified_at": "2026-12-14T14:04:20+05:30",
   "status": "COMPLETED_WITH_ISSUES",
   "window_active": true,
   "forced": false,
@@ -9,8 +9,8 @@
   "pytest": {
     "ok": false,
     "returncode": 1,
-    "duration_sec": 27.05,
-    "summary": "2 failed, 1212 passed in 25.87s"
+    "duration_sec": 64.78,
+    "summary": "2 failed, 1219 passed in 61.59s (0:01:01)"
   },
   "pytest_passed": false,
   "tasks": {
@@ -21,18 +21,18 @@
     "kain-desktop": {
       "profile": "kain-desktop",
       "arch": "x86_64",
-      "status": "VERIFIED-ON-VM",
+      "status": "UNVERIFIED",
       "hardware_status": "UNVERIFIED",
       "serial_log": "evidence/phase1/kain_x86_64_serial.log",
       "serial_exists": true,
       "screenshot": "images/screenshots/kain_x86_64_qemu_boot.png",
       "screenshot_exists": true,
-      "layout_line": "KAIN_SHELL_LAYOUT profile=LAPTOP_HORIZON size=1280x720 rects=5 clips=0 overlaps=0",
-      "layout_ok": true,
-      "actual_profile": "LAPTOP_HORIZON",
-      "actual_res": "1280x720",
-      "clips": 0,
-      "overlaps": 0
+      "layout_line": "",
+      "layout_ok": false,
+      "actual_profile": "",
+      "actual_res": "",
+      "clips": -1,
+      "overlaps": -1
     },
     "kain-live-uefi": {
       "profile": "kain-live-uefi",
@@ -69,18 +69,18 @@
     "kain-tablet-x86_64": {
       "profile": "kain-tablet-x86_64",
       "arch": "x86_64",
-      "status": "VERIFIED-ON-VM",
+      "status": "UNVERIFIED",
       "hardware_status": "UNVERIFIED",
       "serial_log": "evidence/phase1/kain_tablet_x86_64_serial.log",
       "serial_exists": true,
       "screenshot": "images/screenshots/kain_tablet_x86_64_1180x820_qemu.png",
       "screenshot_exists": true,
-      "layout_line": "KAIN_SHELL_LAYOUT profile=TABLET_SLATE size=1180x820 rects=4 clips=0 overlaps=0",
-      "layout_ok": true,
-      "actual_profile": "TABLET_SLATE",
-      "actual_res": "1180x820",
-      "clips": 0,
-      "overlaps": 0
+      "layout_line": "",
+      "layout_ok": false,
+      "actual_profile": "",
+      "actual_res": "",
+      "clips": -1,
+      "overlaps": -1
     },
     "kain-phone": {
       "profile": "kain-phone",
@@ -101,50 +101,50 @@
     "kain-tv": {
       "profile": "kain-tv",
       "arch": "x86_64",
-      "status": "VERIFIED-ON-VM",
+      "status": "UNVERIFIED",
       "hardware_status": "UNVERIFIED",
       "serial_log": "evidence/phase1/kain_tv_x86_64_serial.log",
       "serial_exists": true,
       "screenshot": "images/screenshots/kain_tv_x86_64_1920x1080_qemu.png",
       "screenshot_exists": true,
-      "layout_line": "KAIN_SHELL_LAYOUT profile=TV_10FT size=1920x1080 rects=5 clips=0 overlaps=0",
-      "layout_ok": true,
-      "actual_profile": "TV_10FT",
-      "actual_res": "1920x1080",
-      "clips": 0,
-      "overlaps": 0
+      "layout_line": "",
+      "layout_ok": false,
+      "actual_profile": "",
+      "actual_res": "",
+      "clips": -1,
+      "overlaps": -1
     }
   },
   "vm_runs": [
     {
       "profile": "kain-desktop",
-      "ok": true,
-      "duration_sec": 21.88
+      "ok": false,
+      "duration_sec": 43.49
     },
     {
       "profile": "kain-live-uefi",
       "ok": true,
-      "duration_sec": 30.27
+      "duration_sec": 51.25
     },
     {
       "profile": "kain-tablet-aarch64",
       "ok": true,
-      "duration_sec": 17.53
+      "duration_sec": 24.41
     },
     {
       "profile": "kain-tablet-x86_64",
-      "ok": true,
-      "duration_sec": 19.86
+      "ok": false,
+      "duration_sec": 43.03
     },
     {
       "profile": "kain-phone",
       "ok": true,
-      "duration_sec": 16.48
+      "duration_sec": 27.62
     },
     {
       "profile": "kain-tv",
-      "ok": true,
-      "duration_sec": 16.41
+      "ok": false,
+      "duration_sec": 50.75
     }
   ],
   "artifacts": {
@@ -198,20 +198,20 @@
         "present": true,
         "kernel": "images/kain-tv/x86_64/bzImage",
         "rootfs": "images/kain-tv/x86_64/rootfs.ext4",
-        "rootfs_mb": 1600.0,
-        "stale": true,
+        "rootfs_mb": 121.0,
+        "stale": false,
         "rebuild_script": "tools/release/build_tv_qemu.sh"
       }
     }
   },
   "actions_taken": [
-    "pytest:2 failed, 1212 passed in 25.87s",
-    "qemu:kain-desktop:ok=True",
+    "pytest:2 failed, 1219 passed in 61.59s (0:01:01)",
+    "qemu:kain-desktop:ok=False",
     "qemu:kain-live-uefi:ok=True",
     "qemu:kain-tablet-aarch64:ok=True",
-    "qemu:kain-tablet-x86_64:ok=True",
+    "qemu:kain-tablet-x86_64:ok=False",
     "qemu:kain-phone:ok=True",
-    "qemu:kain-tv:ok=True"
+    "qemu:kain-tv:ok=False"
   ],
   "planned_actions": [],
   "remaining_gaps_count": {

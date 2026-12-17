@@ -1,0 +1,97 @@
+import { KainTheme, NeonCard, NeonPill } from "../../../ui/theme.slint";
+import { LineEdit, ScrollView } from "std-widgets.slint";
+
+export struct PeerRow {
+    id: string,
+    addr: string,
+}
+
+export component KainContinuumApp inherits Window {
+    title: "KAIN Continuum — Cross-Device Sync & Drop";
+    preferred-width: 920px;
+    preferred-height: 560px;
+    background: KainTheme.bg-void;
+
+    in-out property <string> peer-host: "127.0.0.1";
+    in-out property <string> peer-pin: "482910";
+    in-out property <string> clip-text: "Hello from KAIN_OS Continuum";
+    in-out property <string> status-line: "Listening on /run/kain/continuum.sock & TCP :17160";
+    in-out property <string> inbox-summary: "Inbox empty";
+    in-out property <[PeerRow]> peers: [];
+
+    callback pair-peer(string, string);
+    callback send-clipboard(string, string, string);
+    callback send-test-drop(string, string);
+    callback refresh-requested;
+
+    VerticalLayout {
+        padding: 14px;
+        spacing: 10px;
+
+        Rectangle {
+            height: 44px;
+            border-radius: 10px;
+            background: KainTheme.bg-panel;
+            border-width: 1px;
+            border-color: KainTheme.border-subtle;
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 14px;
+                spacing: 8px;
+                Text { text: "KAIN CONTINUUM"; color: KainTheme.accent-cyan; font-size: 14px; font-weight: 700; vertical-alignment: center; }
+                Text { text: root.status-line; color: KainTheme.text-secondary; font-size: 11px; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                NeonPill { label: "Refresh"; clicked => { root.refresh-requested(); } }
+            }
+        }
+
+        NeonCard {
+            accent: KainTheme.accent-cyan;
+            VerticalLayout {
+                padding: 12px;
+                spacing: 8px;
+                Text { text: "PAIR & SYNC CLIPBOARD / FILE DROP"; color: KainTheme.accent-cyan; font-size: 12px; font-weight: 700; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    LineEdit { horizontal-stretch: 2; placeholder-text: "Peer IP (e.g. 127.0.0.1)"; text <=> root.peer-host; }
+                    LineEdit { horizontal-stretch: 1; placeholder-text: "PIN (4+ digits)"; text <=> root.peer-pin; }
+                    NeonPill { label: "Pair"; accent: KainTheme.accent-green; clicked => { root.pair-peer(root.peer-host, root.peer-pin); } }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    LineEdit { horizontal-stretch: 1; placeholder-text: "Clipboard text to sync..."; text <=> root.clip-text; }
+                    NeonPill { label: "Send Clip"; clicked => { root.send-clipboard(root.peer-host, root.peer-pin, root.clip-text); } }
+                    NeonPill { label: "Test Drop"; accent: KainTheme.accent-violet; clicked => { root.send-test-drop(root.peer-host, root.peer-pin); } }
+                }
+            }
+        }
+
+        ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                spacing: 8px;
+                NeonCard {
+                    accent: KainTheme.accent-green;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 6px;
+                        Text { text: "PAIRED DEVICES"; color: KainTheme.accent-green; font-size: 12px; font-weight: 700; }
+                        for pr in root.peers : Text {
+                            text: pr.id + "  (" + pr.addr + ")";
+                            color: KainTheme.text-primary;
+                            font-size: 11px;
+                        }
+                    }
+                }
+                NeonCard {
+                    accent: KainTheme.accent-violet;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 6px;
+                        Text { text: "SHARED CLIPBOARD & INBOX"; color: KainTheme.accent-violet; font-size: 12px; font-weight: 700; }
+                        Text { text: root.inbox-summary; color: KainTheme.text-primary; font-size: 11px; wrap: word-wrap; }
+                    }
+                }
+            }
+        }
+    }
+}

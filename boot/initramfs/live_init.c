@@ -73,6 +73,43 @@ static int probe_ext4_label(const char *dev, const char *target_label) {
     return strcmp(label, target_label) == 0;
 }
 
+static int probe_fat32_label(const char *dev, const char *target_label) {
+    int fd = open(dev, O_RDONLY);
+    if (fd < 0) return 0;
+    uint8_t bs[512];
+    if (read(fd, bs, sizeof(bs)) != (ssize_t)sizeof(bs)) {
+        close(fd);
+        return 0;
+    }
+    close(fd);
+    if (bs[510] != 0x55 || bs[511] != 0xAA) return 0;
+    char label[12];
+    memcpy(label, bs + 0x47, 11);
+    label[11] = '\0';
+    for (int i = 10; i >= 0 && label[i] == ' '; i--) label[i] = '\0';
+    return strcmp(label, target_label) == 0;
+}
+
+static char g_efi_dev[300] = "";
+static int g_persistent_ab = 0;
+
+static const char *requested_slot(void) {
+    static char slot_buf[8] = "";
+    int fd = open("/proc/cmdline", O_RDONLY);
+    if (fd < 0) return "";
+    char cmd[1024];
+    ssize_t n = read(fd, cmd, sizeof(cmd) - 1);
+    close(fd);
+    if (n <= 0) return "";
+    cmd[n] = '\0';
+    char *p = strstr(cmd, "kain.slot=");
+    if (p) {
+        if (p[10] == 'b') { snprintf(slot_buf, sizeof(slot_buf), "b"); return slot_buf; }
+        if (p[10] == 'a') { snprintf(slot_buf, sizeof(slot_buf), "a"); return slot_buf; }
+    }
+    return "";
+}
+
 static int probe_iso9660(const char *dev) {
     int fd = open(dev, O_RDONLY);
     if (fd < 0) return 0;
@@ -127,9 +164,34 @@ static int should_skip_block(const char *name) {
 }
 
 static int try_mount_live_candidate(const char *devpath) {
+    const char *slot = requested_slot();
+    if (probe_fat32_label(devpath, "KAIN_EFI") && g_efi_dev[0] == '\0') {
+        snprintf(g_efi_dev, sizeof(g_efi_dev), "%s", devpath);
+    }
+    if (strcmp(slot, "b") == 0 && probe_ext4_label(devpath, "KAIN_ROOT_B")) {
+        if (mount(devpath, "/newroot", "ext4", 0, NULL) == 0) {
+            g_persistent_ab = 1;
+            fprintf(stderr, "[KAIN-LIVE-INIT] Mounted installed A/B KAIN_ROOT_B from %s\n", devpath);
+            return 1;
+        }
+    }
+    if (strcmp(slot, "a") == 0 && probe_ext4_label(devpath, "KAIN_ROOT_A")) {
+        if (mount(devpath, "/newroot", "ext4", 0, NULL) == 0) {
+            g_persistent_ab = 1;
+            fprintf(stderr, "[KAIN-LIVE-INIT] Mounted installed A/B KAIN_ROOT_A from %s\n", devpath);
+            return 1;
+        }
+    }
     if (probe_ext4_label(devpath, "KAIN_LIVE_ROOT")) {
         if (mount(devpath, "/mnt/ro", "ext4", MS_RDONLY, NULL) == 0) {
             fprintf(stderr, "[KAIN-LIVE-INIT] Mounted ext4 KAIN_LIVE_ROOT from %s\n", devpath);
+            return 1;
+        }
+    }
+    if (probe_ext4_label(devpath, "KAIN_ROOT_A")) {
+        if (mount(devpath, "/newroot", "ext4", 0, NULL) == 0) {
+            g_persistent_ab = 1;
+            fprintf(stderr, "[KAIN-LIVE-INIT] Mounted installed A/B KAIN_ROOT_A fallback from %s\n", devpath);
             return 1;
         }
     }
@@ -257,20 +319,34 @@ int main(int argc, char **argv) {
         for (;;) sleep(60);
     }
 
-    if (mount("tmpfs", "/mnt/rw", "tmpfs", MS_NOATIME, "size=75%,mode=0755") != 0) {
-        fprintf(stderr, "[KAIN-LIVE-INIT] tmpfs mount failed: %s\n", strerror(errno));
-        for (;;) sleep(60);
-    }
-    mkdir("/mnt/rw/upper", 0755);
-    mkdir("/mnt/rw/work", 0755);
+    if (!g_persistent_ab) {
+        if (mount("tmpfs", "/mnt/rw", "tmpfs", MS_NOATIME, "size=75%,mode=0755") != 0) {
+            fprintf(stderr, "[KAIN-LIVE-INIT] tmpfs mount failed: %s\n", strerror(errno));
+            for (;;) sleep(60);
+        }
+        mkdir("/mnt/rw/upper", 0755);
+        mkdir("/mnt/rw/work", 0755);
 
-    if (mount("overlay", "/newroot", "overlay", 0,
-              "lowerdir=/mnt/ro,upperdir=/mnt/rw/upper,workdir=/mnt/rw/work") != 0) {
-        fprintf(stderr, "[KAIN-LIVE-INIT] overlayfs mount failed: %s\n", strerror(errno));
-        for (;;) sleep(60);
+        if (mount("overlay", "/newroot", "overlay", 0,
+                  "lowerdir=/mnt/ro,upperdir=/mnt/rw/upper,workdir=/mnt/rw/work") != 0) {
+            fprintf(stderr, "[KAIN-LIVE-INIT] overlayfs mount failed: %s\n", strerror(errno));
+            for (;;) sleep(60);
+        }
+        log_msg("OverlayFS mounted on /newroot (internal disks untouched). Switching root...");
+    } else {
+        log_msg("Installed A/B ext4 root mounted read-write on /newroot. Switching root...");
     }
 
-    log_msg("OverlayFS mounted on /newroot (internal disks untouched). Switching root...");
+    if (g_efi_dev[0] != '\0') {
+        mkdir("/newroot/mnt", 0755);
+        mkdir("/newroot/mnt/live_efi", 0755);
+        mount(g_efi_dev, "/newroot/mnt/live_efi", "vfat", g_persistent_ab ? 0 : MS_RDONLY, NULL);
+        if (g_persistent_ab) {
+            mkdir("/newroot/boot", 0755);
+            mkdir("/newroot/boot/efi", 0755);
+            mount(g_efi_dev, "/newroot/boot/efi", "vfat", 0, NULL);
+        }
+    }
 
     mkdir("/newroot/dev", 0755);
     mkdir("/newroot/proc", 0755);

@@ -72,6 +72,9 @@ for bin_path in \
     "$KAIN_ROOT/services/power/kain-power" \
     "$KAIN_ROOT/services/networking/kain-network" \
     "$KAIN_ROOT/services/notifications/kain-notifications" \
+    "$KAIN_ROOT/services/accessibility/kain-access" \
+    "$KAIN_ROOT/security/permissions/kain-portal" \
+    "$KAIN_ROOT/tools/continuum/kain-continuumd" \
     "$KAIN_ROOT/security/sandbox/kain-sandbox" \
     "$KAIN_ROOT/security/firewall/kain-firewall" \
     "$KAIN_ROOT/security/boot/kain-bootcheck" \
@@ -96,7 +99,7 @@ fi
 
 if [ -x "$SLINT_DIST/kain-apps" ]; then
     install -m 0755 "$SLINT_DIST/kain-apps" "$TARGET_DIR/usr/bin/kain-apps"
-    for applet in kain-shell kain-settings kain-files kain-terminal kain-phone kain-messages kain-notes kain-camera kain-clock kain-calculator; do
+    for applet in kain-shell kain-settings kain-files kain-terminal kain-phone kain-messages kain-notes kain-camera kain-clock kain-calculator kain-shield kain-store kain-continuum kain-installer; do
         ln -sf /usr/bin/kain-apps "$TARGET_DIR/usr/bin/$applet"
     done
 fi
@@ -114,7 +117,7 @@ fi
 
 # Stage unit TOML files (tty1 runs compositor when installed, otherwise getty-tty1)
 rm -f "$TARGET_DIR/etc/kain/services/"*.toml
-for unit in kain-power.toml kain-network.toml kain-firewall.toml kain-update.toml kain-notifications.toml kain-hwreport.toml "$SERIAL_UNIT"; do
+for unit in kain-power.toml kain-network.toml kain-firewall.toml kain-update.toml kain-notifications.toml kain-portal.toml kain-access.toml kain-continuumd.toml kain-hwreport.toml "$SERIAL_UNIT"; do
     if [ -f "$KAIN_ROOT/services/init/units/$unit" ]; then
         install -m 0644 "$KAIN_ROOT/services/init/units/$unit" "$TARGET_DIR/etc/kain/services/$unit"
         sed -i 's/\r$//' "$TARGET_DIR/etc/kain/services/$unit"
@@ -208,12 +211,21 @@ for unit in kain-authd.toml kain-auth-selftest.toml; do
 done
 
 # PAM: kain-authd decides; pam_unix stays as the offline fallback for root.
+# /etc/pam.d/login scopes passwordless root strictly to QEMU/console serial TTYs (ttyS0/ttyAMA0).
 cat > "$TARGET_DIR/etc/pam.d/kain-auth" <<'EOF'
 auth     required   pam_exec.so expose_authtok quiet /usr/bin/kain-pam-helper
 account  required   pam_permit.so
 session  required   pam_permit.so
 EOF
-for svc in login sudo polkit-1; do
+cat > "$TARGET_DIR/etc/pam.d/login" <<'EOF'
+auth     [success=ignore default=1] pam_succeed_if.so quiet user = root
+auth     sufficient pam_succeed_if.so quiet tty in ttyS0:/dev/ttyS0:ttyAMA0:/dev/ttyAMA0
+auth     sufficient pam_exec.so expose_authtok quiet /usr/bin/kain-pam-helper
+auth     required   pam_unix.so try_first_pass
+account  required   pam_permit.so
+session  required   pam_permit.so
+EOF
+for svc in sudo polkit-1; do
     cat > "$TARGET_DIR/etc/pam.d/$svc" <<'EOF'
 auth     sufficient pam_exec.so expose_authtok quiet /usr/bin/kain-pam-helper
 auth     required   pam_unix.so try_first_pass
@@ -255,33 +267,48 @@ sed -i 's/\r$//' "$TARGET_DIR/usr/share/polkit-1/actions/dev.kain.auth.policy"
 if ! grep -q '^kain:' "$TARGET_DIR/etc/passwd" 2>/dev/null; then
     echo 'kain:x:1000:1000:KAIN User:/home/kain:/bin/sh' >> "$TARGET_DIR/etc/passwd"
     echo 'kain:x:1000:' >> "$TARGET_DIR/etc/group"
-    install -d -m 0750 -o 1000 -g 1000 "$TARGET_DIR/home/kain"
+    install -d -m 0750 "$TARGET_DIR/home/kain"
+    chown 1000:1000 "$TARGET_DIR/home/kain" 2>/dev/null || true
+    chown -R 1000:1000 "$TARGET_DIR/run/user/1000" 2>/dev/null || true
 fi
 
-# Build the two tiny C bridges with the target toolchain.
+# Build the two tiny C bridges with the target toolchain. A failure here stops
+# the build: the image must never ship without PAM or D-Bus support.
 AUTH_SRC="$KAIN_ROOT/services/auth"
-CROSS_CC="${TARGET_CROSS:-}gcc"
-if command -v "$CROSS_CC" >/dev/null 2>&1; then
-    if [ -f "$AUTH_SRC/kain-pamtest.c" ]; then
-        "$CROSS_CC" -O2 -Wall -o "$TARGET_DIR/usr/bin/kain-pamtest" "$AUTH_SRC/kain-pamtest.c" \
-            -I"$STAGING_DIR/usr/include" -L"$STAGING_DIR/usr/lib" -lpam 2>/dev/null \
-            && echo "[KAIN POST-BUILD] kain-pamtest built" || echo "[KAIN POST-BUILD] WARN: kain-pamtest not built"
-    fi
-    if [ -f "$AUTH_SRC/kain-authd-dbus.c" ]; then
-        "$CROSS_CC" -O2 -Wall -o "$TARGET_DIR/usr/bin/kain-authd-dbus" "$AUTH_SRC/kain-authd-dbus.c" \
-            -I"$STAGING_DIR/usr/include/dbus-1.0" -I"$STAGING_DIR/usr/lib/dbus-1.0/include" \
-            -L"$STAGING_DIR/usr/lib" -ldbus-1 2>/dev/null \
-            && echo "[KAIN POST-BUILD] kain-authd-dbus built" || echo "[KAIN POST-BUILD] WARN: kain-authd-dbus not built"
-    fi
-    if [ -x "$TARGET_DIR/usr/bin/kain-authd-dbus" ]; then
-        cat > "$TARGET_DIR/etc/kain/services/kain-authd-dbus.toml" <<'EOF'
+HOST_DIR="${HOST_DIR:-$(dirname "$TARGET_DIR")/host}"
+STAGING_DIR="${STAGING_DIR:-$(find "$HOST_DIR" -maxdepth 2 \( -type d -o -type l \) -name sysroot | head -n1)}"
+CROSS_CC="$(find "$HOST_DIR/bin" -maxdepth 1 \( -type f -o -type l \) -name '*-gcc' | head -n1)"
+if [ -z "$CROSS_CC" ] || [ -z "$STAGING_DIR" ]; then
+    echo "[KAIN POST-BUILD] ERROR: target toolchain or sysroot not found under $HOST_DIR" >&2
+    exit 1
+fi
+echo "[KAIN POST-BUILD] Cross compiler: $CROSS_CC"
+
+if [ -f "$STAGING_DIR/usr/include/security/pam_appl.h" ]; then
+    "$CROSS_CC" -O2 -Wall -o "$TARGET_DIR/usr/bin/kain-pamtest" "$AUTH_SRC/kain-pamtest.c" \
+        -I"$STAGING_DIR/usr/include" -L"$STAGING_DIR/usr/lib" -lpam
+    chmod 0755 "$TARGET_DIR/usr/bin/kain-pamtest"
+    echo "[KAIN POST-BUILD] kain-pamtest built"
+elif [ "$KAIN_ARCH" = "x86_64" ]; then
+    echo "[KAIN POST-BUILD] ERROR: libpam headers missing in x86_64 staging" >&2
+    exit 1
+fi
+if [ -f "$STAGING_DIR/usr/include/dbus-1.0/dbus/dbus.h" ]; then
+    "$CROSS_CC" -O2 -Wall -o "$TARGET_DIR/usr/bin/kain-authd-dbus" "$AUTH_SRC/kain-authd-dbus.c" \
+        -I"$STAGING_DIR/usr/include/dbus-1.0" -I"$STAGING_DIR/usr/lib/dbus-1.0/include" \
+        -L"$STAGING_DIR/usr/lib" -ldbus-1
+    chmod 0755 "$TARGET_DIR/usr/bin/kain-authd-dbus"
+    cat > "$TARGET_DIR/etc/kain/services/kain-authd-dbus.toml" <<'EOF'
 name = "kain-authd-dbus"
 description = "KAIN_OS Authentication D-Bus front end"
 exec = "/usr/bin/kain-authd-dbus"
 restart = "always"
 after = ["kain-authd", "kain-dbus"]
 EOF
-    fi
+    echo "[KAIN POST-BUILD] kain-authd-dbus built"
+fi
+if [ ! -x "$TARGET_DIR/usr/bin/python3" ]; then
+    rm -f "$TARGET_DIR/etc/kain/services/kain-authd.toml" "$TARGET_DIR/etc/kain/services/kain-auth-selftest.toml"
 fi
 
 # Ensure hostname & issue exist

@@ -1,0 +1,97 @@
+import { KainTheme, NeonCard, NeonPill } from "../../../ui/theme.slint";
+import { ScrollView } from "std-widgets.slint";
+
+export struct DiskRow {
+    dev: string,
+    size_mb: string,
+    model: string,
+}
+
+export component KainInstallerApp inherits Window {
+    title: "KAIN Installer — Bare-Metal GPT A/B Installer";
+    preferred-width: 920px;
+    preferred-height: 560px;
+    background: KainTheme.bg-void;
+
+    in-out property <string> selected-dev: "";
+    in-out property <bool> encrypt-data: true;
+    in-out property <string> install-status: "Select an unmounted non-live target disk";
+    in-out property <string> install-log: "Ready.";
+    in-out property <[DiskRow]> disks: [];
+
+    callback refresh-disks;
+    callback select-disk(string);
+    callback run-install(string, bool);
+
+    VerticalLayout {
+        padding: 14px;
+        spacing: 10px;
+
+        Rectangle {
+            height: 44px;
+            border-radius: 10px;
+            background: KainTheme.bg-panel;
+            border-width: 1px;
+            border-color: KainTheme.accent-amber;
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 14px;
+                spacing: 8px;
+                Text { text: "KAIN INSTALLER"; color: KainTheme.accent-amber; font-size: 14px; font-weight: 700; vertical-alignment: center; }
+                Text { text: root.install-status; color: KainTheme.text-secondary; font-size: 11px; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                NeonPill { label: "Rescan"; clicked => { root.refresh-disks(); } }
+            }
+        }
+
+        NeonCard {
+            accent: KainTheme.accent-cyan;
+            VerticalLayout {
+                padding: 12px;
+                spacing: 6px;
+                Text { text: "AVAILABLE TARGET DISKS (LIVE MEDIUM PROTECTED)"; color: KainTheme.accent-cyan; font-size: 12px; font-weight: 700; }
+                for d in root.disks : Rectangle {
+                    height: 34px;
+                    border-radius: 6px;
+                    background: d.dev == root.selected-dev ? #162442 : KainTheme.bg-elevated;
+                    border-width: 1px;
+                    border-color: d.dev == root.selected-dev ? KainTheme.accent-cyan : KainTheme.border-subtle;
+                    HorizontalLayout {
+                        padding-left: 10px;
+                        padding-right: 10px;
+                        spacing: 8px;
+                        Text { text: d.dev; color: KainTheme.accent-cyan; font-size: 11px; font-weight: 700; vertical-alignment: center; min-width: 90px; }
+                        Text { text: d.size_mb + "  •  " + d.model; color: KainTheme.text-primary; font-size: 11px; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                        NeonPill { label: "Select"; active: d.dev == root.selected-dev; clicked => { root.select-disk(d.dev); } }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    NeonPill {
+                        label: root.encrypt-data ? "LUKS2 /data: ON" : "LUKS2 /data: OFF";
+                        accent: root.encrypt-data ? KainTheme.accent-green : KainTheme.accent-amber;
+                        active: root.encrypt-data;
+                        clicked => { root.encrypt-data = !root.encrypt-data; }
+                    }
+                    NeonPill {
+                        label: "Install GPT + A/B Slots";
+                        accent: KainTheme.accent-amber;
+                        clicked => { root.run-install(root.selected-dev, root.encrypt-data); }
+                    }
+                }
+            }
+        }
+
+        ScrollView {
+            vertical-stretch: 1;
+            NeonCard {
+                accent: KainTheme.accent-green;
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 6px;
+                    Text { text: "INSTALLER LOG"; color: KainTheme.accent-green; font-size: 12px; font-weight: 700; }
+                    Text { text: root.install-log; color: KainTheme.text-primary; font-size: 11px; wrap: word-wrap; }
+                }
+            }
+        }
+    }
+}

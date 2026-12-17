@@ -112,6 +112,54 @@ fn mount_essential_filesystems() -> Result<()> {
     )
     .ok(); // non-fatal
 
+    // Mount /dev/shm for POSIX shared memory and portal/IPC tooling
+    fs::create_dir_all("/dev/shm").ok();
+    mount(
+        Some("tmpfs"),
+        "/dev/shm",
+        Some("tmpfs"),
+        MsFlags::MS_NOSUID | MsFlags::MS_NODEV,
+        None::<&str>,
+    )
+    .ok();
+
+    // Mount cgroup v2 unified hierarchy for per-app CPU/IO energy accounting and sandboxing
+    fs::create_dir_all("/sys/fs/cgroup").ok();
+    match mount(
+        Some("cgroup2"),
+        "/sys/fs/cgroup",
+        Some("cgroup2"),
+        MsFlags::MS_NOSUID | MsFlags::MS_NODEV | MsFlags::MS_NOEXEC,
+        None::<&str>,
+    ) {
+        Ok(_) => info!("[INIT] Mounted cgroup2 on /sys/fs/cgroup"),
+        Err(e) => warn!("[INIT] Mount cgroup2 on /sys/fs/cgroup: {}", e),
+    }
+
+    // Mount Android BinderFS for Waydroid/ART runtime containers
+    fs::create_dir_all("/dev/binderfs").ok();
+    match mount(
+        Some("binder"),
+        "/dev/binderfs",
+        Some("binder"),
+        MsFlags::MS_NOSUID | MsFlags::MS_NOEXEC,
+        None::<&str>,
+    ) {
+        Ok(_) => info!("[INIT] Mounted binderfs on /dev/binderfs"),
+        Err(e) => warn!("[INIT] Mount binderfs on /dev/binderfs: {} (optional)", e),
+    }
+
+    // Mount securityfs for Landlock/AppArmor runtime inspection
+    fs::create_dir_all("/sys/kernel/security").ok();
+    mount(
+        Some("securityfs"),
+        "/sys/kernel/security",
+        Some("securityfs"),
+        MsFlags::MS_NOSUID | MsFlags::MS_NODEV | MsFlags::MS_NOEXEC,
+        None::<&str>,
+    )
+    .ok();
+
     // Create essential /dev nodes if not auto-created
     for node in &["/dev/null", "/dev/zero", "/dev/random", "/dev/urandom"] {
         if !Path::new(node).exists() {

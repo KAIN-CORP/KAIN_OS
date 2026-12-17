@@ -822,6 +822,520 @@ def verify_wayland_apps(wait_sec: int = 45, output_dir: Path | None = None) -> d
                 proc.terminate()
 
 
+def _wait_for_serial_connect_and_login(
+    proc: subprocess.Popen,
+    ser_port: int,
+    stderr_log: Path,
+    wait_sec: int,
+    label: str,
+) -> tuple[socket.socket, str, bool]:
+    """Connect to QEMU serial chardev socket and wait for login prompt."""
+    ser_sock: socket.socket | None = None
+    deadline = time.monotonic() + 10.0
+    while time.monotonic() < deadline:
+        if proc.poll() is not None:
+            raise RuntimeError(f"{label} QEMU exited early rc={proc.returncode}: {stderr_log.read_text(errors='ignore')}")
+        try:
+            ser_sock = socket.create_connection(("127.0.0.1", ser_port), timeout=1.0)
+            ser_sock.settimeout(0.5)
+            break
+        except OSError:
+            time.sleep(0.2)
+    if ser_sock is None:
+        raise RuntimeError(f"{label} failed to connect to serial port {ser_port}")
+
+    buf = ""
+    login_seen = False
+    t0 = time.monotonic()
+    while time.monotonic() - t0 < wait_sec:
+        if proc.poll() is not None:
+            raise RuntimeError(f"{label} QEMU exited early rc={proc.returncode}: {stderr_log.read_text(errors='ignore')}")
+        try:
+            chunk = ser_sock.recv(4096)
+            if chunk:
+                buf += chunk.decode("utf-8", errors="ignore")
+        except OSError:
+            pass
+        if "login:" in buf.lower():
+            login_seen = True
+            break
+        time.sleep(0.3)
+    return ser_sock, buf, login_seen
+
+
+def _read_serial_until(
+    ser_sock: socket.socket,
+    buf: str,
+    marker: str,
+    timeout_sec: float,
+    also_wait_for: str | None = None,
+) -> str:
+    """Drain serial socket until marker (and optional second marker) appears or timeout expires."""
+    dl = time.time() + timeout_sec
+    marker_seen_at: float | None = None
+    while time.time() < dl:
+        try:
+            chunk = ser_sock.recv(4096)
+            if chunk:
+                buf += chunk.decode("utf-8", errors="ignore")
+                if marker in buf and marker_seen_at is None:
+                    marker_seen_at = time.time()
+                if marker_seen_at is not None:
+                    if also_wait_for is None or also_wait_for in buf:
+                        time.sleep(0.4)
+                        break
+            else:
+                time.sleep(0.1)
+        except OSError:
+            if marker_seen_at is not None and (also_wait_for is None or also_wait_for in buf):
+                break
+            time.sleep(0.1)
+    return buf
+
+
+def _normalize_serial(text: str) -> str:
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def verify_universal_subsystems(
+    wait_sec: int = 45,
+    gui: bool = False,
+    xres: int = 1280,
+    yres: int = 720,
+    output_dir: Path | None = None,
+) -> dict:
+    """Boot KAIN_OS x86_64 in QEMU and verify BinderFS, all 5 IPC daemons, kain-sandbox, and 4 new Slint apps."""
+    qemu_bin = find_qemu_bin("x86_64")
+    if not qemu_bin:
+        raise FileNotFoundError("qemu-system-x86_64 not installed")
+
+    kernel = ROOT_DIR / "images" / "kain-desktop" / "bzImage"
+    rootfs = ROOT_DIR / "images" / "kain-desktop" / "rootfs.ext4"
+    if not kernel.is_file() or not rootfs.is_file():
+        raise FileNotFoundError(f"Missing KAIN_OS desktop images: {kernel} / {rootfs}")
+
+    phase1_log_dir = output_dir or (ROOT_DIR / "evidence" / "phase1")
+    phase1_log_dir.mkdir(parents=True, exist_ok=True)
+    serial_log = phase1_log_dir / "kain_universal_subsystems_serial.log"
+    stderr_log = phase1_log_dir / "kain_universal_subsystems_stderr.log"
+
+    shot_dir = output_dir or SHOT_DIR
+    shot_dir.mkdir(parents=True, exist_ok=True)
+    app_specs = [
+        ("kain-shield", "org.kainos.shield", shot_dir / "kain_app_shield_qemu.png"),
+        ("kain-store", "org.kainos.store", shot_dir / "kain_app_store_qemu.png"),
+        ("kain-continuum", "org.kainos.continuum", shot_dir / "kain_app_continuum_qemu.png"),
+        ("kain-installer", "org.kainos.installer", shot_dir / "kain_app_installer_qemu.png"),
+    ]
+    for p in [serial_log, stderr_log, *(s[2] for s in app_specs)]:
+        p.unlink(missing_ok=True)
+
+    mon_port, ser_port = _free_port(), _free_port()
+    cmd = [
+        qemu_bin,
+        "-machine", "q35",
+        "-cpu", "qemu64",
+        "-m", "1024",
+        "-smp", "2",
+        "-vga", "none",
+        "-device", f"virtio-gpu-pci,xres={xres},yres={yres}",
+        "-device", "qemu-xhci",
+        "-device", "usb-kbd",
+        "-device", "usb-tablet",
+        "-netdev", "user,id=net0",
+        "-device", "virtio-net-pci,netdev=net0",
+        "-kernel", str(kernel),
+        "-drive", f"file={rootfs},format=raw,if=virtio,snapshot=on",
+        "-append", "root=/dev/vda rw console=ttyS0,115200 console=tty0",
+        "-monitor", f"tcp:127.0.0.1:{mon_port},server,nowait",
+        "-chardev", f"socket,id=ser0,host=127.0.0.1,port={ser_port},server=on,wait=off,logfile={serial_log.as_posix()},logappend=off",
+        "-serial", "chardev:ser0",
+    ]
+    if not gui:
+        cmd += ["-display", "none"]
+
+    print(f"[VM-BENCH] Launching KAIN_OS Universal Subsystem Verification: {' '.join(cmd)}")
+    ser_sock: socket.socket | None = None
+    with open(stderr_log, "w", encoding="utf-8") as err_fp:
+        proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=err_fp)
+        try:
+            ser_sock, buf, login_seen = _wait_for_serial_connect_and_login(
+                proc, ser_port, stderr_log, wait_sec, "Universal"
+            )
+            if not login_seen:
+                raise RuntimeError(f"Universal verification did not reach login prompt within {wait_sec}s")
+
+            ser_sock.sendall(b"root\n")
+            time.sleep(1.5)
+
+            core_cmds = (
+                "export WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000\n"
+                "i=0; while [ $i -lt 30 ]; do "
+                "test -s /tmp/kain-shell-layout.report && "
+                "test -S /run/kain/notifications.sock && "
+                "test -S /run/kain/power.sock && "
+                "test -S /run/kain/portal.sock && "
+                "test -S /run/kain/accessibility.sock && "
+                "test -S /run/kain/continuum.sock && break; "
+                "sleep 0.5; i=$((i+1)); done\n"
+                "echo '===BINDERFS_CHECK==='\n"
+                "grep binder /proc/mounts\n"
+                "ls -l /dev/binderfs/binder\n"
+                "echo \"BINDERFS_LS_RC=$?\"\n"
+                "echo '===NOTIFY_IPC_CHECK==='\n"
+                "/usr/bin/kain-notifications --post verify.ipc \"IPC Check\" \"Body\"\n"
+                "/usr/bin/kain-notifications --list\n"
+                "echo '===POWER_IPC_CHECK==='\n"
+                "/usr/bin/kain-power --status\n"
+                "/usr/bin/kain-power --wakelock acquire verify_wl\n"
+                "/usr/bin/kain-power --wakelock release verify_wl\n"
+                "echo '===PORTAL_IPC_CHECK==='\n"
+                "/usr/bin/kain-portal --grant org.kainos.verify camera\n"
+                "/usr/bin/kain-portal --check org.kainos.verify camera\n"
+                "/usr/bin/kain-portal --revoke org.kainos.verify camera\n"
+                "echo '===ACCESS_IPC_CHECK==='\n"
+                "/usr/bin/kain-access --get\n"
+                "/usr/bin/kain-access --set high_contrast 1\n"
+                "/usr/bin/kain-access --get\n"
+                "/usr/bin/kain-access --set high_contrast 0\n"
+                "echo '===CONTINUUM_IPC_CHECK==='\n"
+                "/usr/bin/kain-continuumd --pair 127.0.0.1 verify-peer 482910\n"
+                "/usr/bin/kain-continuumd --list-peers\n"
+                "/usr/bin/kain-continuumd --send-clip 127.0.0.1 verify-peer 482910 \"clip-ok\"\n"
+                "echo '===SANDBOX_ENFORCE_CHECK==='\n"
+                "/usr/bin/kain-sandbox --app-id verify.seccomp --no-network -- /bin/sh -c 'grep -E \"Seccomp:|NoNewPrivs:|CapEff:\" /proc/self/status; ls /etc/shadow >/dev/null 2>&1; echo LANDLOCK_DENY_RC=$?'\n"
+                "echo '===SANDBOX_WAYLAND_CHECK==='\n"
+                "rm -f /tmp/org.kainos.notes.report /tmp/notes_sbx.log\n"
+                "/usr/bin/kain-sandbox --app-id org.kainos.notes -- /usr/bin/kain-notes >/tmp/notes_sbx.log 2>&1 &\n"
+                "NPID=$!\n"
+                "i=0; while [ $i -lt 20 ]; do test -s /tmp/org.kainos.notes.report && break; sleep 0.5; i=$((i+1)); done\n"
+                "cat /tmp/org.kainos.notes.report 2>/dev/null || cat /tmp/notes_sbx.log\n"
+                "for p in /proc/[0-9]*; do tr '\\0' ' ' < \"$p/cmdline\" 2>/dev/null | grep -q '/usr/bin/kain-notes' && kill \"${p##*/}\" 2>/dev/null || true; done\n"
+                "kill $NPID 2>/dev/null || true\n"
+                "sleep 0.5\n"
+                "echo '===SHELL_WRAP_CHECK==='\n"
+                "python3 -c 'b=open(\"/usr/bin/kain-shell\",\"rb\").read(); print(\"SHELL_SANDBOX_WRAP=\" + (\"OK\" if b\"kain-sandbox\" in b and b\"--app-id\" in b else \"MISSING\"))'\n"
+                "echo '===UNIVERSAL_CORE_'DONE'==='\n"
+            )
+            _send_serial_lines(ser_sock, core_cmds)
+            buf = _read_serial_until(ser_sock, buf, "===UNIVERSAL_CORE_DONE===", 45.0)
+            if "===UNIVERSAL_CORE_DONE===" not in buf:
+                raise RuntimeError(f"Universal core checks timed out; tail: {buf[-1000:]}")
+
+            for bin_name, app_id, shot_path in app_specs:
+                tag = bin_name.replace("kain-", "").upper()
+                app_cmds = (
+                    f"rm -f /tmp/{app_id}.report /tmp/{bin_name}.log\n"
+                    f"/usr/bin/{bin_name} >/tmp/{bin_name}.log 2>&1 &\n"
+                    "APID=$!\n"
+                    f"i=0; while [ $i -lt 24 ]; do test -s /tmp/{app_id}.report && break; sleep 0.5; i=$((i+1)); done\n"
+                    f"cat /tmp/{app_id}.report 2>/dev/null || cat /tmp/{bin_name}.log\n"
+                    f"echo '===APP_{tag}_'READY'==='\n"
+                )
+                _send_serial_lines(ser_sock, app_cmds)
+                buf = _read_serial_until(ser_sock, buf, f"===APP_{tag}_READY===", 20.0)
+                if f"===APP_{tag}_READY===" not in buf:
+                    raise RuntimeError(f"{bin_name} did not become ready in time; tail: {buf[-800:]}")
+                time.sleep(0.6)
+                _send_hmp(mon_port, f'screendump "{shot_path.as_posix()}" -f png')
+                time.sleep(0.8)
+                _send_serial_lines(ser_sock, "kill $APID 2>/dev/null || true; sleep 0.4\n")
+                buf = _read_serial_until(ser_sock, buf, "\n", 1.5)
+
+            _send_hmp(mon_port, "quit")
+            proc.wait(timeout=5)
+        finally:
+            if ser_sock:
+                try:
+                    ser_sock.close()
+                except Exception:
+                    pass
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=3)
+                except Exception:
+                    proc.kill()
+
+    full_log = serial_log.read_text(encoding="utf-8", errors="ignore") if serial_log.exists() else buf
+    if len(buf) > len(full_log):
+        full_log = buf
+    if not serial_log.exists() or serial_log.stat().st_size == 0:
+        serial_log.write_text(full_log, encoding="utf-8")
+    norm = _normalize_serial(full_log)
+
+    checks = [
+        ("binderfs_mount", r"(?m)^binder\s+/dev/binderfs\s+binder\b"),
+        ("binderfs_node", r"(?m)^BINDERFS_LS_RC=0$"),
+        ("kain_notifications_ipc", r"(?m)^\d+\t\d+\t\d+\tverify\.ipc\t\S+\tIPC Check\tBody$"),
+        ("kain_power_status_ipc", r"(?m)^profile=\S+\s+wakelocks=\d+\s+cgroup2=\d+\b"),
+        ("kain_power_wakelock_acq", r"(?m)^OK wakelocks=1$"),
+        ("kain_power_wakelock_rel", r"(?m)^OK wakelocks=0$"),
+        ("kain_portal_ipc", r"(?m)^ALLOW\b"),
+        ("kain_access_ipc_get", r"(?m)^screen_reader=\d+\s+high_contrast=1\b"),
+        ("kain_access_ipc_reset", r"(?m)^OK high_contrast=0$"),
+        ("kain_continuum_peer", r"(?m)^verify-peer\t"),
+        ("kain_continuum_clip", r"(?m)^OK CLIP \d+$"),
+        ("sandbox_seccomp", r"(?m)^Seccomp:\s+2$"),
+        ("sandbox_nonewprivs", r"(?m)^NoNewPrivs:\s+1$"),
+        ("sandbox_capeff_zero", r"(?m)^CapEff:\s+0000000000000000$"),
+        ("sandbox_landlock_deny", r"(?m)^LANDLOCK_DENY_RC=[1-9]\d*$"),
+        ("sandbox_wayland_notes", r"(?m)^KAIN_APP app=org\.kainos\.notes size=(\d+)x(\d+)(?:\s+rects=\d+)?\s+clips=0\s+overlaps=0\b"),
+        ("shell_sandbox_wrap", r"(?m)^SHELL_SANDBOX_WRAP=OK$"),
+    ]
+    for name, pattern in checks:
+        if not re.search(pattern, norm):
+            raise RuntimeError(f"Universal check '{name}' failed (pattern {pattern!r}); log tail:\n{norm[-1500:]}")
+
+    shots_out: dict[str, dict[str, str]] = {}
+    for bin_name, app_id, shot_path in app_specs:
+        m = re.search(
+            rf"(?m)^KAIN_APP app={re.escape(app_id)} size=(\d+)x(\d+)(?:\s+rects=\d+)?\s+clips=(\d+)\s+overlaps=(\d+)\b",
+            norm,
+        )
+        if not m or int(m.group(3)) != 0 or int(m.group(4)) != 0:
+            raise RuntimeError(f"{bin_name} KAIN_APP layout check failed in {serial_log}")
+        if not shot_path.is_file() or shot_path.stat().st_size == 0:
+            raise RuntimeError(f"{bin_name} screenshot missing or empty: {shot_path}")
+        with Image.open(shot_path) as im:
+            im_w, im_h = im.size
+        if (im_w, im_h) != (xres, yres):
+            raise RuntimeError(f"{bin_name} screenshot size mismatch: got {im_w}x{im_h}, expected {xres}x{yres}")
+        shots_out[bin_name] = {"shot": str(shot_path), "size": f"{m.group(1)}x{m.group(2)}"}
+
+    return {
+        "serial_log": str(serial_log),
+        "apps": shots_out,
+        "binderfs": "/dev/binderfs/binder",
+        "daemons_verified": ["kain-notifications", "kain-power", "kain-portal", "kain-access", "kain-continuumd"],
+    }
+
+
+def verify_installer_vm(
+    wait_sec: int = 75,
+    gui: bool = False,
+    xres: int = 1280,
+    yres: int = 720,
+    output_dir: Path | None = None,
+) -> dict:
+    """R4-safe virtual-disk GPT A/B install + OVMF boot verification using a temporary 4 GiB sparse raw image."""
+    qemu_bin = find_qemu_bin("x86_64")
+    if not qemu_bin:
+        raise FileNotFoundError("qemu-system-x86_64 not installed")
+    uefi_fw = find_uefi_fw(qemu_bin, "x86_64")
+    if not uefi_fw:
+        raise FileNotFoundError("OVMF UEFI firmware (edk2-x86_64-code.fd / OVMF.fd) not found")
+
+    live_img = ROOT_DIR / "images" / "kain-desktop" / "kain-os-x86_64-live.img"
+    if not live_img.is_file():
+        raise FileNotFoundError(f"Live UEFI image not found: {live_img}")
+
+    phase1_log_dir = output_dir or (ROOT_DIR / "evidence" / "phase1")
+    phase1_log_dir.mkdir(parents=True, exist_ok=True)
+    shot_dir = output_dir or SHOT_DIR
+    shot_dir.mkdir(parents=True, exist_ok=True)
+
+    install_serial_log = phase1_log_dir / "kain_ab_installer_install_serial.log"
+    install_stderr_log = phase1_log_dir / "kain_ab_installer_install_stderr.log"
+    boot_serial_log = phase1_log_dir / "kain_ab_installer_boot_serial.log"
+    boot_stderr_log = phase1_log_dir / "kain_ab_installer_boot_stderr.log"
+    boot_png_path = shot_dir / "kain_ab_installer_boot_qemu.png"
+    for p in (install_serial_log, install_stderr_log, boot_serial_log, boot_stderr_log, boot_png_path):
+        p.unlink(missing_ok=True)
+
+    # R4 HARD GUARD: Strictly target a temporary virtual sparse disk image inside VM_DIR, NEVER a physical disk.
+    disk_img = VM_DIR / "test_ab_install.img"
+    disk_img.unlink(missing_ok=True)
+
+    try:
+        with open(disk_img, "wb") as dfp:
+            dfp.seek(4 * 1024 * 1024 * 1024 - 1)
+            dfp.write(b"\x00")
+
+        # Phase 1: Boot Live USB (readonly) + blank virtual /dev/vda, run kain-installer --auto-install /dev/vda --no-luks
+        mon_port1, ser_port1 = _free_port(), _free_port()
+        cmd1 = [
+            qemu_bin,
+            "-machine", "q35",
+            "-cpu", "qemu64",
+            "-m", "2048",
+            "-smp", "2",
+            "-drive", f"if=pflash,format=raw,readonly=on,file={uefi_fw}",
+            "-vga", "none",
+            "-device", f"virtio-gpu-pci,xres={xres},yres={yres}",
+            "-device", "qemu-xhci",
+            "-device", "usb-kbd",
+            "-device", "usb-tablet",
+            "-netdev", "user,id=net0",
+            "-device", "virtio-net-pci,netdev=net0",
+            "-drive", f"if=none,id=usb0,file={live_img},format=raw,readonly=on",
+            "-device", "usb-storage,drive=usb0",
+            "-drive", f"file={disk_img},format=raw,if=virtio",
+            "-monitor", f"tcp:127.0.0.1:{mon_port1},server,nowait",
+            "-chardev", f"socket,id=ser0,host=127.0.0.1,port={ser_port1},server=on,wait=off,logfile={install_serial_log.as_posix()},logappend=off",
+            "-serial", "chardev:ser0",
+        ]
+        if not gui:
+            cmd1 += ["-display", "none"]
+
+        print(f"[VM-BENCH] Installer Phase 1 (OVMF live -> {disk_img.name}): {' '.join(cmd1)}")
+        ser_sock1: socket.socket | None = None
+        with open(install_stderr_log, "w", encoding="utf-8") as err_fp1:
+            proc1 = subprocess.Popen(cmd1, stdout=subprocess.DEVNULL, stderr=err_fp1)
+            try:
+                ser_sock1, buf1, login_seen1 = _wait_for_serial_connect_and_login(
+                    proc1, ser_port1, install_stderr_log, wait_sec, "Installer-Live"
+                )
+                if not login_seen1:
+                    raise RuntimeError(f"Live installer VM did not reach login prompt within {wait_sec}s")
+
+                ser_sock1.sendall(b"root\n")
+                time.sleep(1.5)
+                install_cmds = (
+                    "ls -l /dev/vda /mnt/live_efi/EFI/BOOT/BOOTX64.EFI /mnt/live_efi/boot/bzImage /mnt/live_efi/boot/initramfs.cpio.gz\n"
+                    "/usr/bin/kain-installer --auto-install /dev/vda --no-luks\n"
+                    "echo \"INSTALL_RC=$?\"\n"
+                    "mkdir -p /tmp/chk_efi\n"
+                    "mount /dev/vda1 /tmp/chk_efi\n"
+                    "cat /tmp/chk_efi/boot/grub/grubenv\n"
+                    "grep -F \"kain_slot=a\" /tmp/chk_efi/boot/grub/grubenv && echo \"GRUBENV_SLOT_A_OK\"\n"
+                    "ls -l /tmp/chk_efi/EFI/BOOT/BOOTX64.EFI /tmp/chk_efi/boot/bzImage /tmp/chk_efi/boot/initramfs.cpio.gz\n"
+                    "umount /tmp/chk_efi\n"
+                    "sync\n"
+                    "echo '===INSTALL_'DONE'==='\n"
+                )
+                _send_serial_lines(ser_sock1, install_cmds)
+                buf1 = _read_serial_until(ser_sock1, buf1, "===INSTALL_DONE===", 180.0)
+                if "===INSTALL_DONE===" not in buf1:
+                    raise RuntimeError(f"kain-installer --auto-install timed out; tail:\n{buf1[-1200:]}")
+
+                _send_hmp(mon_port1, "quit")
+                proc1.wait(timeout=10)
+            finally:
+                if ser_sock1:
+                    try:
+                        ser_sock1.close()
+                    except Exception:
+                        pass
+                if proc1.poll() is None:
+                    proc1.terminate()
+                    try:
+                        proc1.wait(timeout=5)
+                    except Exception:
+                        proc1.kill()
+
+        install_log = install_serial_log.read_text(encoding="utf-8", errors="ignore") if install_serial_log.exists() else buf1
+        if len(buf1) > len(install_log):
+            install_log = buf1
+        norm_install = _normalize_serial(install_log)
+        for pat, desc in [
+            (r"Installed KAIN_OS GPT A/B to /dev/vda", "installer success banner"),
+            (r"(?m)^INSTALL_RC=0$", "installer exit code 0"),
+            (r"(?m)^kain_slot=a$", "grubenv kain_slot=a"),
+            (r"(?m)^GRUBENV_SLOT_A_OK$", "grubenv verification marker"),
+        ]:
+            if not re.search(pat, norm_install):
+                raise RuntimeError(f"Installer Phase 1 missing {desc}; tail:\n{norm_install[-1500:]}")
+
+        # Phase 2: Boot ONLY the installed virtual disk image under OVMF
+        mon_port2, ser_port2 = _free_port(), _free_port()
+        cmd2 = [
+            qemu_bin,
+            "-machine", "q35",
+            "-cpu", "qemu64",
+            "-m", "2048",
+            "-smp", "2",
+            "-drive", f"if=pflash,format=raw,readonly=on,file={uefi_fw}",
+            "-vga", "none",
+            "-device", f"virtio-gpu-pci,xres={xres},yres={yres}",
+            "-device", "qemu-xhci",
+            "-device", "usb-kbd",
+            "-device", "usb-tablet",
+            "-netdev", "user,id=net0",
+            "-device", "virtio-net-pci,netdev=net0",
+            "-drive", f"file={disk_img},format=raw,if=virtio",
+            "-monitor", f"tcp:127.0.0.1:{mon_port2},server,nowait",
+            "-chardev", f"socket,id=ser0,host=127.0.0.1,port={ser_port2},server=on,wait=off,logfile={boot_serial_log.as_posix()},logappend=off",
+            "-serial", "chardev:ser0",
+        ]
+        if not gui:
+            cmd2 += ["-display", "none"]
+
+        print(f"[VM-BENCH] Installer Phase 2 (OVMF boot installed {disk_img.name}): {' '.join(cmd2)}")
+        ser_sock2: socket.socket | None = None
+        with open(boot_stderr_log, "w", encoding="utf-8") as err_fp2:
+            proc2 = subprocess.Popen(cmd2, stdout=subprocess.DEVNULL, stderr=err_fp2)
+            try:
+                ser_sock2, buf2, login_seen2 = _wait_for_serial_connect_and_login(
+                    proc2, ser_port2, boot_stderr_log, wait_sec, "Installer-Boot"
+                )
+                if not login_seen2:
+                    raise RuntimeError(f"Installed GPT A/B VM did not reach login prompt within {wait_sec}s")
+
+                ser_sock2.sendall(b"root\n")
+                time.sleep(1.5)
+                boot_cmds = (
+                    "uname -a\n"
+                    "cat /proc/cmdline\n"
+                    "grep -E 'KAIN_ROOT| / ext4|/dev/vda' /proc/mounts\n"
+                    "i=0; while [ $i -lt 24 ]; do test -s /tmp/kain-shell-layout.report && break; sleep 0.5; i=$((i+1)); done\n"
+                    "cat /tmp/kain-shell-layout.report\n"
+                    "echo '===AB_BOOT_'DONE'==='\n"
+                )
+                _send_serial_lines(ser_sock2, boot_cmds)
+                buf2 = _read_serial_until(ser_sock2, buf2, "===AB_BOOT_DONE===", 25.0, also_wait_for="KAIN_SHELL_LAYOUT")
+
+                _send_hmp(mon_port2, f'screendump "{boot_png_path.as_posix()}" -f png')
+                time.sleep(1.0)
+                if not boot_png_path.is_file() or boot_png_path.stat().st_size == 0:
+                    raise RuntimeError(f"Installed A/B boot screendump did not produce {boot_png_path}")
+
+                _send_hmp(mon_port2, "quit")
+                proc2.wait(timeout=10)
+            finally:
+                if ser_sock2:
+                    try:
+                        ser_sock2.close()
+                    except Exception:
+                        pass
+                if proc2.poll() is None:
+                    proc2.terminate()
+                    try:
+                        proc2.wait(timeout=5)
+                    except Exception:
+                        proc2.kill()
+
+        boot_log = boot_serial_log.read_text(encoding="utf-8", errors="ignore") if boot_serial_log.exists() else buf2
+        if len(buf2) > len(boot_log):
+            boot_log = buf2
+        if not boot_serial_log.exists() or boot_serial_log.stat().st_size == 0:
+            boot_serial_log.write_text(boot_log, encoding="utf-8")
+        norm_boot = _normalize_serial(boot_log)
+
+        if "kain-os login:" not in norm_boot.lower() and "login:" not in norm_boot.lower():
+            raise RuntimeError(f"Installed A/B boot log missing login prompt in {boot_serial_log}")
+        if not (
+            "KAIN_ROOT_A" in norm_boot
+            and (
+                "Mounted installed A/B KAIN_ROOT_A" in norm_boot
+                or "Installed A/B ext4 root mounted read-write" in norm_boot
+                or "g_persistent_ab=1" in norm_boot
+            )
+        ):
+            raise RuntimeError(f"Installed A/B boot did not verify live_init KAIN_ROOT_A mount; head:\n{norm_boot[:2000]}")
+        layout_info = _parse_and_check_layout(norm_boot, xres, yres, boot_png_path)
+        return {
+            "arch": "x86_64-uefi-ab-installed",
+            "uefi_fw": str(uefi_fw),
+            "install_serial_log": str(install_serial_log),
+            "boot_serial_log": str(boot_serial_log),
+            "screenshot": str(boot_png_path),
+            "layout": layout_info,
+        }
+    finally:
+        disk_img.unlink(missing_ok=True)
+
+
 def boot_kain_live_uefi(
     wait_sec: int = 75,
     gui: bool = False,
@@ -997,6 +1511,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--res", type=str, default=None, help="Display resolution WxH (e.g. 1920x1080)")
     parser.add_argument("--verify-matrix", action="store_true", help="Run all 7 QEMU resolution checks and fail on clip/overlap")
     parser.add_argument("--verify-apps", action="store_true", help="Launch native Wayland Settings & Files apps in QEMU and capture screenshots")
+    parser.add_argument("--verify-universal", action="store_true", help="Verify BinderFS, all 5 IPC daemons, kain-sandbox auto-wrap, and 4 new Slint apps in QEMU")
+    parser.add_argument("--verify-installer-vm", action="store_true", help="Verify virtual-disk GPT A/B kain-installer --auto-install and OVMF boot in QEMU")
     args = parser.parse_args(argv)
     output_dir = args.output_dir.resolve() if args.output_dir else None
 
@@ -1006,6 +1522,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.verify_apps:
         res = verify_wayland_apps(wait_sec=max(args.wait, 45), output_dir=output_dir)
         print(f"[VERIFIED-ON-VM] Wayland Apps: {res}")
+        return 0
+    if args.verify_universal:
+        res = verify_universal_subsystems(wait_sec=max(args.wait, 45), gui=args.gui, output_dir=output_dir)
+        print(f"[VERIFIED-ON-VM] Universal Subsystems: {res}")
+        return 0
+    if args.verify_installer_vm:
+        res = verify_installer_vm(wait_sec=max(args.wait, 75), gui=args.gui, output_dir=output_dir)
+        print(f"[VERIFIED-ON-VM] Installer GPT A/B VM: {res}")
         return 0
 
     xr, yr = None, None

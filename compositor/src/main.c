@@ -33,7 +33,9 @@
 #include <sys/time.h>
 
 /* wlroots — include before any Wayland headers */
+#ifndef WLR_USE_UNSTABLE
 #define WLR_USE_UNSTABLE
+#endif
 #include <wlr/backend.h>
 #include <wlr/render/allocator.h>
 #include <wlr/render/wlr_renderer.h>
@@ -54,7 +56,10 @@
 #include <wlr/types/wlr_screencopy_v1.h>
 #include <wlr/types/wlr_seat.h>
 #include <wlr/types/wlr_subcompositor.h>
+#include <wlr/types/wlr_switch.h>
+#include <wlr/types/wlr_touch.h>
 #include <wlr/types/wlr_viewporter.h>
+#include <xkbcommon/xkbcommon-keysyms.h>
 #include <wlr/types/wlr_xcursor_manager.h>
 #include <wlr/types/wlr_xdg_output_v1.h>
 #include <wlr/types/wlr_xdg_decoration_v1.h>
@@ -107,6 +112,9 @@ struct kain_server {
 
     /* Input state */
     struct wl_list keyboards;
+    struct wl_list touch_devices;
+    struct wl_list switch_devices;
+    double touch_down_x, touch_down_y;
     struct {
         double x, y;
     } cursor_pos;
@@ -182,6 +190,25 @@ struct kain_keyboard {
 
     struct wl_listener modifiers;
     struct wl_listener key;
+    struct wl_listener destroy;
+};
+
+struct kain_touch {
+    struct wl_list link;
+    struct kain_server *server;
+    struct wlr_touch *wlr_touch;
+    struct wl_listener down;
+    struct wl_listener up;
+    struct wl_listener motion;
+    struct wl_listener frame;
+    struct wl_listener destroy;
+};
+
+struct kain_switch {
+    struct wl_list link;
+    struct kain_server *server;
+    struct wlr_switch *wlr_switch;
+    struct wl_listener toggle;
     struct wl_listener destroy;
 };
 
@@ -559,11 +586,43 @@ static void keyboard_modifiers(struct wl_listener *listener, void *data)
         &kb->wlr_keyboard->modifiers);
 }
 
+static bool handle_compositor_shortcut(struct kain_server *server, uint32_t mods, xkb_keysym_t sym)
+{
+    bool alt_or_super = (mods & (WLR_MODIFIER_ALT | WLR_MODIFIER_LOGO)) != 0;
+    if (alt_or_super && sym == XKB_KEY_Tab) {
+        if (wl_list_length(&server->views) >= 2) {
+            struct kain_view *next_view = wl_container_of(server->views.prev, next_view, link);
+            if (next_view && next_view->xdg_toplevel && next_view->xdg_toplevel->base) {
+                focus_view(next_view, next_view->xdg_toplevel->base->surface);
+                return true;
+            }
+        }
+    }
+    if ((mods & WLR_MODIFIER_LOGO) && (sym == XKB_KEY_l || sym == XKB_KEY_L)) {
+        FILE *f = fopen("/run/kain/lock_requested", "w");
+        if (f) { fputs("1\n", f); fclose(f); }
+        return true;
+    }
+    return false;
+}
+
 static void keyboard_key(struct wl_listener *listener, void *data)
 {
     struct kain_keyboard *kb = wl_container_of(listener, kb, key);
     struct kain_server *server = kb->server;
     const struct wlr_keyboard_key_event *event = data;
+
+    if (event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {
+        uint32_t keycode = event->keycode + 8;
+        const xkb_keysym_t *syms = NULL;
+        int nsyms = xkb_state_key_get_syms(kb->wlr_keyboard->xkb_state, keycode, &syms);
+        uint32_t mods = wlr_keyboard_get_modifiers(kb->wlr_keyboard);
+        for (int i = 0; i < nsyms; i++) {
+            if (handle_compositor_shortcut(server, mods, syms[i])) {
+                return;
+            }
+        }
+    }
 
     /* Send key event to focused client */
     wlr_seat_set_keyboard(server->seat, kb->wlr_keyboard);
@@ -615,6 +674,145 @@ static void new_keyboard(struct kain_server *server,
     wl_list_insert(&server->keyboards, &kb->link);
 }
 
+static void emit_gesture_event(const char *ev)
+{
+    FILE *f = fopen("/run/kain/gesture_event", "w");
+    if (f) {
+        fprintf(f, "%s\n", ev);
+        fclose(f);
+    }
+}
+
+static void touch_down(struct wl_listener *listener, void *data)
+{
+    struct kain_touch *t = wl_container_of(listener, t, down);
+    struct kain_server *server = t->server;
+    const struct wlr_touch_down_event *ev = data;
+    struct wlr_box box = {0};
+    wlr_output_layout_get_box(server->output_layout, NULL, &box);
+    double lx = ev->x * (box.width > 0 ? box.width : 1280);
+    double ly = ev->y * (box.height > 0 ? box.height : 720);
+    server->touch_down_x = ev->x;
+    server->touch_down_y = ev->y;
+    double sx = 0, sy = 0;
+    struct wlr_surface *surface = NULL;
+    struct kain_view *view = desktop_view_at(server, lx, ly, &surface, &sx, &sy);
+    if (surface) {
+        focus_view(view, surface);
+        wlr_seat_touch_notify_down(server->seat, surface, ev->time_msec, ev->touch_id, sx, sy);
+    }
+}
+
+static void touch_up(struct wl_listener *listener, void *data)
+{
+    struct kain_touch *t = wl_container_of(listener, t, up);
+    struct kain_server *server = t->server;
+    const struct wlr_touch_up_event *ev = data;
+    wlr_seat_touch_notify_up(server->seat, ev->time_msec, ev->touch_id);
+    if (server->touch_down_y > 0.88) {
+        emit_gesture_event("HOME_SWIPE");
+    } else if (server->touch_down_y < 0.12) {
+        emit_gesture_event("SHADE_SWIPE");
+    }
+}
+
+static void touch_motion(struct wl_listener *listener, void *data)
+{
+    struct kain_touch *t = wl_container_of(listener, t, motion);
+    struct kain_server *server = t->server;
+    const struct wlr_touch_motion_event *ev = data;
+    struct wlr_box box = {0};
+    wlr_output_layout_get_box(server->output_layout, NULL, &box);
+    double lx = ev->x * (box.width > 0 ? box.width : 1280);
+    double ly = ev->y * (box.height > 0 ? box.height : 720);
+    double sx = 0, sy = 0;
+    struct wlr_surface *surface = NULL;
+    desktop_view_at(server, lx, ly, &surface, &sx, &sy);
+    if (surface) {
+        wlr_seat_touch_notify_motion(server->seat, ev->time_msec, ev->touch_id, sx, sy);
+    }
+}
+
+static void touch_frame(struct wl_listener *listener, void *data)
+{
+    KAIN_UNUSED(data);
+    struct kain_touch *t = wl_container_of(listener, t, frame);
+    wlr_seat_touch_notify_frame(t->server->seat);
+}
+
+static void touch_destroy(struct wl_listener *listener, void *data)
+{
+    KAIN_UNUSED(data);
+    struct kain_touch *t = wl_container_of(listener, t, destroy);
+    wl_list_remove(&t->down.link);
+    wl_list_remove(&t->up.link);
+    wl_list_remove(&t->motion.link);
+    wl_list_remove(&t->frame.link);
+    wl_list_remove(&t->destroy.link);
+    wl_list_remove(&t->link);
+    free(t);
+}
+
+static void new_touch(struct kain_server *server, struct wlr_input_device *device)
+{
+    struct wlr_touch *wt = wlr_touch_from_input_device(device);
+    struct kain_touch *t = calloc(1, sizeof(*t));
+    if (!t) return;
+    t->server = server;
+    t->wlr_touch = wt;
+    t->down.notify = touch_down;
+    t->up.notify = touch_up;
+    t->motion.notify = touch_motion;
+    t->frame.notify = touch_frame;
+    t->destroy.notify = touch_destroy;
+    wl_signal_add(&wt->events.down, &t->down);
+    wl_signal_add(&wt->events.up, &t->up);
+    wl_signal_add(&wt->events.motion, &t->motion);
+    wl_signal_add(&wt->events.frame, &t->frame);
+    wl_signal_add(&device->events.destroy, &t->destroy);
+    wl_list_insert(&server->touch_devices, &t->link);
+    wlr_log(WLR_INFO, "[INPUT] Touch device registered: %s", device->name ? device->name : "touch");
+}
+
+static void switch_toggle(struct wl_listener *listener, void *data)
+{
+    KAIN_UNUSED(listener);
+    const struct wlr_switch_toggle_event *ev = data;
+    if (ev->switch_type == WLR_SWITCH_TYPE_TABLET_MODE) {
+        FILE *f = fopen("/run/kain/tablet_mode", "w");
+        if (f) {
+            fputs(ev->switch_state == WLR_SWITCH_STATE_ON ? "tablet\n" : "laptop\n", f);
+            fclose(f);
+        }
+        wlr_log(WLR_INFO, "[INPUT] SW_TABLET_MODE -> %s",
+            ev->switch_state == WLR_SWITCH_STATE_ON ? "tablet" : "laptop");
+    }
+}
+
+static void switch_destroy(struct wl_listener *listener, void *data)
+{
+    KAIN_UNUSED(data);
+    struct kain_switch *sw = wl_container_of(listener, sw, destroy);
+    wl_list_remove(&sw->toggle.link);
+    wl_list_remove(&sw->destroy.link);
+    wl_list_remove(&sw->link);
+    free(sw);
+}
+
+static void new_switch(struct kain_server *server, struct wlr_input_device *device)
+{
+    struct wlr_switch *wsw = wlr_switch_from_input_device(device);
+    struct kain_switch *sw = calloc(1, sizeof(*sw));
+    if (!sw) return;
+    sw->server = server;
+    sw->wlr_switch = wsw;
+    sw->toggle.notify = switch_toggle;
+    sw->destroy.notify = switch_destroy;
+    wl_signal_add(&wsw->events.toggle, &sw->toggle);
+    wl_signal_add(&device->events.destroy, &sw->destroy);
+    wl_list_insert(&server->switch_devices, &sw->link);
+}
+
 /* ─── Input device handling ──────────────────────────────────────────────────
  */
 static void server_new_input(struct wl_listener *listener, void *data)
@@ -630,6 +828,12 @@ static void server_new_input(struct wl_listener *listener, void *data)
     case WLR_INPUT_DEVICE_POINTER:
         wlr_cursor_attach_input_device(server->cursor, device);
         break;
+    case WLR_INPUT_DEVICE_TOUCH:
+        new_touch(server, device);
+        break;
+    case WLR_INPUT_DEVICE_SWITCH:
+        new_switch(server, device);
+        break;
     default:
         break;
     }
@@ -638,6 +842,8 @@ static void server_new_input(struct wl_listener *listener, void *data)
     uint32_t caps = WL_SEAT_CAPABILITY_POINTER;
     if (!wl_list_empty(&server->keyboards))
         caps |= WL_SEAT_CAPABILITY_KEYBOARD;
+    if (!wl_list_empty(&server->touch_devices))
+        caps |= WL_SEAT_CAPABILITY_TOUCH;
     wlr_seat_set_capabilities(server->seat, caps);
 }
 
@@ -909,6 +1115,8 @@ int main(int argc, char *argv[])
 
     /* ── Input ── */
     wl_list_init(&server.keyboards);
+    wl_list_init(&server.touch_devices);
+    wl_list_init(&server.switch_devices);
     server.new_input.notify = server_new_input;
     wl_signal_add(&server.backend->events.new_input, &server.new_input);
 

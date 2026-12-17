@@ -55,6 +55,12 @@ make -C "$ROOT_DIR/services/networking" clean
 make -C "$ROOT_DIR/services/networking" all
 make -C "$ROOT_DIR/services/notifications" clean
 make -C "$ROOT_DIR/services/notifications" all
+make -C "$ROOT_DIR/services/accessibility" clean
+make -C "$ROOT_DIR/services/accessibility" all
+make -C "$ROOT_DIR/security/permissions" clean
+make -C "$ROOT_DIR/security/permissions" all
+make -C "$ROOT_DIR/tools/continuum" clean
+make -C "$ROOT_DIR/tools/continuum" all
 make -C "$ROOT_DIR/boot/splash" clean
 make -C "$ROOT_DIR/boot/splash" all
 make -C "$ROOT_DIR/boot/initramfs" clean
@@ -123,7 +129,7 @@ export KAIN_FW_EXTRA_DIR="$FW_EXTRA"
 
 # 3. Ensure Buildroot tarball is extracted on Linux ext4
 echo "[3/7] Preparing Buildroot ${BR_VERSION} in $BR_DIR..."
-mkdir -p "$BUILD_BASE" "$BR_OUT" "$EXT_DIR/configs" "$EXT_DIR/board"
+mkdir -p "$BUILD_BASE" "$BR_OUT" "$EXT_DIR/configs" "$EXT_DIR/board" "$BUILD_BASE/kernel/configs"
 if [[ ! -f "$BR_DIR/Makefile" ]]; then
     TAR_PATH="$BUILD_BASE/buildroot-${BR_VERSION}.tar.gz"
     curl -C - -fSL --retry 3 -o "$TAR_PATH" "https://buildroot.org/downloads/buildroot-${BR_VERSION}.tar.gz"
@@ -132,8 +138,13 @@ fi
 
 # 4. Stage BR2_EXTERNAL tree and configure Buildroot
 cp -f "$ROOT_DIR/kernel/configs/kain-kernel.config" "$EXT_DIR/configs/kain-kernel.config"
+cp -f "$ROOT_DIR/kernel/configs/kain-kernel.config" "$BUILD_BASE/kernel/configs/kain-kernel.config"
 cp -f "$ROOT_DIR/build/configs/kain_desktop_defconfig" "$EXT_DIR/configs/kain_desktop_defconfig"
 cp -f "$ROOT_DIR/build/board/post-build.sh" "$EXT_DIR/board/post-build.sh"
+if [[ -d "$ROOT_DIR/build/rootfs-overlay" ]]; then
+    rm -rf "$EXT_DIR/rootfs-overlay"
+    cp -af "$ROOT_DIR/build/rootfs-overlay" "$EXT_DIR/rootfs-overlay"
+fi
 chmod +x "$EXT_DIR/board/post-build.sh"
 printf "name: KAIN\ndesc: KAIN_OS External Buildroot Tree\n" > "$EXT_DIR/external.desc"
 : > "$EXT_DIR/Config.in"
@@ -162,9 +173,8 @@ fi
 KERNEL_STAMP="$BR_OUT/.kain_kernel_stamp"
 CUR_KSTAMP="$(sha256sum "$ROOT_DIR/kernel/configs/kain-kernel.config" | sha256sum | cut -d' ' -f1)"
 PREV_KSTAMP="$(cat "$KERNEL_STAMP" 2>/dev/null || true)"
-if [[ -f "$BR_OUT/images/bzImage" && "$CUR_KSTAMP" != "$PREV_KSTAMP" ]]; then
+if [[ "${KAIN_FORCE_KERNEL_REBUILD:-0}" == "1" ]] || [[ -f "$BR_OUT/images/bzImage" && "$CUR_KSTAMP" != "$PREV_KSTAMP" ]]; then
     echo "[5a/7] Kernel/defconfig updated; syncing Buildroot linux target..."
-    # Remove old linux version build stamps if kernel version changed
     rm -rf "$BR_OUT/build/linux-6.6."* 2>/dev/null || true
     make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" BR2_JLEVEL="$BUILD_JOBS" linux-reconfigure -j"$BUILD_JOBS" || true
 fi

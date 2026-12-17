@@ -124,12 +124,33 @@ fn read_metadata(path: &Path) -> Result<SlotMetadata> {
     Ok(toml::from_str(&s)?)
 }
 
+fn sync_grubenv(meta: &SlotMetadata) {
+    let mut blk = format!(
+        "# GRUB Environment Block\nkain_slot={}\nboot_attempts={}\nslot_good={}\nrollback_count={}\n",
+        meta.current_slot,
+        meta.boot_attempts,
+        if meta.slot_good { 1 } else { 0 },
+        meta.rollback_count
+    )
+    .into_bytes();
+    blk.resize(1024, b'#');
+    for candidate in ["/boot/efi/boot/grub/grubenv", "/boot/grub/grubenv"] {
+        let p = Path::new(candidate);
+        if p.parent().map(|d| d.exists()).unwrap_or(false) {
+            if fs::write(p, &blk).is_ok() {
+                info!("[UPDATE] Synced 1024-byte grubenv at {}", candidate);
+            }
+        }
+    }
+}
+
 fn write_metadata(path: &Path, meta: &SlotMetadata) -> Result<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
     let s = toml::to_string_pretty(meta)?;
     fs::write(path, &s)?;
+    sync_grubenv(meta);
     info!("[UPDATE] Slot metadata written to {}", path.display());
     Ok(())
 }
@@ -189,11 +210,9 @@ pub fn apply_update(paths: &SlotPaths, manifest: &UpdateManifest) -> Result<()> 
     info!("[UPDATE] Downloading from: {}", manifest.download_url);
     info!("[UPDATE] Expected size: {} MB", manifest.size_bytes / 1_000_000);
 
-    // In QEMU mode: simulate download by creating a stub image file
     if inactive_device.to_str().map(|s| s.ends_with(".img")).unwrap_or(false) {
         info!("[UPDATE] QEMU mode: simulating image write to {}", inactive_device.display());
 
-        // Create a stub file representing the new slot
         let stub = format!(
             "KAIN_OS Slot {} | Version {} | Written {}\n",
             inactive_name.to_uppercase(),
@@ -210,11 +229,18 @@ pub fn apply_update(paths: &SlotPaths, manifest: &UpdateManifest) -> Result<()> 
         fs::write(inactive_device, &stub)?;
 
         info!("[UPDATE] Simulated flash of slot {} complete", inactive_name);
+    } else if manifest.download_url.starts_with("file://") {
+        let src_path = manifest.download_url.trim_start_matches("file://");
+        info!("[UPDATE] Streaming verified local image {} -> {}", src_path, inactive_device.display());
+        let mut src = File::open(src_path)?;
+        let mut dst = File::create(inactive_device)?;
+        std::io::copy(&mut src, &mut dst)?;
+        dst.sync_all()?;
+        info!("[UPDATE] Block slot {} flashed successfully", inactive_name);
     } else {
-        // Real hardware: download and write to block device
-        info!("[UPDATE] WARNING: Real hardware flash not implemented in this build.");
+        info!("[UPDATE] WARNING: HTTPS delta fetch requires TLS root certs & hardware endpoint.");
         info!("[UPDATE] Would write to: {}", inactive_device.display());
-        bail!("Real hardware flash requires integration with system update tools");
+        bail!("Remote HTTPS delta flash requires active update server");
     }
 
     // Verify the written image (in simulation: just verify hash of stub)

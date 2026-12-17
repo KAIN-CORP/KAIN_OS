@@ -1,0 +1,7 @@
+name = "kain-access"
+description = "KAIN_OS Accessibility, TTS & Live Captions Daemon"
+exec = "/usr/bin/kain-access"
+args = ["--daemon"]
+after = []
+restart = "always"
+user = "root"

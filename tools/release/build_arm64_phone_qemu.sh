@@ -31,11 +31,12 @@ sed -i 's/\r$//' "$ROOT_DIR/build/board/post-build.sh" \
     "$ROOT_DIR/services/init/units/"*.toml 2>/dev/null || true
 chmod +x "$ROOT_DIR/build/board/post-build.sh"
 
-mkdir -p "$BUILD_BASE" "$BR_OUT" "$EXT_DIR/configs" "$EXT_DIR/board" "$IMG_DIR"
+mkdir -p "$BUILD_BASE" "$BR_OUT" "$EXT_DIR/configs" "$EXT_DIR/board" "$BUILD_BASE/kernel/configs" "$IMG_DIR"
 export BR2_DL_DIR="$BR_DIR/dl"
 
 # Sync external Buildroot tree
 cp -f "$ROOT_DIR/kernel/configs/kain-kernel-arm64.config" "$EXT_DIR/configs/kain-kernel-arm64.config"
+cp -f "$ROOT_DIR/kernel/configs/kain-kernel-arm64.config" "$BUILD_BASE/kernel/configs/kain-kernel-arm64.config"
 cp -f "$ROOT_DIR/build/configs/kain_phone_defconfig" "$EXT_DIR/configs/kain_phone_defconfig"
 cp -f "$ROOT_DIR/build/board/post-build.sh" "$EXT_DIR/board/post-build.sh"
 chmod +x "$EXT_DIR/board/post-build.sh"
@@ -46,6 +47,7 @@ printf "name: KAIN\ndesc: KAIN_OS External Buildroot Tree\n" > "$EXT_DIR/externa
 export KAIN_OS_ROOT="$ROOT_DIR"
 export KAIN_TARGET_ARCH="aarch64"
 export KAIN_RUST_TARGET="aarch64-unknown-linux-gnu"
+export KAIN_PROFILE_VARIANT="${KAIN_PROFILE_VARIANT:-default}"
 
 echo "[1/4] Configuring Buildroot ARM64 defconfig..."
 make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" \
@@ -70,7 +72,7 @@ export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER="$BR_CC"
 make -C "$ROOT_DIR/services/init" TARGET="aarch64-unknown-linux-gnu" all
 make -C "$ROOT_DIR/services/updates" TARGET="aarch64-unknown-linux-gnu" all
 
-for dir in services/power services/networking services/notifications security/firewall security/boot boot/splash; do
+for dir in services/power services/networking services/notifications services/accessibility security/permissions tools/continuum security/firewall security/boot boot/splash; do
     make -C "$ROOT_DIR/$dir" clean
     make -C "$ROOT_DIR/$dir" CC="$BR_CC" LDFLAGS="" all
 done
@@ -97,8 +99,34 @@ if [[ -f "$BR_OUT/images/Image" && "$ROOT_DIR/kernel/configs/kain-kernel-arm64.c
 fi
 make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" -j"$(nproc)"
 
-cp -f "$BR_OUT/images/Image" "$IMG_DIR/Image"
-cp -f "$BR_OUT/images/rootfs.ext4" "$IMG_DIR/rootfs.ext4"
+copy_verified() {
+    local src="$1"
+    local dst="$2"
+    local tmp="${dst}.tmp.$$"
+    local src_size dst_size src_sha dst_sha
+    if [[ ! -s "$src" ]]; then
+        echo "[ERROR] Source artifact missing or empty: $src" >&2
+        exit 1
+    fi
+    cp -f "$src" "$tmp"
+    mv -f "$tmp" "$dst"
+    src_size="$(stat -c%s "$src")"
+    dst_size="$(stat -c%s "$dst")"
+    if [[ "$src_size" -ne "$dst_size" ]]; then
+        echo "[ERROR] Byte-size mismatch copying $src ($src_size) -> $dst ($dst_size)" >&2
+        exit 1
+    fi
+    src_sha="$(sha256sum "$src" | cut -d' ' -f1)"
+    dst_sha="$(sha256sum "$dst" | cut -d' ' -f1)"
+    if [[ "$src_sha" != "$dst_sha" ]]; then
+        echo "[ERROR] SHA256 mismatch copying $src ($src_sha) -> $dst ($dst_sha)" >&2
+        exit 1
+    fi
+    echo "[VERIFIED] $(basename "$dst"): ${dst_size} bytes (sha256=${dst_sha:0:12}...)"
+}
+
+copy_verified "$BR_OUT/images/Image" "$IMG_DIR/Image"
+copy_verified "$BR_OUT/images/rootfs.ext4" "$IMG_DIR/rootfs.ext4"
 
 echo "[SUCCESS] ARM64 phone images staged:"
 ls -lh "$IMG_DIR/Image" "$IMG_DIR/rootfs.ext4"

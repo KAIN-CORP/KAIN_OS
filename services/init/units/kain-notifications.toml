@@ -4,7 +4,7 @@ exec = "/usr/bin/kain-notifications"
 args = ["--daemon"]
 after = ["kain-compositor"]
 restart = "always"
-user = "kain"
+user = "root"
 
 [env]
 WAYLAND_DISPLAY = "wayland-0"

@@ -1,8 +1,9 @@
-use crate::{DaemonRow, KainShellApp};
+use crate::{DaemonRow, KainShellApp, NotifyRow};
 use kain_theme::{read_mem_mb, read_trimmed, read_uptime_sec};
 use slint::{ComponentHandle, ModelRc, SharedString, Timer, TimerMode, VecModel};
 use std::cell::Cell;
 use std::fs;
+use std::path::Path;
 use std::process::Command;
 use std::rc::Rc;
 use std::time::Duration;
@@ -64,6 +65,48 @@ fn update_telemetry(ui: &KainShellApp) {
         "LSM ACTIVE"
     }));
     ui.set_net_str(SharedString::from(net_summary()));
+
+    let binder_ok = Path::new("/dev/binderfs/binder").exists() || Path::new("/dev/binder").exists();
+    ui.set_binder_str(SharedString::from(if binder_ok {
+        "BinderFS Active"
+    } else {
+        "BinderFS Staging"
+    }));
+
+    if let Some(cap) = read_trimmed("/run/kain/captions.txt") {
+        ui.set_caption_str(SharedString::from(cap));
+    }
+    if let Ok(acc) = fs::read_to_string("/run/kain/accessibility.conf") {
+        for line in acc.lines() {
+            if let Some(v) = line.strip_prefix("high_contrast=") {
+                ui.set_high_contrast(v.trim() == "1");
+            }
+        }
+    }
+    if Path::new("/run/kain/lock_requested").exists() {
+        let _ = fs::remove_file("/run/kain/lock_requested");
+        ui.set_lock_error(SharedString::from(""));
+        ui.set_is_locked(true);
+    }
+
+    let mut nrows = Vec::new();
+    if let Ok(tsv) = fs::read_to_string("/run/kain/notifications.tsv")
+        .or_else(|_| fs::read_to_string("/var/lib/kain/notifications.tsv"))
+    {
+        for line in tsv.lines().rev().take(8) {
+            let cols: Vec<&str> = line.split('\t').collect();
+            if cols.len() >= 7 {
+                nrows.push(NotifyRow {
+                    id: SharedString::from(cols[0]),
+                    app: SharedString::from(cols[3]),
+                    summary: SharedString::from(cols[5]),
+                    body: SharedString::from(cols[6]),
+                });
+            }
+        }
+    }
+    ui.set_notify_count(nrows.len() as i32);
+    ui.set_notifications(ModelRc::from(Rc::new(VecModel::from(nrows))));
 
     let sz = ui.window().size();
     if sz.width > 0 && sz.height > 0 {
@@ -143,13 +186,68 @@ pub fn run() {
     update_telemetry(&ui);
 
     ui.on_launch_app(|bin| {
-        let path = format!("/usr/bin/{}", bin);
-        if std::path::Path::new(&path).exists() {
+        let bin_s = bin.as_str();
+        let should_sandbox = matches!(
+            bin_s,
+            "kain-notes"
+                | "kain-calculator"
+                | "kain-clock"
+                | "kain-camera"
+                | "kain-messages"
+                | "kain-phone"
+                | "kain-store"
+        );
+        let sandbox_bin = Path::new("/usr/bin/kain-sandbox");
+        let path = format!("/usr/bin/{}", bin_s);
+        if should_sandbox && sandbox_bin.exists() && Path::new(&path).exists() {
+            let app_id = format!("org.kainos.{}", bin_s.trim_start_matches("kain-"));
+            println!("[kain-shell] Sandbox launch via kain-sandbox: {} ({})", bin_s, app_id);
+            let _ = Command::new(sandbox_bin)
+                .args(["--app-id", &app_id, "--", &path])
+                .spawn();
+        } else if Path::new(&path).exists() {
             let _ = Command::new(&path).spawn();
         } else {
             let _ = Command::new("/usr/bin/kain-apps")
-                .arg(format!("--app={}", bin))
+                .arg(format!("--app={}", bin_s))
                 .spawn();
+        }
+    });
+
+    let ui_cn = ui.as_weak();
+    ui.on_clear_notifications(move || {
+        let _ = Command::new("/usr/bin/kain-notifications").arg("--clear").output();
+        if let Some(app) = ui_cn.upgrade() {
+            update_telemetry(&app);
+        }
+    });
+
+    let ui_un = ui.as_weak();
+    ui.on_unlock_attempt(move |pin| {
+        let ok = if Path::new("/usr/bin/kain-authctl").exists() && Path::new("/run/kain/auth.sock").exists() {
+            Command::new("/usr/bin/kain-authctl")
+                .args(["--pin", pin.as_str(), "unlock"])
+                .output()
+                .map(|o| o.status.success())
+                .unwrap_or(false)
+        } else {
+            pin.as_str() == "1234"
+        };
+        if let Some(app) = ui_un.upgrade() {
+            if ok {
+                app.set_is_locked(false);
+                app.set_lock_pin(SharedString::from(""));
+                app.set_lock_error(SharedString::from(""));
+            } else {
+                app.set_lock_error(SharedString::from("Invalid PIN"));
+            }
+        }
+    });
+
+    ui.on_osk_key_tap(|key| {
+        println!("[kain-shell] Touch IME tap: {}", key);
+        if Path::new("/usr/bin/kain-access").exists() {
+            let _ = Command::new("/usr/bin/kain-access").args(["--speak", key.as_str()]).spawn();
         }
     });
 

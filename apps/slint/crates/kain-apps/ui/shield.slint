@@ -1,0 +1,116 @@
+import { KainTheme, NeonCard, NeonPill } from "../../../ui/theme.slint";
+import { ScrollView } from "std-widgets.slint";
+
+export struct PortalGrantRow {
+    app: string,
+    cap: string,
+    allowed: bool,
+}
+
+export component KainShieldApp inherits Window {
+    title: "KAIN Shield — Security, Firewall & Auth";
+    preferred-width: 920px;
+    preferred-height: 560px;
+    background: KainTheme.bg-void;
+
+    in-out property <string> lsm-status: "landlock,apparmor";
+    in-out property <string> fw-status: "nftables inet kain_shield: active";
+    in-out property <string> auth-status: "kain-authd: ready";
+    in-out property <string> binder-status: "binderfs: checked";
+    in-out property <bool> lockdown-active: false;
+    in-out property <string> status-banner: "Kernel security monitoring active";
+    in-out property <[PortalGrantRow]> grants: [];
+
+    callback refresh-requested;
+    callback toggle-lockdown;
+    callback toggle-grant(string, string, bool);
+    callback run-selftest;
+
+    VerticalLayout {
+        padding: 14px;
+        spacing: 10px;
+
+        Rectangle {
+            height: 44px;
+            border-radius: 10px;
+            background: KainTheme.bg-panel;
+            border-width: 1px;
+            border-color: root.lockdown-active ? KainTheme.accent-red : KainTheme.accent-violet;
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 14px;
+                spacing: 8px;
+                Text {
+                    text: "KAIN SHIELD";
+                    color: root.lockdown-active ? KainTheme.accent-red : KainTheme.accent-violet;
+                    font-size: 14px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+                Text {
+                    text: root.status-banner;
+                    color: KainTheme.text-secondary;
+                    font-size: 11px;
+                    horizontal-stretch: 1;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                NeonPill {
+                    label: root.lockdown-active ? "UNLOCK" : "LOCKDOWN";
+                    accent: KainTheme.accent-red;
+                    active: root.lockdown-active;
+                    clicked => { root.toggle-lockdown(); }
+                }
+                NeonPill { label: "Test"; accent: KainTheme.accent-green; clicked => { root.run-selftest(); } }
+                NeonPill { label: "Refresh"; clicked => { root.refresh-requested(); } }
+            }
+        }
+
+        ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                spacing: 10px;
+
+                NeonCard {
+                    accent: KainTheme.accent-green;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 6px;
+                        Text { text: "KERNEL & ENFORCEMENT POSTURE"; color: KainTheme.accent-green; font-size: 12px; font-weight: 700; }
+                        Text { text: "LSM: " + root.lsm-status; color: KainTheme.text-primary; font-size: 11px; wrap: word-wrap; }
+                        Text { text: "Firewall: " + root.fw-status; color: KainTheme.accent-green; font-size: 11px; wrap: word-wrap; }
+                        Text { text: "Auth: " + root.auth-status; color: KainTheme.text-primary; font-size: 11px; wrap: word-wrap; }
+                        Text { text: "Container / BinderFS: " + root.binder-status; color: KainTheme.accent-cyan; font-size: 11px; wrap: word-wrap; }
+                    }
+                }
+
+                NeonCard {
+                    accent: KainTheme.accent-cyan;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 6px;
+                        Text { text: "RUNTIME PERMISSION PORTAL (kain-portal)"; color: KainTheme.accent-cyan; font-size: 12px; font-weight: 700; }
+                        for g in root.grants : Rectangle {
+                            height: 32px;
+                            border-radius: 6px;
+                            background: KainTheme.bg-elevated;
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 10px;
+                                spacing: 8px;
+                                Text { text: g.app; color: KainTheme.text-primary; font-size: 11px; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                                Text { text: g.cap; color: KainTheme.accent-cyan; font-size: 11px; vertical-alignment: center; min-width: 75px; }
+                                NeonPill {
+                                    label: g.allowed ? "ALLOW" : "DENY";
+                                    accent: g.allowed ? KainTheme.accent-green : KainTheme.accent-red;
+                                    active: g.allowed;
+                                    clicked => { root.toggle-grant(g.app, g.cap, !g.allowed); }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

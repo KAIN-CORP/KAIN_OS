@@ -1,7 +1,7 @@
 # KAIN_OS Honest Remaining Gaps Report
 
-> **Last Verified Sprint Run:** `2026-12-13T17:34:20+05:30`  
-> **Pytest Gate (`make test`):** `2 failed, 1212 passed in 25.87s`  
+> **Last Verified Sprint Run:** `2026-12-16T20:25:34+05:30`  
+> **Pytest Gate (`make test`):** `2 failed, 1219 passed in 61.59s (0:01:01)`  
 > **Physical Hardware Status (`VERIFIED-ON-HARDWARE`):** **None (0%) across Laptop, Tablet, Phone, and TV.**
 
 ---
@@ -10,16 +10,16 @@
 
 | Target Profile | Arch | VM Status | Hardware Status | Layout & Resolution | Evidence on Disk |
 | :--- | :--- | :---: | :---: | :--- | :--- |
-| **kain-desktop** | `x86_64` | `VERIFIED-ON-VM` | `UNVERIFIED` | `KAIN_SHELL_LAYOUT profile=LAPTOP_HORIZON size=1280x720 rects=5 clips=0 overlaps=0` | `evidence/phase1/kain_x86_64_serial.log` + `images/screenshots/kain_x86_64_qemu_boot.png` |
+| **kain-desktop** | `x86_64` | `UNVERIFIED` | `UNVERIFIED` | `Expected `LAPTOP_HORIZON` `1280x720`` | `evidence/phase1/kain_x86_64_serial.log` + `images/screenshots/kain_x86_64_qemu_boot.png` |
 | **kain-live-uefi** | `x86_64` | `VERIFIED-ON-VM` | `UNVERIFIED` | `KAIN_SHELL_LAYOUT profile=LAPTOP_HORIZON size=1366x768 rects=5 clips=0 overlaps=0` | `evidence/phase1/kain_live_uefi_serial.log` + `images/screenshots/kain_live_uefi_ovmf.png` |
 | **kain-tablet-aarch64** | `aarch64` | `VERIFIED-ON-VM` | `UNVERIFIED` | `KAIN_SHELL_LAYOUT profile=TABLET_SLATE size=820x1180 rects=4 clips=0 overlaps=0` | `evidence/phase1/kain_tablet_aarch64_serial.log` + `images/screenshots/kain_tablet_aarch64_820x1180_qemu.png` |
-| **kain-tablet-x86_64** | `x86_64` | `VERIFIED-ON-VM` | `UNVERIFIED` | `KAIN_SHELL_LAYOUT profile=TABLET_SLATE size=1180x820 rects=4 clips=0 overlaps=0` | `evidence/phase1/kain_tablet_x86_64_serial.log` + `images/screenshots/kain_tablet_x86_64_1180x820_qemu.png` |
+| **kain-tablet-x86_64** | `x86_64` | `UNVERIFIED` | `UNVERIFIED` | `Expected `TABLET_SLATE` `1180x820`` | `evidence/phase1/kain_tablet_x86_64_serial.log` + `images/screenshots/kain_tablet_x86_64_1180x820_qemu.png` |
 | **kain-phone** | `aarch64` | `VERIFIED-ON-VM` | `UNVERIFIED` | `KAIN_SHELL_LAYOUT profile=PHONE_PULSE size=768x1280 rects=4 clips=0 overlaps=0` | `evidence/phase1/kain_aarch64_serial.log` + `images/screenshots/kain_aarch64_phone_qemu.png` |
-| **kain-tv** | `x86_64` | `VERIFIED-ON-VM` | `UNVERIFIED` | `KAIN_SHELL_LAYOUT profile=TV_10FT size=1920x1080 rects=5 clips=0 overlaps=0` | `evidence/phase1/kain_tv_x86_64_serial.log` + `images/screenshots/kain_tv_x86_64_1920x1080_qemu.png` |
+| **kain-tv** | `x86_64` | `UNVERIFIED` | `UNVERIFIED` | `Expected `TV_10FT` `1920x1080`` | `evidence/phase1/kain_tv_x86_64_serial.log` + `images/screenshots/kain_tv_x86_64_1920x1080_qemu.png` |
 
 - **Android Launcher APK (`dist/KAIN_OS_Launcher.apk`):** `PRESENT` (21033 bytes, user-space skin on stock Android).
 - **Pendrive Artifacts (`dist/pendrive/`):** `READY` (Laptop `SHA256SUMS`: `True`, Phone `SHA256SUMS`: `True`, Ed25519 `.sig`: `True`).
-- **Staged OS Images (`images/`):** `desktop`=OK (1600.0 MB), `phone`=OK (512.0 MB), `tablet_aarch64`=OK (512.0 MB), `tablet_x86_64`=OK (1600.0 MB), `tv_x86_64`=OK (1600.0 MB)
+- **Staged OS Images (`images/`):** `desktop`=OK (1600.0 MB), `phone`=OK (512.0 MB), `tablet_aarch64`=OK (512.0 MB), `tablet_x86_64`=OK (1600.0 MB), `tv_x86_64`=OK (121.0 MB)
 
 ---
 

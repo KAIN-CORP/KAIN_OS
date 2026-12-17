@@ -7,6 +7,7 @@ mod apps;
 mod files;
 mod settings;
 mod shell;
+mod universal;
 
 use kain_theme::init_slint_backend;
 use slint::{ComponentHandle, LogicalSize};
@@ -72,6 +73,10 @@ fn main() {
         "kain-camera" | "camera" => apps::run_camera(),
         "kain-clock" | "clock" => apps::run_clock(),
         "kain-calculator" | "calculator" => apps::run_calculator(),
+        "kain-shield" | "shield" => universal::run_shield(),
+        "kain-store" | "store" => universal::run_store(),
+        "kain-continuum" | "continuum" => universal::run_continuum(),
+        "kain-installer" | "installer" => universal::run_installer(),
         _ => shell::run(),
     }
 }
