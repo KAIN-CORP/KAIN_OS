@@ -35,6 +35,7 @@ SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import hmac
 import json
@@ -42,6 +43,7 @@ import os
 import secrets
 import shutil
 import socket
+import struct
 import sys
 import threading
 import time
@@ -128,6 +130,73 @@ def _hash_secret(secret: str, salt: str | None = None) -> tuple[str, str]:
 
 def _hash_template(template: bytes, salt: str) -> str:
     return hashlib.sha256(salt.encode("utf-8") + template).hexdigest()
+
+
+def _hkdf_sha256(ikm: bytes, salt: bytes, info: bytes, length: int = 32) -> bytes:
+    prk = hmac.new(salt, ikm, hashlib.sha256).digest()
+    out = b""
+    t = b""
+    counter = 1
+    while len(out) < length:
+        t = hmac.new(prk, t + info + bytes([counter]), hashlib.sha256).digest()
+        out += t
+        counter += 1
+    return out[:length]
+
+
+def _ctr_xor(key: bytes, nonce: bytes, data: bytes) -> bytes:
+    out = bytearray(len(data))
+    block_idx = 0
+    pos = 0
+    while pos < len(data):
+        stream = hashlib.sha256(key + nonce + struct.pack(">Q", block_idx)).digest()
+        take = min(len(stream), len(data) - pos)
+        for i in range(take):
+            out[pos + i] = data[pos + i] ^ stream[i]
+        pos += take
+        block_idx += 1
+    return bytes(out)
+
+
+def _vault_seal_bytes(key: bytes, plaintext: bytes, aad: bytes) -> dict[str, str]:
+    nonce = secrets.token_bytes(12)
+    try:
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # type: ignore
+        ct = AESGCM(key).encrypt(nonce, plaintext, aad)
+        return {
+            "alg": "aes-256-gcm",
+            "nonce": nonce.hex(),
+            "ct": base64.b64encode(ct).decode("ascii"),
+        }
+    except ImportError:
+        enc_key = _hkdf_sha256(key, nonce, b"kain-vault-enc", 32)
+        mac_key = _hkdf_sha256(key, nonce, b"kain-vault-mac", 32)
+        ct = _ctr_xor(enc_key, nonce, plaintext)
+        tag = hmac.new(mac_key, nonce + aad + ct, hashlib.sha256).digest()
+        return {
+            "alg": "hkdf-sha256-ctr-hmac",
+            "nonce": nonce.hex(),
+            "ct": base64.b64encode(ct).decode("ascii"),
+            "tag": tag.hex(),
+        }
+
+
+def _vault_unseal_bytes(key: bytes, blob: dict[str, str], aad: bytes) -> bytes:
+    alg = blob.get("alg", "")
+    nonce = bytes.fromhex(blob["nonce"])
+    ct = base64.b64decode(blob["ct"].encode("ascii"))
+    if alg == "aes-256-gcm":
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # type: ignore
+        return AESGCM(key).decrypt(nonce, ct, aad)
+    if alg == "hkdf-sha256-ctr-hmac":
+        enc_key = _hkdf_sha256(key, nonce, b"kain-vault-enc", 32)
+        mac_key = _hkdf_sha256(key, nonce, b"kain-vault-mac", 32)
+        expected = hmac.new(mac_key, nonce + aad + ct, hashlib.sha256).digest()
+        actual = bytes.fromhex(blob.get("tag", ""))
+        if not hmac.compare_digest(expected, actual):
+            raise AuthError("vault integrity check failed")
+        return _ctr_xor(enc_key, nonce, ct)
+    raise AuthError(f"unsupported vault algorithm: {alg}")
 
 
 def password_strength(secret: str) -> dict[str, Any]:
@@ -814,6 +883,54 @@ class KainAuthDaemon:
     def audit_entries(self) -> list[dict[str, Any]]:
         return list(self._data["audit"])
 
+    # ── Vault Seal / Unseal (AES-GCM or HKDF-SHA256-CTR-HMAC) ───────────────
+    def _vault_key(self, rec: dict[str, Any], user: str, salt: bytes, secret: str | None) -> bytes:
+        if secret:
+            kind = "pin" if secret.isdigit() else ("passphrase" if "passphrase" in rec["credentials"] else "password")
+            if not self._verify_secret(rec, kind, secret):
+                raise NotAuthorized("invalid credential for vault operation")
+            ikm = secret.encode("utf-8")
+        else:
+            if not self.is_unlocked(user) or self.sessions[user].get("decoy"):
+                raise NotAuthorized("vault requires an unlocked primary session")
+            cred = rec["credentials"].get("pin") or rec["credentials"].get("passphrase") or rec["credentials"].get("password")
+            if not cred:
+                raise NotAuthorized("no enrolled credential for vault key derivation")
+            ikm = (cred["hash"] + ":" + cred["salt"]).encode("utf-8")
+        return _hkdf_sha256(ikm, salt, f"kain-vault:{user}".encode("utf-8"), 32)
+
+    def vault_seal(self, user: str, name: str, plaintext: str, secret: str | None = None) -> dict[str, Any]:
+        if not name or "/" in name or ".." in name:
+            raise PolicyError("invalid vault item name")
+        rec = self._user(user)
+        if self.lockdown.get("active"):
+            raise NotAuthorized("vault sealed during lockdown")
+        salt = secrets.token_bytes(16)
+        key = self._vault_key(rec, user, salt, secret)
+        aad = f"{user}:{name}".encode("utf-8")
+        sealed = _vault_seal_bytes(key, plaintext.encode("utf-8"), aad)
+        sealed["salt"] = salt.hex()
+        sealed["updated_at"] = str(self.clock())
+        rec.setdefault("vault", {})[name] = sealed
+        self._append("audit", "vault_seal", {"user": user, "item": name, "alg": sealed["alg"]})
+        self._save()
+        return {"ok": True, "name": name, "alg": sealed["alg"]}
+
+    def vault_unseal(self, user: str, name: str, secret: str | None = None) -> dict[str, Any]:
+        rec = self._user(user)
+        if self.lockdown.get("active"):
+            raise NotAuthorized("vault locked during lockdown")
+        blob = rec.get("vault", {}).get(name)
+        if not blob:
+            raise AuthError(f"vault item not found: {name}")
+        salt = bytes.fromhex(blob["salt"])
+        key = self._vault_key(rec, user, salt, secret)
+        aad = f"{user}:{name}".encode("utf-8")
+        pt = _vault_unseal_bytes(key, blob, aad).decode("utf-8")
+        self._append("audit", "vault_unseal", {"user": user, "item": name})
+        self._save()
+        return {"ok": True, "name": name, "plaintext": pt, "alg": blob["alg"]}
+
     # ── Read-only status ────────────────────────────────────────────────────
     def status(self, user: str | None = None) -> dict[str, Any]:
         out: dict[str, Any] = {
@@ -848,6 +965,30 @@ def dispatch(daemon: KainAuthDaemon, request: dict[str, Any]) -> dict[str, Any]:
     try:
         if cmd == "status":
             return {"ok": True, "result": daemon.status(args.get("user"))}
+        if cmd == "is_unlocked":
+            user = args.get("user", "kain")
+            return {
+                "ok": True,
+                "result": {
+                    "user": user,
+                    "unlocked": daemon.is_unlocked(user),
+                    "lockdown": bool(daemon.lockdown.get("active")),
+                },
+            }
+        if cmd == "vault_seal":
+            return {
+                "ok": True,
+                "result": daemon.vault_seal(
+                    args["user"], args["name"], args["plaintext"], args.get("secret")
+                ),
+            }
+        if cmd == "vault_unseal":
+            return {
+                "ok": True,
+                "result": daemon.vault_unseal(
+                    args["user"], args["name"], args.get("secret")
+                ),
+            }
         if cmd == "set_pin":
             return {"ok": True, "result": daemon.set_pin(args["user"], args["pin"], args.get("duress_pin"))}
         if cmd == "authenticate":
@@ -935,16 +1076,18 @@ def _client_loop(conn: socket.socket, daemon: KainAuthDaemon, token: str | None)
 
 def serve(daemon: KainAuthDaemon, socket_path: str | None = None, port: int | None = None,
           token: str | None = None, ready: threading.Event | None = None) -> socket.socket:
-    """Start the local server. AF_UNIX when possible, else loopback TCP + token."""
-    if socket_path and hasattr(socket, "AF_UNIX"):
-        path = Path(socket_path)
+    """Start the local server. AF_UNIX with SO_PEERCRED check when possible, else loopback TCP + token."""
+    is_unix = bool(socket_path and hasattr(socket, "AF_UNIX"))
+    if is_unix:
+        path = Path(socket_path)  # type: ignore[arg-type]
         if path.exists():
             path.unlink()
         path.parent.mkdir(parents=True, exist_ok=True)
         srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         srv.bind(str(path))
+        sock_mode = 0o600 if os.environ.get("KAIN_AUTH_STRICT_SOCK") == "1" else 0o666
         try:
-            os.chmod(path, 0o600)
+            os.chmod(path, sock_mode)
         except OSError:
             pass
     else:
@@ -961,6 +1104,19 @@ def serve(daemon: KainAuthDaemon, socket_path: str | None = None, port: int | No
                 conn, _ = srv.accept()
             except OSError:
                 return
+            if is_unix and hasattr(socket, "SO_PEERCRED"):
+                try:
+                    creds = conn.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
+                    _pid, peer_uid, _gid = struct.unpack("3i", creds)
+                    allowed_uids = {0, os.getuid(), 1000}
+                    if peer_uid not in allowed_uids:
+                        try:
+                            conn.sendall(b'{"ok":false,"error":"peer_uid_denied"}\n')
+                        finally:
+                            conn.close()
+                        continue
+                except OSError:
+                    pass
             threading.Thread(target=_client_loop, args=(conn, daemon, token), daemon=True).start()
 
     threading.Thread(target=accept_loop, daemon=True).start()

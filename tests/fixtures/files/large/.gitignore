@@ -1,0 +1,9 @@
+# Large generated fixture (>50 MB) is regenerated deterministically by:
+#   python tests/fixtures/files/generate_corpus.py
+# Keep it out of git history while preserving it on disk for local & CI runs.
+*.csv
+*.bin
+*.mp4
+*.wav
+!.gitignore
+!README.md

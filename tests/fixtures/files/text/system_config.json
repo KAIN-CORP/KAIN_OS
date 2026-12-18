@@ -1,0 +1,11 @@
+{
+  "schema": "kain.files.config.v1",
+  "atomic_writes": true,
+  "thumbnail_cache_mb": 256,
+  "supported_profiles": [
+    "phone",
+    "tablet",
+    "laptop",
+    "desktop"
+  ]
+}

@@ -2,20 +2,10 @@
  * kain-compositor — KAIN_OS Wayland Compositor
  *
  * Built on wlroots. Provides:
- *  - Wayland protocol server (xdg-shell, layer-shell, input-method)
- *  - GPU-accelerated rendering via wlr_renderer (OpenGL ES / Vulkan)
- *  - 60/120 Hz frame pacing with adaptive sync
- *  - Per-output transforms for all form factors
- *  - IPC socket for shell integration (kain-shell)
- *
- * Architecture:
- *   main() → kain_compositor_create()
- *             ├── wlr_backend_autocreate()  (DRM+libinput or headless)
- *             ├── wlr_renderer_autocreate() (OpenGL ES / Vulkan)
- *             ├── wlr_scene_create()        (scene-graph compositor)
- *             ├── wlr_xdg_shell_create()    (app windows)
- *             ├── wlr_layer_shell_create()  (shell panels, lockscreen)
- *             └── wl_display_run()          (event loop)
+ *  - Wayland protocol server (xdg-shell, layer-shell, xdg-decoration, text-input-v3, virtual-keyboard-v1)
+ *  - Dedicated scene layers: shell_layer (bottom) < app_layer (windows) < overlay_layer
+ *  - Profile-aware workarea reservation (/run/kain/workarea.json) & window clamping/cascading
+ *  - OSK text delivery hook (/run/kain/osk.sock -> zwp_text_input_v3 / seat key fallback)
  *
  * License: MIT
  * SPDX-License-Identifier: MIT
@@ -24,13 +14,19 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include <assert.h>
+#include <errno.h>
+#include <fcntl.h>
 #include <signal.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/socket.h>
+#include <sys/stat.h>
+#include <sys/time.h>
+#include <sys/un.h>
 #include <time.h>
 #include <unistd.h>
-#include <sys/time.h>
 
 /* wlroots — include before any Wayland headers */
 #ifndef WLR_USE_UNSTABLE
@@ -57,8 +53,10 @@
 #include <wlr/types/wlr_seat.h>
 #include <wlr/types/wlr_subcompositor.h>
 #include <wlr/types/wlr_switch.h>
+#include <wlr/types/wlr_text_input_v3.h>
 #include <wlr/types/wlr_touch.h>
 #include <wlr/types/wlr_viewporter.h>
+#include <wlr/types/wlr_virtual_keyboard_v1.h>
 #include <xkbcommon/xkbcommon-keysyms.h>
 #include <wlr/types/wlr_xcursor_manager.h>
 #include <wlr/types/wlr_xdg_output_v1.h>
@@ -70,15 +68,16 @@
 #include "compositor.h"
 
 /* ─── Version ─────────────────────────────────────────────────────────────── */
-#define KAIN_COMPOSITOR_VERSION "0.1.0"
+#define KAIN_COMPOSITOR_VERSION "0.2.0"
 #define KAIN_COMPOSITOR_NAME    "kain-compositor"
 #define KAIN_WLR_017            (WLR_VERSION_NUM >= ((0 << 16) | (17 << 8) | 0))
 #define KAIN_UNUSED(x)          ((void)(x))
 
-/* ─── Global compositor state ────────────────────────────────────────────────
- * kain_server holds the entire compositor lifetime state.
- * Created once in main(), passed by pointer everywhere.
- */
+const char *kain_compositor_get_version(void) {
+    return KAIN_COMPOSITOR_VERSION;
+}
+
+/* ─── Global compositor state ──────────────────────────────────────────────── */
 struct kain_server {
     struct wl_display          *display;
     struct wl_event_loop       *event_loop;
@@ -86,6 +85,9 @@ struct kain_server {
     struct wlr_renderer        *renderer;
     struct wlr_allocator       *allocator;
     struct wlr_scene           *scene;
+    struct wlr_scene_tree      *shell_layer;
+    struct wlr_scene_tree      *app_layer;
+    struct wlr_scene_tree      *overlay_layer;
 #if KAIN_WLR_017
     struct wlr_scene_output_layout *scene_layout;
 #endif
@@ -104,11 +106,18 @@ struct kain_server {
     struct wlr_viewporter      *viewporter;
     struct wlr_xdg_output_manager_v1 *xdg_output_manager;
     struct wlr_xdg_decoration_manager_v1 *xdg_decoration_manager;
+    struct wlr_text_input_manager_v3 *text_input_manager;
+    struct wlr_virtual_keyboard_manager_v1 *virtual_keyboard_manager;
 
     /* Lists */
     struct wl_list outputs;     /* kain_output list */
     struct wl_list views;       /* kain_view list (xdg toplevels) */
     struct wl_list layer_views; /* kain_layer_surface list */
+    struct wl_list text_inputs; /* kain_text_input list */
+
+    /* OSK IPC socket */
+    int osk_sock_fd;
+    struct wl_event_source *osk_event_source;
 
     /* Input state */
     struct wl_list keyboards;
@@ -128,6 +137,8 @@ struct kain_server {
     struct wl_listener new_xdg_surface;
     struct wl_listener new_toplevel_decoration;
     struct wl_listener new_layer_surface;
+    struct wl_listener new_text_input;
+    struct wl_listener new_virtual_keyboard;
     struct wl_listener new_input;
     struct wl_listener cursor_motion;
     struct wl_listener cursor_motion_abs;
@@ -137,16 +148,14 @@ struct kain_server {
     struct wl_listener request_cursor;
     struct wl_listener request_set_selection;
 
-    /* Perf stats */
+    /* Perf stats & profile */
     uint64_t frame_count;
     struct timespec last_frame_time;
     double frame_rate_hz;
     const char *profile; /* "desktop", "phone", "tablet", "tv" */
+    uint32_t cascade_idx;
 };
 
-/* ─── Per-output state ───────────────────────────────────────────────────────
- * One kain_output per physical or virtual display.
- */
 struct kain_output {
     struct wl_list link;
     struct kain_server *server;
@@ -157,20 +166,17 @@ struct kain_output {
     struct wl_listener request_state;
     struct wl_listener destroy;
 
-    /* Frame timing */
     struct timespec last_frame;
-    uint32_t target_hz;   /* 60 or 120 */
+    uint32_t target_hz;
 };
 
-/* ─── Per-view (window) state ────────────────────────────────────────────────
- * One kain_view per xdg_toplevel (app window).
- */
 struct kain_view {
     struct wl_list link;
     struct kain_server *server;
     struct wlr_xdg_toplevel *xdg_toplevel;
     struct wlr_scene_tree *scene_tree;
-    int x, y; /* position in layout coordinates */
+    int x, y;
+    bool is_shell;
 
     struct wl_listener map;
     struct wl_listener unmap;
@@ -181,8 +187,16 @@ struct kain_view {
     struct wl_listener request_fullscreen;
 };
 
-/* ─── Per-keyboard state ─────────────────────────────────────────────────────
- */
+struct kain_text_input {
+    struct wl_list link;
+    struct kain_server *server;
+    struct wlr_text_input_v3 *wlr_ti;
+    struct wl_listener enable;
+    struct wl_listener commit;
+    struct wl_listener disable;
+    struct wl_listener destroy;
+};
+
 struct kain_keyboard {
     struct wl_list link;
     struct kain_server *server;
@@ -212,8 +226,7 @@ struct kain_switch {
     struct wl_listener destroy;
 };
 
-/* ─── Forward declarations ───────────────────────────────────────────────────
- */
+/* ─── Forward declarations ─────────────────────────────────────────────────── */
 static void output_frame(struct wl_listener *listener, void *data);
 static void output_request_state(struct wl_listener *listener, void *data);
 static void output_destroy(struct wl_listener *listener, void *data);
@@ -234,9 +247,177 @@ static void request_set_selection(struct wl_listener *listener, void *data);
 static void xdg_toplevel_map(struct wl_listener *listener, void *data);
 static void xdg_toplevel_unmap(struct wl_listener *listener, void *data);
 static void xdg_toplevel_destroy(struct wl_listener *listener, void *data);
+static void xdg_toplevel_request_maximize(struct wl_listener *listener, void *data);
+static void new_keyboard(struct kain_server *server, struct wlr_input_device *device);
 
-/* ─── Helper: find view at cursor position ───────────────────────────────────
- */
+/* ─── Shell Detection & Workarea Insets ────────────────────────────────────── */
+static bool is_shell_toplevel(struct wlr_xdg_toplevel *tl) {
+    if (!tl) return false;
+    if (tl->app_id && (strcmp(tl->app_id, "kain-shell") == 0 ||
+                       strcmp(tl->app_id, "org.kainos.shell") == 0)) {
+        return true;
+    }
+    if (tl->title && strcmp(tl->title, "KAIN_OS Shell") == 0) {
+        return true;
+    }
+    return false;
+}
+
+static void get_profile_insets(struct kain_server *server, int out_w, int out_h,
+                               int *top_inset, int *bottom_inset) {
+    const char *p = server->profile ? server->profile : "desktop";
+    int top = 64;
+    int bot = 66;
+    if (strcmp(p, "tv") == 0) {
+        top = 72;
+        bot = 76;
+    } else if (strcmp(p, "phone") == 0 || out_w < 780) {
+        top = 60;
+        bot = 64;
+    } else if (strcmp(p, "tablet") == 0 || out_w < 1200) {
+        top = 64;
+        bot = 66;
+    }
+    if (out_h > 0 && top + bot + 180 > out_h) {
+        top = 48;
+        bot = 48;
+    }
+    *top_inset = top;
+    *bottom_inset = bot;
+}
+
+static struct wlr_box compute_workarea(struct kain_server *server, struct wlr_box *out_box_opt) {
+    struct wlr_box out_box = {0};
+    wlr_output_layout_get_box(server->output_layout, NULL, &out_box);
+    if (out_box_opt) *out_box_opt = out_box;
+
+    struct wlr_box wa = out_box;
+    if (out_box.width <= 0 || out_box.height <= 0) return wa;
+
+    int top = 0, bot = 0;
+    get_profile_insets(server, out_box.width, out_box.height, &top, &bot);
+    wa.y = out_box.y + top;
+    wa.height = out_box.height - top - bot;
+    if (wa.height < 160) {
+        wa.y = out_box.y;
+        wa.height = out_box.height;
+    }
+    return wa;
+}
+
+static void write_workarea_json(struct kain_server *server) {
+    struct wlr_box out_box = {0};
+    struct wlr_box wa = compute_workarea(server, &out_box);
+    if (out_box.width <= 0 || out_box.height <= 0) return;
+
+    int top = 0, bot = 0;
+    get_profile_insets(server, out_box.width, out_box.height, &top, &bot);
+
+    mkdir("/run/kain", 0755);
+    const char *tmp = "/run/kain/workarea.json.tmp";
+    FILE *f = fopen(tmp, "w");
+    if (!f) return;
+    fprintf(f,
+        "{\"x\":%d,\"y\":%d,\"width\":%d,\"height\":%d,"
+        "\"output_width\":%d,\"output_height\":%d,"
+        "\"top_inset\":%d,\"bottom_inset\":%d,\"profile\":\"%s\"}\n",
+        wa.x, wa.y, wa.width, wa.height,
+        out_box.width, out_box.height,
+        top, bot,
+        server->profile ? server->profile : "desktop");
+    fclose(f);
+    chmod(tmp, 0644);
+    rename(tmp, KAIN_WORKAREA_PATH);
+}
+
+static void clamp_box_to_workarea(const struct wlr_box *wa, int *x, int *y, int *w, int *h) {
+    if (wa->width <= 0 || wa->height <= 0) return;
+    if (*w > wa->width) *w = wa->width;
+    if (*h > wa->height) *h = wa->height;
+    if (*w < 240 && wa->width >= 240) *w = 240;
+    if (*h < 180 && wa->height >= 180) *h = 180;
+
+    if (*x < wa->x) *x = wa->x;
+    if (*y < wa->y) *y = wa->y;
+    if (*x + *w > wa->x + wa->width)  *x = wa->x + wa->width - *w;
+    if (*y + *h > wa->y + wa->height) *y = wa->y + wa->height - *h;
+    if (*x < wa->x) *x = wa->x;
+    if (*y < wa->y) *y = wa->y;
+}
+
+static void place_app_view(struct kain_view *view) {
+    struct kain_server *server = view->server;
+    struct wlr_box out_box = {0};
+    struct wlr_box wa = compute_workarea(server, &out_box);
+    if (wa.width <= 0 || wa.height <= 0) return;
+
+    if (view->is_shell) {
+        wlr_xdg_toplevel_set_maximized(view->xdg_toplevel, true);
+        wlr_xdg_toplevel_set_size(view->xdg_toplevel, out_box.width, out_box.height);
+        view->x = out_box.x;
+        view->y = out_box.y;
+        wlr_scene_node_set_position(&view->scene_tree->node, view->x, view->y);
+        return;
+    }
+
+    int aw, ah;
+    if (wa.width < 780) {
+        /* Phone profile: cleanly framed inside reserved top bar and bottom dock */
+        aw = wa.width - 16;
+        ah = wa.height - 16;
+        if (aw < 280) aw = wa.width;
+        if (ah < 240) ah = wa.height;
+    } else if (wa.width < 1200) {
+        /* Tablet profile */
+        aw = wa.width - 40;
+        ah = wa.height - 32;
+        if (aw > 820) aw = 820;
+        if (ah > 640) ah = 640;
+    } else {
+        /* Desktop / TV profile */
+        aw = wa.width - 120;
+        ah = wa.height - 64;
+        if (aw > 920) aw = 920;
+        if (ah > 560) ah = 560;
+    }
+
+    int slack_x = wa.width - aw;
+    int slack_y = wa.height - ah;
+    int base_x = wa.x + slack_x / 2;
+    int base_y = wa.y + slack_y / 2;
+    int step = (int)(server->cascade_idx % 5) * 20;
+    if (wa.width >= 780 && slack_x > 40 && slack_y > 40) {
+        base_x = wa.x + 24 + (step % (slack_x > 0 ? slack_x : 1));
+        base_y = wa.y + 16 + (step % (slack_y > 0 ? slack_y : 1));
+    }
+    server->cascade_idx++;
+
+    clamp_box_to_workarea(&wa, &base_x, &base_y, &aw, &ah);
+    view->x = base_x;
+    view->y = base_y;
+    wlr_xdg_toplevel_set_maximized(view->xdg_toplevel, false);
+    wlr_xdg_toplevel_set_size(view->xdg_toplevel, aw, ah);
+    wlr_scene_node_set_position(&view->scene_tree->node, view->x, view->y);
+}
+
+/* ─── Text Input v3 helpers ────────────────────────────────────────────────── */
+static void update_text_input_focus(struct kain_server *server, struct wlr_surface *new_surface) {
+    struct kain_text_input *ti;
+    wl_list_for_each(ti, &server->text_inputs, link) {
+        if (!ti->wlr_ti) continue;
+        if (ti->wlr_ti->focused_surface && ti->wlr_ti->focused_surface != new_surface) {
+            wlr_text_input_v3_send_leave(ti->wlr_ti);
+        }
+        if (new_surface && wl_resource_get_client(ti->wlr_ti->resource) ==
+                           wl_resource_get_client(new_surface->resource)) {
+            if (ti->wlr_ti->focused_surface != new_surface) {
+                wlr_text_input_v3_send_enter(ti->wlr_ti, new_surface);
+            }
+        }
+    }
+}
+
+/* ─── Helper: find view at cursor position ─────────────────────────────────── */
 static struct kain_view *desktop_view_at(
     struct kain_server *server, double lx, double ly,
     struct wlr_surface **surface, double *sx, double *sy)
@@ -267,8 +448,7 @@ static struct kain_view *desktop_view_at(
     return tree ? tree->node.data : NULL;
 }
 
-/* ─── Focus a view ───────────────────────────────────────────────────────────
- */
+/* ─── Focus a view ─────────────────────────────────────────────────────────── */
 static void focus_view(struct kain_view *view, struct wlr_surface *surface)
 {
     if (!view) return;
@@ -277,7 +457,14 @@ static void focus_view(struct kain_view *view, struct wlr_surface *surface)
     struct wlr_seat *seat = server->seat;
     struct wlr_surface *prev_surface = seat->keyboard_state.focused_surface;
 
-    if (prev_surface == surface) return; /* already focused */
+    /* Keep shell pinned to bottom; raise normal app windows inside app_layer */
+    if (view->is_shell) {
+        wlr_scene_node_lower_to_bottom(&view->scene_tree->node);
+    } else {
+        wlr_scene_node_raise_to_top(&view->scene_tree->node);
+    }
+
+    if (prev_surface == surface) return;
 
     /* Deactivate previous toplevel */
     if (prev_surface) {
@@ -296,10 +483,10 @@ static void focus_view(struct kain_view *view, struct wlr_surface *surface)
         }
     }
 
-    /* Move to top of stack */
-    wlr_scene_node_raise_to_top(&view->scene_tree->node);
-    wl_list_remove(&view->link);
-    wl_list_insert(&server->views, &view->link);
+    if (!view->is_shell) {
+        wl_list_remove(&view->link);
+        wl_list_insert(&server->views, &view->link);
+    }
 
     /* Activate and focus */
     wlr_xdg_toplevel_set_activated(view->xdg_toplevel, true);
@@ -309,26 +496,22 @@ static void focus_view(struct kain_view *view, struct wlr_surface *surface)
             keyboard->keycodes, keyboard->num_keycodes,
             &keyboard->modifiers);
     }
+    update_text_input_focus(server, surface);
 }
 
-/* ─── Output: frame callback ─────────────────────────────────────────────────
- * Called once per VSync (60Hz or 120Hz).
- * This is where we render the scene and track frame timing.
- */
+/* ─── Output: frame callback ───────────────────────────────────────────────── */
 static void output_frame(struct wl_listener *listener, void *data)
 {
     KAIN_UNUSED(data);
     struct kain_output *output = wl_container_of(listener, output, frame);
     struct wlr_scene_output *scene_output = output->scene_output;
 
-    /* Render the scene */
 #if KAIN_WLR_017
     wlr_scene_output_commit(scene_output, NULL);
 #else
     wlr_scene_output_commit(scene_output);
 #endif
 
-    /* Notify Wayland clients that the frame is complete */
     struct timespec now;
     clock_gettime(CLOCK_MONOTONIC, &now);
     wlr_scene_output_send_frame_done(scene_output, &now);
@@ -347,8 +530,6 @@ static void output_frame(struct wl_listener *listener, void *data)
     server->last_frame_time = now;
 }
 
-/* ─── Output: state request ──────────────────────────────────────────────────
- */
 static void output_request_state(struct wl_listener *listener, void *data)
 {
 #if KAIN_WLR_017
@@ -356,14 +537,13 @@ static void output_request_state(struct wl_listener *listener, void *data)
         wl_container_of(listener, output, request_state);
     const struct wlr_output_event_request_state *event = data;
     wlr_output_commit_state(output->wlr_output, event->state);
+    write_workarea_json(output->server);
 #else
     KAIN_UNUSED(listener);
     KAIN_UNUSED(data);
 #endif
 }
 
-/* ─── Output: destroy ────────────────────────────────────────────────────────
- */
 static void output_destroy(struct wl_listener *listener, void *data)
 {
     KAIN_UNUSED(data);
@@ -377,15 +557,12 @@ static void output_destroy(struct wl_listener *listener, void *data)
     free(output);
 }
 
-/* ─── New output: configure and add to layout ────────────────────────────────
- */
 static void server_new_output(struct wl_listener *listener, void *data)
 {
     struct kain_server *server =
         wl_container_of(listener, server, new_output);
     struct wlr_output *wlr_output = data;
 
-    /* Initialize renderer for this output */
     wlr_output_init_render(wlr_output, server->allocator, server->renderer);
 
     struct wlr_output_mode *mode = wlr_output_preferred_mode(wlr_output);
@@ -412,7 +589,6 @@ static void server_new_output(struct wl_listener *listener, void *data)
     wlr_output_commit(wlr_output);
 #endif
 
-    /* Create kain_output */
     struct kain_output *output = calloc(1, sizeof(*output));
     if (!output) {
         wlr_log(WLR_ERROR, "OOM: could not allocate kain_output");
@@ -422,7 +598,6 @@ static void server_new_output(struct wl_listener *listener, void *data)
     output->wlr_output = wlr_output;
     output->target_hz = mode ? (mode->refresh / 1000) : 60;
 
-    /* Add to layout and bind scene output */
 #if KAIN_WLR_017
     output->scene_output =
         wlr_scene_output_create(server->scene, wlr_output);
@@ -440,7 +615,6 @@ static void server_new_output(struct wl_listener *listener, void *data)
     }
 #endif
 
-    /* Listeners */
     output->frame.notify = output_frame;
     wl_signal_add(&wlr_output->events.frame, &output->frame);
 
@@ -455,6 +629,7 @@ static void server_new_output(struct wl_listener *listener, void *data)
     wl_signal_add(&wlr_output->events.destroy, &output->destroy);
 
     wl_list_insert(&server->outputs, &output->link);
+    write_workarea_json(server);
 
     wlr_log(WLR_INFO, "[COMPOSITOR] Output connected: %s (%dx%d @ %dHz)",
         wlr_output->name,
@@ -462,8 +637,7 @@ static void server_new_output(struct wl_listener *listener, void *data)
         output->target_hz);
 }
 
-/* ─── XDG surface: new app window ────────────────────────────────────────────
- */
+/* ─── XDG surface & server-side decoration ─────────────────────────────────── */
 static void server_new_toplevel_decoration(struct wl_listener *listener, void *data)
 {
     KAIN_UNUSED(listener);
@@ -472,13 +646,36 @@ static void server_new_toplevel_decoration(struct wl_listener *listener, void *d
         dec, WLR_XDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
 }
 
+static void xdg_toplevel_request_maximize(struct wl_listener *listener, void *data)
+{
+    KAIN_UNUSED(data);
+    struct kain_view *view = wl_container_of(listener, view, request_maximize);
+    if (view->is_shell) {
+        struct wlr_box out_box = {0};
+        wlr_output_layout_get_box(view->server->output_layout, NULL, &out_box);
+        if (out_box.width > 0 && out_box.height > 0) {
+            wlr_xdg_toplevel_set_maximized(view->xdg_toplevel, true);
+            wlr_xdg_toplevel_set_size(view->xdg_toplevel, out_box.width, out_box.height);
+            wlr_scene_node_set_position(&view->scene_tree->node, out_box.x, out_box.y);
+        }
+        return;
+    }
+    struct wlr_box wa = compute_workarea(view->server, NULL);
+    if (wa.width > 0 && wa.height > 0) {
+        wlr_xdg_toplevel_set_maximized(view->xdg_toplevel, false);
+        wlr_xdg_toplevel_set_size(view->xdg_toplevel, wa.width, wa.height);
+        view->x = wa.x;
+        view->y = wa.y;
+        wlr_scene_node_set_position(&view->scene_tree->node, wa.x, wa.y);
+    }
+}
+
 static void server_new_xdg_surface(struct wl_listener *listener, void *data)
 {
     struct kain_server *server =
         wl_container_of(listener, server, new_xdg_surface);
     struct wlr_xdg_surface *xdg_surface = data;
 
-    /* Only handle toplevels (not popups) at the top level */
     if (xdg_surface->role == WLR_XDG_SURFACE_ROLE_POPUP) {
 #if KAIN_WLR_017
         struct wlr_xdg_surface *parent =
@@ -502,8 +699,11 @@ static void server_new_xdg_surface(struct wl_listener *listener, void *data)
 
     view->server = server;
     view->xdg_toplevel = xdg_surface->toplevel;
-    view->scene_tree = wlr_scene_xdg_surface_create(
-        &server->scene->tree, xdg_surface);
+    view->is_shell = is_shell_toplevel(view->xdg_toplevel);
+
+    struct wlr_scene_tree *target_layer =
+        view->is_shell ? server->shell_layer : server->app_layer;
+    view->scene_tree = wlr_scene_xdg_surface_create(target_layer, xdg_surface);
     view->scene_tree->node.data = view;
     xdg_surface->data = view->scene_tree;
 
@@ -520,40 +720,43 @@ static void server_new_xdg_surface(struct wl_listener *listener, void *data)
     view->destroy.notify = xdg_toplevel_destroy;
     wl_signal_add(&xdg_surface->events.destroy, &view->destroy);
 
-    /* Configure shell / app initial size from active output layout */
-    struct wlr_box out_box = {0};
-    wlr_output_layout_get_box(server->output_layout, NULL, &out_box);
-    if (out_box.width > 0 && out_box.height > 0) {
-        if (wl_list_empty(&server->views)) {
-            wlr_xdg_toplevel_set_maximized(view->xdg_toplevel, true);
-            wlr_xdg_toplevel_set_size(view->xdg_toplevel, out_box.width, out_box.height);
-        } else if (out_box.width < 800) {
-            int aw = out_box.width - 16;
-            int ah = out_box.height - 140;
-            if (aw < 280) aw = out_box.width;
-            if (ah < 320) ah = out_box.height - 80;
-            wlr_xdg_toplevel_set_size(view->xdg_toplevel, aw, ah);
-            wlr_scene_node_set_position(&view->scene_tree->node, (out_box.width - aw) / 2, 58);
-        } else {
-            int aw = out_box.width - 120;
-            int ah = out_box.height - 170;
-            if (aw > 920) aw = 920;
-            if (ah > 560) ah = 560;
-            wlr_xdg_toplevel_set_size(view->xdg_toplevel, aw, ah);
-            wlr_scene_node_set_position(&view->scene_tree->node,
-                                        (out_box.width - aw) / 2, 68);
-        }
-    }
+    view->request_maximize.notify = xdg_toplevel_request_maximize;
+    wl_signal_add(&view->xdg_toplevel->events.request_maximize, &view->request_maximize);
+
+    place_app_view(view);
 }
 
 static void xdg_toplevel_map(struct wl_listener *listener, void *data)
 {
     KAIN_UNUSED(data);
     struct kain_view *view = wl_container_of(listener, view, map);
-    wl_list_insert(&view->server->views, &view->link);
-    focus_view(view, view->xdg_toplevel->base->surface);
-    wlr_log(WLR_INFO, "[VIEW] Mapped: %s",
-        view->xdg_toplevel->title ? view->xdg_toplevel->title : "(untitled)");
+    struct kain_server *server = view->server;
+
+    bool detected_shell = is_shell_toplevel(view->xdg_toplevel);
+    if (detected_shell != view->is_shell) {
+        view->is_shell = detected_shell;
+        wlr_scene_node_reparent(&view->scene_tree->node,
+            view->is_shell ? server->shell_layer : server->app_layer);
+        place_app_view(view);
+    }
+
+    if (view->is_shell) {
+        wlr_scene_node_lower_to_bottom(&view->scene_tree->node);
+        wl_list_insert(server->views.prev, &view->link);
+        /* Only focus shell if no app window is currently mapped */
+        if (wl_list_length(&server->views) == 1) {
+            focus_view(view, view->xdg_toplevel->base->surface);
+        }
+    } else {
+        wl_list_insert(&server->views, &view->link);
+        focus_view(view, view->xdg_toplevel->base->surface);
+    }
+
+    wlr_log(WLR_INFO, "[VIEW] Mapped (%s): app_id=%s title=%s pos=(%d,%d)",
+        view->is_shell ? "SHELL_BOTTOM" : "APP",
+        view->xdg_toplevel->app_id ? view->xdg_toplevel->app_id : "(none)",
+        view->xdg_toplevel->title ? view->xdg_toplevel->title : "(untitled)",
+        view->x, view->y);
 }
 
 static void xdg_toplevel_unmap(struct wl_listener *listener, void *data)
@@ -572,11 +775,137 @@ static void xdg_toplevel_destroy(struct wl_listener *listener, void *data)
     wl_list_remove(&view->map.link);
     wl_list_remove(&view->unmap.link);
     wl_list_remove(&view->destroy.link);
+    wl_list_remove(&view->request_maximize.link);
     free(view);
 }
 
-/* ─── Keyboard handling ──────────────────────────────────────────────────────
- */
+/* ─── Text Input v3 & Virtual Keyboard & OSK IPC ───────────────────────────── */
+static void ti_enable(struct wl_listener *listener, void *data) {
+    KAIN_UNUSED(listener);
+    KAIN_UNUSED(data);
+}
+
+static void ti_commit(struct wl_listener *listener, void *data) {
+    KAIN_UNUSED(listener);
+    KAIN_UNUSED(data);
+}
+
+static void ti_disable(struct wl_listener *listener, void *data) {
+    KAIN_UNUSED(listener);
+    KAIN_UNUSED(data);
+}
+
+static void ti_destroy(struct wl_listener *listener, void *data) {
+    KAIN_UNUSED(data);
+    struct kain_text_input *ti = wl_container_of(listener, ti, destroy);
+    wl_list_remove(&ti->enable.link);
+    wl_list_remove(&ti->commit.link);
+    wl_list_remove(&ti->disable.link);
+    wl_list_remove(&ti->destroy.link);
+    wl_list_remove(&ti->link);
+    free(ti);
+}
+
+static void server_new_text_input(struct wl_listener *listener, void *data) {
+    struct kain_server *server = wl_container_of(listener, server, new_text_input);
+    struct wlr_text_input_v3 *wlr_ti = data;
+    struct kain_text_input *ti = calloc(1, sizeof(*ti));
+    if (!ti) return;
+    ti->server = server;
+    ti->wlr_ti = wlr_ti;
+    ti->enable.notify = ti_enable;
+    ti->commit.notify = ti_commit;
+    ti->disable.notify = ti_disable;
+    ti->destroy.notify = ti_destroy;
+    wl_signal_add(&wlr_ti->events.enable, &ti->enable);
+    wl_signal_add(&wlr_ti->events.commit, &ti->commit);
+    wl_signal_add(&wlr_ti->events.disable, &ti->disable);
+    wl_signal_add(&wlr_ti->events.destroy, &ti->destroy);
+    wl_list_insert(&server->text_inputs, &ti->link);
+
+    struct wlr_surface *focused = server->seat->keyboard_state.focused_surface;
+    if (focused && wl_resource_get_client(wlr_ti->resource) == wl_resource_get_client(focused->resource)) {
+        wlr_text_input_v3_send_enter(wlr_ti, focused);
+    }
+}
+
+static void server_new_virtual_keyboard(struct wl_listener *listener, void *data) {
+    struct kain_server *server = wl_container_of(listener, server, new_virtual_keyboard);
+    struct wlr_virtual_keyboard_v1 *vkbd = data;
+#if KAIN_WLR_017
+    new_keyboard(server, &vkbd->keyboard.base);
+#else
+    new_keyboard(server, &vkbd->keyboard.base);
+#endif
+}
+
+static int osk_socket_dispatch(int fd, uint32_t mask, void *data) {
+    KAIN_UNUSED(mask);
+    struct kain_server *server = data;
+    int cfd = accept(fd, NULL, NULL);
+    if (cfd < 0) return 0;
+
+    char buf[512] = {0};
+    ssize_t n = read(cfd, buf, sizeof(buf) - 1);
+    close(cfd);
+    if (n <= 0) return 0;
+    while (n > 0 && (buf[n - 1] == '\n' || buf[n - 1] == '\r')) buf[--n] = '\0';
+    if (n == 0) return 0;
+
+    struct wlr_surface *focused = server->seat->keyboard_state.focused_surface;
+    bool sent_ti = false;
+    if (focused && strcmp(buf, "ENTER") != 0 && strcmp(buf, "BACKSPACE") != 0) {
+        struct kain_text_input *ti;
+        wl_list_for_each(ti, &server->text_inputs, link) {
+            if (ti->wlr_ti && ti->wlr_ti->focused_surface == focused && ti->wlr_ti->current_enabled) {
+                wlr_text_input_v3_send_commit_string(ti->wlr_ti, buf);
+                wlr_text_input_v3_send_done(ti->wlr_ti);
+                sent_ti = true;
+            }
+        }
+    }
+    if (!sent_ti && focused) {
+        struct wlr_keyboard *kb = wlr_seat_get_keyboard(server->seat);
+        uint32_t kc = 0;
+        if (strcmp(buf, "ENTER") == 0) kc = 28;        /* KEY_ENTER */
+        else if (strcmp(buf, "BACKSPACE") == 0) kc = 14; /* KEY_BACKSPACE */
+        else if (strcmp(buf, " ") == 0) kc = 57;         /* KEY_SPACE */
+        if (kc > 0 && kb) {
+            struct timespec ts;
+            clock_gettime(CLOCK_MONOTONIC, &ts);
+            uint32_t ms = (uint32_t)(ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
+            wlr_seat_keyboard_notify_key(server->seat, ms, kc, WL_KEYBOARD_KEY_STATE_PRESSED);
+            wlr_seat_keyboard_notify_key(server->seat, ms + 1, kc, WL_KEYBOARD_KEY_STATE_RELEASED);
+        }
+    }
+    return 0;
+}
+
+static int setup_osk_socket(struct kain_server *server) {
+    mkdir("/run/kain", 0755);
+    int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_NONBLOCK, 0);
+    if (fd < 0) return -1;
+
+    struct sockaddr_un addr = {0};
+    addr.sun_family = AF_UNIX;
+    snprintf(addr.sun_path, sizeof(addr.sun_path), "%s", KAIN_OSK_SOCKET_PATH);
+    unlink(KAIN_OSK_SOCKET_PATH);
+    if (bind(fd, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
+        close(fd);
+        return -1;
+    }
+    chmod(KAIN_OSK_SOCKET_PATH, 0666);
+    if (listen(fd, 8) < 0) {
+        close(fd);
+        return -1;
+    }
+    server->osk_sock_fd = fd;
+    server->osk_event_source = wl_event_loop_add_fd(
+        server->event_loop, fd, WL_EVENT_READABLE, osk_socket_dispatch, server);
+    return 0;
+}
+
+/* ─── Keyboard handling ────────────────────────────────────────────────────── */
 static void keyboard_modifiers(struct wl_listener *listener, void *data)
 {
     KAIN_UNUSED(data);
@@ -590,10 +919,10 @@ static bool handle_compositor_shortcut(struct kain_server *server, uint32_t mods
 {
     bool alt_or_super = (mods & (WLR_MODIFIER_ALT | WLR_MODIFIER_LOGO)) != 0;
     if (alt_or_super && sym == XKB_KEY_Tab) {
-        if (wl_list_length(&server->views) >= 2) {
-            struct kain_view *next_view = wl_container_of(server->views.prev, next_view, link);
-            if (next_view && next_view->xdg_toplevel && next_view->xdg_toplevel->base) {
-                focus_view(next_view, next_view->xdg_toplevel->base->surface);
+        struct kain_view *v;
+        wl_list_for_each_reverse(v, &server->views, link) {
+            if (!v->is_shell && v->xdg_toplevel && v->xdg_toplevel->base) {
+                focus_view(v, v->xdg_toplevel->base->surface);
                 return true;
             }
         }
@@ -624,7 +953,6 @@ static void keyboard_key(struct wl_listener *listener, void *data)
         }
     }
 
-    /* Send key event to focused client */
     wlr_seat_set_keyboard(server->seat, kb->wlr_keyboard);
     wlr_seat_keyboard_notify_key(server->seat, event->time_msec,
         event->keycode, event->state);
@@ -646,7 +974,6 @@ static void new_keyboard(struct kain_server *server,
 {
     struct wlr_keyboard *wlr_keyboard = wlr_keyboard_from_input_device(device);
 
-    /* Set US layout with the OS repeat rate */
     struct xkb_context *ctx = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
     struct xkb_rule_names names = {0};
     struct xkb_keymap *keymap =
@@ -813,8 +1140,6 @@ static void new_switch(struct kain_server *server, struct wlr_input_device *devi
     wl_list_insert(&server->switch_devices, &sw->link);
 }
 
-/* ─── Input device handling ──────────────────────────────────────────────────
- */
 static void server_new_input(struct wl_listener *listener, void *data)
 {
     struct kain_server *server =
@@ -838,7 +1163,6 @@ static void server_new_input(struct wl_listener *listener, void *data)
         break;
     }
 
-    /* Update seat capabilities */
     uint32_t caps = WL_SEAT_CAPABILITY_POINTER;
     if (!wl_list_empty(&server->keyboards))
         caps |= WL_SEAT_CAPABILITY_KEYBOARD;
@@ -847,8 +1171,7 @@ static void server_new_input(struct wl_listener *listener, void *data)
     wlr_seat_set_capabilities(server->seat, caps);
 }
 
-/* ─── Cursor: motion / button / axis ─────────────────────────────────────────
- */
+/* ─── Cursor: motion / button / axis ───────────────────────────────────────── */
 static void process_cursor_motion(struct kain_server *server, uint32_t time)
 {
     double sx, sy;
@@ -952,8 +1275,7 @@ static void request_set_selection(struct wl_listener *listener, void *data)
     wlr_seat_set_selection(server->seat, event->source, event->serial);
 }
 
-/* ─── Signal handler ─────────────────────────────────────────────────────────
- */
+/* ─── Signal handler ───────────────────────────────────────────────────────── */
 static struct wl_display *g_display = NULL;
 
 static void on_signal(int sig)
@@ -972,8 +1294,7 @@ static int is_valid_profile(const char *p)
            strcmp(p, "tv") == 0;
 }
 
-/* ─── main ───────────────────────────────────────────────────────────────────
- */
+/* ─── main ─────────────────────────────────────────────────────────────────── */
 int main(int argc, char *argv[])
 {
     wlr_log_init(WLR_DEBUG, NULL);
@@ -982,7 +1303,6 @@ int main(int argc, char *argv[])
     wlr_log(WLR_INFO, "  %s v%s (wlroots %s)", KAIN_COMPOSITOR_NAME, KAIN_COMPOSITOR_VERSION, WLR_VERSION_STR);
     wlr_log(WLR_INFO, "==============================================");
 
-    /* Resolve profile: valid KAIN_PROFILE env var > --profile=<name> CLI > "desktop" */
     const char *env_profile = getenv("KAIN_PROFILE");
     const char *cli_profile = NULL;
     for (int i = 1; i < argc; i++) {
@@ -999,17 +1319,17 @@ int main(int argc, char *argv[])
 
     struct kain_server server = {0};
     server.profile = profile;
+    server.osk_sock_fd = -1;
     wlr_log(WLR_INFO, "[COMPOSITOR] Profile: %s", profile);
 
-    /* ── Create Wayland display ── */
     server.display = wl_display_create();
     if (!server.display) {
         wlr_log(WLR_ERROR, "Failed to create Wayland display");
         return 1;
     }
+    server.event_loop = wl_display_get_event_loop(server.display);
     g_display = server.display;
 
-    /* ── Backend (DRM+libinput or headless fallback) ── */
 #if KAIN_WLR_017
     server.backend = wlr_backend_autocreate(server.display, NULL);
 #else
@@ -1020,7 +1340,6 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    /* ── Renderer (OpenGL ES / Vulkan / Pixman via autodetect) ── */
     server.renderer = wlr_renderer_autocreate(server.backend);
     if (!server.renderer) {
         wlr_log(WLR_ERROR, "Failed to create renderer");
@@ -1034,7 +1353,6 @@ int main(int argc, char *argv[])
     }
     wlr_renderer_init_wl_display(server.renderer, server.display);
 
-    /* ── Allocator ── */
     server.allocator = wlr_allocator_autocreate(
         server.backend, server.renderer);
     if (!server.allocator) {
@@ -1042,7 +1360,6 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    /* ── Protocol globals ── */
 #if KAIN_WLR_017
     server.compositor = wlr_compositor_create(server.display, 5, server.renderer);
 #else
@@ -1051,16 +1368,18 @@ int main(int argc, char *argv[])
     server.subcompositor = wlr_subcompositor_create(server.display);
     server.data_device_manager = wlr_data_device_manager_create(server.display);
 
-    /* ── Scene graph + Obsidian Neon backdrop ── */
+    /* ── Scene graph + ordered layers (backdrop < shell_layer < app_layer < overlay_layer) ── */
     server.scene = wlr_scene_create();
     if (!server.scene) {
         wlr_log(WLR_ERROR, "Failed to create scene");
         return 1;
     }
-    const float bg_obsidian[4] = { 0.031f, 0.047f, 0.086f, 1.0f };
+    const float bg_obsidian[4] = { 0.027f, 0.039f, 0.071f, 1.0f }; /* #070A12 */
     wlr_scene_rect_create(&server.scene->tree, 3840, 2160, bg_obsidian);
+    server.shell_layer = wlr_scene_tree_create(&server.scene->tree);
+    server.app_layer = wlr_scene_tree_create(&server.scene->tree);
+    server.overlay_layer = wlr_scene_tree_create(&server.scene->tree);
 
-    /* ── Output layout ── */
     server.output_layout = wlr_output_layout_create();
 #if KAIN_WLR_017
     server.scene_layout = wlr_scene_attach_output_layout(
@@ -1069,20 +1388,17 @@ int main(int argc, char *argv[])
     wlr_scene_attach_output_layout(server.scene, server.output_layout);
 #endif
 
-    /* ── XDG shell (app windows) ── */
     server.xdg_shell = wlr_xdg_shell_create(server.display, 3);
     server.new_xdg_surface.notify = server_new_xdg_surface;
     wl_signal_add(&server.xdg_shell->events.new_surface,
         &server.new_xdg_surface);
 
-    /* ── Layer shell (panels, lockscreen) ── */
 #if KAIN_WLR_017
     server.layer_shell = wlr_layer_shell_v1_create(server.display, 4);
 #else
     server.layer_shell = wlr_layer_shell_v1_create(server.display);
 #endif
 
-    /* ── Seat ── */
     server.seat = wlr_seat_create(server.display, "seat0");
     server.request_cursor.notify = request_cursor;
     wl_signal_add(&server.seat->events.request_set_cursor,
@@ -1091,7 +1407,6 @@ int main(int argc, char *argv[])
     wl_signal_add(&server.seat->events.request_set_selection,
         &server.request_set_selection);
 
-    /* ── Cursor ── */
     server.cursor = wlr_cursor_create();
     wlr_cursor_attach_output_layout(server.cursor, server.output_layout);
     server.xcursor_manager = wlr_xcursor_manager_create("default", 24);
@@ -1099,34 +1414,29 @@ int main(int argc, char *argv[])
 
     server.cursor_motion.notify = cursor_motion;
     wl_signal_add(&server.cursor->events.motion, &server.cursor_motion);
-
     server.cursor_motion_abs.notify = cursor_motion_abs;
     wl_signal_add(&server.cursor->events.motion_absolute,
         &server.cursor_motion_abs);
-
     server.cursor_button.notify = cursor_button;
     wl_signal_add(&server.cursor->events.button, &server.cursor_button);
-
     server.cursor_axis.notify = cursor_axis;
     wl_signal_add(&server.cursor->events.axis, &server.cursor_axis);
-
     server.cursor_frame.notify = cursor_frame;
     wl_signal_add(&server.cursor->events.frame, &server.cursor_frame);
 
-    /* ── Input ── */
     wl_list_init(&server.keyboards);
     wl_list_init(&server.touch_devices);
     wl_list_init(&server.switch_devices);
+    wl_list_init(&server.text_inputs);
     server.new_input.notify = server_new_input;
     wl_signal_add(&server.backend->events.new_input, &server.new_input);
 
-    /* ── Outputs ── */
     wl_list_init(&server.outputs);
     wl_list_init(&server.views);
     server.new_output.notify = server_new_output;
     wl_signal_add(&server.backend->events.new_output, &server.new_output);
 
-    /* ── Extra protocols ── */
+    /* ── Extra protocols (SERVER_SIDE decoration, screencopy, text-input-v3, virtual-keyboard) ── */
     server.screencopy = wlr_screencopy_manager_v1_create(server.display);
     server.viewporter = wlr_viewporter_create(server.display);
     server.xdg_output_manager =
@@ -1137,16 +1447,24 @@ int main(int argc, char *argv[])
     wl_signal_add(&server.xdg_decoration_manager->events.new_toplevel_decoration,
         &server.new_toplevel_decoration);
 
-    /* ── Signals ── */
+    server.text_input_manager = wlr_text_input_manager_v3_create(server.display);
+    server.new_text_input.notify = server_new_text_input;
+    wl_signal_add(&server.text_input_manager->events.text_input, &server.new_text_input);
+
+    server.virtual_keyboard_manager = wlr_virtual_keyboard_manager_v1_create(server.display);
+    server.new_virtual_keyboard.notify = server_new_virtual_keyboard;
+    wl_signal_add(&server.virtual_keyboard_manager->events.new_virtual_keyboard,
+        &server.new_virtual_keyboard);
+
+    setup_osk_socket(&server);
+
     signal(SIGINT,  on_signal);
     signal(SIGTERM, on_signal);
 
-    /* ── Ensure XDG_RUNTIME_DIR exists before binding Wayland socket ── */
     if (!getenv("XDG_RUNTIME_DIR")) {
         setenv("XDG_RUNTIME_DIR", "/tmp", 1);
     }
 
-    /* ── Start backend ── */
     const char *socket = wl_display_add_socket_auto(server.display);
     if (!socket) {
         wlr_log(WLR_ERROR, "Failed to create Wayland socket");
@@ -1158,30 +1476,30 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    /* Set WAYLAND_DISPLAY and KAIN_PROFILE so child processes receive resolved settings */
     setenv("WAYLAND_DISPLAY", socket, true);
     setenv("KAIN_PROFILE", profile, 1);
 
     wlr_log(WLR_INFO, "[COMPOSITOR] Wayland socket: %s", socket);
     wlr_log(WLR_INFO, "[COMPOSITOR] Running event loop...");
 
-    /* ── Launch shell (kain-shell) as a Wayland client ── */
     if (fork() == 0) {
         setenv("KAIN_PROFILE", profile, 1);
         execl("/usr/bin/kain-shell", "kain-shell", NULL);
-        /* Fallback: launch a terminal if kain-shell is not installed */
         execl("/usr/bin/foot", "foot", NULL);
         execl("/usr/bin/weston-terminal", "weston-terminal", NULL);
         _exit(1);
     }
 
-    /* ── Main event loop ── */
     wl_display_run(server.display);
 
     wlr_log(WLR_INFO, "[COMPOSITOR] Total frames rendered: %lu", server.frame_count);
     wlr_log(WLR_INFO, "[COMPOSITOR] Last frame rate: %.1f Hz", server.frame_rate_hz);
 
-    /* Cleanup */
+    if (server.osk_event_source) wl_event_source_remove(server.osk_event_source);
+    if (server.osk_sock_fd >= 0) {
+        close(server.osk_sock_fd);
+        unlink(KAIN_OSK_SOCKET_PATH);
+    }
     wl_display_destroy_clients(server.display);
     wlr_scene_node_destroy(&server.scene->tree.node);
     wlr_xcursor_manager_destroy(server.xcursor_manager);

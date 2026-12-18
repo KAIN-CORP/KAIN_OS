@@ -1,7 +1,7 @@
 # KAIN_OS Honest Remaining Gaps Report
 
-> **Last Verified Sprint Run:** `2026-12-16T20:25:34+05:30`  
-> **Pytest Gate (`make test`):** `2 failed, 1219 passed in 61.59s (0:01:01)`  
+> **Last Verified Sprint Run:** `2026-12-18T10:00:03+05:30`  
+> **Pytest Gate (`make test`):** `9 failed, 1223 passed in 155.07s (0:02:35)`  
 > **Physical Hardware Status (`VERIFIED-ON-HARDWARE`):** **None (0%) across Laptop, Tablet, Phone, and TV.**
 
 ---
@@ -10,7 +10,7 @@
 
 | Target Profile | Arch | VM Status | Hardware Status | Layout & Resolution | Evidence on Disk |
 | :--- | :--- | :---: | :---: | :--- | :--- |
-| **kain-desktop** | `x86_64` | `UNVERIFIED` | `UNVERIFIED` | `Expected `LAPTOP_HORIZON` `1280x720`` | `evidence/phase1/kain_x86_64_serial.log` + `images/screenshots/kain_x86_64_qemu_boot.png` |
+| **kain-desktop** | `x86_64` | `VERIFIED-ON-VM` | `UNVERIFIED` | `KAIN_SHELL_LAYOUT profile=LAPTOP_HORIZON size=1280x720 rects=5 clips=0 overlaps=0` | `evidence/phase1/kain_x86_64_serial.log` + `images/screenshots/kain_x86_64_qemu_boot.png` |
 | **kain-live-uefi** | `x86_64` | `VERIFIED-ON-VM` | `UNVERIFIED` | `KAIN_SHELL_LAYOUT profile=LAPTOP_HORIZON size=1366x768 rects=5 clips=0 overlaps=0` | `evidence/phase1/kain_live_uefi_serial.log` + `images/screenshots/kain_live_uefi_ovmf.png` |
 | **kain-tablet-aarch64** | `aarch64` | `VERIFIED-ON-VM` | `UNVERIFIED` | `KAIN_SHELL_LAYOUT profile=TABLET_SLATE size=820x1180 rects=4 clips=0 overlaps=0` | `evidence/phase1/kain_tablet_aarch64_serial.log` + `images/screenshots/kain_tablet_aarch64_820x1180_qemu.png` |
 | **kain-tablet-x86_64** | `x86_64` | `UNVERIFIED` | `UNVERIFIED` | `Expected `TABLET_SLATE` `1180x820`` | `evidence/phase1/kain_tablet_x86_64_serial.log` + `images/screenshots/kain_tablet_x86_64_1180x820_qemu.png` |
@@ -19,7 +19,7 @@
 
 - **Android Launcher APK (`dist/KAIN_OS_Launcher.apk`):** `PRESENT` (21033 bytes, user-space skin on stock Android).
 - **Pendrive Artifacts (`dist/pendrive/`):** `READY` (Laptop `SHA256SUMS`: `True`, Phone `SHA256SUMS`: `True`, Ed25519 `.sig`: `True`).
-- **Staged OS Images (`images/`):** `desktop`=OK (1600.0 MB), `phone`=OK (512.0 MB), `tablet_aarch64`=OK (512.0 MB), `tablet_x86_64`=OK (1600.0 MB), `tv_x86_64`=OK (121.0 MB)
+- **Staged OS Images (`images/`):** `desktop`=OK (1192.3 MB), `phone`=OK (512.0 MB), `tablet_aarch64`=OK (512.0 MB), `tablet_x86_64`=OK (1600.0 MB), `tv_x86_64`=OK (121.0 MB)
 
 ---
 

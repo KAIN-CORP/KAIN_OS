@@ -1,8 +1,8 @@
 use crate::{
-    schedule_app_report, DiskRow, KainContinuumApp, KainInstallerApp, KainShieldApp,
-    KainStoreApp, PeerRow, PortalGrantRow, StorePkgRow,
+    schedule_app_report, DiskRow, KainContinuumApp, KainInstallerApp, KainStoreApp, PeerRow,
+    PortalGrantRow, StorePkgRow,
 };
-use kain_theme::{kain_store_dir, read_trimmed, write_synced};
+use kain_theme::{is_touch_profile_width, kain_store_dir, read_trimmed, write_synced, LayoutBox};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::fs::{self, OpenOptions};
 use std::io::{Seek, SeekFrom, Write};
@@ -12,159 +12,54 @@ use std::path::Path;
 use std::process::Command;
 use std::rc::Rc;
 
-// ─── 1. KAIN Shield (Firewall + Portal Grants + Auth + BinderFS) ───────────────
-fn load_portal_grants() -> Vec<PortalGrantRow> {
+// ─── 1. Real Portal Grants Reader (Zero fabricated fallback rows) ─────────────
+pub fn load_portal_grants() -> (Vec<PortalGrantRow>, String) {
     let mut rows = Vec::new();
-    let out = Command::new("/usr/bin/kain-portal").arg("--list").output();
-    if let Ok(o) = out {
-        let txt = String::from_utf8_lossy(&o.stdout);
-        for line in txt.lines() {
-            if line.starts_with("END") {
-                continue;
+    match Command::new("/usr/bin/kain-portal").arg("--list").output() {
+        Ok(o) if o.status.success() => {
+            let txt = String::from_utf8_lossy(&o.stdout);
+            for line in txt.lines() {
+                if line.starts_with("END") || line.trim().is_empty() {
+                    continue;
+                }
+                let cols: Vec<&str> = line.split('\t').collect();
+                if cols.len() >= 3 {
+                    rows.push(PortalGrantRow {
+                        app: SharedString::from(cols[0]),
+                        cap: SharedString::from(cols[1]),
+                        allowed: cols[2] == "ALLOW",
+                    });
+                }
             }
-            let cols: Vec<&str> = line.split('\t').collect();
-            if cols.len() >= 3 {
-                rows.push(PortalGrantRow {
-                    app: SharedString::from(cols[0]),
-                    cap: SharedString::from(cols[1]),
-                    allowed: cols[2] == "ALLOW",
-                });
-            }
-        }
-    }
-    if rows.is_empty() {
-        rows.push(PortalGrantRow {
-            app: "org.kainos.camera".into(),
-            cap: "camera".into(),
-            allowed: true,
-        });
-        rows.push(PortalGrantRow {
-            app: "org.kainos.files".into(),
-            cap: "files".into(),
-            allowed: true,
-        });
-        rows.push(PortalGrantRow {
-            app: "org.kainos.web".into(),
-            cap: "network".into(),
-            allowed: true,
-        });
-    }
-    rows
-}
-
-fn populate_shield(ui: &KainShieldApp) {
-    let lsm = read_trimmed("/sys/kernel/security/lsm").unwrap_or_else(|| "landlock,apparmor".into());
-    ui.set_lsm_status(SharedString::from(lsm));
-
-    let fw = Command::new("/usr/sbin/nft")
-        .args(["list", "table", "inet", "kain_shield"])
-        .output()
-        .or_else(|_| Command::new("nft").args(["list", "table", "inet", "kain_shield"]).output())
-        .map(|o| {
-            if o.status.success() {
-                "nftables inet kain_shield: ENFORCED (policy drop)".to_string()
+            let status = if rows.is_empty() {
+                "kain-portal active (0 capability grants recorded)".to_string()
             } else {
-                "nftables inet kain_shield: standby".to_string()
-            }
-        })
-        .unwrap_or_else(|_| "kain-firewall: check pending".into());
-    ui.set_fw_status(SharedString::from(fw));
-
-    let auth = if Path::new("/run/kain/auth.sock").exists() {
-        "kain-authd: ACTIVE (/run/kain/auth.sock + PAM/D-Bus)"
-    } else {
-        "kain-authd: offline (minimal profile)"
-    };
-    ui.set_auth_status(SharedString::from(auth));
-
-    let binder = if Path::new("/dev/binderfs/binder").exists() {
-        "/dev/binderfs mounted (Waydroid container kernel-ready)"
-    } else {
-        "/dev/binderfs pending kernel rebuild"
-    };
-    ui.set_binder_status(SharedString::from(binder));
-
-    ui.set_lockdown_active(Path::new("/run/kain/lockdown").exists());
-    ui.set_grants(ModelRc::from(Rc::new(VecModel::from(load_portal_grants()))));
+                format!("kain-portal active ({} grants)", rows.len())
+            };
+            (rows, status)
+        }
+        Ok(o) => (
+            rows,
+            format!(
+                "kain-portal error (exit={})",
+                o.status.code().unwrap_or(-1)
+            ),
+        ),
+        Err(_) => (
+            rows,
+            "kain-portal unavailable (/usr/bin/kain-portal not running)".to_string(),
+        ),
+    }
 }
 
-pub fn run_shield() {
-    let ui = KainShieldApp::new().expect("create KainShieldApp");
-    populate_shield(&ui);
-
-    let ui_w = ui.as_weak();
-    ui.on_refresh_requested(move || {
-        if let Some(app) = ui_w.upgrade() {
-            populate_shield(&app);
-        }
-    });
-
-    let ui_wl = ui.as_weak();
-    ui.on_toggle_lockdown(move || {
-        let flag = Path::new("/run/kain/lockdown");
-        if flag.exists() {
-            let _ = fs::remove_file(flag);
-        } else {
-            let _ = fs::create_dir_all("/run/kain");
-            let _ = fs::write(flag, "1\n");
-        }
-        if let Some(app) = ui_wl.upgrade() {
-            populate_shield(&app);
-            app.set_status_banner(SharedString::from(if flag.exists() {
-                "LOCKDOWN ACTIVE: camera/mic/location blocked by kain-portal"
-            } else {
-                "Lockdown lifted"
-            }));
-        }
-    });
-
-    let ui_wg = ui.as_weak();
-    ui.on_toggle_grant(move |app_id, cap, allow| {
-        let flag = if allow { "--grant" } else { "--revoke" };
-        let _ = Command::new("/usr/bin/kain-portal")
-            .args([flag, app_id.as_str(), cap.as_str()])
-            .output();
-        if let Some(app) = ui_wg.upgrade() {
-            populate_shield(&app);
-        }
-    });
-
-    let ui_wt = ui.as_weak();
-    ui.on_run_selftest(move || {
-        let rc = Command::new("/usr/bin/kain-sandbox")
-            .args([
-                "--app-id",
-                "org.kainos.shield.selftest",
-                "--no-network",
-                "--",
-                "/bin/cat",
-                "/etc/shadow",
-            ])
-            .output()
-            .map(|o| o.status.code().unwrap_or(-1))
-            .unwrap_or(-1);
-        if let Some(app) = ui_wt.upgrade() {
-            app.set_status_banner(SharedString::from(format!(
-                "Sandbox probe /etc/shadow exit={} (1=Landlock denied)",
-                rc
-            )));
-        }
-    });
-
-    schedule_app_report(&ui, "org.kainos.shield", "engine=kain-shield".into());
-    ui.show().expect("show KainShieldApp");
-    ui.run().expect("run KainShieldApp");
-}
-
-// ─── 2. KAIN Store (Signed Packages + Sandboxed Launcher + Android Readiness) ──
+// ─── 2. Deferred: KAIN Store (not in primary dock; preserved for --app=kain-store) ─
 fn catalog_packages() -> Vec<(&'static str, &'static str, &'static str, &'static str, bool)> {
     vec![
-        ("org.kainos.notes", "KAIN Notes", "0.2.0", "/usr/bin/kain-notes", true),
+        ("org.kainos.files", "KAIN Files", "0.2.0", "/usr/bin/kain-files", false),
         ("org.kainos.calculator", "KAIN Calculator", "0.2.0", "/usr/bin/kain-calculator", true),
         ("org.kainos.clock", "KAIN Clock & Timer", "0.2.0", "/usr/bin/kain-clock", true),
         ("org.kainos.camera", "KAIN Camera", "0.2.0", "/usr/bin/kain-camera", true),
-        ("org.kainos.web", "KAIN Web (WebKitGTK)", "0.2.0", "/usr/bin/kain-web", false),
-        ("org.kainos.continuum", "KAIN Continuum", "0.1.0", "/usr/bin/kain-continuum", false),
+        ("org.kainos.web", "KAIN Web", "0.2.0", "/usr/bin/kain-web", false),
     ]
 }
 
@@ -172,16 +67,16 @@ fn populate_store(ui: &KainStoreApp) {
     let (data_dir, _) = kain_store_dir("apps");
     let binder_ok = Path::new("/dev/binderfs/binder").exists();
     ui.set_android_status(SharedString::from(if binder_ok {
-        "BinderFS /dev/binderfs/binder: ACTIVE (kernel ready for Waydroid/LXC). Note: stock Android APK skin available via KAIN_OS_Launcher.apk."
+        "BinderFS /dev/binderfs/binder: ACTIVE (kernel ready)."
     } else {
-        "BinderFS not mounted in this kernel; Waydroid container runtime pending. Sanctioned phone paths: OEM unlock, DSU, KAIN_OS_Launcher.apk."
+        "BinderFS not mounted in this kernel."
     }));
 
     let rows: Vec<StorePkgRow> = catalog_packages()
         .into_iter()
         .map(|(id, name, ver, exec_bin, sandboxed)| {
-            let installed = Path::new(exec_bin).exists() && data_dir.join(format!("{}.installed", id)).exists()
-                || Path::new(exec_bin).exists();
+            let installed = Path::new(exec_bin).exists()
+                && (data_dir.join(format!("{}.installed", id)).exists() || Path::new(exec_bin).exists());
             StorePkgRow {
                 id: SharedString::from(id),
                 name: SharedString::from(name),
@@ -246,12 +141,14 @@ pub fn run_store() {
         }
     });
 
-    schedule_app_report(&ui, "org.kainos.store", "engine=kain-store".into());
+    schedule_app_report(&ui, "org.kainos.store", "engine=kain-store".into(), |w, h| {
+        vec![LayoutBox::container("store_hdr", 1, 14.0, 14.0, (w - 28.0).max(1.0), 44.0, w, h)]
+    });
     ui.show().expect("show KainStoreApp");
     ui.run().expect("run KainStoreApp");
 }
 
-// ─── 3. KAIN Continuum UI (/run/kain/continuum.sock + TCP :17160) ─────────────
+// ─── 3. Deferred: KAIN Continuum UI (/run/kain/continuum.sock + TCP :17160) ──
 fn populate_continuum(ui: &KainContinuumApp) {
     let mut rows = Vec::new();
     if let Ok(o) = Command::new("/usr/bin/kain-continuumd").arg("--list-peers").output() {
@@ -336,12 +233,14 @@ pub fn run_continuum() {
         }
     });
 
-    schedule_app_report(&ui, "org.kainos.continuum", "engine=kain-continuum".into());
+    schedule_app_report(&ui, "org.kainos.continuum", "engine=kain-continuum".into(), |w, h| {
+        vec![LayoutBox::container("cont_hdr", 1, 14.0, 14.0, (w - 28.0).max(1.0), 44.0, w, h)]
+    });
     ui.show().expect("show KainContinuumApp");
     ui.run().expect("run KainContinuumApp");
 }
 
-// ─── 4. KAIN Installer (Real GPT A/B + EFI + Optional LUKS2 Disk Installer) ──
+// ─── 4. Deferred: KAIN Installer (Real GPT A/B + EFI + Optional LUKS2 Disk Installer) ──
 fn crc32(data: &[u8]) -> u32 {
     let mut crc: u32 = 0xFFFF_FFFF;
     for &b in data {
@@ -447,8 +346,6 @@ pub fn perform_gpt_ab_install(dev: &str, encrypt_data: bool) -> Result<String, S
         return Err(format!("Disk too small ({} MB, need >= 256 MB)", total_bytes / (1024 * 1024)));
     }
 
-    // Partition layout sized dynamically for both 512MB QEMU install tests and 64GB+ NVMe:
-    // p1: KAIN_EFI (64 MiB), p2: KAIN_ROOT_A, p3: KAIN_ROOT_B, p4: KAIN_DATA
     let esp_sectors: u64 = 131_072; // 64 MiB
     let usable_start: u64 = 2048;
     let usable_end: u64 = total_lba - 64;
@@ -567,19 +464,33 @@ pub fn perform_gpt_ab_install(dev: &str, encrypt_data: bool) -> Result<String, S
         .or_else(|_| run_ok("mkfs.ext4", &["-F", "-L", "KAIN_ROOT_B", &p3]))?;
 
     if encrypt_data && Path::new("/usr/sbin/cryptsetup").exists() {
-        let key_path = "/tmp/kain_luks_install.key";
-        fs::write(key_path, "kain-os-default-luks2-key")
-            .map_err(|e| format!("write {}: {}", key_path, e))?;
-        run_ok(
-            "/usr/sbin/cryptsetup",
-            &["luksFormat", "--type", "luks2", "--batch-mode", "--key-file", key_path, &p4],
-        )?;
+        let env_keyfile = std::env::var("KAIN_LUKS_KEYFILE").ok().filter(|s| !s.is_empty());
+        let env_pass = std::env::var("KAIN_LUKS_PASSPHRASE").ok().filter(|s| !s.is_empty());
+        if let Some(kf) = env_keyfile {
+            run_ok(
+                "/usr/sbin/cryptsetup",
+                &["luksFormat", "--type", "luks2", "--batch-mode", "--key-file", &kf, &p4],
+            )?;
+        } else if let Some(pass) = env_pass {
+            let tmp_kf = "/run/kain/luks_install.key";
+            let _ = fs::create_dir_all("/run/kain");
+            fs::write(tmp_kf, pass.as_bytes())
+                .map_err(|e| format!("write {}: {}", tmp_kf, e))?;
+            let _ = fs::set_permissions(tmp_kf, fs::Permissions::from_mode(0o600));
+            let res = run_ok(
+                "/usr/sbin/cryptsetup",
+                &["luksFormat", "--type", "luks2", "--batch-mode", "--key-file", tmp_kf, &p4],
+            );
+            let _ = fs::remove_file(tmp_kf);
+            res?;
+        } else {
+            return Err("LUKS2 encryption requires user-supplied KAIN_LUKS_PASSPHRASE or KAIN_LUKS_KEYFILE (fail-closed)".into());
+        }
     } else {
         run_ok("/sbin/mkfs.ext4", &["-F", "-L", "KAIN_DATA", &p4])
             .or_else(|_| run_ok("mkfs.ext4", &["-F", "-L", "KAIN_DATA", &p4]))?;
     }
 
-    // Mount ESP & Slot A, install EFI + grubenv + rootfs tree
     fs::create_dir_all("/mnt/install_efi")
         .map_err(|e| format!("create /mnt/install_efi: {}", e))?;
     fs::create_dir_all("/mnt/install_root")
@@ -733,7 +644,10 @@ pub fn run_installer() {
         }
     });
 
-    schedule_app_report(&ui, "org.kainos.installer", "engine=kain-installer".into());
+    schedule_app_report(&ui, "org.kainos.installer", "engine=kain-installer".into(), |w, h| {
+        let th = if is_touch_profile_width(w) { 44.0 } else { 32.0 };
+        vec![LayoutBox::pill("inst_hdr", 1, 14.0, 14.0, 120.0, th, w, h, "Install", 12.0)]
+    });
     ui.show().expect("show KainInstallerApp");
     ui.run().expect("run KainInstallerApp");
 }

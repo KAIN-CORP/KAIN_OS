@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kainPackage id="org.kainos.files" version="1.0.0">
+  <capabilities>
+    <capability name="file-chooser"/>
+    <capability name="trash-restore" retentionDays="30"/>
+  </capabilities>
+</kainPackage>

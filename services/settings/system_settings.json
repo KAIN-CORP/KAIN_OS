@@ -107,8 +107,8 @@
     }
   },
   "widgets": {
-    "2941c1c8": {
-      "id": "2941c1c8",
+    "f6fa3040": {
+      "id": "f6fa3040",
       "type": "ClockWidget",
       "size": "LARGE",
       "zone": "HOME_SCREEN",
@@ -116,8 +116,8 @@
       "y": 200,
       "refresh_interval_seconds": 1
     },
-    "797cb440": {
-      "id": "797cb440",
+    "cb23e262": {
+      "id": "cb23e262",
       "type": "WeatherWidget",
       "size": "MEDIUM",
       "zone": "HOME_SCREEN",
@@ -125,8 +125,8 @@
       "y": 0,
       "refresh_interval_seconds": 900
     },
-    "cb325fe6": {
-      "id": "cb325fe6",
+    "5c9350f2": {
+      "id": "5c9350f2",
       "type": "BatteryWidget",
       "size": "MEDIUM",
       "zone": "HOME_SCREEN",
@@ -134,8 +134,8 @@
       "y": 0,
       "refresh_interval_seconds": 60
     },
-    "3e8bac35": {
-      "id": "3e8bac35",
+    "e2904a60": {
+      "id": "e2904a60",
       "type": "MusicWidget",
       "size": "MEDIUM",
       "zone": "HOME_SCREEN",
@@ -143,8 +143,8 @@
       "y": 0,
       "refresh_interval_seconds": 5
     },
-    "adfdf592": {
-      "id": "adfdf592",
+    "eb8f20c1": {
+      "id": "eb8f20c1",
       "type": "CalendarWidget",
       "size": "MEDIUM",
       "zone": "HOME_SCREEN",
@@ -152,8 +152,8 @@
       "y": 0,
       "refresh_interval_seconds": 3600
     },
-    "e3d12c2f": {
-      "id": "e3d12c2f",
+    "f74a7b96": {
+      "id": "f74a7b96",
       "type": "SecurityStatusWidget",
       "size": "MEDIUM",
       "zone": "HOME_SCREEN",
@@ -161,8 +161,8 @@
       "y": 0,
       "refresh_interval_seconds": 30
     },
-    "cd4f056e": {
-      "id": "cd4f056e",
+    "40c0108e": {
+      "id": "40c0108e",
       "type": "ClockWidget",
       "size": "SMALL",
       "zone": "LOCK_SCREEN",
@@ -170,8 +170,8 @@
       "y": 0,
       "refresh_interval_seconds": 1
     },
-    "453dfc40": {
-      "id": "453dfc40",
+    "637d9be9": {
+      "id": "637d9be9",
       "type": "NotificationsWidget",
       "size": "LARGE",
       "zone": "DESKTOP_PANEL",
@@ -296,7 +296,11 @@
       "test_game_2795437894672": 12,
       "test_game_2795437897360": 5,
       "test_game_1570414715856": 12,
-      "test_game_1570414718544": 5
+      "test_game_1570414718544": 5,
+      "test_game_1744797266832": 12,
+      "test_game_1744797269520": 5,
+      "test_game_1960176826128": 12,
+      "test_game_1960176894416": 5
     },
     "limits": {
       "browser": {
@@ -577,6 +581,18 @@
       },
       "test_game_1570414715856": {
         "app_id": "test_game_1570414715856",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_1744797266832": {
+        "app_id": "test_game_1744797266832",
+        "limit_minutes": 10,
+        "used_today_minutes": 12,
+        "is_blocked": true
+      },
+      "test_game_1960176826128": {
+        "app_id": "test_game_1960176826128",
         "limit_minutes": 10,
         "used_today_minutes": 12,
         "is_blocked": true

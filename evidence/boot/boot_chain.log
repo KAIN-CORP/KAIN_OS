@@ -2321,3 +2321,41 @@
 [10:00:18.166] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
 [10:00:19.779] [DETECT] Profile=LAPTOP margin=95 time=0.01ms scores={'MOBILE': -10, 'TABLET': 10, 'LAPTOP': 105, 'WATCH': 0, 'TV': 0, 'AUTO': 0}
 [10:00:22.812] [HEALTHY] Boot confirmed healthy on Slot B
+[13:01:39.369] [FIRMWARE] Verified Boot=True Slot=B Mode=NORMAL
+[13:01:39.369] [KERNEL] HAL & Memory/Process Subsystems initialized
+[13:01:39.369] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
+[13:01:39.414] [DETECT] Profile=LAPTOP margin=95 time=0.008ms scores={'MOBILE': -10, 'TABLET': 10, 'LAPTOP': 105, 'WATCH': 0, 'TV': 0, 'AUTO': 0}
+[13:01:40.789] [HEALTHY] Boot confirmed healthy on Slot B
+[13:01:44.876] [HEALTHY] Boot confirmed healthy on Slot B
+[13:01:55.477] [FIRMWARE] Verified Boot=True Slot=B Mode=NORMAL
+[13:01:55.477] [KERNEL] HAL & Memory/Process Subsystems initialized
+[13:01:55.477] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
+[13:01:55.512] [DETECT] Profile=LAPTOP margin=95 time=0.009ms scores={'MOBILE': -10, 'TABLET': 10, 'LAPTOP': 105, 'WATCH': 0, 'TV': 0, 'AUTO': 0}
+[13:01:55.512] [HEALTHY] Boot confirmed healthy on Slot B
+[13:01:57.969] [FIRMWARE] Verified Boot=True Slot=B Mode=NORMAL
+[13:01:57.969] [KERNEL] HAL & Memory/Process Subsystems initialized
+[13:01:57.969] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
+[13:01:57.977] [DETECT] Profile=LAPTOP margin=95 time=0.007ms scores={'MOBILE': -10, 'TABLET': 10, 'LAPTOP': 105, 'WATCH': 0, 'TV': 0, 'AUTO': 0}
+[13:01:57.977] [HEALTHY] Boot confirmed healthy on Slot B
+[10:01:57.897] [FIRMWARE] Verified Boot=True Slot=B Mode=NORMAL
+[10:01:57.897] [KERNEL] HAL & Memory/Process Subsystems initialized
+[10:01:57.897] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
+[10:01:57.979] [DETECT] Profile=LAPTOP margin=95 time=0.022ms scores={'MOBILE': -10, 'TABLET': 10, 'LAPTOP': 105, 'WATCH': 0, 'TV': 0, 'AUTO': 0}
+[10:02:01.358] [HEALTHY] Boot confirmed healthy on Slot B
+[10:02:01.511] [HEALTHY] Boot confirmed healthy on Slot B
+[10:02:22.792] [FIRMWARE] Verified Boot=True Slot=B Mode=NORMAL
+[10:02:22.792] [KERNEL] HAL & Memory/Process Subsystems initialized
+[10:02:22.792] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
+[10:02:22.848] [DETECT] Profile=LAPTOP margin=95 time=0.013ms scores={'MOBILE': -10, 'TABLET': 10, 'LAPTOP': 105, 'WATCH': 0, 'TV': 0, 'AUTO': 0}
+[10:02:22.943] [HEALTHY] Boot confirmed healthy on Slot B
+[10:02:25.997] [HEALTHY] Boot confirmed healthy on Slot B
+[10:02:30.833] [FIRMWARE] Verified Boot=True Slot=B Mode=NORMAL
+[10:02:30.833] [KERNEL] HAL & Memory/Process Subsystems initialized
+[10:02:30.833] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
+[10:02:30.857] [DETECT] Profile=LAPTOP margin=95 time=0.024ms scores={'MOBILE': -10, 'TABLET': 10, 'LAPTOP': 105, 'WATCH': 0, 'TV': 0, 'AUTO': 0}
+[10:02:30.857] [HEALTHY] Boot confirmed healthy on Slot B
+[10:51:33.813] [FIRMWARE] Verified Boot=True Slot=B Mode=NORMAL
+[10:51:33.813] [KERNEL] HAL & Memory/Process Subsystems initialized
+[10:51:33.820] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
+[10:51:38.333] [DETECT] Profile=LAPTOP margin=95 time=0.023ms scores={'MOBILE': -10, 'TABLET': 10, 'LAPTOP': 105, 'WATCH': 0, 'TV': 0, 'AUTO': 0}
+[10:51:38.351] [HEALTHY] Boot confirmed healthy on Slot B

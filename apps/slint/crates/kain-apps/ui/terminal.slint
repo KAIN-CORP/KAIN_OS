@@ -1,12 +1,16 @@
-import { KainTheme, NeonCard, NeonPill } from "../../../ui/theme.slint";
-import { Palette, ScrollView, LineEdit } from "std-widgets.slint";
+import { KainTheme, NeonCard, NeonPill, KainInputShell } from "../../../ui/theme.slint";
+import { ScrollView, LineEdit } from "std-widgets.slint";
 
 export component KainTerminalApp inherits Window {
     title: "KAIN Terminal";
+    no-frame: true;
     preferred-width: 920px;
     preferred-height: 560px;
     background: KainTheme.bg-void;
-    init => { Palette.color-scheme = ColorScheme.dark; }
+    init => {
+        KainTheme.sync-palette();
+        KainTheme.touch-profile = root.width < 1200px;
+    }
 
     in-out property <string> cwd: "/";
     in-out property <string> pty-name: "/dev/pts/0";
@@ -16,6 +20,10 @@ export component KainTerminalApp inherits Window {
     callback run-command(string);
     callback send-ctrl-c();
     callback clear-output();
+    callback close-window();
+
+    property <bool> compact: root.width < 600px;
+    changed width => { KainTheme.touch-profile = root.width < 1200px; }
 
     VerticalLayout {
         x: 0px; y: 0px; width: 100%; height: 100%;
@@ -23,19 +31,20 @@ export component KainTerminalApp inherits Window {
         spacing: 8px;
 
         Rectangle {
-            height: 40px;
-            border-radius: 8px;
+            border-radius: KainTheme.radius-md;
             background: KainTheme.bg-panel;
             border-width: 1px;
             border-color: KainTheme.border-subtle;
             HorizontalLayout {
-                padding-left: 12px; padding-right: 12px; spacing: 8px;
-                Text { text: "KAIN TERMINAL"; color: KainTheme.accent-cyan; font-size: 13px; font-weight: 700; vertical-alignment: center; }
-                Text { text: root.cwd + " [" + root.pty-name + "]"; color: KainTheme.accent-green; font-size: 12px; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
-                NeonPill { label: "uname"; clicked => { root.run-command("uname -a"); } }
-                NeonPill { label: "tty"; clicked => { root.run-command("tty && pwd"); } }
+                padding: 8px;
+                spacing: 6px;
+                Text { text: "KAIN TERMINAL"; color: KainTheme.accent-cyan; font-size: KainTheme.font-label; font-weight: 700; vertical-alignment: center; }
+                Text { text: root.cwd + " [" + root.pty-name + "]"; color: KainTheme.accent-green; font-size: KainTheme.font-caption; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                if !root.compact : NeonPill { label: "uname"; clicked => { root.run-command("uname -a"); } }
+                if !root.compact : NeonPill { label: "tty"; clicked => { root.run-command("tty && pwd"); } }
                 NeonPill { label: "Ctrl+C"; accent: KainTheme.accent-amber; clicked => { root.send-ctrl-c(); } }
                 NeonPill { label: "Clear"; clicked => { root.clear-output(); } }
+                NeonPill { label: "✕"; accent: KainTheme.accent-red; min-width: 44px; clicked => { root.close-window(); } }
             }
         }
 
@@ -44,11 +53,12 @@ export component KainTerminalApp inherits Window {
             vertical-stretch: 1;
             ScrollView {
                 VerticalLayout {
+                    alignment: start;
                     padding: 12px;
                     Text {
                         text: root.output-text;
                         color: KainTheme.accent-green;
-                        font-size: 12px;
+                        font-size: KainTheme.font-caption;
                         wrap: word-wrap;
                     }
                 }
@@ -56,17 +66,19 @@ export component KainTerminalApp inherits Window {
         }
 
         HorizontalLayout {
-            height: 36px;
             spacing: 8px;
-            LineEdit {
+            KainInputShell {
                 horizontal-stretch: 1;
-                placeholder-text: "Enter shell command (e.g. ps, ls /etc/kain, df -h)...";
-                text <=> root.cmd-input;
-                accepted(t) => { root.run-command(t); root.cmd-input = ""; }
+                LineEdit {
+                    placeholder-text: "Enter shell command (e.g. ps, ls /etc/kain, df -h)...";
+                    text <=> root.cmd-input;
+                    accepted(t) => { root.run-command(t); root.cmd-input = ""; }
+                }
             }
             NeonPill {
                 label: "RUN";
                 accent: KainTheme.accent-cyan;
+                min-width: 68px;
                 clicked => { root.run-command(root.cmd-input); root.cmd-input = ""; }
             }
         }

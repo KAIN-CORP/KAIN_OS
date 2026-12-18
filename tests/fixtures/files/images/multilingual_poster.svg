@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="200" viewBox="0 0 480 200">
+  <rect width="480" height="200" rx="12" fill="#0E1424" stroke="#243356" stroke-width="2"/>
+  <text x="24" y="56" fill="#00F0FF" font-family="sans-serif" font-size="18">Multilingual Vector Graphic</text>
+  <text x="24" y="102" fill="#F5F3FF" font-family="sans-serif" font-size="16">தமிழ் மொழி — கெய்ன் இயங்குதளம் (KAIN_OS) கோப்பு சோதனை</text>
+  <text x="24" y="148" fill="#C4C9DB" font-family="sans-serif" font-size="16">हिन्दी भाषा — केन ऑपरेटिंग सिस्टम (KAIN_OS) फ़ाइल परीक्षण</text>
+</svg>

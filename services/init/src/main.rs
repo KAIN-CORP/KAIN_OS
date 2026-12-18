@@ -27,14 +27,100 @@ use serde::Deserialize;
 use std::collections::HashMap;
 use std::ffi::CString;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicU8, Ordering};
 use std::time::{Duration, Instant};
 use std::{fs, thread};
 
-static SHUTDOWN_REQUESTED: AtomicBool = AtomicBool::new(false);
+const SHUTDOWN_NONE: u8 = 0;
+const SHUTDOWN_POWEROFF: u8 = 1;
+const SHUTDOWN_REBOOT: u8 = 2;
 
-extern "C" fn handle_term_signal(_sig: nix::libc::c_int) {
-    SHUTDOWN_REQUESTED.store(true, Ordering::SeqCst);
+static SHUTDOWN_MODE: AtomicU8 = AtomicU8::new(SHUTDOWN_NONE);
+
+extern "C" fn handle_term_signal(sig: nix::libc::c_int) {
+    let mode = if sig == nix::libc::SIGINT {
+        SHUTDOWN_REBOOT
+    } else {
+        SHUTDOWN_POWEROFF
+    };
+    SHUTDOWN_MODE.store(mode, Ordering::SeqCst);
+}
+
+fn splash_arg_for_shutdown_mode(mode: u8) -> &'static str {
+    if mode == SHUTDOWN_REBOOT {
+        "--restart"
+    } else {
+        "--shutdown"
+    }
+}
+
+fn write_file_atomic(path: &Path, content: &str) -> std::io::Result<()> {
+    let parent = path.parent().unwrap_or_else(|| Path::new("/run"));
+    let fname = path.file_name().and_then(|s| s.to_str()).unwrap_or("state");
+    let tmp_path = parent.join(format!(".{}.tmp.{}", fname, std::process::id()));
+    fs::write(&tmp_path, content)?;
+    fs::rename(&tmp_path, path)
+}
+
+fn write_boot_stage_to(stage_path: &Path, status_path: Option<&Path>, stage: &str) {
+    let _ = write_file_atomic(stage_path, &format!("{}\n", stage));
+    if let Some(sp) = status_path {
+        let status_line = match stage {
+            "1" => "15 Initializing monitor\n",
+            "2" => "40 Securing system\n",
+            "3" => "65 Starting services\n",
+            "4" => "90 Loading apps\n",
+            "fade" => "100 Ready\n",
+            _ => "50 Booting\n",
+        };
+        let _ = write_file_atomic(sp, status_line);
+    }
+}
+
+fn emit_boot_stage(stage: &str) {
+    write_boot_stage_to(
+        Path::new("/run/kain-boot-stage"),
+        Some(Path::new("/run/kain-boot-status")),
+        stage,
+    );
+}
+
+fn is_compositor_stage_service(unit: &ServiceUnit) -> bool {
+    if unit.name == "kain-compositor" {
+        return true;
+    }
+    unit.after
+        .as_ref()
+        .map(|deps| deps.iter().any(|d| d == "kain-compositor"))
+        .unwrap_or(false)
+}
+
+fn wait_for_splash_release(splash_child: &mut Option<std::process::Child>, timeout: Duration) {
+    let Some(mut child) = splash_child.take() else {
+        return;
+    };
+    let start = Instant::now();
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => {
+                info!("[INIT] kain-splash exited cleanly ({}) — DRM/fb released", status);
+                return;
+            }
+            Ok(None) => {
+                if start.elapsed() >= timeout {
+                    warn!("[INIT] kain-splash timeout awaiting fade exit; sending SIGTERM");
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return;
+                }
+                thread::sleep(Duration::from_millis(20));
+            }
+            Err(e) => {
+                warn!("[INIT] Failed waiting on kain-splash: {}", e);
+                return;
+            }
+        }
+    }
 }
 
 // ─── Service unit definition ──────────────────────────────────────────────────
@@ -315,9 +401,21 @@ fn handle_child_exit(services: &mut Vec<Service>, pid: Pid, failed: bool) {
     }
 }
 
-// ─── Graceful shutdown ────────────────────────────────────────────────────────
-fn shutdown(services: &mut Vec<Service>) {
-    info!("[INIT] Initiating shutdown...");
+// ─── Graceful shutdown / reboot ───────────────────────────────────────────────
+fn shutdown(services: &mut Vec<Service>, mode: u8) {
+    let is_reboot = mode == SHUTDOWN_REBOOT;
+    let splash_flag = splash_arg_for_shutdown_mode(mode);
+    info!(
+        "[INIT] Initiating {} (splash {})...",
+        if is_reboot { "reboot" } else { "poweroff" },
+        splash_flag
+    );
+
+    if Path::new("/usr/bin/kain-splash").exists() {
+        let _ = std::process::Command::new("/usr/bin/kain-splash")
+            .arg(splash_flag)
+            .status();
+    }
 
     // Send SIGTERM to all running services
     for svc in services.iter_mut() {
@@ -327,8 +425,18 @@ fn shutdown(services: &mut Vec<Service>) {
         }
     }
 
-    // Wait up to 5s for graceful exit, then SIGKILL
-    thread::sleep(Duration::from_secs(5));
+    // Wait up to 5s for graceful exit, polling reap_children so fast exit finishes immediately
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < deadline {
+        reap_children(services);
+        let any_running = services
+            .iter()
+            .any(|s| matches!(s.state, ServiceState::Running(_)));
+        if !any_running {
+            break;
+        }
+        thread::sleep(Duration::from_millis(50));
+    }
 
     for svc in services.iter_mut() {
         if let ServiceState::Running(pid) = svc.state {
@@ -336,8 +444,12 @@ fn shutdown(services: &mut Vec<Service>) {
             nix::sys::signal::kill(pid, Signal::SIGKILL).ok();
         }
     }
+    reap_children(services);
 
-    info!("[INIT] Shutdown complete");
+    info!(
+        "[INIT] {} complete",
+        if is_reboot { "Reboot" } else { "Shutdown" }
+    );
 }
 
 // ─── main ─────────────────────────────────────────────────────────────────────
@@ -394,15 +506,24 @@ fn main() -> Result<()> {
         let _ = std::process::Command::new("/usr/bin/dbus-uuidgen").arg("--ensure").status();
     }
 
-    fn emit_boot_stage(stage: &str) {
-        let _ = fs::write("/run/kain-boot-stage", format!("{}\n", stage));
-        if Path::new("/usr/bin/kain-splash").exists() {
-            let _ = std::process::Command::new("/usr/bin/kain-splash")
-                .arg(format!("--stage={}", stage))
-                .status();
-        }
-    }
     emit_boot_stage("1");
+    let mut splash_child: Option<std::process::Child> = if Path::new("/usr/bin/kain-splash").exists() {
+        match std::process::Command::new("/usr/bin/kain-splash")
+            .arg("--watch")
+            .spawn()
+        {
+            Ok(ch) => {
+                info!("[INIT] Spawned kain-splash --watch asynchronously (PID {})", ch.id());
+                Some(ch)
+            }
+            Err(e) => {
+                warn!("[INIT] Failed to spawn kain-splash --watch: {}", e);
+                None
+            }
+        }
+    } else {
+        None
+    };
 
     // Bring up eudev if installed so DRM/libinput nodes get udev tags before compositor starts
     if Path::new("/sbin/udevd").exists() {
@@ -435,59 +556,78 @@ fn main() -> Result<()> {
 
     let mut services: Vec<Service> = units.into_iter().map(Service::new).collect();
 
-    // ── Phase 3: Start services in order ──
+    // ── Phase 3: Start non-compositor services first while splash animates ──
     emit_boot_stage("3");
-    // Simple: start all Pending services whose dependencies are Running
-    let mut all_started = false;
-    let mut iterations = 0;
-    while !all_started && iterations < 10 {
-        all_started = true;
-        let running_names: Vec<String> = services.iter()
-            .filter(|s| matches!(s.state, ServiceState::Running(_)))
-            .map(|s| s.unit.name.clone())
-            .collect();
+    let start_wave = |services: &mut Vec<Service>, include_compositor: bool| {
+        let mut all_started = false;
+        let mut iterations = 0;
+        while !all_started && iterations < 10 {
+            all_started = true;
+            let running_names: Vec<String> = services
+                .iter()
+                .filter(|s| matches!(s.state, ServiceState::Running(_)))
+                .map(|s| s.unit.name.clone())
+                .collect();
 
-        for i in 0..services.len() {
-            if services[i].state != ServiceState::Pending {
-                continue;
-            }
-            all_started = false;
-
-            // Check dependencies: satisfy if Running OR if target unit is absent/Failed after retry wait
-            let deps_met = services[i].unit.after.as_ref()
-                .map(|deps| deps.iter().all(|dep| {
-                    running_names.contains(dep)
-                        || !services.iter().any(|s| &s.unit.name == dep)
-                        || (iterations >= 4 && services.iter().any(|s| &s.unit.name == dep && s.state == ServiceState::Failed))
-                }))
-                .unwrap_or(true);
-
-            if deps_met {
-                // Clone the unit to avoid borrow conflicts
-                let mut svc = services[i].clone();
-                // we need to start it
-                if let Err(e) = start_service(&mut svc) {
-                    error!("[INIT] Failed to start {}: {}", svc.unit.name, e);
-                    svc.state = ServiceState::Failed;
+            for i in 0..services.len() {
+                if services[i].state != ServiceState::Pending {
+                    continue;
                 }
-                services[i] = svc;
+                if !include_compositor && is_compositor_stage_service(&services[i].unit) {
+                    continue;
+                }
+                all_started = false;
+
+                // Check dependencies: satisfy if Running OR if target unit is absent/Failed after retry wait
+                let deps_met = services[i]
+                    .unit
+                    .after
+                    .as_ref()
+                    .map(|deps| {
+                        deps.iter().all(|dep| {
+                            running_names.contains(dep)
+                                || !services.iter().any(|s| &s.unit.name == dep)
+                                || (iterations >= 4
+                                    && services
+                                        .iter()
+                                        .any(|s| &s.unit.name == dep && s.state == ServiceState::Failed))
+                        })
+                    })
+                    .unwrap_or(true);
+
+                if deps_met {
+                    let mut svc = services[i].clone();
+                    if let Err(e) = start_service(&mut svc) {
+                        error!("[INIT] Failed to start {}: {}", svc.unit.name, e);
+                        svc.state = ServiceState::Failed;
+                    }
+                    services[i] = svc;
+                }
+            }
+
+            if !all_started {
+                thread::sleep(Duration::from_millis(100));
+                iterations += 1;
             }
         }
+    };
 
-        if !all_started {
-            thread::sleep(Duration::from_millis(100));
-            iterations += 1;
-        }
-    }
+    start_wave(&mut services, false);
 
+    // Signal fade & await clean DRM/fb release before starting kain-compositor
     emit_boot_stage("4");
     emit_boot_stage("fade");
+    wait_for_splash_release(&mut splash_child, Duration::from_millis(1500));
+
+    // Wave 2: Start kain-compositor and shell/notifications with DRM master free
+    start_wave(&mut services, true);
     info!("[INIT] All services started. Entering main loop.");
 
     // ── Phase 4: Main event loop ──
     loop {
-        if SHUTDOWN_REQUESTED.load(Ordering::Relaxed) {
-            shutdown(&mut services);
+        let mode = SHUTDOWN_MODE.load(Ordering::Relaxed);
+        if mode != SHUTDOWN_NONE {
+            shutdown(&mut services, mode);
             break;
         }
 
@@ -528,5 +668,93 @@ impl Clone for Service {
 impl PartialEq for Service {
     fn eq(&self, other: &Self) -> bool {
         self.unit.name == other.unit.name
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_atomic_boot_stage_write() {
+        let dir = std::env::temp_dir().join(format!("kain_init_test_{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let stage_p = dir.join("kain-boot-stage");
+        let status_p = dir.join("kain-boot-status");
+
+        for st in ["1", "2", "3", "4", "fade"] {
+            write_boot_stage_to(&stage_p, Some(&status_p), st);
+            assert_eq!(fs::read_to_string(&stage_p).unwrap(), format!("{}\n", st));
+            assert!(!fs::read_to_string(&status_p).unwrap().trim().is_empty());
+        }
+        let entries: Vec<_> = fs::read_dir(&dir)
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .map(|e| e.file_name().to_string_lossy().to_string())
+            .collect();
+        assert_eq!(entries.len(), 2, "unexpected leftover temp files: {:?}", entries);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn test_sigterm_vs_sigint_splash_modes() {
+        SHUTDOWN_MODE.store(SHUTDOWN_NONE, Ordering::SeqCst);
+        handle_term_signal(nix::libc::SIGTERM);
+        let m_term = SHUTDOWN_MODE.load(Ordering::SeqCst);
+        assert_eq!(m_term, SHUTDOWN_POWEROFF);
+        assert_eq!(splash_arg_for_shutdown_mode(m_term), "--shutdown");
+
+        handle_term_signal(nix::libc::SIGINT);
+        let m_int = SHUTDOWN_MODE.load(Ordering::SeqCst);
+        assert_eq!(m_int, SHUTDOWN_REBOOT);
+        assert_eq!(splash_arg_for_shutdown_mode(m_int), "--restart");
+        SHUTDOWN_MODE.store(SHUTDOWN_NONE, Ordering::SeqCst);
+    }
+
+    #[test]
+    fn test_compositor_wave_classification() {
+        let comp = ServiceUnit {
+            name: "kain-compositor".into(),
+            description: None,
+            exec: "/usr/bin/kain-compositor".into(),
+            args: None,
+            after: Some(vec!["kain-power".into()]),
+            restart: None,
+            user: None,
+            env: None,
+        };
+        let shell = ServiceUnit {
+            name: "kain-shell".into(),
+            description: None,
+            exec: "/usr/bin/kain-shell".into(),
+            args: None,
+            after: Some(vec!["kain-compositor".into()]),
+            restart: None,
+            user: None,
+            env: None,
+        };
+        let net = ServiceUnit {
+            name: "kain-network".into(),
+            description: None,
+            exec: "/usr/bin/kain-network".into(),
+            args: None,
+            after: None,
+            restart: None,
+            user: None,
+            env: None,
+        };
+        assert!(is_compositor_stage_service(&comp));
+        assert!(is_compositor_stage_service(&shell));
+        assert!(!is_compositor_stage_service(&net));
+    }
+
+    #[test]
+    fn test_wait_for_splash_release_non_blocking_after_exit() {
+        let child = std::process::Command::new("/bin/true").spawn().unwrap();
+        let mut opt = Some(child);
+        let t0 = Instant::now();
+        wait_for_splash_release(&mut opt, Duration::from_millis(500));
+        assert!(opt.is_none());
+        assert!(t0.elapsed() < Duration::from_millis(300));
     }
 }

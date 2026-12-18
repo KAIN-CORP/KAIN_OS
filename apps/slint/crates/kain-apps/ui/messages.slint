@@ -1,5 +1,5 @@
-import { KainTheme, NeonCard, NeonPill } from "../../../ui/theme.slint";
-import { Palette, ScrollView, LineEdit } from "std-widgets.slint";
+import { KainTheme, NeonCard, NeonPill, KainInputShell } from "../../../ui/theme.slint";
+import { ScrollView, LineEdit } from "std-widgets.slint";
 
 export struct MsgRow {
     sender: string,
@@ -9,18 +9,25 @@ export struct MsgRow {
 
 export component KainMessagesApp inherits Window {
     title: "KAIN Messages";
+    no-frame: true;
     preferred-width: 880px;
     preferred-height: 540px;
     background: KainTheme.bg-void;
-    init => { Palette.color-scheme = ColorScheme.dark; }
+    init => {
+        KainTheme.sync-palette();
+        KainTheme.touch-profile = root.width < 1200px;
+    }
 
-    in-out property <string> peer-name: "KAIN SMS / Local Thread";
-    in-out property <string> transport-info: "[MODEM SIMULATOR] Stored: /var/lib/kain/messages";
+    in-out property <string> peer-name: "Local Thread";
+    in-out property <string> transport-info: "[MODEM SIM] Probing storage...";
     in-out property <string> draft-text: "";
     in-out property <[MsgRow]> messages: [];
 
     callback send-message(string);
     callback simulate-reply();
+    callback close-window();
+
+    changed width => { KainTheme.touch-profile = root.width < 1200px; }
 
     VerticalLayout {
         x: 0px; y: 0px; width: 100%; height: 100%;
@@ -28,14 +35,26 @@ export component KainMessagesApp inherits Window {
         spacing: 8px;
 
         Rectangle {
-            height: 40px; border-radius: 8px; background: KainTheme.bg-panel;
-            border-width: 1px; border-color: KainTheme.border-subtle;
-            HorizontalLayout {
-                padding-left: 12px; padding-right: 12px; spacing: 8px;
-                Text { text: "KAIN MESSAGES"; color: KainTheme.accent-cyan; font-size: 13px; font-weight: 700; vertical-alignment: center; }
-                Text { text: root.peer-name; color: KainTheme.text-primary; font-size: 12px; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
-                Text { text: root.transport-info; color: KainTheme.accent-amber; font-size: 10px; vertical-alignment: center; overflow: elide; }
-                NeonPill { label: "SIM RX"; accent: KainTheme.accent-violet; clicked => { root.simulate-reply(); } }
+            border-radius: KainTheme.radius-md;
+            background: KainTheme.bg-panel;
+            border-width: 1px;
+            border-color: KainTheme.border-subtle;
+            VerticalLayout {
+                padding: 8px;
+                spacing: 4px;
+                HorizontalLayout {
+                    spacing: 8px;
+                    Text { text: "KAIN MESSAGES"; color: KainTheme.accent-cyan; font-size: KainTheme.font-label; font-weight: 700; vertical-alignment: center; }
+                    Text { text: root.peer-name; color: KainTheme.text-primary; font-size: KainTheme.font-caption; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                    NeonPill { label: "SIM RX"; accent: KainTheme.accent-violet-bar; min-width: 72px; clicked => { root.simulate-reply(); } }
+                    NeonPill { label: "✕"; accent: KainTheme.accent-red; min-width: 44px; clicked => { root.close-window(); } }
+                }
+                Text {
+                    text: root.transport-info;
+                    color: KainTheme.accent-amber;
+                    font-size: KainTheme.font-caption;
+                    wrap: word-wrap;
+                }
             }
         }
 
@@ -44,20 +63,21 @@ export component KainMessagesApp inherits Window {
             vertical-stretch: 1;
             ScrollView {
                 VerticalLayout {
+                    alignment: start;
                     padding: 10px;
-                    spacing: 6px;
+                    spacing: 8px;
                     for m in root.messages : Rectangle {
-                        height: 48px;
-                        border-radius: 8px;
+                        border-radius: KainTheme.radius-sm;
                         background: KainTheme.bg-elevated;
                         VerticalLayout {
-                            padding: 8px;
-                            spacing: 2px;
+                            padding: 10px;
+                            spacing: 4px;
                             HorizontalLayout {
-                                Text { text: m.sender; color: KainTheme.accent-cyan; font-size: 11px; font-weight: 700; horizontal-stretch: 1; }
-                                Text { text: m.stamp; color: KainTheme.text-muted; font-size: 10px; }
+                                spacing: 8px;
+                                Text { text: m.sender; color: KainTheme.accent-cyan; font-size: KainTheme.font-caption; font-weight: 700; horizontal-stretch: 1; overflow: elide; }
+                                Text { text: m.stamp; color: KainTheme.text-muted; font-size: KainTheme.font-caption; }
                             }
-                            Text { text: m.body; color: KainTheme.text-primary; font-size: 12px; overflow: elide; }
+                            Text { text: m.body; color: KainTheme.text-primary; font-size: KainTheme.font-caption; wrap: word-wrap; }
                         }
                     }
                 }
@@ -65,16 +85,19 @@ export component KainMessagesApp inherits Window {
         }
 
         HorizontalLayout {
-            height: 36px; spacing: 8px;
-            LineEdit {
+            spacing: 8px;
+            KainInputShell {
                 horizontal-stretch: 1;
-                placeholder-text: "Write SMS / தமிழ் / हिन्दी message...";
-                text <=> root.draft-text;
-                accepted(t) => { root.send-message(t); root.draft-text = ""; }
+                LineEdit {
+                    placeholder-text: "Write SMS / தமிழ் / हिन्दी message...";
+                    text <=> root.draft-text;
+                    accepted(t) => { root.send-message(t); root.draft-text = ""; }
+                }
             }
             NeonPill {
                 label: "SEND";
                 accent: KainTheme.accent-green;
+                min-width: 72px;
                 clicked => { root.send-message(root.draft-text); root.draft-text = ""; }
             }
         }

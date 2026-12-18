@@ -1,0 +1,2 @@
+Deep nested path fixture (repo-relative length=236 chars).
+தமிழ் மொழி — கெய்ன் இயங்குதளம் (KAIN_OS) கோப்பு சோதனை

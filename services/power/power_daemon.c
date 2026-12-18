@@ -227,17 +227,36 @@ void kain_power_poll(void) {
 
     FILE *status = fopen("/run/kain-power.status", "w");
     if (status) {
+        char bat_pct_str[16], bl_pct_str[16];
+        if (g_power_state.has_battery && g_power_state.battery_percentage >= 0) {
+            snprintf(bat_pct_str, sizeof(bat_pct_str), "%d", g_power_state.battery_percentage);
+        } else {
+            snprintf(bat_pct_str, sizeof(bat_pct_str), "not_present");
+        }
+        if (g_power_state.has_backlight && g_power_state.backlight_pct >= 0) {
+            snprintf(bl_pct_str, sizeof(bl_pct_str), "%d", g_power_state.backlight_pct);
+        } else {
+            snprintf(bl_pct_str, sizeof(bl_pct_str), "not_present");
+        }
+        const char *bat_status = !g_power_state.has_battery ? "not_present"
+            : (g_power_state.is_charging ? "charging" : "discharging");
+        const char *bl_status = g_power_state.has_backlight ? "available" : "not_present";
+        const char *bl_dev = (g_power_state.has_backlight && g_power_state.backlight_dev[0])
+            ? g_power_state.backlight_dev : "none";
+
         fprintf(status,
-            "battery_present=%d\nbattery_pct=%d\ncharging=%d\n"
-            "backlight_present=%d\nbacklight_dev=%s\nbacklight_pct=%d\n"
+            "battery_present=%d\nbattery_pct=%s\nbattery_status=%s\ncharging=%d\n"
+            "backlight_present=%d\nbacklight_dev=%s\nbacklight_pct=%s\nbacklight_status=%s\n"
             "cpu_temp_c=%.1f\nlid_state=%s\nsuspend_modes=%s\n"
             "wakelocks=%d\ncgroup2_active=%d\ncgroup_usage_usec=%llu\nprofile=%s\n",
             g_power_state.has_battery ? 1 : 0,
-            g_power_state.battery_percentage,
+            bat_pct_str,
+            bat_status,
             g_power_state.is_charging ? 1 : 0,
             g_power_state.has_backlight ? 1 : 0,
-            g_power_state.backlight_dev,
-            g_power_state.backlight_pct,
+            bl_dev,
+            bl_pct_str,
+            bl_status,
             g_power_state.cpu_temp_c,
             g_power_state.lid_state,
             g_power_state.suspend_modes,
@@ -345,10 +364,21 @@ int main(int argc, char **argv) {
     bool daemon_mode = (argc > 1 && strcmp(argv[1], "--daemon") == 0);
     if (!daemon_mode) {
         kain_power_poll();
-        printf("[kain-power] Battery: %d%% (present=%s) | Backlight: %d%% (%s) | CPU Temp: %.1f C | cgroup2=%s\n",
-            g_power_state.battery_percentage,
+        char bat_disp[24], bl_disp[24];
+        if (g_power_state.has_battery && g_power_state.battery_percentage >= 0) {
+            snprintf(bat_disp, sizeof(bat_disp), "%d%%", g_power_state.battery_percentage);
+        } else {
+            snprintf(bat_disp, sizeof(bat_disp), "Not present");
+        }
+        if (g_power_state.has_backlight && g_power_state.backlight_pct >= 0) {
+            snprintf(bl_disp, sizeof(bl_disp), "%d%%", g_power_state.backlight_pct);
+        } else {
+            snprintf(bl_disp, sizeof(bl_disp), "Not available");
+        }
+        printf("[kain-power] Battery: %s (present=%s) | Backlight: %s (%s) | CPU Temp: %.1f C | cgroup2=%s\n",
+            bat_disp,
             g_power_state.has_battery ? "yes" : "no",
-            g_power_state.backlight_pct,
+            bl_disp,
             g_power_state.has_backlight ? g_power_state.backlight_dev : "none",
             g_power_state.cpu_temp_c,
             g_power_state.cgroup2_active ? "yes" : "no");

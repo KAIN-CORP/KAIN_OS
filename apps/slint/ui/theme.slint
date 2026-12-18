@@ -1,26 +1,73 @@
-// Obsidian Neon Shared Design Tokens (Slint 1.x)
+// KAIN_OS Unified Design Tokens (Slint 1.x) — Synced with ui/themes/tokens.json v3.1.0
+// Supports Obsidian Neon (Dark) & Nordic Slate (Light) with >= 4.5:1 WCAG AA contrast,
+// 4/8pt spacing scale, >= 12px typography, >= 44px touch targets, and frameless window chrome.
+
+import { Palette } from "std-widgets.slint";
+
 export global KainTheme {
-    // Core Obsidian Neon Palette
-    out property <brush> bg-void: #070A12;
-    out property <brush> bg-panel: #0E1424;
-    out property <brush> bg-card: #131B2E;
-    out property <brush> bg-elevated: #1A243D;
-    out property <brush> border-subtle: #243356;
-    out property <brush> border-cyan: #00F0FF;
-    out property <brush> accent-cyan: #00F0FF;
-    out property <brush> accent-green: #2DFF9E;
-    out property <brush> accent-violet: #A855F7;
-    out property <brush> accent-amber: #F59E0B;
-    out property <brush> accent-red: #FF4D6D;
-    out property <brush> text-primary: #F1F5FF;
-    out property <brush> text-secondary: #94A3B8;
-    out property <brush> text-muted: #64748B;
+    in-out property <bool> dark-mode: true;
+    in-out property <bool> touch-profile: false;
+
+    // ── Spacing Scale (4/8 pt: 4, 8, 12, 16, 20, 24, 32, 48) ─────────────────
+    out property <length> space-xs: 4px;
+    out property <length> space-sm: 8px;
+    out property <length> space-sm-md: 12px;
+    out property <length> space-md: 16px;
+    out property <length> space-md-lg: 20px;
+    out property <length> space-lg: 24px;
+    out property <length> space-xl: 32px;
+    out property <length> space-xxl: 48px;
+
+    // ── Type Scale (all >= 12px) ──────────────────────────────────────────────
+    out property <length> font-caption: 12px;
+    out property <length> font-label: 13px;
+    out property <length> font-body: 14px;
+    out property <length> font-h2: 16px;
+    out property <length> font-h1: 22px;
+    out property <length> font-display: 32px;
+
+    // ── Radii ─────────────────────────────────────────────────────────────────
+    out property <length> radius-sm: 6px;
+    out property <length> radius-md: 10px;
+    out property <length> radius-lg: 14px;
+    out property <length> radius-pill: 999px;
+
+    // ── Touch Target Minimums ─────────────────────────────────────────────────
+    out property <length> touch-min: root.touch-profile ? 44px : 32px;
+
+    // ── Color Palette (Obsidian Neon Dark / Nordic Slate Light) ───────────────
+    out property <brush> bg-boot: #000000;
+    out property <brush> bg-void: root.dark-mode ? #070A12 : #F4F6FB;
+    out property <brush> bg-panel: root.dark-mode ? #0E1424 : #FFFFFF;
+    out property <brush> bg-card: root.dark-mode ? #131B2E : #EDF1F8;
+    out property <brush> bg-elevated: root.dark-mode ? #1A243D : #E2E8F4;
+    out property <brush> border-subtle: root.dark-mode ? #243356 : #CBD5E1;
+    out property <brush> border-cyan: root.dark-mode ? #00F0FF : #0284C7;
+    out property <brush> pill-active-bg: root.dark-mode ? #12314A : #DBEAFE;
+
+    // Accents (>= 4.5:1 on bg-panel / bg-card / bg-elevated)
+    out property <brush> accent-cyan: root.dark-mode ? #00F0FF : #0369A1;
+    out property <brush> accent-green: root.dark-mode ? #34D399 : #065F46;
+    out property <brush> accent-violet: root.dark-mode ? #C084FC : #6D28D9;
+    out property <brush> accent-violet-bar: root.dark-mode ? #A855F7 : #7C3AED;
+    out property <brush> accent-pink: root.dark-mode ? #EC4899 : #BE185D;
+    out property <brush> accent-amber: root.dark-mode ? #FBBF24 : #92400E;
+    out property <brush> accent-red: root.dark-mode ? #FB7185 : #BE123C;
+
+    // Text hierarchy (>= 4.5:1 WCAG AA contrast)
+    out property <brush> text-primary: root.dark-mode ? #F5F3FF : #0F172A;
+    out property <brush> text-secondary: root.dark-mode ? #C4C9DB : #334155;
+    out property <brush> text-muted: root.dark-mode ? #9AA5BE : #475569;
+
+    public function sync-palette() {
+        Palette.color-scheme = root.dark-mode ? ColorScheme.dark : ColorScheme.light;
+    }
 }
 
 export component NeonCard inherits Rectangle {
     in property <brush> accent: KainTheme.border-subtle;
     background: KainTheme.bg-card;
-    border-radius: 10px;
+    border-radius: KainTheme.radius-md;
     border-width: 1px;
     border-color: KainTheme.border-subtle;
     clip: true;
@@ -39,23 +86,80 @@ export component NeonPill inherits Rectangle {
     in property <brush> accent: KainTheme.accent-cyan;
     callback clicked;
 
-    height: 30px;
-    min-width: 68px;
-    border-radius: 7px;
+    min-height: KainTheme.touch-min;
+    min-width: 44px;
+    border-radius: KainTheme.radius-sm;
     border-width: 1px;
     border-color: root.active ? root.accent : KainTheme.border-subtle;
-    background: root.active ? #12314A : KainTheme.bg-elevated;
+    background: root.active ? KainTheme.pill-active-bg : KainTheme.bg-elevated;
 
-    Text {
-        text: root.label;
-        color: root.active ? root.accent : KainTheme.text-primary;
-        font-size: 12px;
-        font-weight: root.active ? 700 : 500;
-        horizontal-alignment: center;
-        vertical-alignment: center;
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        Text {
+            text: root.label;
+            color: root.active ? root.accent : KainTheme.text-primary;
+            font-size: KainTheme.font-caption;
+            font-weight: root.active ? 700 : 500;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            overflow: elide;
+        }
     }
 
     TouchArea {
         clicked => { root.clicked(); }
+    }
+}
+
+export component KainInputShell inherits Rectangle {
+    background: KainTheme.bg-elevated;
+    border-radius: KainTheme.radius-sm;
+    border-width: 1px;
+    border-color: KainTheme.border-subtle;
+    min-height: KainTheme.touch-min;
+}
+
+export component KainWindowBar inherits Rectangle {
+    in property <string> app-title: "KAIN_OS";
+    in property <string> subtitle: "";
+    in property <brush> accent: KainTheme.accent-cyan;
+    callback close-requested;
+
+    height: 44px;
+    background: KainTheme.bg-panel;
+    border-radius: KainTheme.radius-md;
+    border-width: 1px;
+    border-color: KainTheme.border-subtle;
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 8px;
+        spacing: 8px;
+
+        Text {
+            text: root.app-title;
+            color: root.accent;
+            font-size: KainTheme.font-label;
+            font-weight: 700;
+            vertical-alignment: center;
+        }
+        if root.subtitle != "" : Text {
+            text: root.subtitle;
+            color: KainTheme.text-secondary;
+            font-size: KainTheme.font-caption;
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        if root.subtitle == "" : Rectangle {
+            horizontal-stretch: 1;
+        }
+        NeonPill {
+            label: "✕";
+            accent: KainTheme.accent-red;
+            min-width: 44px;
+            clicked => { root.close-requested(); }
+        }
     }
 }

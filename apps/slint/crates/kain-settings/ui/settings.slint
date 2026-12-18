@@ -8,30 +8,59 @@ export struct NetIfaceRow {
     mac: string,
 }
 
+export struct PortalGrantRow {
+    app: string,
+    cap: string,
+    allowed: bool,
+}
+
 export component KainSettingsApp inherits Window {
     title: "KAIN Settings";
+    no-frame: true;
     preferred-width: 920px;
-    preferred-height: 560px;
+    preferred-height: 640px;
     background: KainTheme.bg-void;
+    init => {
+        KainTheme.sync-palette();
+        KainTheme.touch-profile = root.width < 1200px;
+    }
 
     // 0 = EN, 1 = TA (Tamil), 2 = HI (Hindi)
     in-out property <int> lang-idx: 0;
-    in-out property <string> active-profile: "Balanced";
+    in-out property <bool> dark-mode: true;
+    in-out property <int> scale-pct: 100;
+    in-out property <string> boot-theme: "heartbeat";
     in-out property <bool> reduced-motion: false;
-    in-out property <string> kernel-str: "Linux 6.12.121 x86_64";
+    in-out property <string> active-profile: "Balanced";
+
+    in-out property <string> kernel-str: "Probing...";
     in-out property <string> hostname-str: "kain-os";
-    in-out property <string> mem-str: "110 / 1967 MB";
-    in-out property <string> lsm-str: "landlock,lockdown,yama,apparmor";
-    in-out property <string> fw-str: "nftables inet kain_shield: ACTIVE";
-    in-out property <string> power-str: "AC / Balanced | Backlight: auto";
+    in-out property <string> mem-str: "0 / 0 MB";
+    in-out property <string> lsm-str: "Probing...";
+    in-out property <string> fw-str: "Probing...";
+    in-out property <string> auth-str: "Probing...";
+    in-out property <bool> lockdown-active: false;
+    in-out property <string> portal-status: "Probing kain-portal...";
+    in-out property <[PortalGrantRow]> grants: [];
+
+    in-out property <string> battery-str: "Not present (AC / VM)";
+    in-out property <string> backlight-str: "Not available";
+    in-out property <string> thermal-str: "Unavailable";
     in-out property <[NetIfaceRow]> ifaces: [];
 
     callback refresh-requested();
     callback profile-selected(string);
     callback lang-selected(int);
+    callback toggle-theme();
+    callback scale-selected(int);
+    callback boot-theme-selected(string);
     callback toggle-reduced-motion();
+    callback toggle-lockdown();
+    callback toggle-grant(string, string, bool);
+    callback close-window();
 
     property <bool> compact: root.width < 640px;
+    changed width => { KainTheme.touch-profile = root.width < 1200px; }
 
     VerticalLayout {
         x: 0px;
@@ -41,42 +70,52 @@ export component KainSettingsApp inherits Window {
         padding: 12px;
         spacing: 10px;
 
-        // Top Header Bar
+        // Top Header Bar (zero clipping at 390px)
         Rectangle {
-            height: 44px;
-            border-radius: 10px;
+            border-radius: KainTheme.radius-md;
             background: KainTheme.bg-panel;
             border-width: 1px;
             border-color: KainTheme.border-subtle;
 
-            HorizontalLayout {
-                padding-left: 14px;
-                padding-right: 12px;
-                spacing: 8px;
-                alignment: space-between;
+            VerticalLayout {
+                padding: 8px;
+                spacing: 6px;
 
                 HorizontalLayout {
-                    spacing: 10px;
+                    spacing: 6px;
                     Text {
                         text: root.lang-idx == 1 ? "KAIN அமைப்புகள்" :
                               root.lang-idx == 2 ? "KAIN सेटिंग्स" : "KAIN SETTINGS";
                         color: KainTheme.accent-cyan;
-                        font-size: 15px;
+                        font-size: KainTheme.font-h2;
                         font-weight: 700;
                         vertical-alignment: center;
+                        horizontal-stretch: 1;
+                        overflow: elide;
                     }
-                    Text {
+                    if !root.compact : Text {
                         text: root.hostname-str;
                         color: KainTheme.text-secondary;
-                        font-size: 12px;
+                        font-size: KainTheme.font-caption;
                         vertical-alignment: center;
-                        visible: !root.compact;
+                    }
+                    NeonPill {
+                        label: "SYNC";
+                        accent: KainTheme.accent-green;
+                        min-width: 64px;
+                        clicked => { root.refresh-requested(); }
+                    }
+                    NeonPill {
+                        label: "✕";
+                        accent: KainTheme.accent-red;
+                        min-width: 44px;
+                        clicked => { root.close-window(); }
                     }
                 }
 
                 HorizontalLayout {
                     spacing: 6px;
-                    alignment: end;
+                    alignment: start;
                     NeonPill {
                         label: "EN";
                         active: root.lang-idx == 0;
@@ -92,46 +131,183 @@ export component KainSettingsApp inherits Window {
                         active: root.lang-idx == 2;
                         clicked => { root.lang-idx = 2; root.lang-selected(2); }
                     }
-                    NeonPill {
-                        label: "SYNC";
-                        active: false;
-                        accent: KainTheme.accent-green;
-                        clicked => { root.refresh-requested(); }
-                    }
                 }
             }
         }
 
-        // Scrollable Body
+        // Scrollable Body (alignment: start prevents stretched empty cards)
         ScrollView {
             vertical-stretch: 1;
 
             VerticalLayout {
+                alignment: start;
                 spacing: 10px;
                 padding: 2px;
 
-                // System & Security Card
+                // 1. Appearance, Theme, Scale & Boot Animation
                 NeonCard {
-                    accent: KainTheme.accent-cyan;
+                    vertical-stretch: 0;
+                    accent: KainTheme.accent-violet-bar;
                     VerticalLayout {
                         padding: 12px;
-                        spacing: 6px;
+                        spacing: 8px;
+
                         Text {
-                            text: root.lang-idx == 1 ? "கணினி & பாதுகாப்பு (LIVE)" :
-                                  root.lang-idx == 2 ? "सिस्टम और सुरक्षा (LIVE)" : "SYSTEM & KERNEL SECURITY (LIVE)";
-                            color: KainTheme.accent-cyan;
-                            font-size: 12px;
+                            text: root.lang-idx == 1 ? "தோற்றம் & பூட் அனிமேஷன்" :
+                                  root.lang-idx == 2 ? "थीम, स्केल और बूट एनिमेशन" : "DISPLAY, THEME & BOOT ANIMATION";
+                            color: KainTheme.accent-violet;
+                            font-size: KainTheme.font-caption;
                             font-weight: 700;
                         }
-                        Text { text: "Kernel: " + root.kernel-str; color: KainTheme.text-primary; font-size: 12px; wrap: word-wrap; }
-                        Text { text: "Memory: " + root.mem-str; color: KainTheme.text-primary; font-size: 12px; }
-                        Text { text: "LSM Stack: " + root.lsm-str; color: KainTheme.accent-green; font-size: 12px; wrap: word-wrap; }
-                        Text { text: "Firewall: " + root.fw-str; color: KainTheme.accent-violet; font-size: 12px; wrap: word-wrap; }
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            NeonPill {
+                                label: root.dark-mode ? "Theme: Dark (Obsidian)" : "Theme: Light (Nordic)";
+                                active: true;
+                                accent: KainTheme.accent-cyan;
+                                horizontal-stretch: 1;
+                                clicked => { root.toggle-theme(); }
+                            }
+                            NeonPill {
+                                label: "100%";
+                                active: root.scale-pct == 100;
+                                min-width: 58px;
+                                clicked => { root.scale-pct = 100; root.scale-selected(100); }
+                            }
+                            NeonPill {
+                                label: "200%";
+                                active: root.scale-pct == 200;
+                                min-width: 58px;
+                                clicked => { root.scale-pct = 200; root.scale-selected(200); }
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            NeonPill {
+                                label: "Boot: Heartbeat";
+                                active: root.boot-theme == "heartbeat";
+                                accent: KainTheme.accent-cyan;
+                                horizontal-stretch: 1;
+                                clicked => { root.boot-theme = "heartbeat"; root.boot-theme-selected("heartbeat"); }
+                            }
+                            NeonPill {
+                                label: "Boot: Simple";
+                                active: root.boot-theme == "simple";
+                                accent: KainTheme.accent-amber;
+                                horizontal-stretch: 1;
+                                clicked => { root.boot-theme = "simple"; root.boot-theme-selected("simple"); }
+                            }
+                            NeonPill {
+                                label: root.reduced-motion ? "Motion: Reduced" : "Motion: Full";
+                                active: root.reduced-motion;
+                                accent: KainTheme.accent-violet-bar;
+                                horizontal-stretch: 1;
+                                clicked => { root.toggle-reduced-motion(); }
+                            }
+                        }
                     }
                 }
 
-                // Network Interfaces Card (real /sys/class/net + getifaddrs)
+                // 2. Power & Hardware Sensors (Structured rows, zero raw debug strings)
                 NeonCard {
+                    vertical-stretch: 0;
+                    accent: KainTheme.accent-amber;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 8px;
+                        Text {
+                            text: root.lang-idx == 1 ? "சக்தி மற்றும் வன்பொருள்" :
+                                  root.lang-idx == 2 ? "पावर और हार्डवेयर" : "POWER & HARDWARE";
+                            color: KainTheme.accent-amber;
+                            font-size: KainTheme.font-caption;
+                            font-weight: 700;
+                        }
+                        Text { text: "Battery: " + root.battery-str; color: KainTheme.text-primary; font-size: KainTheme.font-caption; wrap: word-wrap; }
+                        Text { text: "Backlight: " + root.backlight-str; color: KainTheme.text-primary; font-size: KainTheme.font-caption; wrap: word-wrap; }
+                        Text { text: "CPU Temp: " + root.thermal-str; color: KainTheme.text-secondary; font-size: KainTheme.font-caption; wrap: word-wrap; }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            NeonPill {
+                                label: "Power Save";
+                                active: root.active-profile == "Save";
+                                accent: KainTheme.accent-green;
+                                horizontal-stretch: 1;
+                                clicked => { root.active-profile = "Save"; root.profile-selected("powersave"); }
+                            }
+                            NeonPill {
+                                label: "Balanced";
+                                active: root.active-profile == "Balanced";
+                                accent: KainTheme.accent-cyan;
+                                horizontal-stretch: 1;
+                                clicked => { root.active-profile = "Balanced"; root.profile-selected("schedutil"); }
+                            }
+                            NeonPill {
+                                label: "Perf";
+                                active: root.active-profile == "Perf";
+                                accent: KainTheme.accent-amber;
+                                horizontal-stretch: 1;
+                                clicked => { root.active-profile = "Perf"; root.profile-selected("performance"); }
+                            }
+                        }
+                    }
+                }
+
+                // 3. Security, Privacy & Portal Permissions (folded from KAIN Shield)
+                NeonCard {
+                    vertical-stretch: 0;
+                    accent: root.lockdown-active ? KainTheme.accent-red : KainTheme.accent-cyan;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 6px;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Text {
+                                text: root.lang-idx == 1 ? "பாதுகாப்பு & தனியுரிமை" :
+                                      root.lang-idx == 2 ? "सुरक्षा और गोपनीयता" : "SECURITY, PRIVACY & PERMISSIONS";
+                                color: root.lockdown-active ? KainTheme.accent-red : KainTheme.accent-cyan;
+                                font-size: KainTheme.font-caption;
+                                font-weight: 700;
+                                horizontal-stretch: 1;
+                                vertical-alignment: center;
+                            }
+                            NeonPill {
+                                label: root.lockdown-active ? "UNLOCK" : "LOCKDOWN";
+                                accent: KainTheme.accent-red;
+                                active: root.lockdown-active;
+                                clicked => { root.toggle-lockdown(); }
+                            }
+                        }
+                        Text { text: "Kernel: " + root.kernel-str + " | Mem: " + root.mem-str; color: KainTheme.text-primary; font-size: KainTheme.font-caption; wrap: word-wrap; }
+                        Text { text: "LSM Stack: " + root.lsm-str; color: KainTheme.accent-green; font-size: KainTheme.font-caption; wrap: word-wrap; }
+                        Text { text: "Firewall: " + root.fw-str; color: KainTheme.accent-violet; font-size: KainTheme.font-caption; wrap: word-wrap; }
+                        Text { text: "Auth: " + root.auth-str; color: KainTheme.text-primary; font-size: KainTheme.font-caption; wrap: word-wrap; }
+                        Text { text: "Portal: " + root.portal-status; color: KainTheme.text-secondary; font-size: KainTheme.font-caption; wrap: word-wrap; }
+
+                        for g in root.grants : Rectangle {
+                            border-radius: KainTheme.radius-sm;
+                            background: KainTheme.bg-elevated;
+                            HorizontalLayout {
+                                padding: 8px;
+                                spacing: 8px;
+                                Text { text: g.app; color: KainTheme.text-primary; font-size: KainTheme.font-caption; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                                Text { text: g.cap; color: KainTheme.accent-cyan; font-size: KainTheme.font-caption; vertical-alignment: center; }
+                                NeonPill {
+                                    label: g.allowed ? "ALLOW" : "DENY";
+                                    accent: g.allowed ? KainTheme.accent-green : KainTheme.accent-red;
+                                    active: g.allowed;
+                                    min-width: 68px;
+                                    clicked => { root.toggle-grant(g.app, g.cap, !g.allowed); }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 4. Network Interfaces (/sys/class/net)
+                NeonCard {
+                    vertical-stretch: 0;
                     accent: KainTheme.accent-green;
                     VerticalLayout {
                         padding: 12px;
@@ -140,65 +316,19 @@ export component KainSettingsApp inherits Window {
                             text: root.lang-idx == 1 ? "வலையமைப்பு (/sys/class/net)" :
                                   root.lang-idx == 2 ? "नेटवर्क इंटरफेस (/sys/class/net)" : "NETWORK INTERFACES (/sys/class/net)";
                             color: KainTheme.accent-green;
-                            font-size: 12px;
+                            font-size: KainTheme.font-caption;
                             font-weight: 700;
                         }
                         for row in root.ifaces : Rectangle {
-                            height: 28px;
-                            border-radius: 6px;
+                            border-radius: KainTheme.radius-sm;
                             background: KainTheme.bg-elevated;
                             HorizontalLayout {
-                                padding-left: 10px;
-                                padding-right: 10px;
-                                spacing: 10px;
-                                Text { text: row.name; color: KainTheme.accent-cyan; font-size: 12px; font-weight: 700; width: 72px; vertical-alignment: center; }
-                                Text { text: row.state; color: row.state == "up" ? KainTheme.accent-green : KainTheme.text-secondary; font-size: 12px; width: 52px; vertical-alignment: center; }
-                                Text { text: row.ip; color: KainTheme.text-primary; font-size: 12px; horizontal-stretch: 1; vertical-alignment: center; }
-                                Text { text: row.mac; color: KainTheme.text-muted; font-size: 11px; vertical-alignment: center; visible: !root.compact; }
-                            }
-                        }
-                    }
-                }
-
-                // Power & Governor Card
-                NeonCard {
-                    accent: KainTheme.accent-amber;
-                    VerticalLayout {
-                        padding: 12px;
-                        spacing: 8px;
-                        Text {
-                            text: root.lang-idx == 1 ? "சக்தி மற்றும் செயல்திறன்" :
-                                  root.lang-idx == 2 ? "पावर और थर्मल प्रबंधन" : "POWER & THERMAL PROFILE";
-                            color: KainTheme.accent-amber;
-                            font-size: 12px;
-                            font-weight: 700;
-                        }
-                        Text { text: root.power-str; color: KainTheme.text-primary; font-size: 12px; wrap: word-wrap; }
-                        HorizontalLayout {
-                            spacing: 8px;
-                            NeonPill {
-                                label: "Power Save";
-                                active: root.active-profile == "Save";
-                                accent: KainTheme.accent-green;
-                                clicked => { root.active-profile = "Save"; root.profile-selected("powersave"); }
-                            }
-                            NeonPill {
-                                label: "Balanced";
-                                active: root.active-profile == "Balanced";
-                                accent: KainTheme.accent-cyan;
-                                clicked => { root.active-profile = "Balanced"; root.profile-selected("schedutil"); }
-                            }
-                            NeonPill {
-                                label: "Performance";
-                                active: root.active-profile == "Perf";
-                                accent: KainTheme.accent-amber;
-                                clicked => { root.active-profile = "Perf"; root.profile-selected("performance"); }
-                            }
-                            NeonPill {
-                                label: root.reduced-motion ? "Motion: Reduced" : "Motion: Full";
-                                active: root.reduced-motion;
-                                accent: KainTheme.accent-violet;
-                                clicked => { root.toggle-reduced-motion(); }
+                                padding: 8px;
+                                spacing: 8px;
+                                Text { text: row.name; color: KainTheme.accent-cyan; font-size: KainTheme.font-caption; font-weight: 700; min-width: 64px; vertical-alignment: center; }
+                                Text { text: row.state; color: row.state == "up" ? KainTheme.accent-green : KainTheme.text-secondary; font-size: KainTheme.font-caption; min-width: 48px; vertical-alignment: center; }
+                                Text { text: row.ip; color: KainTheme.text-primary; font-size: KainTheme.font-caption; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                                if !root.compact : Text { text: row.mac; color: KainTheme.text-muted; font-size: KainTheme.font-caption; vertical-alignment: center; }
                             }
                         }
                     }

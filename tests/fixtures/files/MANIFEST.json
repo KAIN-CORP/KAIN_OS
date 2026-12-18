@@ -1,0 +1,587 @@
+{
+  "schema_version": 1,
+  "corpus": "tests/fixtures/files",
+  "generator": "tests/fixtures/files/generate_corpus.py",
+  "total_files": 60,
+  "valid_files": 55,
+  "corrupted_files": 5,
+  "valid_counts_by_format": {
+    "csv": 3,
+    "docx": 2,
+    "epub": 2,
+    "flac": 2,
+    "jpg": 4,
+    "json": 2,
+    "md": 6,
+    "mp3": 2,
+    "mp4": 2,
+    "pdf": 2,
+    "png": 4,
+    "pptx": 2,
+    "svg": 2,
+    "ttf": 2,
+    "txt": 6,
+    "wav": 2,
+    "webm": 2,
+    "webp": 2,
+    "xlsx": 2,
+    "xml": 2,
+    "zip": 2
+  },
+  "counts_by_category": {
+    "archive": 2,
+    "audio": 6,
+    "corrupted": 5,
+    "document": 10,
+    "font": 2,
+    "image": 8,
+    "large": 1,
+    "notes": 3,
+    "photo": 4,
+    "text": 10,
+    "video": 4,
+    "weird_names": 5
+  },
+  "files": [
+    {
+      "path": "archives/multilingual_pack.zip",
+      "format": "zip",
+      "category": "archive",
+      "valid": true,
+      "size_bytes": 617,
+      "sha256": "d2adbbe034119c8ec980f30ea30d88208f0e8ce30cd88bbd18c1135707935dca",
+      "description": "UTF-8 Tamil/Hindi ZIP archive"
+    },
+    {
+      "path": "archives/sample_bundle.zip",
+      "format": "zip",
+      "category": "archive",
+      "valid": true,
+      "size_bytes": 427,
+      "sha256": "22954ba41d1389c65fd465fb1a75c777b80f5234157ff3664288c7a9523b9b7b",
+      "description": "Multi-file nested ZIP archive"
+    },
+    {
+      "path": "corrupted/bad_magic.jpg",
+      "format": "jpg",
+      "category": "corrupted",
+      "valid": false,
+      "size_bytes": 50,
+      "sha256": "27ea0a49c89ed60808df3d48e1ddd501fe65b4075c5718514439fcd0c4b046ba",
+      "description": "Bad-magic invalid JPEG file"
+    },
+    {
+      "path": "corrupted/corrupt_archive.zip",
+      "format": "zip",
+      "category": "corrupted",
+      "valid": false,
+      "size_bytes": 33,
+      "sha256": "6855be1a25b9709dc62b12b89d3eeba1974f08d22b938f7bdc5c8065ec165375",
+      "description": "Corrupt ZIP without central directory"
+    },
+    {
+      "path": "corrupted/malformed.docx",
+      "format": "docx",
+      "category": "corrupted",
+      "valid": false,
+      "size_bytes": 179,
+      "sha256": "f825cf3ec011e6aa8e24443cde14d67030c76ede5b641487d71a45bce773bd18",
+      "description": "Malformed DOCX missing [Content_Types].xml and invalid XML"
+    },
+    {
+      "path": "corrupted/truncated.pdf",
+      "format": "pdf",
+      "category": "corrupted",
+      "valid": false,
+      "size_bytes": 82,
+      "sha256": "80b997eda0ed23bc05f3e205f58824ab3b9485c29525042eb635d8b152a504b5",
+      "description": "Truncated PDF missing xref and %%EOF"
+    },
+    {
+      "path": "corrupted/zero_byte.png",
+      "format": "png",
+      "category": "corrupted",
+      "valid": false,
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "description": "0-byte empty PNG file"
+    },
+    {
+      "path": "documents/budget_metrics_2026.xlsx",
+      "format": "xlsx",
+      "category": "document",
+      "valid": true,
+      "size_bytes": 5614,
+      "sha256": "a6a9e229b6264281275d2ecda7429119ddff4429d80fc1dadf84f040247b7b3c",
+      "description": "XLSX workbook with formulas and Tamil/Hindi sheet"
+    },
+    {
+      "path": "documents/device_inventory.xlsx",
+      "format": "xlsx",
+      "category": "document",
+      "valid": true,
+      "size_bytes": 4993,
+      "sha256": "c3d0147a3ba16e20ee56a1093110eceb36fbc1329445ab3d9f680410d4cd4d0f",
+      "description": "XLSX hardware profile matrix"
+    },
+    {
+      "path": "documents/kain_architecture_overview.pdf",
+      "format": "pdf",
+      "category": "document",
+      "valid": true,
+      "size_bytes": 44450,
+      "sha256": "ae2d2d4961fcaec4e057311dae3b59b5055c2089a1b45d489cd8e40252d5866a",
+      "description": "2-page PDF with embedded DejaVuSans & table"
+    },
+    {
+      "path": "documents/kain_handbook.epub",
+      "format": "epub",
+      "category": "document",
+      "valid": true,
+      "size_bytes": 1942,
+      "sha256": "e9df144f942844fed9b995816116c553d646817fc1e01adc8995cb2b802033e1",
+      "description": "Valid EPUB 3.0 handbook"
+    },
+    {
+      "path": "documents/kain_os_briefing.pptx",
+      "format": "pptx",
+      "category": "document",
+      "valid": true,
+      "size_bytes": 33894,
+      "sha256": "7b43bd1e24916362628deec8769f9c1d9a97168a3a4ced58022eb6cbe53a4fc3",
+      "description": "2-slide PPTX deck with speaker notes"
+    },
+    {
+      "path": "documents/multilingual_anthology.epub",
+      "format": "epub",
+      "category": "document",
+      "valid": true,
+      "size_bytes": 2269,
+      "sha256": "38b4bf132eca010b029c5af75f55d69b2cf112c8b099238ab5e53f7fd6c68459",
+      "description": "Multilingual Tamil & Hindi EPUB 3.0"
+    },
+    {
+      "path": "documents/multilingual_memo.docx",
+      "format": "docx",
+      "category": "document",
+      "valid": true,
+      "size_bytes": 36896,
+      "sha256": "d4158c406d28ecb9cf68c80e81a431ed4e3087a91b5edf7f7db296c65ce1e295",
+      "description": "Multilingual Tamil/Hindi/English DOCX"
+    },
+    {
+      "path": "documents/multilingual_showcase.pptx",
+      "format": "pptx",
+      "category": "document",
+      "valid": true,
+      "size_bytes": 29459,
+      "sha256": "e31332d9d109a82e50cc6dbeac6ade69b3644e4ece3f37e6a92d8ef173d123b9",
+      "description": "Multilingual Tamil/Hindi PPTX"
+    },
+    {
+      "path": "documents/project_specification.docx",
+      "format": "docx",
+      "category": "document",
+      "valid": true,
+      "size_bytes": 37093,
+      "sha256": "17c2cfbf7b7deb8ba5e18b26fd2b9d2ef28532679d23e06fdad0e659c61ad502",
+      "description": "DOCX with heading, table, Tamil & Hindi"
+    },
+    {
+      "path": "documents/release_checklist_v1.pdf",
+      "format": "pdf",
+      "category": "document",
+      "valid": true,
+      "size_bytes": 44780,
+      "sha256": "1cb8a40da9aa7df8f65d164f3a5480e806bea43a50579f4986c252438958db26",
+      "description": "Multi-page checklist PDF"
+    },
+    {
+      "path": "fonts/DejaVuSans-Bold.ttf",
+      "format": "ttf",
+      "category": "font",
+      "valid": true,
+      "size_bytes": 708920,
+      "sha256": "5c1247acef7f2b8522a31742c76d6adcb5569bacc0be7ceaa4dc39dd252ce895",
+      "description": "DejaVu Sans Bold TrueType font"
+    },
+    {
+      "path": "fonts/DejaVuSans.ttf",
+      "format": "ttf",
+      "category": "font",
+      "valid": true,
+      "size_bytes": 759720,
+      "sha256": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280",
+      "description": "DejaVu Sans Regular TrueType font"
+    },
+    {
+      "path": "images/banner_kain.webp",
+      "format": "webp",
+      "category": "image",
+      "valid": true,
+      "size_bytes": 3630,
+      "sha256": "f44a91174fb1793b89b676713a697a294de4ddaa1481bba76f4191e799fce6b7",
+      "description": "WebP geometric banner"
+    },
+    {
+      "path": "images/gradient_obsidian.png",
+      "format": "png",
+      "category": "image",
+      "valid": true,
+      "size_bytes": 3621,
+      "sha256": "4434ab3f3d1d6e2501ec661ea5cb22c11e266659b8b85ad25d2a80c15913afb1",
+      "description": "RGBA Obsidian Neon PNG graphic"
+    },
+    {
+      "path": "images/grid_nordic_slate.png",
+      "format": "png",
+      "category": "image",
+      "valid": true,
+      "size_bytes": 1067,
+      "sha256": "47f62e289d4577e83aee06043a112a397945f531dc73a0fe11a97bcb8d715152",
+      "description": "Nordic Slate RGB PNG graphic"
+    },
+    {
+      "path": "images/kain_logo_vector.svg",
+      "format": "svg",
+      "category": "image",
+      "valid": true,
+      "size_bytes": 530,
+      "sha256": "7b3f4ceb3e586782f14df215947e20ab08bf4278f8d4a111dde7e7c90468a5b6",
+      "description": "Obsidian Neon vector SVG"
+    },
+    {
+      "path": "images/landscape_neon.jpg",
+      "format": "jpg",
+      "category": "image",
+      "valid": true,
+      "size_bytes": 15750,
+      "sha256": "a389713be26923826c94b2cb4fac83f4851ce79768c2375dba5d70f73c6c06f7",
+      "description": "Landscape JPEG image"
+    },
+    {
+      "path": "images/multilingual_poster.svg",
+      "format": "svg",
+      "category": "image",
+      "valid": true,
+      "size_bytes": 774,
+      "sha256": "881558c417bacb4af53628db978d550b1e91df32b882c7f1e7d22f18a4383458",
+      "description": "Tamil & Hindi multilingual SVG"
+    },
+    {
+      "path": "images/portrait_card.jpg",
+      "format": "jpg",
+      "category": "image",
+      "valid": true,
+      "size_bytes": 11309,
+      "sha256": "d845a70bead0ba738ac60b9ba914e5a346845ebb999bf1c1f4c3d29a97a0abb6",
+      "description": "Portrait JPEG image"
+    },
+    {
+      "path": "images/tile_pattern.webp",
+      "format": "webp",
+      "category": "image",
+      "valid": true,
+      "size_bytes": 64,
+      "sha256": "2c5d8b633ce7c8c842bf80df5e5339ce0c3f679a98ce2abd93f38def3f3d30f0",
+      "description": "Lossless RGBA WebP tile pattern"
+    },
+    {
+      "path": "large/large_dataset_52mb.csv",
+      "format": "csv",
+      "category": "large",
+      "valid": true,
+      "size_bytes": 54600040,
+      "sha256": "5420775dfbded7ae5cc0bd0cd8128127743010289ea5cd31e5676f442a21f480",
+      "description": "Large >50 MB valid CSV dataset (54600040 bytes)"
+    },
+    {
+      "path": "media/chime_440hz.mp3",
+      "format": "mp3",
+      "category": "audio",
+      "valid": true,
+      "size_bytes": 25076,
+      "sha256": "9efc8d7522ca13ef2c87809c4a3a0a6ea25f90e3c4b2937b5df83c182ab9c35f",
+      "description": "1.5s 128kbps MP3"
+    },
+    {
+      "path": "media/chord_c_major.mp3",
+      "format": "mp3",
+      "category": "audio",
+      "valid": true,
+      "size_bytes": 33017,
+      "sha256": "ac31f42e10a23ac33e9fe732877e1e14b2d956a12bf9e1f2a7981a4044169924",
+      "description": "2.0s 128kbps MP3"
+    },
+    {
+      "path": "media/color_bars_vp9.webm",
+      "format": "webm",
+      "category": "video",
+      "valid": true,
+      "size_bytes": 41772,
+      "sha256": "72ef4628099eef4a3e6cb36db9e4ee4b745f4388a0499072b0828c09549a9e50",
+      "description": "1.5s VP8/Opus WebM"
+    },
+    {
+      "path": "media/countdown_pulse.mp4",
+      "format": "mp4",
+      "category": "video",
+      "valid": true,
+      "size_bytes": 28855,
+      "sha256": "fd42ff4ac94562b9bcbfd12fa7a98a958314d0ade20a5df79744f2862493bb29",
+      "description": "2.0s SMPTE H.264/AAC MP4"
+    },
+    {
+      "path": "media/dual_tone_dtmf.wav",
+      "format": "wav",
+      "category": "audio",
+      "valid": true,
+      "size_bytes": 264644,
+      "sha256": "aae642ee465dbd18066706f8b667621007e26bd3d788d19d38191218cfa957be",
+      "description": "1.5s 44.1kHz stereo DTMF WAV"
+    },
+    {
+      "path": "media/lossless_arpeggio.flac",
+      "format": "flac",
+      "category": "audio",
+      "valid": true,
+      "size_bytes": 31462,
+      "sha256": "6921befbc5a7d6958d0d58b0709184a4fb5ea3731f9d81df811c4e5d7509658f",
+      "description": "1.5s lossless FLAC"
+    },
+    {
+      "path": "media/lossless_bass_pulse.flac",
+      "format": "flac",
+      "category": "audio",
+      "valid": true,
+      "size_bytes": 38305,
+      "sha256": "f57da43a07b0d44d90ef3865fa312f14cfe60a598b05680a7d13a4db2a8ae752",
+      "description": "2.0s lossless FLAC"
+    },
+    {
+      "path": "media/sine_880hz.wav",
+      "format": "wav",
+      "category": "audio",
+      "valid": true,
+      "size_bytes": 176444,
+      "sha256": "0e64f0a4ce4ecbf1282652cc6b70ee5b1aa3ca474eea1169d5992d69d23a9b7e",
+      "description": "1.0s 44.1kHz stereo 880Hz WAV"
+    },
+    {
+      "path": "media/smpte_motion.webm",
+      "format": "webm",
+      "category": "video",
+      "valid": true,
+      "size_bytes": 25062,
+      "sha256": "ab2d89aa221a46be61d08ad230f12743f0407a6f1f2afc90690dcc6fa7af4fed",
+      "description": "2.0s SMPTE WebM"
+    },
+    {
+      "path": "media/tone_440hz_bar.mp4",
+      "format": "mp4",
+      "category": "video",
+      "valid": true,
+      "size_bytes": 29362,
+      "sha256": "64a63d70114b5219532781d3c743ac75667f0466da77c326e1b38a9f02a2543b",
+      "description": "1.5s H.264/AAC MP4"
+    },
+    {
+      "path": "notes/grocery_and_tasks.md",
+      "format": "md",
+      "category": "notes",
+      "valid": true,
+      "size_bytes": 129,
+      "sha256": "b276c5a76ec7279e2b5ed7641095aa311fd587392a05ad20c7b5a0bf65199b49",
+      "description": "KAIN Notes sample: grocery_and_tasks.md"
+    },
+    {
+      "path": "notes/tamil_hindi_study_notes.md",
+      "format": "md",
+      "category": "notes",
+      "valid": true,
+      "size_bytes": 414,
+      "sha256": "9cdfd2eec230acb7c0664915a911176228274dccd1d6be359211e2dccf9025d3",
+      "description": "KAIN Notes sample: tamil_hindi_study_notes.md"
+    },
+    {
+      "path": "notes/welcome_note.md",
+      "format": "md",
+      "category": "notes",
+      "valid": true,
+      "size_bytes": 172,
+      "sha256": "281e71fcc84c0e6aa66e94bae774ea32ab71d0ef368cbab5e8d61479ffd10833",
+      "description": "KAIN Notes sample: welcome_note.md"
+    },
+    {
+      "path": "photos/bengaluru_tech_park_2026.jpg",
+      "format": "jpg",
+      "category": "photo",
+      "valid": true,
+      "size_bytes": 54532,
+      "sha256": "b2062c8badd92560a576a72f57511f3bd7019f3b503bc92da6a4b7f691a6d116",
+      "description": "Photo with EXIF Make=Nordic Lens, Model=KAIN Tablet 11, GPS"
+    },
+    {
+      "path": "photos/chennai_marina_2026.jpg",
+      "format": "jpg",
+      "category": "photo",
+      "valid": true,
+      "size_bytes": 61008,
+      "sha256": "fce8b25a0602e2c4d462f5e2bf69ce4c5272271bf0866f8486c2f3845e8d876b",
+      "description": "Photo with EXIF Make=KAIN Optics, Model=KAIN Phone Pro, GPS"
+    },
+    {
+      "path": "photos/delhi_monument_exif.png",
+      "format": "png",
+      "category": "photo",
+      "valid": true,
+      "size_bytes": 6368,
+      "sha256": "bcb53326c532c9999819e69fde08dba09947d7f345c4a9ca8b14687c00328729",
+      "description": "Photo with EXIF Make=KAIN Optics, Model=KAIN Phone Pro, GPS"
+    },
+    {
+      "path": "photos/tamil_garden_exif.png",
+      "format": "png",
+      "category": "photo",
+      "valid": true,
+      "size_bytes": 6386,
+      "sha256": "d438c13a40006e745af21e7dd004a396c37810a3f29ea0b5bbc787d3921ba136",
+      "description": "Photo with EXIF Make=KAIN Optics, Model=KAIN Phone Mini, GPS"
+    },
+    {
+      "path": "text/catalog_multilingual.xml",
+      "format": "xml",
+      "category": "text",
+      "valid": true,
+      "size_bytes": 431,
+      "sha256": "07895aea44f5434ef871bfde156cf6c0337f402e268d016893c8a8b2371c4785",
+      "description": "Multilingual XML fixture"
+    },
+    {
+      "path": "text/changelog_sample.md",
+      "format": "md",
+      "category": "text",
+      "valid": true,
+      "size_bytes": 194,
+      "sha256": "4570c09f0fd01cb8d76d7d0bb5a1095dcfc5ac774396f72c50c5e841aa3697a3",
+      "description": "Markdown fixture with code block"
+    },
+    {
+      "path": "text/i18n_strings.json",
+      "format": "json",
+      "category": "text",
+      "valid": true,
+      "size_bytes": 641,
+      "sha256": "43b214689c50dc430a795abb9d9178ba3c3bee68e97b44f1517a1f052154be3f",
+      "description": "Multilingual UTF-8 JSON fixture"
+    },
+    {
+      "path": "text/locale_directory.csv",
+      "format": "csv",
+      "category": "text",
+      "valid": true,
+      "size_bytes": 365,
+      "sha256": "dbb1537fec09487b5edd1989791cb1db10b5b57e482e03fefdcace412ab74662",
+      "description": "Multilingual Tamil/Hindi CSV fixture"
+    },
+    {
+      "path": "text/localization_guide.md",
+      "format": "md",
+      "category": "text",
+      "valid": true,
+      "size_bytes": 361,
+      "sha256": "e58b1fbad70704e1c7e8d81e98c0db07a10df6f7f4cd24e1900637ae545844c7",
+      "description": "Multilingual Markdown guide"
+    },
+    {
+      "path": "text/manifest_sample.xml",
+      "format": "xml",
+      "category": "text",
+      "valid": true,
+      "size_bytes": 237,
+      "sha256": "dfb0b658f6212cdb7a31a4f7959bf0f75da52e8bdf009e498feba12a2f8d327d",
+      "description": "Structured XML fixture"
+    },
+    {
+      "path": "text/readme_sample.txt",
+      "format": "txt",
+      "category": "text",
+      "valid": true,
+      "size_bytes": 156,
+      "sha256": "989a9cfb145e81ea65c7f22fa0f2cac2bd2efd6d66a6169630ac99b7cd0e19ea",
+      "description": "UTF-8 plain text sample"
+    },
+    {
+      "path": "text/system_config.json",
+      "format": "json",
+      "category": "text",
+      "valid": true,
+      "size_bytes": 179,
+      "sha256": "419eef1b7739d286bf29a69c3230313dab23035b62e01f8257c1896f21d0b2bf",
+      "description": "Structured JSON config fixture"
+    },
+    {
+      "path": "text/tamil_hindi_phrases.txt",
+      "format": "txt",
+      "category": "text",
+      "valid": true,
+      "size_bytes": 300,
+      "sha256": "678862ae9f986ecc90baf0dcd529c4909bf7c4f3ce2608e37ea53d975e637b0e",
+      "description": "UTF-8 Tamil & Hindi text fixture"
+    },
+    {
+      "path": "text/telemetry_rows.csv",
+      "format": "csv",
+      "category": "text",
+      "valid": true,
+      "size_bytes": 825,
+      "sha256": "41e306a3c86be0aea2e4a273cdd614a0e1bb0f28efc0ae6481c38bc7433435dc",
+      "description": "20-row RFC 4180 CSV fixture"
+    },
+    {
+      "path": "weird_names/nested_level_01_alpha_kain_os/nested_level_02_beta_filesystem/nested_level_03_gamma_traversal/nested_level_04_delta_boundary_check/nested_level_05_epsilon_verification/deep_long_path_document_fixture.txt",
+      "format": "txt",
+      "category": "weird_names",
+      "valid": true,
+      "size_bytes": 187,
+      "sha256": "b9beea3caef40631dbd288e8efa92d5281d125fa42af988ac5ab1b7a8340ac19",
+      "description": "Deep nested long-path file (236 chars relative to repo root)"
+    },
+    {
+      "path": "weird_names/report 'final' (v2) [draft].txt",
+      "format": "txt",
+      "category": "weird_names",
+      "valid": true,
+      "size_bytes": 62,
+      "sha256": "b10ce8665ee59c5eb3b601b6599e7b621d3c479d9bc8b933ce653511e173e3dc",
+      "description": "Weird filename test: report 'final' (v2) [draft].txt"
+    },
+    {
+      "path": "weird_names/हिन्दी_फ़ाइल.md",
+      "format": "md",
+      "category": "weird_names",
+      "valid": true,
+      "size_bytes": 179,
+      "sha256": "7aa2750a86dbf2c1ca72f1ccfac2fcbb492a12d32b84937c0d517e6dc6c9ee61",
+      "description": "Weird filename test: हिन्दी_फ़ाइल.md"
+    },
+    {
+      "path": "weird_names/தமிழ்_ஆவணம்.txt",
+      "format": "txt",
+      "category": "weird_names",
+      "valid": true,
+      "size_bytes": 202,
+      "sha256": "0a16b9f728097fe3bc2fe76748b4d9c78e1411f48c9ce3a3dad5b2d028c1b410",
+      "description": "Weird filename test: தமிழ்_ஆவணம்.txt"
+    },
+    {
+      "path": "weird_names/🚀_notes_📄.txt",
+      "format": "txt",
+      "category": "weird_names",
+      "valid": true,
+      "size_bytes": 43,
+      "sha256": "725d6e3ee5b1c181e570acabf49f571c751214ed6eb2bd84823a80224a349a79",
+      "description": "Weird filename test: 🚀_notes_📄.txt"
+    }
+  ]
+}

@@ -1,30 +1,46 @@
-import { KainTheme, NeonCard, NeonPill } from "../../../ui/theme.slint";
+import { KainTheme, NeonCard, NeonPill, KainWindowBar } from "../../../ui/theme.slint";
 
 export component KainClockApp inherits Window {
     title: "KAIN Clock";
+    no-frame: true;
     preferred-width: 780px;
     preferred-height: 500px;
     background: KainTheme.bg-void;
+    init => {
+        KainTheme.sync-palette();
+        KainTheme.touch-profile = root.width < 1200px;
+    }
 
     in-out property <string> local-time: "00:00:00";
-    in-out property <string> date-str: "2026-12-11 UTC";
-    in-out property <string> world-clocks: "Chennai IST +05:30  |  London GMT  |  New York EST  |  Tokyo JST";
+    in-out property <string> date-str: "1970-01-01 UTC";
+    in-out property <string> world-clocks: "Chennai IST | London UTC | New York EST | Tokyo JST";
     in-out property <string> sw-str: "00:00.0";
     in-out property <bool> sw-running: false;
     in-out property <string> timer-str: "01:00";
     in-out property <bool> timer-running: false;
-    in-out property <string> timer-status: "Countdown ready (persisted)";
+    in-out property <string> timer-status: "Countdown ready";
 
     callback toggle-sw();
     callback reset-sw();
     callback toggle-timer();
     callback reset-timer();
     callback set-timer-secs(int);
+    callback close-window();
+
+    property <bool> compact: root.width < 600px;
+    changed width => { KainTheme.touch-profile = root.width < 1200px; }
 
     VerticalLayout {
         x: 0px; y: 0px; width: 100%; height: 100%;
-        padding: 14px;
-        spacing: 12px;
+        padding: 12px;
+        spacing: 10px;
+
+        KainWindowBar {
+            app-title: "KAIN CLOCK";
+            subtitle: root.date-str;
+            accent: KainTheme.accent-cyan;
+            close-requested => { root.close-window(); }
+        }
 
         NeonCard {
             accent: KainTheme.accent-cyan;
@@ -33,24 +49,23 @@ export component KainClockApp inherits Window {
                 padding: 16px;
                 spacing: 8px;
                 alignment: center;
-                Text { text: "SYSTEM CLOCK (CLOCK_REALTIME)"; color: KainTheme.accent-cyan; font-size: 12px; font-weight: 700; horizontal-alignment: center; }
-                Text { text: root.local-time; color: KainTheme.text-primary; font-size: 46px; font-weight: 700; horizontal-alignment: center; }
-                Text { text: root.date-str; color: KainTheme.text-secondary; font-size: 14px; horizontal-alignment: center; }
-                Text { text: root.world-clocks; color: KainTheme.accent-violet; font-size: 12px; horizontal-alignment: center; wrap: word-wrap; }
+                Text { text: "SYSTEM CLOCK (CLOCK_REALTIME)"; color: KainTheme.accent-cyan; font-size: KainTheme.font-caption; font-weight: 700; horizontal-alignment: center; }
+                Text { text: root.local-time; color: KainTheme.text-primary; font-size: KainTheme.font-display; font-weight: 700; horizontal-alignment: center; }
+                Text { text: root.date-str; color: KainTheme.text-secondary; font-size: KainTheme.font-body; horizontal-alignment: center; }
+                Text { text: root.world-clocks; color: KainTheme.accent-violet; font-size: KainTheme.font-caption; horizontal-alignment: center; wrap: word-wrap; }
             }
         }
 
-        HorizontalLayout {
+        if !root.compact : HorizontalLayout {
             spacing: 10px;
-            height: 136px;
 
             NeonCard {
                 accent: KainTheme.accent-green;
                 horizontal-stretch: 1;
                 VerticalLayout {
-                    padding: 10px;
+                    padding: 12px;
                     spacing: 8px;
-                    Text { text: "STOPWATCH: " + root.sw-str; color: KainTheme.accent-green; font-size: 18px; font-weight: 700; horizontal-alignment: center; }
+                    Text { text: "STOPWATCH: " + root.sw-str; color: KainTheme.accent-green; font-size: KainTheme.font-h2; font-weight: 700; horizontal-alignment: center; }
                     HorizontalLayout {
                         spacing: 8px;
                         alignment: center;
@@ -64,10 +79,45 @@ export component KainClockApp inherits Window {
                 accent: KainTheme.accent-amber;
                 horizontal-stretch: 1;
                 VerticalLayout {
-                    padding: 10px;
-                    spacing: 6px;
-                    Text { text: "TIMER: " + root.timer-str; color: KainTheme.accent-amber; font-size: 18px; font-weight: 700; horizontal-alignment: center; }
-                    Text { text: root.timer-status; color: KainTheme.text-secondary; font-size: 10px; horizontal-alignment: center; overflow: elide; }
+                    padding: 12px;
+                    spacing: 8px;
+                    Text { text: "TIMER: " + root.timer-str; color: KainTheme.accent-amber; font-size: KainTheme.font-h2; font-weight: 700; horizontal-alignment: center; }
+                    Text { text: root.timer-status; color: KainTheme.text-secondary; font-size: KainTheme.font-caption; horizontal-alignment: center; overflow: elide; }
+                    HorizontalLayout {
+                        spacing: 6px;
+                        alignment: center;
+                        NeonPill { label: "1m"; clicked => { root.set-timer-secs(60); } }
+                        NeonPill { label: "5m"; clicked => { root.set-timer-secs(300); } }
+                        NeonPill { label: root.timer-running ? "PAUSE" : "START"; active: root.timer-running; accent: KainTheme.accent-amber; clicked => { root.toggle-timer(); } }
+                        NeonPill { label: "RST"; clicked => { root.reset-timer(); } }
+                    }
+                }
+            }
+        }
+
+        if root.compact : VerticalLayout {
+            spacing: 10px;
+            NeonCard {
+                accent: KainTheme.accent-green;
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+                    Text { text: "STOPWATCH: " + root.sw-str; color: KainTheme.accent-green; font-size: KainTheme.font-h2; font-weight: 700; horizontal-alignment: center; }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: center;
+                        NeonPill { label: root.sw-running ? "PAUSE" : "START"; active: root.sw-running; accent: KainTheme.accent-green; clicked => { root.toggle-sw(); } }
+                        NeonPill { label: "RESET"; clicked => { root.reset-sw(); } }
+                    }
+                }
+            }
+            NeonCard {
+                accent: KainTheme.accent-amber;
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+                    Text { text: "TIMER: " + root.timer-str; color: KainTheme.accent-amber; font-size: KainTheme.font-h2; font-weight: 700; horizontal-alignment: center; }
+                    Text { text: root.timer-status; color: KainTheme.text-secondary; font-size: KainTheme.font-caption; horizontal-alignment: center; wrap: word-wrap; }
                     HorizontalLayout {
                         spacing: 6px;
                         alignment: center;

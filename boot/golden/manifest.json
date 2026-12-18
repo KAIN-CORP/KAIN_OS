@@ -1,0 +1,1352 @@
+{
+  "heartbeat_390x844_t0.2.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 0,
+        "left": 19.5,
+        "top": 64,
+        "right": 205.53125,
+        "bottom": 121,
+        "width": 186.03125,
+        "height": 57
+      },
+      "brand": {
+        "opacity": 0,
+        "left": 0,
+        "top": 388,
+        "right": 390,
+        "bottom": 456,
+        "width": 390,
+        "height": 68
+      },
+      "status": {
+        "opacity": 1,
+        "left": 0,
+        "top": 781,
+        "right": 390,
+        "bottom": 796,
+        "width": 390,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 1,
+        "left": 58.5,
+        "top": 812,
+        "right": 331.5,
+        "bottom": 814,
+        "width": 273,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 429,
+    "small_top": 443,
+    "btns_display": "none"
+  },
+  "heartbeat_390x844_t0.7.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 1,
+        "left": 19.5,
+        "top": 64,
+        "right": 205.53125,
+        "bottom": 121,
+        "width": 186.03125,
+        "height": 57
+      },
+      "brand": {
+        "opacity": 0,
+        "left": 0,
+        "top": 388,
+        "right": 390,
+        "bottom": 456,
+        "width": 390,
+        "height": 68
+      },
+      "status": {
+        "opacity": 1,
+        "left": 0,
+        "top": 781,
+        "right": 390,
+        "bottom": 796,
+        "width": 390,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 1,
+        "left": 58.5,
+        "top": 812,
+        "right": 331.5,
+        "bottom": 814,
+        "width": 273,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 429,
+    "small_top": 443,
+    "btns_display": "none"
+  },
+  "heartbeat_390x844_t1.5.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 1,
+        "left": 19.5,
+        "top": 64,
+        "right": 205.53125,
+        "bottom": 121,
+        "width": 186.03125,
+        "height": 57
+      },
+      "brand": {
+        "opacity": 0,
+        "left": 0,
+        "top": 388,
+        "right": 390,
+        "bottom": 456,
+        "width": 390,
+        "height": 68
+      },
+      "status": {
+        "opacity": 1,
+        "left": 0,
+        "top": 781,
+        "right": 390,
+        "bottom": 796,
+        "width": 390,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 1,
+        "left": 58.5,
+        "top": 812,
+        "right": 331.5,
+        "bottom": 814,
+        "width": 273,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 429,
+    "small_top": 443,
+    "btns_display": "none"
+  },
+  "heartbeat_390x844_t2.5.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 1,
+        "left": 19.5,
+        "top": 64,
+        "right": 205.53125,
+        "bottom": 121,
+        "width": 186.03125,
+        "height": 57
+      },
+      "brand": {
+        "opacity": 0,
+        "left": 0,
+        "top": 388,
+        "right": 390,
+        "bottom": 456,
+        "width": 390,
+        "height": 68
+      },
+      "status": {
+        "opacity": 1,
+        "left": 0,
+        "top": 781,
+        "right": 390,
+        "bottom": 796,
+        "width": 390,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 1,
+        "left": 58.5,
+        "top": 812,
+        "right": 331.5,
+        "bottom": 814,
+        "width": 273,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 429,
+    "small_top": 443,
+    "btns_display": "none"
+  },
+  "heartbeat_390x844_t3.5.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 1,
+        "left": 19.5,
+        "top": 64,
+        "right": 205.53125,
+        "bottom": 121,
+        "width": 186.03125,
+        "height": 57
+      },
+      "brand": {
+        "opacity": 0,
+        "left": 0,
+        "top": 388,
+        "right": 390,
+        "bottom": 456,
+        "width": 390,
+        "height": 68
+      },
+      "status": {
+        "opacity": 1,
+        "left": 0,
+        "top": 781,
+        "right": 390,
+        "bottom": 796,
+        "width": 390,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 1,
+        "left": 58.5,
+        "top": 812,
+        "right": 331.5,
+        "bottom": 814,
+        "width": 273,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 429,
+    "small_top": 443,
+    "btns_display": "none"
+  },
+  "heartbeat_390x844_t4.6.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 1,
+        "left": 19.5,
+        "top": 64,
+        "right": 205.53125,
+        "bottom": 121,
+        "width": 186.03125,
+        "height": 57
+      },
+      "brand": {
+        "opacity": 0,
+        "left": 0,
+        "top": 388,
+        "right": 390,
+        "bottom": 456,
+        "width": 390,
+        "height": 68
+      },
+      "status": {
+        "opacity": 1,
+        "left": 0,
+        "top": 781,
+        "right": 390,
+        "bottom": 796,
+        "width": 390,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 1,
+        "left": 58.5,
+        "top": 812,
+        "right": 331.5,
+        "bottom": 814,
+        "width": 273,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 429,
+    "small_top": 443,
+    "btns_display": "none"
+  },
+  "heartbeat_390x844_t5.0.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 0.932904,
+        "left": 19.5,
+        "top": 64,
+        "right": 205.53125,
+        "bottom": 121,
+        "width": 186.03125,
+        "height": 57
+      },
+      "brand": {
+        "opacity": 0,
+        "left": -4.935638427734375,
+        "top": 387.1394348144531,
+        "right": 394.9356384277344,
+        "bottom": 456.860595703125,
+        "width": 399.87127685546875,
+        "height": 69.72116088867188
+      },
+      "status": {
+        "opacity": 0.961979,
+        "left": 0,
+        "top": 781,
+        "right": 390,
+        "bottom": 796,
+        "width": 390,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 0.955269,
+        "left": 58.5,
+        "top": 812,
+        "right": 331.5,
+        "bottom": 814,
+        "width": 273,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 429.17718505859375,
+    "small_top": 443.53155517578125,
+    "btns_display": "none"
+  },
+  "heartbeat_390x844_t5.4.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 0.266237,
+        "left": 19.5,
+        "top": 64,
+        "right": 205.53125,
+        "bottom": 121,
+        "width": 186.03125,
+        "height": 57
+      },
+      "brand": {
+        "opacity": 0.203841,
+        "left": -0.3556671142578125,
+        "top": 387.93798828125,
+        "right": 390.3556365966797,
+        "bottom": 456.06201171875,
+        "width": 390.7113037109375,
+        "height": 68.1240234375
+      },
+      "status": {
+        "opacity": 0.584201,
+        "left": 0,
+        "top": 781,
+        "right": 390,
+        "bottom": 796,
+        "width": 390,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 0.510825,
+        "left": 58.5,
+        "top": 812,
+        "right": 331.5,
+        "bottom": 814,
+        "width": 273,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 429.01275634765625,
+    "small_top": 443.0382995605469,
+    "btns_display": "none"
+  },
+  "heartbeat_390x844_t6.0.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 0,
+        "left": 19.5,
+        "top": 64,
+        "right": 205.53125,
+        "bottom": 121,
+        "width": 186.03125,
+        "height": 57
+      },
+      "brand": {
+        "opacity": 0.966513,
+        "left": -1.10968017578125,
+        "top": 387.8065185546875,
+        "right": 391.10968017578125,
+        "bottom": 456.1934814453125,
+        "width": 392.2193603515625,
+        "height": 68.386962890625
+      },
+      "status": {
+        "opacity": 0.15,
+        "left": 0,
+        "top": 781,
+        "right": 390,
+        "bottom": 796,
+        "width": 390,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 0,
+        "left": 58.5,
+        "top": 812,
+        "right": 331.5,
+        "bottom": 814,
+        "width": 273,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 429.0398254394531,
+    "small_top": 443.1195068359375,
+    "btns_display": "none"
+  },
+  "heartbeat_390x844_t8.0.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 0,
+        "left": 19.5,
+        "top": 64,
+        "right": 205.53125,
+        "bottom": 121,
+        "width": 186.03125,
+        "height": 57
+      },
+      "brand": {
+        "opacity": 1,
+        "left": -0.034698486328125,
+        "top": 387.99395751953125,
+        "right": 390.0346984863281,
+        "bottom": 456.00604248046875,
+        "width": 390.06939697265625,
+        "height": 68.0120849609375
+      },
+      "status": {
+        "opacity": 0.15,
+        "left": 0,
+        "top": 781,
+        "right": 390,
+        "bottom": 796,
+        "width": 390,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 0,
+        "left": 58.5,
+        "top": 812,
+        "right": 331.5,
+        "bottom": 814,
+        "width": 273,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 429.0012512207031,
+    "small_top": 443.0037536621094,
+    "btns_display": "none"
+  },
+  "heartbeat_820x1180_t0.2.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 0,
+        "left": 41,
+        "top": 64,
+        "right": 227.03125,
+        "bottom": 145,
+        "width": 186.03125,
+        "height": 81
+      },
+      "brand": {
+        "opacity": 0,
+        "left": 0,
+        "top": 531,
+        "right": 820,
+        "bottom": 649,
+        "width": 820,
+        "height": 118
+      },
+      "status": {
+        "opacity": 1,
+        "left": 0,
+        "top": 1117,
+        "right": 820,
+        "bottom": 1132,
+        "width": 820,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 1,
+        "left": 123,
+        "top": 1148,
+        "right": 697,
+        "bottom": 1150,
+        "width": 574,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 617,
+    "small_top": 631,
+    "btns_display": "none"
+  },
+  "heartbeat_820x1180_t0.7.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 1,
+        "left": 41,
+        "top": 64,
+        "right": 227.03125,
+        "bottom": 145,
+        "width": 186.03125,
+        "height": 81
+      },
+      "brand": {
+        "opacity": 0,
+        "left": 0,
+        "top": 531,
+        "right": 820,
+        "bottom": 649,
+        "width": 820,
+        "height": 118
+      },
+      "status": {
+        "opacity": 1,
+        "left": 0,
+        "top": 1117,
+        "right": 820,
+        "bottom": 1132,
+        "width": 820,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 1,
+        "left": 123,
+        "top": 1148,
+        "right": 697,
+        "bottom": 1150,
+        "width": 574,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 617,
+    "small_top": 631,
+    "btns_display": "none"
+  },
+  "heartbeat_820x1180_t1.5.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 1,
+        "left": 41,
+        "top": 64,
+        "right": 227.03125,
+        "bottom": 145,
+        "width": 186.03125,
+        "height": 81
+      },
+      "brand": {
+        "opacity": 0,
+        "left": 0,
+        "top": 531,
+        "right": 820,
+        "bottom": 649,
+        "width": 820,
+        "height": 118
+      },
+      "status": {
+        "opacity": 1,
+        "left": 0,
+        "top": 1117,
+        "right": 820,
+        "bottom": 1132,
+        "width": 820,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 1,
+        "left": 123,
+        "top": 1148,
+        "right": 697,
+        "bottom": 1150,
+        "width": 574,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 617,
+    "small_top": 631,
+    "btns_display": "none"
+  },
+  "heartbeat_820x1180_t2.5.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 1,
+        "left": 41,
+        "top": 64,
+        "right": 227.03125,
+        "bottom": 145,
+        "width": 186.03125,
+        "height": 81
+      },
+      "brand": {
+        "opacity": 0,
+        "left": 0,
+        "top": 531,
+        "right": 820,
+        "bottom": 649,
+        "width": 820,
+        "height": 118
+      },
+      "status": {
+        "opacity": 1,
+        "left": 0,
+        "top": 1117,
+        "right": 820,
+        "bottom": 1132,
+        "width": 820,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 1,
+        "left": 123,
+        "top": 1148,
+        "right": 697,
+        "bottom": 1150,
+        "width": 574,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 617,
+    "small_top": 631,
+    "btns_display": "none"
+  },
+  "heartbeat_820x1180_t3.5.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 1,
+        "left": 41,
+        "top": 64,
+        "right": 227.03125,
+        "bottom": 145,
+        "width": 186.03125,
+        "height": 81
+      },
+      "brand": {
+        "opacity": 0,
+        "left": 0,
+        "top": 531,
+        "right": 820,
+        "bottom": 649,
+        "width": 820,
+        "height": 118
+      },
+      "status": {
+        "opacity": 1,
+        "left": 0,
+        "top": 1117,
+        "right": 820,
+        "bottom": 1132,
+        "width": 820,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 1,
+        "left": 123,
+        "top": 1148,
+        "right": 697,
+        "bottom": 1150,
+        "width": 574,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 617,
+    "small_top": 631,
+    "btns_display": "none"
+  },
+  "heartbeat_820x1180_t4.6.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 1,
+        "left": 41,
+        "top": 64,
+        "right": 227.03125,
+        "bottom": 145,
+        "width": 186.03125,
+        "height": 81
+      },
+      "brand": {
+        "opacity": 0,
+        "left": 0,
+        "top": 531,
+        "right": 820,
+        "bottom": 649,
+        "width": 820,
+        "height": 118
+      },
+      "status": {
+        "opacity": 1,
+        "left": 0,
+        "top": 1117,
+        "right": 820,
+        "bottom": 1132,
+        "width": 820,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 1,
+        "left": 123,
+        "top": 1148,
+        "right": 697,
+        "bottom": 1150,
+        "width": 574,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 617,
+    "small_top": 631,
+    "btns_display": "none"
+  },
+  "heartbeat_820x1180_t5.0.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 0.932904,
+        "left": 41,
+        "top": 64,
+        "right": 227.03125,
+        "bottom": 145,
+        "width": 186.03125,
+        "height": 81
+      },
+      "brand": {
+        "opacity": 0,
+        "left": -10.37750244140625,
+        "top": 529.5066528320312,
+        "right": 830.3775024414062,
+        "bottom": 650.4933471679688,
+        "width": 840.7550048828125,
+        "height": 120.9866943359375
+      },
+      "status": {
+        "opacity": 0.961979,
+        "left": 0,
+        "top": 1117,
+        "right": 820,
+        "bottom": 1132,
+        "width": 820,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 0.955269,
+        "left": 123,
+        "top": 1148,
+        "right": 697,
+        "bottom": 1150,
+        "width": 574,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 617.6834106445312,
+    "small_top": 632.0377197265625,
+    "btns_display": "none"
+  },
+  "heartbeat_820x1180_t5.4.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 0.266237,
+        "left": 41,
+        "top": 64,
+        "right": 227.03125,
+        "bottom": 145,
+        "width": 186.03125,
+        "height": 81
+      },
+      "brand": {
+        "opacity": 0.203841,
+        "left": -0.747802734375,
+        "top": 530.8923950195312,
+        "right": 820.747802734375,
+        "bottom": 649.1076049804688,
+        "width": 821.49560546875,
+        "height": 118.2152099609375
+      },
+      "status": {
+        "opacity": 0.584201,
+        "left": 0,
+        "top": 1117,
+        "right": 820,
+        "bottom": 1132,
+        "width": 820,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 0.510825,
+        "left": 123,
+        "top": 1148,
+        "right": 697,
+        "bottom": 1150,
+        "width": 574,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 617.0492553710938,
+    "small_top": 631.0747680664062,
+    "btns_display": "none"
+  },
+  "heartbeat_820x1180_t6.0.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 0,
+        "left": 41,
+        "top": 64,
+        "right": 227.03125,
+        "bottom": 145,
+        "width": 186.03125,
+        "height": 81
+      },
+      "brand": {
+        "opacity": 0.966513,
+        "left": -2.33319091796875,
+        "top": 530.6642456054688,
+        "right": 822.3331909179688,
+        "bottom": 649.3357543945312,
+        "width": 824.6663818359375,
+        "height": 118.6715087890625
+      },
+      "status": {
+        "opacity": 0.15,
+        "left": 0,
+        "top": 1117,
+        "right": 820,
+        "bottom": 1132,
+        "width": 820,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 0,
+        "left": 123,
+        "top": 1148,
+        "right": 697,
+        "bottom": 1150,
+        "width": 574,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 617.1536254882812,
+    "small_top": 631.2333374023438,
+    "btns_display": "none"
+  },
+  "heartbeat_820x1180_t8.0.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 0,
+        "left": 41,
+        "top": 64,
+        "right": 227.03125,
+        "bottom": 145,
+        "width": 186.03125,
+        "height": 81
+      },
+      "brand": {
+        "opacity": 1,
+        "left": -0.072967529296875,
+        "top": 530.989501953125,
+        "right": 820.0730285644531,
+        "bottom": 649.010498046875,
+        "width": 820.14599609375,
+        "height": 118.02099609375
+      },
+      "status": {
+        "opacity": 0.15,
+        "left": 0,
+        "top": 1117,
+        "right": 820,
+        "bottom": 1132,
+        "width": 820,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 0,
+        "left": 123,
+        "top": 1148,
+        "right": 697,
+        "bottom": 1150,
+        "width": 574,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 617.0048217773438,
+    "small_top": 631.00732421875,
+    "btns_display": "none"
+  },
+  "heartbeat_1366x768_t0.2.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 0,
+        "left": 68.296875,
+        "top": 64,
+        "right": 254.328125,
+        "bottom": 145,
+        "width": 186.03125,
+        "height": 81
+      },
+      "brand": {
+        "opacity": 0,
+        "left": 0,
+        "top": 319,
+        "right": 1366,
+        "bottom": 449,
+        "width": 1366,
+        "height": 130
+      },
+      "status": {
+        "opacity": 1,
+        "left": 0,
+        "top": 705,
+        "right": 1366,
+        "bottom": 720,
+        "width": 1366,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 1,
+        "left": 204.890625,
+        "top": 736,
+        "right": 1161.109375,
+        "bottom": 738,
+        "width": 956.21875,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 417,
+    "small_top": 431,
+    "btns_display": "none"
+  },
+  "heartbeat_1366x768_t0.7.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 1,
+        "left": 68.296875,
+        "top": 64,
+        "right": 254.328125,
+        "bottom": 145,
+        "width": 186.03125,
+        "height": 81
+      },
+      "brand": {
+        "opacity": 0,
+        "left": 0,
+        "top": 319,
+        "right": 1366,
+        "bottom": 449,
+        "width": 1366,
+        "height": 130
+      },
+      "status": {
+        "opacity": 1,
+        "left": 0,
+        "top": 705,
+        "right": 1366,
+        "bottom": 720,
+        "width": 1366,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 1,
+        "left": 204.890625,
+        "top": 736,
+        "right": 1161.109375,
+        "bottom": 738,
+        "width": 956.21875,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 417,
+    "small_top": 431,
+    "btns_display": "none"
+  },
+  "heartbeat_1366x768_t1.5.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 1,
+        "left": 68.296875,
+        "top": 64,
+        "right": 254.328125,
+        "bottom": 145,
+        "width": 186.03125,
+        "height": 81
+      },
+      "brand": {
+        "opacity": 0,
+        "left": 0,
+        "top": 319,
+        "right": 1366,
+        "bottom": 449,
+        "width": 1366,
+        "height": 130
+      },
+      "status": {
+        "opacity": 1,
+        "left": 0,
+        "top": 705,
+        "right": 1366,
+        "bottom": 720,
+        "width": 1366,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 1,
+        "left": 204.890625,
+        "top": 736,
+        "right": 1161.109375,
+        "bottom": 738,
+        "width": 956.21875,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 417,
+    "small_top": 431,
+    "btns_display": "none"
+  },
+  "heartbeat_1366x768_t2.5.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 1,
+        "left": 68.296875,
+        "top": 64,
+        "right": 254.328125,
+        "bottom": 145,
+        "width": 186.03125,
+        "height": 81
+      },
+      "brand": {
+        "opacity": 0,
+        "left": 0,
+        "top": 319,
+        "right": 1366,
+        "bottom": 449,
+        "width": 1366,
+        "height": 130
+      },
+      "status": {
+        "opacity": 1,
+        "left": 0,
+        "top": 705,
+        "right": 1366,
+        "bottom": 720,
+        "width": 1366,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 1,
+        "left": 204.890625,
+        "top": 736,
+        "right": 1161.109375,
+        "bottom": 738,
+        "width": 956.21875,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 417,
+    "small_top": 431,
+    "btns_display": "none"
+  },
+  "heartbeat_1366x768_t3.5.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 1,
+        "left": 68.296875,
+        "top": 64,
+        "right": 254.328125,
+        "bottom": 145,
+        "width": 186.03125,
+        "height": 81
+      },
+      "brand": {
+        "opacity": 0,
+        "left": 0,
+        "top": 319,
+        "right": 1366,
+        "bottom": 449,
+        "width": 1366,
+        "height": 130
+      },
+      "status": {
+        "opacity": 1,
+        "left": 0,
+        "top": 705,
+        "right": 1366,
+        "bottom": 720,
+        "width": 1366,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 1,
+        "left": 204.890625,
+        "top": 736,
+        "right": 1161.109375,
+        "bottom": 738,
+        "width": 956.21875,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 417,
+    "small_top": 431,
+    "btns_display": "none"
+  },
+  "heartbeat_1366x768_t4.6.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 1,
+        "left": 68.296875,
+        "top": 64,
+        "right": 254.328125,
+        "bottom": 145,
+        "width": 186.03125,
+        "height": 81
+      },
+      "brand": {
+        "opacity": 0,
+        "left": 0,
+        "top": 319,
+        "right": 1366,
+        "bottom": 449,
+        "width": 1366,
+        "height": 130
+      },
+      "status": {
+        "opacity": 1,
+        "left": 0,
+        "top": 705,
+        "right": 1366,
+        "bottom": 720,
+        "width": 1366,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 1,
+        "left": 204.890625,
+        "top": 736,
+        "right": 1161.109375,
+        "bottom": 738,
+        "width": 956.21875,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 417,
+    "small_top": 431,
+    "btns_display": "none"
+  },
+  "heartbeat_1366x768_t5.0.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 0.932904,
+        "left": 68.296875,
+        "top": 64,
+        "right": 254.328125,
+        "bottom": 145,
+        "width": 186.03125,
+        "height": 81
+      },
+      "brand": {
+        "opacity": 0,
+        "left": -17.28741455078125,
+        "top": 317.35479736328125,
+        "right": 1383.2872924804688,
+        "bottom": 450.6452331542969,
+        "width": 1400.57470703125,
+        "height": 133.29043579101562
+      },
+      "status": {
+        "opacity": 0.961979,
+        "left": 0,
+        "top": 705,
+        "right": 1366,
+        "bottom": 720,
+        "width": 1366,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 0.955269,
+        "left": 204.890625,
+        "top": 736,
+        "right": 1161.109375,
+        "bottom": 738,
+        "width": 956.21875,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 417.83526611328125,
+    "small_top": 432.18963623046875,
+    "btns_display": "none"
+  },
+  "heartbeat_1366x768_t5.4.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 0.266237,
+        "left": 68.296875,
+        "top": 64,
+        "right": 254.328125,
+        "bottom": 145,
+        "width": 186.03125,
+        "height": 81
+      },
+      "brand": {
+        "opacity": 0.203841,
+        "left": -1.2457275390625,
+        "top": 318.8814392089844,
+        "right": 1367.2457275390625,
+        "bottom": 449.1185302734375,
+        "width": 1368.491455078125,
+        "height": 130.23709106445312
+      },
+      "status": {
+        "opacity": 0.584201,
+        "left": 0,
+        "top": 705,
+        "right": 1366,
+        "bottom": 720,
+        "width": 1366,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 0.510825,
+        "left": 204.890625,
+        "top": 736,
+        "right": 1161.109375,
+        "bottom": 738,
+        "width": 956.21875,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 417.0601806640625,
+    "small_top": 431.0857238769531,
+    "btns_display": "none"
+  },
+  "heartbeat_1366x768_t6.0.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 0,
+        "left": 68.296875,
+        "top": 64,
+        "right": 254.328125,
+        "bottom": 145,
+        "width": 186.03125,
+        "height": 81
+      },
+      "brand": {
+        "opacity": 0.966513,
+        "left": -3.88671875,
+        "top": 318.6300964355469,
+        "right": 1369.88671875,
+        "bottom": 449.369873046875,
+        "width": 1373.7734375,
+        "height": 130.73977661132812
+      },
+      "status": {
+        "opacity": 0.15,
+        "left": 0,
+        "top": 705,
+        "right": 1366,
+        "bottom": 720,
+        "width": 1366,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 0,
+        "left": 204.890625,
+        "top": 736,
+        "right": 1161.109375,
+        "bottom": 738,
+        "width": 956.21875,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 417.1877746582031,
+    "small_top": 431.2674560546875,
+    "btns_display": "none"
+  },
+  "heartbeat_1366x768_t8.0.png": {
+    "boxes": {
+      "hr": {
+        "opacity": 0,
+        "left": 68.296875,
+        "top": 64,
+        "right": 254.328125,
+        "bottom": 145,
+        "width": 186.03125,
+        "height": 81
+      },
+      "brand": {
+        "opacity": 1,
+        "left": -0.12158203125,
+        "top": 318.9884338378906,
+        "right": 1366.12158203125,
+        "bottom": 449.0115661621094,
+        "width": 1366.2431640625,
+        "height": 130.02313232421875
+      },
+      "status": {
+        "opacity": 0.15,
+        "left": 0,
+        "top": 705,
+        "right": 1366,
+        "bottom": 720,
+        "width": 1366,
+        "height": 15
+      },
+      "bar": {
+        "opacity": 0,
+        "left": 204.890625,
+        "top": 736,
+        "right": 1161.109375,
+        "bottom": 738,
+        "width": 956.21875,
+        "height": 2
+      }
+    },
+    "lead_bottom": 77,
+    "num_top": 81,
+    "wm_bottom": 417.005859375,
+    "small_top": 431.00836181640625,
+    "btns_display": "none"
+  }
+}

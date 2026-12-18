@@ -1,8 +1,10 @@
 use crate::{
     schedule_app_report, KainCalculatorApp, KainCameraApp, KainClockApp, KainMessagesApp,
-    KainNotesApp, KainPhoneApp, KainTerminalApp, MsgRow,
+    KainPhoneApp, KainTerminalApp, KainTheme, MsgRow,
 };
-use kain_theme::{kain_store_dir, write_synced};
+use kain_theme::{
+    is_touch_profile_width, kain_store_dir, read_theme_dark, write_synced, LayoutBox,
+};
 use slint::{ComponentHandle, ModelRc, SharedString, Timer, TimerMode, VecModel};
 use std::cell::{Cell, RefCell};
 use std::ffi::{CStr, CString};
@@ -156,6 +158,10 @@ fn strip_ansi(raw: &str) -> String {
 
 pub fn run_terminal() {
     let ui = KainTerminalApp::new().expect("create KainTerminalApp");
+    let theme = KainTheme::get(&ui);
+    theme.set_dark_mode(read_theme_dark());
+    theme.invoke_sync_palette();
+    ui.on_close_window(|| { let _ = slint::quit_event_loop(); });
     let pty_opt = PtySession::spawn().map(Rc::new);
     let scrollback = Rc::new(RefCell::new(String::new()));
 
@@ -227,6 +233,11 @@ pub fn run_terminal() {
             "pty={}",
             pty_opt.as_ref().map(|p| p.pty_path.as_str()).unwrap_or("none")
         ),
+        |w, h| vec![
+            LayoutBox::container("term_header", 1, 12.0, 12.0, (w - 24.0).max(1.0), 48.0, w, h),
+            LayoutBox::container("term_body", 1, 12.0, 68.0, (w - 24.0).max(1.0), (h - 136.0).max(40.0), w, h),
+            LayoutBox::pill("term_run", 1, (w - 80.0).max(12.0), (h - 56.0).max(12.0), 68.0, if is_touch_profile_width(w) { 44.0 } else { 32.0 }, w, h, "RUN", 12.0),
+        ],
     );
     ui.run().expect("run KainTerminalApp");
     drop(timer);
@@ -289,6 +300,10 @@ fn format_recent_calls(txt: &str, kind: &str) -> String {
 
 pub fn run_phone() {
     let ui = KainPhoneApp::new().expect("create KainPhoneApp");
+    let theme = KainTheme::get(&ui);
+    theme.set_dark_mode(read_theme_dark());
+    theme.invoke_sync_palette();
+    ui.on_close_window(|| { let _ = slint::quit_event_loop(); });
     let (has_modem, msg) = probe_modem();
     ui.set_has_modem(has_modem);
     ui.set_modem_status(SharedString::from(msg));
@@ -369,7 +384,13 @@ pub fn run_phone() {
     });
 
     ui.show().expect("show KainPhoneApp");
-    schedule_app_report(&ui, "org.kainos.phone", format!("store={}", log_p.display()));
+    schedule_app_report(&ui, "org.kainos.phone", format!("store={}", log_p.display()), |w, h| {
+        let th = if is_touch_profile_width(w) { 44.0 } else { 32.0 };
+        vec![
+            LayoutBox::container("phone_hdr", 1, 12.0, 12.0, (w - 24.0).max(1.0), 76.0, w, h),
+            LayoutBox::pill("phone_call", 2, 24.0, (h - 68.0).max(96.0), ((w - 48.0) * 0.45).max(44.0), th, w, h, "CALL", 12.0),
+        ]
+    });
     ui.run().expect("run KainPhoneApp");
 }
 
@@ -399,16 +420,25 @@ fn load_messages() -> (Vec<MsgRow>, String) {
         }
     }
     let (has_modem, _) = probe_modem();
-    let label = if has_modem {
-        format!("ModemManager HW | DB: {} ({})", p.display(), kind)
+    let store_tag = if kind.starts_with("tmpfs") {
+        format!("[VOLATILE /tmp — NOT PERSISTENT] {}", p.display())
     } else {
-        format!("[MODEM SIM] DB: {} ({})", p.display(), kind)
+        format!("{} ({})", p.display(), kind)
+    };
+    let label = if has_modem {
+        format!("ModemManager HW | DB: {}", store_tag)
+    } else {
+        format!("[MODEM SIM] DB: {}", store_tag)
     };
     (rows, label)
 }
 
 pub fn run_messages() {
     let ui = KainMessagesApp::new().expect("create KainMessagesApp");
+    let theme = KainTheme::get(&ui);
+    theme.set_dark_mode(read_theme_dark());
+    theme.invoke_sync_palette();
+    ui.on_close_window(|| { let _ = slint::quit_event_loop(); });
     let (rows, info) = load_messages();
     ui.set_transport_info(SharedString::from(info));
     ui.set_messages(ModelRc::from(Rc::new(VecModel::from(rows))));
@@ -448,128 +478,17 @@ pub fn run_messages() {
     });
 
     ui.show().expect("show KainMessagesApp");
-    schedule_app_report(&ui, "org.kainos.messages", String::new());
+    schedule_app_report(&ui, "org.kainos.messages", String::new(), |w, h| {
+        let th = if is_touch_profile_width(w) { 44.0 } else { 32.0 };
+        vec![
+            LayoutBox::container("msg_hdr", 1, 12.0, 12.0, (w - 24.0).max(1.0), 68.0, w, h),
+            LayoutBox::pill("msg_send", 1, (w - 84.0).max(12.0), (h - 56.0).max(88.0), 72.0, th, w, h, "SEND", 12.0),
+        ]
+    });
     ui.run().expect("run KainMessagesApp");
 }
 
-// ─── 4. Notes (Real Persistent Directory + Synced Save / Create / Delete) ─────
-fn notes_dir() -> (PathBuf, &'static str) {
-    kain_store_dir("notes")
-}
-
-fn list_note_files(dir: &Path) -> Vec<String> {
-    let _ = fs::create_dir_all(dir);
-    let welcome = dir.join("welcome.txt");
-    if !welcome.exists() {
-        let _ = write_synced(
-            &welcome,
-            "KAIN_OS Notes\nPersisted on filesystem storage.\nதமிழ் & हिन्दी ready.\n",
-        );
-    }
-    let mut names: Vec<String> = fs::read_dir(dir)
-        .ok()
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|e| !e.file_name().to_string_lossy().starts_with('.'))
-        .map(|e| e.file_name().to_string_lossy().into_owned())
-        .collect();
-    names.sort();
-    names
-}
-
-pub fn run_notes() {
-    let ui = KainNotesApp::new().expect("create KainNotesApp");
-    let (dir, kind) = notes_dir();
-    let files = list_note_files(&dir);
-    let initial = files.first().cloned().unwrap_or_else(|| "welcome.txt".into());
-    let body = fs::read_to_string(dir.join(&initial)).unwrap_or_default();
-
-    ui.set_note_files(ModelRc::from(Rc::new(VecModel::from(
-        files.iter().map(|s| SharedString::from(s.as_str())).collect::<Vec<_>>(),
-    ))));
-    ui.set_active_file(SharedString::from(initial.as_str()));
-    ui.set_note_body(SharedString::from(body));
-    ui.set_status_msg(SharedString::from(format!("{} ({})", dir.display(), kind)));
-
-    let ui_w1 = ui.as_weak();
-    let dir1 = dir.clone();
-    ui.on_select_note(move |idx| {
-        let list = list_note_files(&dir1);
-        if let (Some(fname), Some(app)) = (list.get(idx as usize), ui_w1.upgrade()) {
-            let txt = fs::read_to_string(dir1.join(fname)).unwrap_or_default();
-            app.set_active_file(SharedString::from(fname.as_str()));
-            app.set_note_body(SharedString::from(txt));
-            app.set_status_msg(SharedString::from(format!("Loaded {}", fname)));
-        }
-    });
-
-    let ui_w2 = ui.as_weak();
-    let dir2 = dir.clone();
-    ui.on_save_note(move |content| {
-        if let Some(app) = ui_w2.upgrade() {
-            let fname = app.get_active_file().to_string();
-            let p = dir2.join(&fname);
-            match write_synced(&p, content.as_str()) {
-                Ok(_) => app.set_status_msg(SharedString::from(format!(
-                    "Saved {} B ({})",
-                    content.len(),
-                    kind
-                ))),
-                Err(e) => app.set_status_msg(SharedString::from(format!("Save failed: {}", e))),
-            }
-        }
-    });
-
-    let ui_w3 = ui.as_weak();
-    let dir3 = dir.clone();
-    ui.on_new_note(move || {
-        let list = list_note_files(&dir3);
-        let mut num = list.len() + 1;
-        while dir3.join(format!("note_{}.txt", num)).exists() {
-            num += 1;
-        }
-        let fname = format!("note_{}.txt", num);
-        let _ = write_synced(&dir3.join(&fname), "");
-        if let Some(app) = ui_w3.upgrade() {
-            let updated = list_note_files(&dir3);
-            app.set_note_files(ModelRc::from(Rc::new(VecModel::from(
-                updated.iter().map(|s| SharedString::from(s.as_str())).collect::<Vec<_>>(),
-            ))));
-            app.set_active_file(SharedString::from(fname));
-            app.set_note_body(SharedString::from(""));
-            app.set_status_msg(SharedString::from("Created"));
-        }
-    });
-
-    let ui_w4 = ui.as_weak();
-    let dir4 = dir.clone();
-    ui.on_delete_note(move || {
-        if let Some(app) = ui_w4.upgrade() {
-            let fname = app.get_active_file().to_string();
-            if list_note_files(&dir4).len() > 1 {
-                let _ = fs::remove_file(dir4.join(&fname));
-                let updated = list_note_files(&dir4);
-                let next = updated.first().cloned().unwrap_or_default();
-                let next_body = fs::read_to_string(dir4.join(&next)).unwrap_or_default();
-                app.set_note_files(ModelRc::from(Rc::new(VecModel::from(
-                    updated.iter().map(|s| SharedString::from(s.as_str())).collect::<Vec<_>>(),
-                ))));
-                app.set_active_file(SharedString::from(next));
-                app.set_note_body(SharedString::from(next_body));
-                app.set_status_msg(SharedString::from(format!("Deleted {}", fname)));
-            } else {
-                app.set_status_msg(SharedString::from("Cannot delete last note"));
-            }
-        }
-    });
-
-    ui.show().expect("show KainNotesApp");
-    schedule_app_report(&ui, "org.kainos.notes", format!("dir={}", dir.display()));
-    ui.run().expect("run KainNotesApp");
-}
-
-// ─── 5. Camera (Real V4L2 /dev/video* VIDIOC_QUERYCAP probe) ─────────────────
+// ─── 4. Camera (Real V4L2 /dev/video* VIDIOC_QUERYCAP probe) ─────────────────
 #[repr(C)]
 struct V4l2Capability {
     driver: [u8; 16],
@@ -620,6 +539,10 @@ fn scan_v4l2() -> (bool, String, String) {
 
 pub fn run_camera() {
     let ui = KainCameraApp::new().expect("create KainCameraApp");
+    let theme = KainTheme::get(&ui);
+    theme.set_dark_mode(read_theme_dark());
+    theme.invoke_sync_palette();
+    ui.on_close_window(|| { let _ = slint::quit_event_loop(); });
     let (ok, st, drv) = scan_v4l2();
     ui.set_has_camera(ok);
     ui.set_device_status(SharedString::from(st));
@@ -648,7 +571,13 @@ pub fn run_camera() {
     });
 
     ui.show().expect("show KainCameraApp");
-    schedule_app_report(&ui, "org.kainos.camera", String::new());
+    schedule_app_report(&ui, "org.kainos.camera", String::new(), |w, h| {
+        let th = if is_touch_profile_width(w) { 44.0 } else { 32.0 };
+        vec![
+            LayoutBox::container("cam_hdr", 1, 12.0, 12.0, (w - 24.0).max(1.0), 68.0, w, h),
+            LayoutBox::pill("cam_shutter", 1, (w / 2.0 - 70.0).max(12.0), (h / 2.0).max(90.0), 140.0, th, w, h, "SHUTTER / CAPTURE", 12.0),
+        ]
+    });
     ui.run().expect("run KainCameraApp");
 }
 
@@ -697,6 +626,10 @@ fn fmt_mmss(secs: u64) -> String {
 
 pub fn run_clock() {
     let ui = KainClockApp::new().expect("create KainClockApp");
+    let theme = KainTheme::get(&ui);
+    theme.set_dark_mode(read_theme_dark());
+    theme.invoke_sync_palette();
+    ui.on_close_window(|| { let _ = slint::quit_event_loop(); });
     let (hms, date, world) = current_time_strings();
     ui.set_local_time(SharedString::from(hms));
     ui.set_date_str(SharedString::from(date));
@@ -845,7 +778,13 @@ pub fn run_clock() {
     });
 
     ui.show().expect("show KainClockApp");
-    schedule_app_report(&ui, "org.kainos.clock", String::new());
+    schedule_app_report(&ui, "org.kainos.clock", String::new(), |w, h| {
+        let th = if is_touch_profile_width(w) { 44.0 } else { 32.0 };
+        vec![
+            LayoutBox::container("clk_hdr", 1, 12.0, 12.0, (w - 24.0).max(1.0), 44.0, w, h),
+            LayoutBox::pill("clk_sw_start", 1, 24.0, (h - 76.0).max(70.0), 84.0, th, w, h, "START", 12.0),
+        ]
+    });
     ui.run().expect("run KainClockApp");
     drop(timer);
 }
@@ -944,6 +883,10 @@ fn eval_expr(s: &str) -> Result<f64, &'static str> {
 
 pub fn run_calculator() {
     let ui = KainCalculatorApp::new().expect("create KainCalculatorApp");
+    let theme = KainTheme::get(&ui);
+    theme.set_dark_mode(read_theme_dark());
+    theme.invoke_sync_palette();
+    ui.on_close_window(|| { let _ = slint::quit_event_loop(); });
     let (calc_dir, _) = kain_store_dir("calculator");
     let tape_path = calc_dir.join("history.txt");
     if let Ok(hist) = fs::read_to_string(&tape_path) {
@@ -1005,6 +948,12 @@ pub fn run_calculator() {
     });
 
     ui.show().expect("show KainCalculatorApp");
-    schedule_app_report(&ui, "org.kainos.calculator", String::new());
+    schedule_app_report(&ui, "org.kainos.calculator", String::new(), |w, h| {
+        let th = if is_touch_profile_width(w) { 44.0 } else { 32.0 };
+        vec![
+            LayoutBox::container("calc_hdr", 1, 12.0, 12.0, (w - 24.0).max(1.0), 44.0, w, h),
+            LayoutBox::pill("calc_eq", 1, (w - 92.0).max(12.0), (h - 68.0).max(70.0), 68.0, th, w, h, "=", 12.0),
+        ]
+    });
     ui.run().expect("run KainCalculatorApp");
 }
