@@ -79,3 +79,7 @@ logic only. **NOT BUILT** = no code. **BLOCKED** = needs hardware we do not have
 5. Implement per-app network cgroups and test with a blocked app.
 6. Add TPM2 + LUKS2 on a disposable VM disk and test recovery keys.
 7. Only then claim P1 complete. None of that is claimed here.
+
+## 2026-12-21 · VERIFIED-ON-HOST and VERIFIED-ON-VM
+
+The [microSD builder](MOBILE_SD_BOOT.md) packages three A64 board variants. Their second partitions boot under QEMU virt. Hardware support remains UNVERIFIED.

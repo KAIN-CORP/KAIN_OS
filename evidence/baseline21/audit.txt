@@ -1,0 +1,108 @@
+kernel\configs\kain-kernel.config:209:CONFIG_EFI_STUB=y
+apps\web\ui\pwa_demo\index.html:68:    <textarea id="pwa-note" aria-label="Offline Note" placeholder="Write a note cached locally by KAIN Web PWA..."></textarea>
+shell\wm\kain_window_manager.py:297:        Draw thumbnail placeholders for all windows (used by TaskSwitcher /
+services\bridge\kain_bridge.py:80:    """Real boot progress. Every stage runs actual work; the UI never fakes this."""
+apps\web\ui\newtab.html:186:      <input class="search-input" id="nav-input" type="text" placeholder="Enter URL or search privately" aria-label="Address or search">
+services\accessibility\kain_accessibility_manager.py:140:# Live Caption overlay (simulated)
+services\accessibility\kain_accessibility_manager.py:231:        """Simulate activating an AssistiveTouch action."""
+services\accessibility\kain_accessibility_manager.py:402:        """Toggle colour inversion on `canvas` (Smart Invert simulation)."""
+services\accessibility\kain_accessibility_manager.py:441:        """Simulate a sound recognition notification.
+apps\web\kain_web.c:1510:    gtk_entry_set_placeholder_text(GTK_ENTRY(user_e), "Username");
+apps\web\kain_web.c:1511:    gtk_entry_set_placeholder_text(GTK_ENTRY(pass_e), "Password");
+shell\personalization\wallpaper_engine.py:193:            # Placeholder — returns a stylised frame
+shell\personalization\wallpaper_engine.py:197:                      "▶  VIDEO_LOOP (placeholder)", fill=(255, 255, 255))
+boot\splash\stb_truetype.h:20://   Todo:
+boot\splash\stb_truetype.h:940:// @TODO: don't expose this structure
+boot\splash\stb_truetype.h:1441:      // @TODO this should use size from table (not 512MB)
+boot\splash\stb_truetype.h:1449:      // @TODO the name INDEX could list multiple fonts,
+boot\splash\stb_truetype.h:1488:   // later. (todo: could make this installable)
+boot\splash\stb_truetype.h:1544:      STBTT_assert(0); // @TODO: high-byte mapping for japanese/chinese/korean
+boot\splash\stb_truetype.h:1630:   // @TODO
+boot\splash\stb_truetype.h:1883:            // @TODO handle matching point
+boot\splash\stb_truetype.h:2085:      // @TODO implement hinting
+boot\splash\stb_truetype.h:2227:         // @TODO These "flex" implementations ignore the flex-depth and resolution,
+boot\splash\stb_truetype.h:2558:#define STBTT_GPOS_TODO_assert(x)
+boot\splash\stb_truetype.h:3297:               // @TODO: maybe test against sy1 rather than y_bottom?
+boot\splash\stb_truetype.h:3669:// tessellate until threshold p is happy... @TODO warped to compensate for non-linear stretching
+boot\splash\stb_truetype.h:3692:   // @TODO this "flatness" calculation is just made-up nonsense that seems to work well enough
+boot\splash\stb_truetype.h:5128:         // @TODO handle other encodings
+services\auth\kain-authctl.py:73:        "reboot": "simulate_reboot",
+services\hal\kain_host.py:7:never fake success: when the host lacks a capability they raise `HostUnavailable`
+services\auth\kain_authd.py:30:    These are documented as gaps, not implemented.
+services\auth\kain_authd.py:841:    def simulate_reboot(self) -> dict[str, Any]:
+services\auth\kain_authd.py:1014:        if cmd == "simulate_reboot":
+services\auth\kain_authd.py:1015:            return {"ok": True, "result": daemon.simulate_reboot()}
+services\updates\test_rollback.py:8: 3. Slot B corruption simulation (e.g. kernel panic, broken init, failed health check)
+services\updates\test_rollback.py:59:    def simulate_boot(self, corrupt_slot_b: bool = True) -> bool:
+services\updates\test_rollback.py:60:        """Simulates system reboot and health daemon validation"""
+services\updates\test_rollback.py:68:            # Simulate health check timeout or kernel panic
+services\updates\test_rollback.py:108:    # 3. Simulate 3 Boot Attempts with corrupted Slot B
+services\updates\test_rollback.py:111:        supervisor.simulate_boot(corrupt_slot_b=True)
+services\updates\test_rollback.py:114:    healthy = supervisor.simulate_boot(corrupt_slot_b=False)
+services\auth\README.md:15:| PAM / polkit / D-Bus integration | **Not implemented** |
+services\auth\README.md:16:| real fprintd/libfprint device | **Not implemented; no hardware on 83KF** |
+services\auth\README.md:17:| TPM2 + LUKS2 unlock, FIDO2 passkeys | **Not implemented** |
+services\hardware\kain_device_detect.py:7:re-detect, and a built-in simulator. Detection target < 1 s. On any failure,
+services\hardware\kain_device_detect.py:234:# ── Simulator: fake device classes for testing profile switching ─────────────
+services\hardware\kain_device_detect.py:235:SIMULATED_DEVICES = {
+services\hardware\kain_device_detect.py:269:def detect_simulated(name: str) -> DetectionResult:
+services\hardware\kain_device_detect.py:270:    sig = SIMULATED_DEVICES.get(name.lower(), SIMULATED_DEVICES["laptop"])
+services\hardware\device_detector.py:3:device_detector.py — KAIN_OS Universal Weighted Device Detection & Profile Simulator
+services\hardware\device_detector.py:32:SIMULATED_PROFILES: dict[str, DeviceSignals] = {
+services\hardware\device_detector.py:125:    def simulate(cls, name: str) -> dict[str, Any]:
+services\hardware\device_detector.py:126:        if name not in SIMULATED_PROFILES:
+services\hardware\device_detector.py:127:            raise KeyError(f"Unknown simulated profile: {name}")
+services\hardware\device_detector.py:128:        return cls.detect_and_score(SIMULATED_PROFILES[name])
+services\settings\system_settings.json:104:        "/fake/a.jpg",
+services\settings\system_settings.json:105:        "/fake/b.jpg"
+services\updates\src\main.rs:85:        // In QEMU: use files in /var/kain-update/ to simulate slot devices
+services\updates\src\main.rs:93:            info!("[UPDATE] Running in QEMU mode — using file-based slot simulation");
+services\updates\src\main.rs:214:        info!("[UPDATE] QEMU mode: simulating image write to {}", inactive_device.display());
+services\updates\src\main.rs:216:        let stub = format!(
+services\updates\src\main.rs:229:        fs::write(inactive_device, &stub)?;
+services\updates\src\main.rs:231:        info!("[UPDATE] Simulated flash of slot {} complete", inactive_name);
+services\updates\src\main.rs:246:    // Verify the written image (in simulation: just verify hash of stub)
+services\updates\src\main.rs:254:    // In simulation mode we don't check the actual hash against the manifest
+services\updates\src\main.rs:255:    // (since we wrote a stub). On real hardware this is mandatory.
+services\updates\src\main.rs:286:    // In QEMU/development: check a local file or stub server
+services\updates\src\main.rs:306:    info!("[UPDATE] No local update manifest found. Production server check not implemented in QEMU mode.");
+services\updates\src\main.rs:332:            // (simulating a successful boot validation period)
+services\auth\virtual_fprint.py:107:        """Simulate one finger touch against an outstanding nonce."""
+services\safety\kain_emergency_sos.py:45:# Crash & Fall Detectors (simulated sensor processing)
+services\safety\kain_emergency_sos.py:49:    """Simulates vehicle crash detection (like iOS 16+ crash detection)."""
+services\safety\kain_emergency_sos.py:70:    """Simulates fall detection (Apple Watch fall detection algorithm)."""
+services\safety\kain_emergency_sos.py:304:        """Return simulated GPS coordinates."""
+services\store\kain_app_catalog.py:33:    {"id": "mastodon", "name": "Mastodon", "cat": "Social", "url": "https://mastodon.social", "color": "#6364FF"},
+services\store\kain_app_catalog.py:70:    {"id": "todoist", "name": "Todoist", "cat": "Office", "url": "https://todoist.com/app", "color": "#E44332"},
+services\store\kain_app_catalog.py:241:            firefox_script = ROOT_DIR / "tools" / "simulator" / "kain_firefox_browser.py"
+services\store\kain_app_catalog.py:244:        chrome_script = ROOT_DIR / "tools" / "simulator" / "kain_chrome_browser.py"
+services\networking\network_daemon.c:3: * Replaces hardcoded mock interfaces with kernel netlink/sysfs telemetry.
+apps\slint\crates\kain-apps\src\apps.rs:325:                "[MODEM SIMULATOR ENABLED] Local call state & call_log persistence active."
+apps\slint\crates\kain-apps\src\apps.rs:356:                    "[MODEM SIMULATOR] Connected virtual call to {} (no cellular hardware)",
+apps\slint\crates\kain-apps\src\apps.rs:397:// ─── 3. Messages (Real Persistent Store + Explicit Modem Simulator Tag) ───────
+apps\slint\crates\kain-apps\src\apps.rs:466:    ui.on_simulate_reply(move || {
+apps\slint\crates\kain-apps\src\apps.rs:469:        let line = format!("Peer [MODEM-SIM]\tSimulated SMS delivery check @ {}\t{}\n", stamp, stamp);
+apps\slint\crates\kain-files\web\index.html:84:            <input id="search-input" class="search-input" type="search" placeholder="Search files &amp; text… (/)" aria-label="Search files" autocomplete="off">
+apps\slint\crates\kain-files\web\index.html:157:              <input id="note-name-input" class="text-input" type="text" placeholder="note_title.md" aria-label="Note filename">
+apps\slint\crates\kain-files\web\index.html:165:              <textarea id="note-editor" class="code-editor" aria-label="Note Markdown Editor" placeholder="# Write Markdown note…"></textarea>
+apps\slint\crates\kain-files\web\index.html:180:              <input id="safe-pass-input" class="text-input" type="password" placeholder="Passphrase" aria-label="Safe Folder Passphrase">
+apps\slint\crates\kain-files\web\index.html:188:                <input id="safe-seal-name" class="text-input" type="text" placeholder="secret.txt" aria-label="Secret name">
+apps\slint\crates\kain-files\web\index.html:189:                <input id="safe-seal-text" class="text-input" type="text" placeholder="Confidential content…" aria-label="Secret content">
+apps\slint\crates\kain-files\web\index.html:231:              <input id="share-host" class="text-input" type="text" value="127.0.0.1" placeholder="Host" aria-label="Peer host">
+apps\slint\crates\kain-files\web\index.html:232:              <input id="share-port" class="text-input" type="number" placeholder="Port" aria-label="Peer port">
+apps\slint\crates\kain-files\web\index.html:233:              <input id="share-pubkey" class="text-input" type="text" placeholder="Peer X25519 Public Key (hex)" aria-label="Peer public key">
+apps\slint\crates\kain-files\web\index.html:234:              <input id="share-filepath" class="text-input" type="text" placeholder="Relative file path to send" aria-label="File path">
+apps\slint\crates\kain-files\web\app.js:770:      inp.placeholder = f.placeholder || "";
+apps\slint\crates\kain-files\web\app.js:833:        { key: "name", label: "Folder name", placeholder: "new_folder" },
+apps\slint\crates\kain-files\web\app.js:845:        { key: "name", label: "Filename", placeholder: "notes.txt" },
+apps\slint\crates\kain-files\web\app.js:846:        { key: "content", label: "Content", placeholder: "Initial text" },
+apps\slint\crates\kain-files\web\app.js:860:        { key: "prefix", label: "Prefix", placeholder: "prefix_" },
+apps\slint\crates\kain-files\web\app.js:861:        { key: "suffix", label: "Suffix", placeholder: "_v2" },
+apps\slint\crates\kain-apps\ui\continuum.slint:55:                    LineEdit { horizontal-stretch: 2; placeholder-text: "Peer IP (e.g. 127.0.0.1)"; text <=> root.peer-host; }
+apps\slint\crates\kain-apps\ui\continuum.slint:56:                    LineEdit { horizontal-stretch: 1; placeholder-text: "PIN (4+ digits)"; text <=> root.peer-pin; }
+apps\slint\crates\kain-apps\ui\continuum.slint:61:                    LineEdit { horizontal-stretch: 1; placeholder-text: "Clipboard text to sync..."; text <=> root.clip-text; }
+apps\slint\crates\kain-apps\ui\messages.slint:27:    callback simulate-reply();
+apps\slint\crates\kain-apps\ui\messages.slint:49:                    NeonPill { label: "SIM RX"; accent: KainTheme.accent-violet-bar; min-width: 72px; clicked => { root.simulate-reply(); } }
+apps\slint\crates\kain-apps\ui\messages.slint:92:                    placeholder-text: "Write SMS / தமிழ் / हिन्दी message...";
+apps\slint\crates\kain-apps\ui\terminal.slint:73:                    placeholder-text: "Enter shell command (e.g. ps, ls /etc/kain, df -h)...";
+apps\slint\crates\kain-apps\ui\shell.slint:787:                            LineEdit { placeholder-text: "PIN..."; input-type: password; text <=> root.lock-pin; accepted(p) => { root.unlock-attempt(p); } }

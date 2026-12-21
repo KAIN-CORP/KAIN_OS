@@ -121,3 +121,6 @@ evidence/automation/sprint_*.log
 security/permissions/kain-portal
 services/accessibility/kain-access
 tools/continuum/kain-continuumd
+
+# Local, board-specific microSD outputs
+dist/pine-*/

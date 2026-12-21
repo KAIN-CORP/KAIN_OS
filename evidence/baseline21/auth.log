@@ -1,0 +1,625 @@
+[    0.000000] Linux version 6.12.121 (kavin@SOULLEP) (x86_64-linux-gcc.br_real (Buildroot 2021.11-10014-g6257e8c) 12.3.0, GNU ld (GNU Binutils) 2.40) #3 SMP PREEMPT_DYNAMIC Thu Dec 10 14:25:32 UTC 2026
+[    0.000000] Command line: console=ttyS0 root=/dev/vda rw kain.selftest=1
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff] usable
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff] reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000007ffdbfff] usable
+[    0.000000] BIOS-e820: [mem 0x000000007ffdc000-0x000000007fffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000b0000000-0x00000000bfffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000fed1c000-0x00000000fed1ffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x000000fd00000000-0x000000ffffffffff] reserved
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] SMBIOS 2.8 present.
+[    0.000000] DMI: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+[    0.000000] DMI: Memory slots populated: 1/1
+[    0.000000] tsc: Fast TSC calibration using PIT
+[    0.000000] tsc: Detected 3686.470 MHz processor
+[    0.016279] last_pfn = 0x7ffdc max_arch_pfn = 0x400000000
+[    0.017599] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+[    0.018056] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+[    0.044107] found SMP MP-table at [mem 0x000f54c0-0x000f54cf]
+[    0.056341] ACPI: Early table checksum verification disabled
+[    0.057139] ACPI: RSDP 0x00000000000F52E0 000014 (v00 BOCHS )
+[    0.057718] ACPI: RSDT 0x000000007FFE23A0 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.059284] ACPI: FACP 0x000000007FFE2190 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.060846] ACPI: DSDT 0x000000007FFE0040 002150 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.061014] ACPI: FACS 0x000000007FFE0000 000040
+[    0.061098] ACPI: APIC 0x000000007FFE2284 000080 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.061218] ACPI: HPET 0x000000007FFE2304 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.061408] ACPI: MCFG 0x000000007FFE233C 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.061450] ACPI: WAET 0x000000007FFE2378 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.061605] ACPI: Reserving FACP table memory at [mem 0x7ffe2190-0x7ffe2283]
+[    0.061691] ACPI: Reserving DSDT table memory at [mem 0x7ffe0040-0x7ffe218f]
+[    0.061701] ACPI: Reserving FACS table memory at [mem 0x7ffe0000-0x7ffe003f]
+[    0.061710] ACPI: Reserving APIC table memory at [mem 0x7ffe2284-0x7ffe2303]
+[    0.061718] ACPI: Reserving HPET table memory at [mem 0x7ffe2304-0x7ffe233b]
+[    0.061726] ACPI: Reserving MCFG table memory at [mem 0x7ffe233c-0x7ffe2377]
+[    0.061733] ACPI: Reserving WAET table memory at [mem 0x7ffe2378-0x7ffe239f]
+[    0.067115] No NUMA configuration found
+[    0.067197] Faking a node at [mem 0x0000000000000000-0x000000007ffdbfff]
+[    0.069784] NODE_DATA(0) allocated [mem 0x7ffd8940-0x7ffdbfff]
+[    0.075449] Zone ranges:
+[    0.075518]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    0.075982]   DMA32    [mem 0x0000000001000000-0x000000007ffdbfff]
+[    0.076003]   Normal   empty
+[    0.076085] Movable zone start for each node
+[    0.076168] Early memory node ranges
+[    0.076292]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.076813]   node   0: [mem 0x0000000000100000-0x000000007ffdbfff]
+[    0.077070] Initmem setup node 0 [mem 0x0000000000001000-0x000000007ffdbfff]
+[    0.080168] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.080830] On node 0, zone DMA: 97 pages in unavailable ranges
+[    0.122458] On node 0, zone DMA32: 36 pages in unavailable ranges
+[    0.123701] ACPI: PM-Timer IO Port: 0x608
+[    0.124501] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.125511] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+[    0.125755] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.126211] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.126407] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.126685] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.126700] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.127062] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.127135] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+[    0.127874] CPU topo: Max. logical packages:   1
+[    0.128056] CPU topo: Max. logical dies:       1
+[    0.128088] CPU topo: Max. dies per package:   1
+[    0.128200] CPU topo: Max. threads per core:   1
+[    0.129513] CPU topo: Num. cores per package:     2
+[    0.129562] CPU topo: Num. threads per package:   2
+[    0.129578] CPU topo: Allowing 2 present CPUs plus 0 hotplug CPUs
+[    0.132489] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    0.132622] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+[    0.133088] [mem 0xc0000000-0xfed1bfff] available for PCI devices
+[    0.133246] Booting paravirtualized kernel on bare hardware
+[    0.133885] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.155365] setup_percpu: NR_CPUS:32 nr_cpumask_bits:2 nr_cpu_ids:2 nr_node_ids:1
+[    0.158639] percpu: Embedded 57 pages/cpu s192856 r8192 d32424 u1048576
+[    0.165172] Kernel command line: console=ttyS0 root=/dev/vda rw kain.selftest=1
+[    0.169097] Dentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    0.170045] Inode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.175838] Fallback order for Node 0: 0 
+[    0.176465] Built 1 zonelists, mobility grouping on.  Total pages: 524154
+[    0.176500] Policy zone: DMA32
+[    0.177030] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.209108] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+[    0.229371] Dynamic Preempt: full
+[    0.237410] rcu: Preemptible hierarchical RCU implementation.
+[    0.237476] rcu: 	RCU restricting CPUs from NR_CPUS=32 to nr_cpu_ids=2.
+[    0.237756] 	Trampoline variant of Tasks RCU enabled.
+[    0.237771] 	Tracing variant of Tasks RCU enabled.
+[    0.237978] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.238034] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.240863] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.240914] RCU Tasks Trace: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.284396] NR_IRQS: 4352, nr_irqs: 440, preallocated irqs: 16
+[    0.306827] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.308246] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.322458] Console: colour VGA+ 80x25
+[    0.326983] printk: legacy console [ttyS0] enabled
+[    0.367583] ACPI: Core revision 20240827
+[    0.377510] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[    0.392145] APIC: Switch to symmetric I/O mode setup
+[    0.401016] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.412441] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x6a46d206f39, max_idle_ns: 881590655241 ns
+[    0.414228] Calibrating delay loop (skipped), value calculated using timer frequency.. 7372.94 BogoMIPS (lpj=3686470)
+[    0.419949] Last level iTLB entries: 4KB 512, 2MB 255, 4MB 127
+[    0.420306] Last level dTLB entries: 4KB 512, 2MB 255, 4MB 127, 1GB 0
+[    0.421745] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    0.422272] Spectre V2 : Mitigation: Retpolines
+[    0.422272] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+[    0.424272] x86/fpu: x87 FPU will use FXSAVE
+[    0.579648] Freeing SMP alternatives memory: 56K
+[    0.581272] pid_max: default: 32768 minimum: 301
+[    0.587509] LSM: initializing lsm=capability,landlock,yama,apparmor
+[    0.592272] landlock: Up and running.
+[    0.592272] Yama: becoming mindful.
+[    0.600092] AppArmor: AppArmor initialized
+[    0.607891] VFS: Disk quotas dquot_6.6.0
+[    0.608851] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    0.611862] Mount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.612419] Mountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.721272] smpboot: CPU0: AMD QEMU Virtual CPU version 2.5+ (family: 0xf, model: 0x6b, stepping: 0x1)
+[    0.739324] Performance Events: PMU not available due to virtualization, using software events only.
+[    0.742272] signal: max sigframe size: 1440
+[    0.745673] rcu: Hierarchical SRCU implementation.
+[    0.746018] rcu: 	Max phase no-delay instances is 400.
+[    0.747384] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.753456] smp: Bringing up secondary CPUs ...
+[    0.764353] smpboot: x86: Booting SMP configuration:
+[    0.764824] .... node  #0, CPUs:      #1
+[    0.092222] calibrate_delay_direct() dropping max bogoMips estimate 0 = 6639487
+[    0.092222] calibrate_delay_direct() dropping max bogoMips estimate 1 = 6058218
+[    0.841035] smp: Brought up 1 node, 2 CPUs
+[    0.841517] smpboot: Total of 2 processors activated (18371.01 BogoMIPS)
+[    0.854007] Memory: 2012888K/2096616K available (20480K kernel code, 2913K rwdata, 6452K rodata, 2924K init, 2392K bss, 80020K reserved, 0K cma-reserved)
+[    0.868272] devtmpfs: initialized
+[    0.883399] futex hash table entries: 512 (order: 3, 32768 bytes, linear)
+[    0.887495] PM: RTC time: 09:06:21, date: 2026-12-21
+[    0.898043] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.903272] audit: initializing netlink subsys (disabled)
+[    0.906511] audit: type=2000 audit(1797843980.505:1): state=initialized audit_enabled=0 res=1
+[    0.909272] thermal_sys: Registered thermal governor 'step_wise'
+[    0.909272] thermal_sys: Registered thermal governor 'user_space'
+[    0.910595] cpuidle: using governor menu
+[    0.916883] PCI: ECAM [mem 0xb0000000-0xbfffffff] (base 0xb0000000) for domain 0000 [bus 00-ff]
+[    0.919343] PCI: ECAM [mem 0xb0000000-0xbfffffff] reserved as E820 entry
+[    0.921966] PCI: Using configuration type 1 for base access
+[    0.922525] mtrr: your CPUs had inconsistent fixed MTRR settings
+[    0.922846] mtrr: your CPUs had inconsistent variable MTRR settings
+[    0.923129] mtrr: your CPUs had inconsistent MTRRdefType settings
+[    0.923272] mtrr: probably your BIOS does not setup all CPUs.
+[    0.923272] mtrr: corrected configuration.
+[    0.927057] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    0.931971] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.932407] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.938828] cryptd: max_cpu_qlen set to 1000
+[    0.946595] ACPI: Added _OSI(Module Device)
+[    0.946927] ACPI: Added _OSI(Processor Device)
+[    0.947139] ACPI: Added _OSI(Processor Aggregator Device)
+[    0.970667] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    0.995925] ACPI: Interpreter enabled
+[    0.997272] ACPI: PM: (supports S0 S3 S4 S5)
+[    0.997272] ACPI: Using IOAPIC for interrupt routing
+[    1.000737] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    1.001177] PCI: Using E820 reservations for host bridge windows
+[    1.003272] ACPI: Enabled 2 GPEs in block 00 to 3F
+[    1.037801] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    1.039713] acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI HPX-Type3]
+[    1.041406] acpi PNP0A08:00: _OSC: platform does not support [LTR]
+[    1.042272] acpi PNP0A08:00: _OSC: OS now controls [PME PCIeCapability]
+[    1.047272] PCI host bridge to bus 0000:00
+[    1.047272] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    1.047951] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    1.048231] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    1.048272] pci_bus 0000:00: root bus resource [mem 0x80000000-0xafffffff window]
+[    1.048272] pci_bus 0000:00: root bus resource [mem 0xc0000000-0xfebfffff window]
+[    1.048272] pci_bus 0000:00: root bus resource [mem 0x100000000-0x8ffffffff window]
+[    1.048566] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    1.052272] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000 conventional PCI endpoint
+[    1.058129] pci 0000:00:01.0: [1234:1111] type 00 class 0x030000 conventional PCI endpoint
+[    1.059855] pci 0000:00:01.0: BAR 0 [mem 0xfd000000-0xfdffffff pref]
+[    1.062351] pci 0000:00:01.0: BAR 2 [mem 0xfebf0000-0xfebf0fff]
+[    1.066796] pci 0000:00:01.0: ROM [mem 0xfebe0000-0xfebeffff pref]
+[    1.067771] pci 0000:00:01.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+[    1.069272] pci 0000:00:02.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+[    1.070108] pci 0000:00:02.0: BAR 0 [io  0xc000-0xc07f]
+[    1.071368] pci 0000:00:02.0: BAR 1 [mem 0xfebf1000-0xfebf1fff]
+[    1.074395] pci 0000:00:02.0: BAR 4 [mem 0xfe000000-0xfe003fff 64bit pref]
+[    1.078467] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100 conventional PCI endpoint
+[    1.080163] pci 0000:00:1f.0: quirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO
+[    1.081709] pci 0000:00:1f.2: [8086:2922] type 00 class 0x010601 conventional PCI endpoint
+[    1.086347] pci 0000:00:1f.2: BAR 4 [io  0xc0c0-0xc0df]
+[    1.088132] pci 0000:00:1f.2: BAR 5 [mem 0xfebf2000-0xfebf2fff]
+[    1.090894] pci 0000:00:1f.3: [8086:2930] type 00 class 0x0c0500 conventional PCI endpoint
+[    1.093872] pci 0000:00:1f.3: BAR 4 [io  0x0700-0x073f]
+[    1.103409] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    1.104272] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    1.106088] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    1.107272] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    1.107272] ACPI: PCI: Interrupt link LNKE configured for IRQ 10
+[    1.107906] ACPI: PCI: Interrupt link LNKF configured for IRQ 10
+[    1.108884] ACPI: PCI: Interrupt link LNKG configured for IRQ 11
+[    1.110272] ACPI: PCI: Interrupt link LNKH configured for IRQ 11
+[    1.110405] ACPI: PCI: Interrupt link GSIA configured for IRQ 16
+[    1.110760] ACPI: PCI: Interrupt link GSIB configured for IRQ 17
+[    1.111040] ACPI: PCI: Interrupt link GSIC configured for IRQ 18
+[    1.111531] ACPI: PCI: Interrupt link GSID configured for IRQ 19
+[    1.112272] ACPI: PCI: Interrupt link GSIE configured for IRQ 20
+[    1.112567] ACPI: PCI: Interrupt link GSIF configured for IRQ 21
+[    1.113194] ACPI: PCI: Interrupt link GSIG configured for IRQ 22
+[    1.113272] ACPI: PCI: Interrupt link GSIH configured for IRQ 23
+[    1.120171] iommu: Default domain type: Translated
+[    1.120804] iommu: DMA domain TLB invalidation policy: lazy mode
+[    1.124272] SCSI subsystem initialized
+[    1.128272] ACPI: bus type USB registered
+[    1.129272] usbcore: registered new interface driver usbfs
+[    1.129941] usbcore: registered new interface driver hub
+[    1.130272] usbcore: registered new device driver usb
+[    1.130489] pps_core: LinuxPPS API ver. 1 registered
+[    1.130715] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    1.131116] PTP clock support registered
+[    1.134272] Advanced Linux Sound Architecture Driver Initialized.
+[    1.148433] NetLabel: Initializing
+[    1.148733] NetLabel:  domain hash size = 128
+[    1.148939] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    1.150272] NetLabel:  unlabeled traffic allowed by default
+[    1.157643] PCI: Using ACPI for IRQ routing
+[    1.167241] pci 0000:00:01.0: vgaarb: setting as boot VGA device
+[    1.167272] pci 0000:00:01.0: vgaarb: bridge control possible
+[    1.167272] pci 0000:00:01.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+[    1.167435] vgaarb: loaded
+[    1.170122] hpet: 3 channels of 0 reserved for per-cpu timers
+[    1.170641] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
+[    1.170984] hpet0: 3 comparators, 64-bit 100.000000 MHz counter
+[    1.175272] clocksource: Switched to clocksource tsc-early
+[    1.187076] AppArmor: AppArmor Filesystem Enabled
+[    1.187326] pnp: PnP ACPI init
+[    1.193355] ACPI: IRQ 4 override to edge(!), high(!)
+[    1.198404] system 00:05: [mem 0xb0000000-0xbfffffff window] has been reserved
+[    1.201978] pnp: PnP ACPI: found 6 devices
+[    1.240614] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    1.242786] NET: Registered PF_INET protocol family
+[    1.245918] IP idents hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    1.259281] tcp_listen_portaddr_hash hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    1.259579] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    1.259579] TCP established hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    1.261750] TCP bind hash table entries: 16384 (order: 7, 524288 bytes, linear)
+[    1.262484] TCP: Hash tables configured (established 16384 bind 16384)
+[    1.265125] UDP hash table entries: 1024 (order: 3, 32768 bytes, linear)
+[    1.265975] UDP-Lite hash table entries: 1024 (order: 3, 32768 bytes, linear)
+[    1.268510] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    1.274473] RPC: Registered named UNIX socket transport module.
+[    1.274473] RPC: Registered udp transport module.
+[    1.274473] RPC: Registered tcp transport module.
+[    1.275796] RPC: Registered tcp-with-tls transport module.
+[    1.276055] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    1.282252] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    1.283134] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    1.283426] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    1.283735] pci_bus 0000:00: resource 7 [mem 0x80000000-0xafffffff window]
+[    1.284127] pci_bus 0000:00: resource 8 [mem 0xc0000000-0xfebfffff window]
+[    1.284418] pci_bus 0000:00: resource 9 [mem 0x100000000-0x8ffffffff window]
+[    1.285925] PCI: CLS 0 bytes, default 64
+[    1.873173] Initialise system trusted keyrings
+[    1.878786] workingset: timestamp_bits=40 max_order=19 bucket_order=0
+[    1.882886] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    1.886987] NFS: Registering the id_resolver key type
+[    1.887944] Key type id_resolver registered
+[    1.888186] Key type id_legacy registered
+[    1.890211] 9p: Installing v9fs 9p2000 file system support
+[    1.968266] NET: Registered PF_ALG protocol family
+[    1.968266] Key type asymmetric registered
+[    1.968266] Asymmetric key parser 'x509' registered
+[    1.968266] Asymmetric key parser 'pkcs8' registered
+[    1.971293] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 251)
+[    1.972947] io scheduler mq-deadline registered
+[    1.973290] io scheduler kyber registered
+[    1.980402] input: Power Button as /devices/LNXSYSTM:00/LNXPWRBN:00/input/input0
+[    1.990111] ACPI: button: Power Button [PWRF]
+[    2.006010] ACPI: \_SB_.GSIG: Enabled at IRQ 22
+[    2.019422] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    2.027736] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    2.043032] Non-volatile memory driver v1.3
+[    2.043631] Linux agpgart interface v0.103
+[    2.046962] ACPI: bus type drm_connector registered
+[    2.088138] loop: module loaded
+[    2.089615] virtio_blk virtio0: 2/0/0 default/read/poll queues
+[    2.108123] virtio_blk virtio0: [vda] 3276800 512-byte logical blocks (1.68 GB/1.56 GiB)
+[    2.142682] ACPI: \_SB_.GSIA: Enabled at IRQ 16
+[    2.153455] ahci 0000:00:1f.2: AHCI vers 0001.0000, 32 command slots, 1.5 Gbps, SATA mode
+[    2.153698] ahci 0000:00:1f.2: 6/6 ports implemented (port mask 0x3f)
+[    2.153698] ahci 0000:00:1f.2: flags: 64bit ncq only 
+[    2.169412] scsi host0: ahci
+[    2.173366] scsi host1: ahci
+[    2.176594] scsi host2: ahci
+[    2.179278] scsi host3: ahci
+[    2.181815] scsi host4: ahci
+[    2.184023] scsi host5: ahci
+[    2.184692] ata1: SATA max UDMA/133 abar m4096@0xfebf2000 port 0xfebf2100 irq 27 lpm-pol 1
+[    2.184692] ata2: SATA max UDMA/133 abar m4096@0xfebf2000 port 0xfebf2180 irq 27 lpm-pol 1
+[    2.186363] ata3: SATA max UDMA/133 abar m4096@0xfebf2000 port 0xfebf2200 irq 27 lpm-pol 1
+[    2.186830] ata4: SATA max UDMA/133 abar m4096@0xfebf2000 port 0xfebf2280 irq 27 lpm-pol 1
+[    2.187195] ata5: SATA max UDMA/133 abar m4096@0xfebf2000 port 0xfebf2300 irq 27 lpm-pol 1
+[    2.187255] ata6: SATA max UDMA/133 abar m4096@0xfebf2000 port 0xfebf2380 irq 27 lpm-pol 1
+[    2.195749] e100: Intel(R) PRO/100 Network Driver
+[    2.195749] e100: Copyright(c) 1999-2006 Intel Corporation
+[    2.195749] e1000: Intel(R) PRO/1000 Network Driver
+[    2.195749] e1000: Copyright (c) 1999-2006 Intel Corporation.
+[    2.197570] e1000e: Intel(R) PRO/1000 Network Driver
+[    2.197851] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[    2.198304] sky2: driver version 1.30
+[    2.201273] usbcore: registered new interface driver usblp
+[    2.204820] usbcore: registered new interface driver uas
+[    2.205426] usbcore: registered new interface driver usb-storage
+[    2.207247] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    2.215086] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    2.215808] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    2.220951] rtc_cmos 00:04: RTC can wake from S4
+[    2.227255] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[    2.229916] rtc_cmos 00:04: registered as rtc0
+[    2.231845] rtc_cmos 00:04: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+[    2.237921] device-mapper: ioctl: 4.48.0-ioctl (2023-03-01) initialised: dm-devel@lists.linux.dev
+[    2.243181] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled
+[    2.245129] i801_smbus 0000:00:1f.3: SMBus using PCI interrupt
+[    2.245725] hid: raw HID events driver (C) Jiri Kosina
+[    2.250064] i2c i2c-0: Memory type 0x07 not supported yet, not instantiating SPD
+[    2.250198] usbcore: registered new interface driver usbhid
+[    2.251380] usbhid: USB HID core driver
+[    2.272652] Initializing XFRM netlink socket
+[    2.274048] NET: Registered PF_INET6 protocol family
+[    2.289079] Segment Routing with IPv6
+[    2.290389] tsc: Refined TSC clocksource calibration: 3686.402 MHz
+[    2.291399] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x6a46532f35a, max_idle_ns: 881591141519 ns
+[    2.292775] In-situ OAM (IOAM) with IPv6
+[    2.294266] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+[    2.296095] clocksource: Switched to clocksource tsc
+[    2.302253] NET: Registered PF_PACKET protocol family
+[    2.305016] 9pnet: Installing 9P2000 support
+[    2.305990] Key type dns_resolver registered
+[    2.310586] IPI shorthand broadcast: enabled
+[    2.353824] sched_clock: Marking stable (2261921493, 91222629)->(2756579793, -403435671)
+[    2.358679] registered taskstats version 1
+[    2.359073] Loading compiled-in X.509 certificates
+[    2.380546] Demotion targets for Node 0: null
+[    2.383328] Key type .fscrypt registered
+[    2.383652] Key type fscrypt-provisioning registered
+[    2.388050] AppArmor: AppArmor sha256 policy hashing enabled
+[    2.391278] PM:   Magic number: 6:633:121
+[    2.394118] printk: legacy console [netcon0] enabled
+[    2.394604] netconsole: network logging started
+[    2.397017] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    2.436729] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    2.437919] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    2.443470] platform regulatory.0: Direct firmware load for regulatory.db failed with error -2
+[    2.444651] cfg80211: failed to load regulatory.db
+[    2.446194] ALSA device list:
+[    2.446461]   No soundcards found.
+[    2.514297] ata3: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+[    2.521076] ata3.00: LPM support broken, forcing max_power
+[    2.522238] ata3.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[    2.522718] ata3.00: applying bridge limits
+[    2.524839] ata4: SATA link down (SStatus 0 SControl 300)
+[    2.528023] ata2: SATA link down (SStatus 0 SControl 300)
+[    2.528868] ata3.00: LPM support broken, forcing max_power
+[    2.529603] ata3.00: configured for UDMA/100
+[    2.530950] ata5: SATA link down (SStatus 0 SControl 300)
+[    2.531676] ata1: SATA link down (SStatus 0 SControl 300)
+[    2.532118] ata6: SATA link down (SStatus 0 SControl 300)
+[    2.547799] scsi 2:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[    2.580517] sr 2:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[    2.599801] cdrom: Uniform CD-ROM driver Revision: 3.20
+[    2.617857] sr 2:0:0:0: Attached scsi generic sg0 type 5
+[    2.662817] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input3
+[    2.665556] md: Waiting for all devices to be available before autodetect
+[    2.665933] md: If you don't use raid, use raid=noautodetect
+[    2.666357] md: Autodetecting RAID arrays.
+[    2.666576] md: autorun ...
+[    2.666943] md: ... autorun DONE.
+[    2.770161] EXT4-fs (vda): mounted filesystem ab67a3d8-fa8f-4a57-8139-26ddafa77841 r/w with ordered data mode. Quota mode: none.
+[    2.771893] VFS: Mounted root (ext4 filesystem) on device 253:0.
+[    2.775958] devtmpfs: mounted
+[    2.903350] Freeing unused kernel image (initmem) memory: 2924K
+[    2.904338] Write protecting the kernel read-only data: 28672k
+[    2.908265] Freeing unused kernel image (rodata/data gap) memory: 1740K
+[    3.191518] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    3.192755] Run /sbin/init as init process
+[90m[[0m2026-12-21T09:06:22.950Z [32mINFO [0m kain_init[90m][0m ==============================================
+[90m[[0m2026-12-21T09:06:22.966Z [32mINFO [0m kain_init[90m][0m   KAIN_OS Init Daemon v0.1.0
+[90m[[0m2026-12-21T09:06:22.968Z [32mINFO [0m kain_init[90m][0m   PID: 1
+[90m[[0m2026-12-21T09:06:22.969Z [32mINFO [0m kain_init[90m][0m ==============================================
+[90m[[0m2026-12-21T09:06:22.982Z [32mINFO [0m kain_init[90m][0m [INIT] Mounted proc on /proc
+[90m[[0m2026-12-21T09:06:22.988Z [32mINFO [0m kain_init[90m][0m [INIT] Mounted sysfs on /sys
+[90m[[0m2026-12-21T09:06:22.993Z [33mWARN [0m kain_init[90m][0m [INIT] Mount devtmpfs on /dev: EBUSY: Device or resource busy (may already be mounted)
+[90m[[0m2026-12-21T09:06:22.998Z [32mINFO [0m kain_init[90m][0m [INIT] Mounted tmpfs on /run
+[90m[[0m2026-12-21T09:06:23.003Z [32mINFO [0m kain_init[90m][0m [INIT] Mounted tmpfs on /tmp
+[90m[[0m2026-12-21T09:06:23.026Z [32mINFO [0m kain_init[90m][0m [INIT] Hostname: kain-os
+[    4.141532] random: crng init done
+open /dev/fb0: No such file or directory
+[    4.291356] udevd[87]: starting version 3.2.14
+[    4.451197] udevd[87]: specified user 'tss' unknown
+[    4.452359] udevd[87]: specified group 'tss' unknown
+[90m[[0m2026-12-21T09:06:24.071Z [32mINFO [0m kain_init[90m][0m [INIT] udevd initialized
+[    4.477472] udevd[88]: starting eudev-3.2.14
+open /dev/fb0: No such file or directory
+[90m[[0m2026-12-21T09:06:24.120Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-wireplumber (KAIN_OS WirePlumber PipeWire Session Manager)
+[90m[[0m2026-12-21T09:06:24.125Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-hwreport (KAIN_OS Hardware & Firmware Diagnostic Export to USB KAIN_EFI)
+[90m[[0m2026-12-21T09:06:24.129Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-power (KAIN_OS Power Management & Thermal Regulation Daemon)
+[90m[[0m2026-12-21T09:06:24.133Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-compositor (KAIN_OS Wayland Compositor (wlroots DRM/KMS))
+[90m[[0m2026-12-21T09:06:24.137Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-notifications (KAIN_OS Notification Daemon)
+[90m[[0m2026-12-21T09:06:24.140Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-firewall (KAIN_OS Kernel Netfilter Stealth Firewall (nftables))
+[90m[[0m2026-12-21T09:06:24.145Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-getty-ttyS0 (KAIN_OS Serial Console Login)
+[90m[[0m2026-12-21T09:06:24.149Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-bluetooth (KAIN_OS BlueZ Bluetooth Daemon)
+[90m[[0m2026-12-21T09:06:24.152Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-authd-dbus (KAIN_OS Authentication D-Bus front end)
+[90m[[0m2026-12-21T09:06:24.155Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-dbus (KAIN_OS System D-Bus Message Bus)
+[90m[[0m2026-12-21T09:06:24.161Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-auth-selftest (KAIN_OS in-VM authentication attack test (only with kain.selftest=1))
+[90m[[0m2026-12-21T09:06:24.165Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-update (KAIN_OS A/B Atomic Update & Rollback Daemon)
+[90m[[0m2026-12-21T09:06:24.167Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-iwd (KAIN_OS iNet Wireless Daemon (Wi-Fi))
+[90m[[0m2026-12-21T09:06:24.170Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-upower (KAIN_OS UPower Battery & Power Supply Daemon)
+[90m[[0m2026-12-21T09:06:24.173Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-authd (KAIN_OS Authentication Service (credentials, biometrics, audit))
+[90m[[0m2026-12-21T09:06:24.177Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-network (KAIN_OS Network Connectivity Daemon)
+[90m[[0m2026-12-21T09:06:24.182Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-pipewire (KAIN_OS PipeWire Audio & Media Daemon)
+open /dev/fb0: No such file or directory
+[90m[[0m2026-12-21T09:06:24.192Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-hwreport
+[90m[[0m2026-12-21T09:06:24.198Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-hwreport started with PID 91
+[90m[[0m2026-12-21T09:06:24.202Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-power
+[90m[[0m2026-12-21T09:06:24.208Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-power started with PID 92
+[90m[[0m2026-12-21T09:06:24.210Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-dbus
+[90m[[0m2026-12-21T09:06:24.215Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-dbus started with PID 93
+[90m[[0m2026-12-21T09:06:24.216Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-network
+[90m[[0m2026-12-21T09:06:24.221Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-network started with PID 94
+[kain-power] KAIN_OS Power Daemon v0.2.0 starting...
+[kain-power] Applying governor: schedutil
+[KAIN_NETWORK] Starting real kernel netlink/sysfs network daemon...
+[KAIN_NETWORK] Kernel network interfaces (/sys/class/net + getifaddrs):
+  - sit0     type=wired state=down    mac=00:00:00:00       ip=unassigned
+  - lo       type=loop  state=down    mac=00:00:00:00:00:00 ip=unassigned
+[90m[[0m2026-12-21T09:06:24.328Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-compositor
+[90m[[0m2026-12-21T09:06:24.337Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-compositor started with PID 97
+[90m[[0m2026-12-21T09:06:24.339Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-firewall
+[90m[[0m2026-12-21T09:06:24.343Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-firewall started with PID 98
+[90m[[0m2026-12-21T09:06:24.348Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-getty-ttyS0
+dbus[93]: Unknown username "polkitd" in message bus configuration file
+[90m[[0m2026-12-21T09:06:24.358Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-getty-ttyS0 started with PID 100
+[90m[[0m2026-12-21T09:06:24.362Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-bluetooth
+dbus[93]: Unknown username "polkitd" in message bus configuration file
+[90m[[0m2026-12-21T09:06:24.369Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-bluetooth started with PID 103
+[90m[[0m2026-12-21T09:06:24.383Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-update
+[90m[[0m2026-12-21T09:06:24.398Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-update started with PID 105
+[90m[[0m2026-12-21T09:06:24.399Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-iwd
+[90m[[0m2026-12-21T09:06:24.417Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-iwd started with PID 106
+[90m[[0m2026-12-21T09:06:24.418Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-upower
+[90m[[0m2026-12-21T09:06:24.441Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-upower started with PID 107
+[90m[[0m2026-12-21T09:06:24.452Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-authd
+[90m[[0m2026-12-21T09:06:24.468Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-authd started with PID 108
+[90m[[0m2026-12-21T09:06:24.479Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-pipewire
+[INIT] execvpe /usr/bin/kain-compositor failed: Err(ENOEXEC)
+[90m[[0m2026-12-21T09:06:24.493Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-pipewire started with PID 110
+
+========================================
+  KAIN_OS v0.2 (Linux 6.12 LTS x86_64)
+  Init: kain-init (PID 1)
+========================================
+kain-os login: [90m[[0m2026-12-21T09:06:24Z [32mINFO [0m kain_update[90m][0m ==============================================
+[90m[[0m2026-12-21T09:06:24.614Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-wireplumber
+[90m[[0m2026-12-21T09:06:24Z [32mINFO [0m kain_update[90m][0m   KAIN_OS Update Service v0.1.0
+[90m[[0m2026-12-21T09:06:24Z [32mINFO [0m kain_update[90m][0m ==============================================
+[90m[[0m2026-12-21T09:06:24.628Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-wireplumber started with PID 119
+[90m[[0m2026-12-21T09:06:24.642Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-notifications
+[90m[[0m2026-12-21T09:06:24.653Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-notifications started with PID 123
+[90m[[0m2026-12-21T09:06:24.667Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-authd-dbus
+[90m[[0m2026-12-21T09:06:24Z [32mINFO [0m kain_update[90m][0m [UPDATE] Running in QEMU mode — using file-based slot simulation
+[90m[[0m2026-12-21T09:06:24.677Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-authd-dbus started with PID 124
+[90m[[0m2026-12-21T09:06:24.700Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-auth-selftest
+[90m[[0m2026-12-21T09:06:24.702Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-auth-selftest started with PID 125
+[kain-notify] KAIN_OS Notification Daemon v0.1.0 starting...
+[kain-notify] [system.update] Notification #1 posted: KAIN_OS Ready - System update v0.1.0 available
+[90m[[0m2026-12-21T09:06:24Z [32mINFO [0m kain_update[90m][0m [UPDATE] Starting update daemon (check interval: 4h)
+[kain-notify] [system.security] Notification #2 posted: Sandbox Active - Landlock security verified
+[90m[[0m2026-12-21T09:06:24Z [32mINFO [0m kain_update[90m][0m [UPDATE] Running in QEMU mode — using file-based slot simulation
+[90m[[0m2026-12-21T09:06:24Z [33mWARN [0m kain_update[90m][0m [UPDATE] No slot metadata at /var/kain-update/slot-metadata.toml; using defaults
+[90m[[0m2026-12-21T09:06:24Z [32mINFO [0m kain_update[90m][0m [UPDATE] Checking for updates at: https://updates.kain-os.dev/v1/latest.toml
+[90m[[0m2026-12-21T09:06:24Z [32mINFO [0m kain_update[90m][0m [UPDATE] No local update manifest found. Production server check not implemented in QEMU mode.
+[90m[[0m2026-12-21T09:06:24Z [32mINFO [0m kain_update[90m][0m [UPDATE] Place /var/kain-update/update.toml to test updates.
+[90m[[0m2026-12-21T09:06:24Z [32mINFO [0m kain_update[90m][0m [UPDATE] No updates.
+open /dev/fb0: No such file or directory
+open /dev/fb0: No such file or directory
+[90m[[0m2026-12-21T09:06:24.907Z [32mINFO [0m kain_init[90m][0m [INIT] All services started. Entering main loop.
+[90m[[0m2026-12-21T09:06:24.908Z [32mINFO [0m kain_init[90m][0m [INIT] Child 97 exited with code 127
+[90m[[0m2026-12-21T09:06:24.919Z [32mINFO [0m kain_init[90m][0m [INIT] Restarting kain-compositor (attempt 1)
+[90m[[0m2026-12-21T09:06:24.927Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-compositor
+[90m[[0m2026-12-21T09:06:24.936Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-compositor started with PID 132
+[INIT] execvpe /usr/bin/kain-compositor failed: Err(ENOEXEC)
+[90m[[0m2026-12-21T09:06:25.103Z [32mINFO [0m kain_init[90m][0m [INIT] Child 132 exited with code 127
+[90m[[0m2026-12-21T09:06:25.104Z [32mINFO [0m kain_init[90m][0m [INIT] Restarting kain-compositor (attempt 2)
+[90m[[0m2026-12-21T09:06:25.105Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-compositor
+[90m[[0m2026-12-21T09:06:25.125Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-compositor started with PID 135
+[1;31m[E][00005.231296] spa.dbus     | [          dbus.c:  332 impl_connection_get()] Failed to connect to session bus: Using X11 for dbus-daemon autolaunch was disabled at compile time, set your DBUS_SESSION_BUS_ADDRESS instead[0m
+[1;31m[E][00005.234171] mod.portal   | [ module-portal.c:  326 pipewire__module_init()] Failed to connect to session bus: Input/output error[0m
+[KAIN_FIREWALL] Loaded kernel nftables stealth ruleset (/etc/kain/firewall.nft)
+[INIT] execvpe /usr/bin/kain-compositor failed: Err(ENOEXEC)
+[90m[[0m2026-12-21T09:06:25.365Z [32mINFO [0m kain_init[90m][0m [INIT] Child 135 exited with code 127
+[90m[[0m2026-12-21T09:06:25.365Z [32mINFO [0m kain_init[90m][0m [INIT] Restarting kain-compositor (attempt 3)
+[90m[[0m2026-12-21T09:06:25.366Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-compositor
+[90m[[0m2026-12-21T09:06:25.387Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-compositor started with PID 144
+[    5.810931] udevd[88]: specified user 'tss' unknown
+[    5.811661] udevd[88]: specified group 'tss' unknown
+kain-authd-dbus: dev.kain.Auth1 on /dev/kain/Auth1
+[    5.936040] Bluetooth: Core ver 2.22
+[    5.949652] NET: Registered PF_BLUETOOTH protocol family
+[    5.950019] Bluetooth: HCI device and connection manager initialized
+[    5.964977] Bluetooth: HCI socket layer initialized
+[    5.965456] Bluetooth: L2CAP socket layer initialized
+[    5.965990] Bluetooth: SCO socket layer initialized
+[INIT] execvpe /usr/bin/kain-compositor failed: Err(ENOEXEC)
+[90m[[0m2026-12-21T09:06:25.634Z [32mINFO [0m kain_init[90m][0m [INIT] Child 144 exited with code 127
+[90m[[0m2026-12-21T09:06:25.634Z [32mINFO [0m kain_init[90m][0m [INIT] Restarting kain-compositor (attempt 4)
+[90m[[0m2026-12-21T09:06:25.651Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-compositor
+bluetoothd[103]: Bluetooth daemon 5.72
+[90m[[0m2026-12-21T09:06:25.674Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-compositor started with PID 153
+[INIT] execvpe /usr/bin/kain-compositor failed: Err(ENOEXEC)
+[1;92mM 09:06:25.851873 [1;35m   m-lua-scripting [1;34m../modules/module-lua-scripting/config.c:80:load_components:[0m Failed to open module /usr/lib/wireplumber-0.4/libwireplumber-module-logind: /usr/lib/wireplumber-0.4/libwireplumber-module-logind.so: cannot open shared object file: No such file or directory
+[90m[[0m2026-12-21T09:06:25.864Z [32mINFO [0m kain_init[90m][0m [INIT] Child 153 exited with code 127
+[90m[[0m2026-12-21T09:06:25.865Z [32mINFO [0m kain_init[90m][0m [INIT] Restarting kain-compositor (attempt 5)
+[90m[[0m2026-12-21T09:06:25.865Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-compositor
+[90m[[0m2026-12-21T09:06:25.880Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-compositor started with PID 158
+bluetoothd[103]: Starting SDP server
+bluetoothd[103]: src/plugin.c:plugin_init() System does not support csip plugin
+bluetoothd[103]: profiles/audio/micp.c:micp_init() D-Bus experimental not enabled
+bluetoothd[103]: src/plugin.c:plugin_init() System does not support micp plugin
+bluetoothd[103]: src/plugin.c:plugin_init() System does not support vcp plugin
+bluetoothd[103]: src/plugin.c:plugin_init() System does not support mcp plugin
+bluetoothd[103]: src/plugin.c:plugin_init() System does not support bass plugin
+bluetoothd[103]: src/plugin.c:plugin_init() System does not support bap plugin
+[INIT] execvpe /usr/bin/kain-compositor failed: Err(ENOEXEC)
+[90m[[0m2026-12-21T09:06:26.072Z [32mINFO [0m kain_init[90m][0m [INIT] Child 158 exited with code 127
+[90m[[0m2026-12-21T09:06:26.073Z [1m[31mERROR[0m kain_init[90m][0m [INIT] Service kain-compositor failed 5 times — giving up
+[1;92mM 09:06:26.223525 [1;35m         wp-device [1;34m../lib/wp/device.c:619:wp_spa_device_new_from_spa_factory:[0m SPA handle 'api.v4l2.enum.udev' could not be loaded; is it installed?
+[1;92mM 09:06:26.227562 [1;35m       script/v4l2 [1;34mv4l2.lua:142:chunk:[0m PipeWire's V4L SPA missing or broken. Video4Linux not supported.
+bluetoothd[103]: profiles/network/bnep.c:bnep_init() kernel lacks bnep-protocol support
+bluetoothd[103]: src/plugin.c:plugin_init() System does not support network plugin
+[1;92mM 09:06:26.355119 [1;35m         wp-device [1;34m../lib/wp/device.c:619:wp_spa_device_new_from_spa_factory:[0m SPA handle 'api.bluez5.enum.dbus' could not be loaded; is it installed?
+[1;92mM 09:06:26.356205 [1;35m      script/bluez [1;34mbluez.lua:144:createMonitor:[0m PipeWire's BlueZ SPA missing or broken. Bluetooth not supported.
+
+(upowerd:107): UPower-Linux-[1;33mWARNING[0m **: [34m09:06:26.371[0m: Could not acquire inhibitor lock: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.login1 was not provided by any .service files
+bluetoothd[103]: Bluetooth management interface 1.23 initialized
+sed: bad option in substitution expression
+================ KAIN_OS HARDWARE DIAGNOSTIC REPORT ================
+Date/Kernel: Linux kain-os 6.12.121 #3 SMP PREEMPT_DYNAMIC Thu Dec 10 14:25:32 UTC 2026 x86_64 GNU/Linux
+Machine:     QEMU | Standard PC (Q35 + ICH9, 2009) | BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org
+CPU / RAM:   QEMU Virtual CPU version 2.5+ | 1974 MB
+--- [GPU & Display] ---
+  00:01.0 VGA compatible controller [0300]: Device [1234:1111] (rev 02)
+  	Subsystem: Red Hat, Inc. Device [1af4:1100]
+  00:02.0 SCSI storage controller [0100]: Red Hat, Inc. Virtio block device [1af4:1001]
+  	Subsystem: Red Hat, Inc. Virtio block device [1af4:0002]
+  Backlight: 
+--- [Wi-Fi & Bluetooth] ---
+  Net sit0: state=down driver= mac=00:00:00:00
+  BT HCI: 
+--- [Audio (SOF / HDA / PipeWire)] ---
+  No ALSA soundcards registered (/proc/asound/cards empty)
+--- [Touchpad, Keyboard & Sensors] ---
+  Input: Power Button -> H: Handlers=kbd event0 
+  Input: AT Translated Set 2 keyboard -> H: Handlers=sysrq kbd leds event1 
+  Input: ImExPS/2 Generic Explorer Mouse -> H: Handlers=event2 
+  IIO Sensors: 
+--- [Fingerprint / Biometrics (libfprint)] ---
+  RAW EVIDENCE (enumeration only; verdict is derived from it, never guessed)
+  lsusb (all devices):
+  SPI/I2C device names + modalias:
+    i2c-0 modalias=
+  VERDICT: NO_READER_DETECTED (no fingerprint device in the raw evidence above)
+  fprintd: NOT INSTALLED (enrolment via fprintd/PAM on Linux image; templates stay in fprintd)
+  D-Bus system bus: PRESENT
+  Supported list: https://fprint.freedesktop.org/supported-devices.html
+--- [IR Camera / Face unlock (optional, off by default)] ---
+  /sys/class/video4linux: absent (no camera)
+  dmesg camera lines (raw):
+  VERDICT: NO_IR_CAMERA_EVIDENCE (no V4L2 device name contains IR/infrared)
+  Note: IR face unlock is OPTIONAL, OFF BY DEFAULT and weaker than PIN/fingerprint;
+        it must never unlock the disk or approve admin actions.
+--- [TPM 2.0] ---
+  /dev/tpm0: absent
+  /dev/tpmrm0: absent
+  /sys/class/tpm/tpm0: absent
+  dmesg TPM lines (raw):
+--- [Battery & Thermal] ---
+  No battery power_supply sysfs nodes (VM or AC only)
+--- [Firmware Needed & Missing (dmesg + /lib/firmware)] ---
+  FW intel/iwlwifi/iwlwifi-gl-c0-fm-c0-92.ucode   : PRESENT
+  FW intel/ibt-0190-0291-pci.sfi                  : PRESENT
+  FW intel/sof-ipc4/arl                           : PRESENT
+  FW intel/sof-ipc4/mtl                           : PRESENT
+  FW i915/mtl_dmc.bin                             : PRESENT
+  FW xe/lnl_guc_70.bin                            : PRESENT
+====================================================================
+Wireless daemon version 2.16
+Loaded configuration from /etc/iwd/main.conf
+[KAIN-HWREPORT] KAIN_EFI FAT32 partition not attached; saved at /run/kain-hwreport.txt
+[90m[[0m2026-12-21T09:06:29.177Z [32mINFO [0m kain_init[90m][0m [INIT] Child 91 exited with code 0
+kain-authd listening on /run/kain/auth.sock
+KAIN-AUTHTEST start socket=/run/kain/auth.sock
+/usr/lib/kain/auth/kain_authd.py:123: DeprecationWarning: Python implementation of pbkdf2_hmac() is deprecated.
+  digest = hashlib.pbkdf2_hmac(
+KAIN-AUTHTEST PASS pin_unlock
+KAIN-AUTHTEST PASS wrong_pin_refused
+KAIN-AUTHTEST PASS pam_accept
+KAIN-AUTHTEST PASS pam_refuse
+KAIN-AUTHTEST PASS dbus_unlock
+KAIN-AUTHTEST PASS biometric_after_reboot
+KAIN-AUTHTEST PASS throttle_after_5
+KAIN-AUTHTEST PASS audit_chain_before_tamper
+KAIN-AUTHTEST INFO store_tampered
+[90m[[0m2026-12-21T09:07:58.274Z [33mWARN [0m kain_init[90m][0m [INIT] Child 108 killed by signal SIGKILL
+[90m[[0m2026-12-21T09:07:58.276Z [32mINFO [0m kain_init[90m][0m [INIT] Restarting kain-authd (attempt 1)
+[90m[[0m2026-12-21T09:07:58.278Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-authd
+[90m[[0m2026-12-21T09:07:58.291Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-authd started with PID 378
+kain-authd listening on /run/kain/auth.sock
+KAIN-AUTHTEST PASS audit_tamper_detected
+KAIN-AUTHTEST PASS vault_read_as_uid1000
+KAIN-AUTHTEST done pass=10 fail=0
+[  109.318639] ACPI: PM: Preparing to enter system sleep state S5
+[  109.323050] reboot: Power down

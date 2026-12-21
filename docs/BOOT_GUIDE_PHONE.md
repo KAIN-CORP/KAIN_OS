@@ -3,7 +3,7 @@
 ## Status
 
 - **QEMU:** The ARM64 generic `virt` profile has boot evidence. This tests KAIN_OS under emulation, not phone hardware.
-- **Physical phone:** No device has been booted or validated. There is no phone-specific kernel/DTB/vendor image, recovery image, or flashable KAIN phone ROM in this repository.
+- **Physical phone:** The [PinePhone 1.2 microSD build](MOBILE_SD_BOOT.md) uses a board-specific device tree and bootloader. Physical boot remains unverified.
 - **Android launcher:** `dist/KAIN_OS_Launcher.apk` is an optional app on stock Android. It does not replace Android or boot from USB.
 
 ## Run the existing QEMU profile
@@ -18,12 +18,12 @@ Inspect the generated serial log and screenshot under `build/qa_phone_manual/`. 
 
 ## Fingerprint and authentication
 
-- No reference phone has been selected, so there is **no phone fingerprint evidence**. Some devices that Ubuntu Touch lists as supported still report "The fingerprint reader doesn't work yet" (Nothing Phone 1).
+- The reference phone is PinePhone 1.2. No physical biometric reader has been verified. Some devices that Ubuntu Touch lists as supported still report "The fingerprint reader doesn't work yet" (Nothing Phone 1).
 - `kain-authd` exists as a host-tested service with a **virtual** reader. It is not packaged in the ARM64 QEMU image and no physical reader has been tested.
 
 ## Known phone gaps
 
-- Device-specific kernel configuration, device tree, firmware, boot/recovery integration, and physical testing.
+- Hardware driver verification, firmware review, recovery integration and physical testing.
 - Cellular, calls, SMS, emergency calling, Wi-Fi/Bluetooth, camera, sensors, battery, suspend, and handset audio.
 - Touch gestures, on-screen keyboard, rotation, and handset display/GPU support.
 - Verified boot, encryption, safe installer, and device-specific recovery/update path.

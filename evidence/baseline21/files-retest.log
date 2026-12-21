@@ -1,0 +1,126 @@
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+___________________ test_security_token_and_range_streaming ___________________
+
+kain_files_bin = '/tmp/kain-files-host-target/release/kain-files'
+
+    def test_security_token_and_range_streaming(kain_files_bin: str) -> None:
+        with tempfile.TemporaryDirectory(prefix="kf_sec_") as td:
+            root = Path(td) / "fixtures"
+            shutil.copytree(FIXTURES_DIR, root)
+            with KainFilesServer(
+                kain_files_bin, root, {"KAIN_FILES_TOKEN": "testtoken_deterministic_123456"}
+            ) as srv:
+                base = f"http://127.0.0.1:{srv.port}"
+                # Unauthenticated -> 401
+                code, _, _ = _http_get(f"{base}/api/v1/list")
+                assert code == 401
+                code_root, _, _ = _http_get(f"{base}/")
+                assert code_root == 401
+    
+                # Authenticated -> 200
+                hdr = {"X-Kain-Token": srv.token}
+                code_ok, _, body = _http_get(f"{base}/api/v1/health", hdr)
+                assert code_ok == 200
+                assert json.loads(body)["ok"] is True
+    
+                # Traversal -> 403
+                code_trav, _, _ = _http_get(f"{base}/api/v1/stat?path=../../etc/passwd", hdr)
+                assert code_trav == 403
+    
+                # Range request 206 Partial Content on WAV/MP4
+                code_rng, rng_hdrs, rng_body = _http_get(
+                    f"{base}/api/v1/stream?path=media/sine_880hz.wav",
+                    {**hdr, "Range": "bytes=0-1023"},
+                )
+                assert code_rng == 206
+                assert len(rng_body) == 1024
+>               assert "bytes 0-1023/" in rng_hdrs.get("Content-Range", "")
+E               AssertionError: assert 'bytes 0-1023/' in ''
+E                +  where '' = <built-in method get of dict object at 0x00000212070131C0>('Content-Range', '')
+E                +    where <built-in method get of dict object at 0x00000212070131C0> = {'content-type': 'audio/wav', 'accept-ranges': 'bytes', 'content-range': 'bytes 0-1023/176444', 'content-length': '1024', ...}.get
+
+tests\files\test_kain_files_e2e.py:261: AssertionError
+_____________________ test_10k_files_load_and_search_perf _____________________
+
+kain_files_bin = '/tmp/kain-files-host-target/release/kain-files'
+
+    def test_10k_files_load_and_search_perf(kain_files_bin: str) -> None:
+        with tempfile.TemporaryDirectory(prefix="kf_10k_") as td:
+            root = Path(td)
+            for d in range(20):
+                sub = root / f"folder_{d:02d}"
+                sub.mkdir()
+                for f in range(500):
+                    (sub / f"rec_{d:02d}_{f:04d}.txt").write_text("k", encoding="utf-8")
+            (root / "folder_09" / "special_tamil_needle.txt").write_text("needle", encoding="utf-8")
+    
+            t0 = time.monotonic()
+            with KainFilesServer(kain_files_bin, root) as srv:
+                startup_ms = (time.monotonic() - t0) * 1000.0
+                hdr = {"X-Kain-Token": srv.token}
+                _, _, hbody = _http_get(f"http://127.0.0.1:{srv.port}/api/v1/health", hdr)
+                h = json.loads(hbody)
+                assert h["index_count"] >= 10000
+>               assert startup_ms < 5000.0, f"10k server startup took {startup_ms:.1f} ms"
+E               AssertionError: 10k server startup took 39922.0 ms
+E               assert 39922.00000000048 < 5000.0
+
+tests\files\test_kain_files_e2e.py:281: AssertionError
+___________ test_e2e_playwright_viewports_fixtures_and_review_shots ___________
+
+kain_files_bin = '/tmp/kain-files-host-target/release/kain-files'
+
+    def test_e2e_playwright_viewports_fixtures_and_review_shots(kain_files_bin: str) -> None:
+        REVIEW_ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="kf_e2e_") as td:
+            root = Path(td) / "corpus"
+            shutil.copytree(FIXTURES_DIR, root)
+    
+            with KainFilesServer(kain_files_bin, root) as srv:
+                with sync_playwright() as p:
+                    browser = _launch_browser(p)
+                    try:
+                        # 1. Desktop 1366x768 full feature walkthrough
+                        ctx = browser.new_context(viewport={"width": 1366, "height": 768})
+                        page = ctx.new_page()
+                        page_errors: list[str] = []
+                        page.on("pageerror", lambda err: page_errors.append(str(err)))
+    
+                        page.goto(srv.url, wait_until="networkidle")
+                        page.wait_for_selector(".file-row")
+                        audit_desktop = _audit_dom_geometry(page, 1366)
+                        assert not audit_desktop["docOverflow"], audit_desktop
+                        assert audit_desktop["overlaps"] == 0, audit_desktop
+                        assert not audit_desktop["issues"], audit_desktop
+                        _save_compact_shot(page, REVIEW_ASSETS_DIR / "desktop_1366x768_files.png")
+    
+                        # Open documents/ -> project_specification.docx (fidelity banner + Tamil/Hindi)
+                        page.locator(".file-row", has_text="documents").click()
+                        page.wait_for_selector('.file-row:has-text("project_specification.docx")')
+                        page.locator('.file-row', has_text="project_specification.docx").click()
+                        page.wait_for_selector("#pv-banner:not(.hidden)")
+                        assert "OOXML v1" in page.locator("#pv-banner").inner_text()
+                        _save_compact_shot(page, REVIEW_ASSETS_DIR / "desktop_1366x768_docx_preview.png")
+    
+                        # Check XLSX, PPTX, EPUB, PDF
+                        for doc_name in [
+                            "budget_metrics_2026.xlsx",
+                            "kain_os_briefing.pptx",
+                            "kain_handbook.epub",
+                            "kain_architecture_overview.pdf",
+                        ]:
+                            page.locator(".file-row", has_text=doc_name).click()
+                            page.wait_for_timeout(180)
+>                           assert page.locator("#pv-title").inner_text() == doc_name
+E                           AssertionError: assert 'project_specification.docx' == 'budget_metrics_2026.xlsx'
+E                             
+E                             - budget_metrics_2026.xlsx
+E                             + project_specification.docx
+
+tests\files\test_kain_files_e2e.py:336: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/files/test_kain_files_e2e.py::test_security_token_and_range_streaming
+FAILED tests/files/test_kain_files_e2e.py::test_10k_files_load_and_search_perf
+FAILED tests/files/test_kain_files_e2e.py::test_e2e_playwright_viewports_fixtures_and_review_shots
+3 failed in 247.96s (0:04:07)

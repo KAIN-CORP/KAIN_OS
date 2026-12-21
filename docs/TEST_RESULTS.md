@@ -1,0 +1,7 @@
+# Test results · 21 December 2026
+
+- VERIFIED-ON-HOST · [Baseline](BASELINE_REPORT.md) and [suite](../evidence/baseline21/make-test.log). 1,225 passed, 4 failures, 13 errors. After installing fontconfig the [Files retest](../evidence/baseline21/files-retest.log) compiled but failed on HTTP header case, a 39.9 s startup against a 5 s threshold and a document selection mismatch.
+- VERIFIED-ON-HOST · [Five guest frame tests passed](../evidence/baseline21/frames.log), including rejection of four actual blank captures.
+- VERIFIED-ON-VM · [Visual review](review/index.html) covers 168 frames from the existing x86 image. Each of six sizes has 14 launch requests in each requested theme. The light request still looked dark. Web showed the dashboard. At 390 the timer is cut off, Store reports 447 pixels wide and the status text collides. At 768 and 820 there is too much empty space. At 1180, 1366 and 1920 the centered app windows have small text and mostly unused area. Process existence does not establish interaction or data correctness.
+- VERIFIED-ON-VM · [Authentication fixture](../evidence/baseline21/auth.log) passed ten checks. The three [A64 guest boots](MOBILE_SD_BOOT.md) showed a phone dashboard or Slate launcher. The tablet status text overlaps despite geometry checks.
+- UNVERIFIED · Board firmware, physical drivers and all real-device performance targets. Hardware verification is 0%.

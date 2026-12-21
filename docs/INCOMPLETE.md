@@ -68,3 +68,7 @@
    - **Cellular Telephony & Waydroid:** No `ModemManager`/`oFono`/VoLTE/112 or `Waydroid`/LXC container runtime in rootfs.
    - **Accessibility & Localization:** Dynamic EN/தமிழ்/हिन्दी switching across all UI + `AT-SPI2` (`at-spi2-core`) verification pending.
    - **Lenovo 83KF Hardware Readiness:** Lenovo 83KF (`83KF003PKG`) has **no fingerprint reader** (IR camera + TPM2 only); hardware validation pending user physical device run (`kain-hwreport`).
+
+## 2026-12-21 · UNVERIFIED
+
+Physical testing of [three A64 microSD builds](MOBILE_SD_BOOT.md), secure console defaults, verified boot, modem, input and power remain open. [Phase 0 failures and missing coverage](BASELINE_REPORT.md) block release.

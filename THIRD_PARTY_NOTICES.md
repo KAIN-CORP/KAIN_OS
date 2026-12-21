@@ -87,3 +87,7 @@ See `SBOM.json`.
 ---
 *This notice reflects what this session added. Verify each external dependency's
 license before redistribution.*
+
+## 21 December · Mobile development builds
+
+Debian u-boot-sunxi arm64 2025.01-3+deb13u1 provides the board SPL and U-Boot including firmware. The builder extracts the package copyright file alongside each build. See [Debian source and licensing](https://packages.debian.org/source/trixie/u-boot). The Linux 6.6.37 kernel and its display modules come from the matching Buildroot Linux source tree. These are internal evaluation artifacts. Complete license review and prepare corresponding source, build configuration and notices for all distributed components before public distribution.

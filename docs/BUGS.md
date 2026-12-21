@@ -16,3 +16,7 @@
 | `BUG-011` | `sdk/kain_ui/tokens.py` | 1920x1080 laptop misdetected as `tv` | `TV_MIN=1600` | `TV_MIN=3000` | Fixed |
 | `BUG-012` | `services/hardware/kain_device_detect.py` | Watch simulator scored PHONE | Watch signals didn't dominate | Explicit `form==WATCH` returns WATCH | Fixed |
 
+
+## 2026-12-21 · VERIFIED-ON-VM
+
+The embedded tablet status line overlaps workspace controls at 800x1280. Clock and Store overflow at 390. The guest ignores the requested light appearance. Web captures show the dashboard. The ISO and three matrix frames were blank despite valid geometry. The new test rejects uniform frames. Rendering remains open. See [review](review/index.html).

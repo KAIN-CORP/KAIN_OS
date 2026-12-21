@@ -1,0 +1,1190 @@
+[TEST] Running the complete KAIN_OS test suite...
+python -m pytest "D:/KAIN CORP/KAIN_OS/tests" -q
+.............F.........EEE.............................................. [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+........................................................................ [ 28%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 52%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 69%]
+........................................................................ [ 75%]
+........................................................................ [ 81%]
+........................................................................ [ 86%]
+.......EEEEEEE...F...................................................... [ 92%]
+.............EEE...F...........................................F........ [ 98%]
+..................                                                       [100%]
+=================================== ERRORS ====================================
+__________ ERROR at setup of test_security_token_and_range_streaming __________
+
+    @pytest.fixture(scope="module")
+    def kain_files_bin() -> str:
+>       return _ensure_host_binary()
+               ^^^^^^^^^^^^^^^^^^^^^
+
+tests\files\test_kain_files_e2e.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _ensure_host_binary() -> str:
+        """Build native Linux kain-files binary in WSL2 (or native Linux) and return path."""
+        if IS_WINDOWS:
+            wsl_manifest = _to_wsl_path(SLINT_MANIFEST)
+            target_dir = "/tmp/kain-files-host-target"
+            bin_wsl = f"{target_dir}/release/kain-files"
+            build_cmd = (
+                f'export PATH="$HOME/.cargo/bin:$PATH"; '
+                f'CARGO_TARGET_DIR="{target_dir}" '
+                f'cargo build --release -p kain-files --manifest-path "{wsl_manifest}"'
+            )
+            res = subprocess.run(
+                ["wsl", "-d", "Ubuntu-24.04", "--", "bash", "-c", build_cmd],
+                capture_output=True,
+                text=True,
+                timeout=300,
+            )
+            if res.returncode != 0:
+>               raise RuntimeError(f"WSL cargo build failed:\n{res.stderr}\n{res.stdout}")
+E               RuntimeError: WSL cargo build failed:
+E                  Compiling proc-macro2 v1.0.107
+E                  Compiling quote v1.0.47
+E                  Compiling unicode-ident v1.0.27
+E                  Compiling libc v0.2.191
+E                  Compiling cfg-if v1.0.5
+E                  Compiling portable-atomic v1.15.0
+E                  Compiling pkg-config v0.3.34
+E                  Compiling bitflags v2.13.2
+E                  Compiling critical-section v1.2.0
+E                  Compiling log v0.4.35
+E                  Compiling autocfg v1.5.1
+E                  Compiling version_check v0.9.5
+E                  Compiling smallvec v1.16.6
+E                  Compiling serde_core v1.0.230
+E                  Compiling shlex v2.0.1
+E                  Compiling find-msvc-tools v0.1.18
+E                  Compiling rustix v1.1.6
+E                  Compiling libm v0.2.16
+E                  Compiling pin-project-lite v0.2.19
+E                  Compiling linux-raw-sys v0.12.1
+E                  Compiling crc32fast v1.5.6
+E                  Compiling memchr v2.8.4
+E                  Compiling crossbeam-utils v0.8.23
+E                  Compiling foldhash v0.2.0
+E                  Compiling num-traits v0.2.19
+E                  Compiling hashbrown v0.17.2
+E                  Compiling stable_deref_trait v1.2.1
+E                  Compiling libloading v0.8.9
+E                  Compiling dlib v0.5.3
+E                  Compiling serde v1.0.230
+E                  Compiling winnow v1.0.5
+E                  Compiling equivalent v1.0.3
+E                  Compiling toml_datetime v1.1.3+spec-1.1.0
+E                  Compiling getrandom v0.4.4
+E                  Compiling toml_writer v1.2.0+spec-1.1.0
+E                  Compiling indexmap v2.14.2
+E                  Compiling zerocopy v0.8.66
+E                  Compiling slab v0.4.12
+E                  Compiling futures-core v0.3.34
+E                  Compiling rustversion v1.0.23
+E                  Compiling icu_properties_data v2.4.0
+E                  Compiling icu_locale_fallback_data v2.4.0
+E                  Compiling once_cell v1.21.4
+E                  Compiling icu_normalizer_data v2.4.0
+E                  Compiling toml_parser v1.1.7+spec-1.1.0
+E                  Compiling wayland-sys v0.31.11
+E                  Compiling syn v3.0.10
+E                  Compiling syn v2.0.119
+E                  Compiling downcast-rs v1.2.1
+E                  Compiling writeable v0.6.4
+E                  Compiling simd-adler32 v0.3.10
+E                  Compiling arrayvec v0.7.9
+E                  Compiling jobserver v0.1.35
+E                  Compiling getrandom v0.2.17
+E                  Compiling futures-io v0.3.34
+E                  Compiling scoped-tls v1.0.1
+E                  Compiling adler2 v2.0.1
+E                  Compiling cc v1.14.0
+E                  Compiling rand_core v0.6.4
+E                  Compiling toml_edit v0.25.21+spec-1.1.0
+E                  Compiling zmij v1.0.23
+E                  Compiling tracing-core v0.1.36
+E                  Compiling quick-xml v0.41.0
+E                  Compiling siphasher v1.0.5
+E                  Compiling litemap v0.8.3
+E                  Compiling parking v2.2.1
+E                  Compiling fastrand v2.5.0
+E                  Compiling wayland-client v0.31.15
+E                  Compiling cfg_aliases v0.2.2
+E                  Compiling icu_decimal_data v2.4.0
+E                  Compiling miniz_oxide v0.9.1
+E                  Compiling memmap2 v0.9.12
+E                  Compiling proc-macro-crate v3.5.0
+E                  Compiling generic-array v0.14.7
+E                  Compiling zlib-rs v0.6.9
+E                  Compiling uuid v1.29.3
+E                  Compiling errno v0.3.15
+E                  Compiling memoffset v0.9.1
+E                  Compiling typenum v1.20.1
+E                  Compiling pulldown-cmark v0.13.6
+E                  Compiling wayland-scanner v0.31.11
+E                  Compiling unicode-segmentation v1.14.0
+E                  Compiling signal-hook-registry v1.4.9
+E                  Compiling unicode-xid v0.2.6
+E                  Compiling float-cmp v0.9.0
+E                  Compiling crossbeam-epoch v0.9.21
+E                  Compiling utf_types v1.0.0
+E                  Compiling convert_case v0.10.0
+E                  Compiling strict-num v0.1.1
+E                  Compiling thiserror v1.0.69
+E                  Compiling utf8_iter v1.1.0
+E                  Compiling semver v1.0.28
+E                  Compiling heck v0.5.0
+E                  Compiling arrayref v0.3.9
+E                  Compiling event-listener v5.4.2
+E                  Compiling rustc_version v0.4.1
+E                  Compiling concurrent-queue v2.5.0
+E                  Compiling wayland-backend v0.3.17
+E                  Compiling crossbeam-deque v0.8.8
+E                  Compiling endi v1.1.1
+E                  Compiling itoa v1.0.19
+E                  Compiling polling v3.12.0
+E                  Compiling synstructure v0.14.0
+E                  Compiling scopeguard v1.2.0
+E                  Compiling crypto-common v0.1.7
+E                  Compiling flate2 v1.1.11
+E                  Compiling event-listener-strategy v0.5.4
+E                  Compiling futures-lite v2.7.0
+E                  Compiling slotmap v1.1.1
+E                  Compiling atomic-waker v1.1.2
+E                  Compiling subtle v2.6.1
+E                  Compiling rustix v0.38.44
+E                  Compiling miniz_oxide v0.8.9
+E                  Compiling fdeflate v0.3.7
+E                  Compiling polycool v0.4.0
+E                  Compiling async-io v2.6.0
+E                  Compiling linux-raw-sys v0.4.15
+E                  Compiling rayon-core v1.13.0
+E                  Compiling serde_json v1.0.157
+E                  Compiling png v0.18.1
+E                  Compiling kurbo v0.13.1
+E                  Compiling euclid v0.22.14
+E                  Compiling bytemuck_derive v1.12.1
+E                  Compiling zerofrom-derive v0.1.8
+E                  Compiling yoke-derive v0.8.4
+E                  Compiling serde_derive v1.0.230
+E                  Compiling displaydoc v0.2.7
+E                  Compiling zerovec-derive v0.11.7
+E                  Compiling thiserror-impl v2.0.21
+E                  Compiling async-trait v0.1.92
+E                  Compiling yeslogic-fontconfig-sys v6.0.2
+E                  Compiling byteorder-lite v0.1.0
+E                  Compiling zerocopy-derive v0.8.66
+E                  Compiling enumflags2_derive v0.7.12
+E                  Compiling tracing-attributes v0.1.31
+E                  Compiling derive_more-impl v2.1.1
+E                  Compiling thiserror-impl v1.0.69
+E                  Compiling strum_macros v0.28.0
+E                  Compiling zune-core v0.5.4
+E                  Compiling async-task v4.8.0
+E                  Compiling zerofrom v0.1.8
+E                  Compiling yoke v0.8.4
+E                  Compiling weezl v0.1.12
+E                  Compiling bytemuck v1.25.2
+E                  Compiling zerovec v0.11.9
+E                  Compiling zerotrie v0.2.5
+E                  Compiling font-types v0.12.7
+E                  Compiling wayland-protocols v0.32.13
+E                  Compiling read-fonts v0.41.0
+E                  Compiling tinystr v0.8.5
+E                  Compiling potential_utf v0.1.6
+E                  Compiling tiny-skia-path v0.12.0
+E                  Compiling quick-error v2.0.1
+E                  Compiling icu_locale_core v2.4.0
+E                  Compiling thiserror v2.0.21
+E                  Compiling tinyvec v1.13.3
+E                  Compiling tracing v0.1.44
+E                  Compiling icu_collections v2.4.0
+E                  Compiling futures-sink v0.3.34
+E                  Compiling futures-channel v0.3.34
+E                  Compiling zune-jpeg v0.5.15
+E                  Compiling fontdb v0.24.0
+E                  Compiling icu_provider v2.4.0
+E                  Compiling zcheapstr v1.4.0
+E                  Compiling enumflags2 v0.7.12
+E                  Compiling zvariant_utils v4.2.0
+E                  Compiling svgtypes v0.16.2
+E                  Compiling icu_properties v2.4.0
+E                  Compiling icu_normalizer v2.4.0
+E                  Compiling futures-macro v0.3.34
+E                  Compiling async-channel v2.5.0
+E                  Compiling simplecss v0.2.2
+E                  Compiling zvariant_derive v5.15.1
+E                  Compiling roxmltree v0.21.2
+E                  Compiling ahash v0.8.17
+E                  Compiling cpufeatures v0.2.17
+E                  Compiling imagesize v0.15.0
+E                  Compiling color_quant v1.1.0
+E                  Compiling data-url v0.3.2
+E                  Compiling xmlwriter v0.1.0
+E                  Compiling pico-args v0.5.0
+E                  Compiling unicode-vo v0.1.0
+E                  Compiling base64 v0.23.1
+E                  Compiling allocator-api2 v0.2.22
+E                  Compiling zvariant v5.15.1
+E                  Compiling futures-task v0.3.34
+E                  Compiling unicode-script v0.5.9
+E                  Compiling unicode-bidi v0.3.18
+E                  Compiling image-webp v0.2.5
+E                  Compiling gif v0.14.2
+E                  Compiling futures-util v0.3.34
+E               error: failed to run custom build command for `yeslogic-fontconfig-sys v6.0.2`
+E               
+E               Caused by:
+E                 process didn't exit successfully: `/tmp/kain-files-host-target/release/build/yeslogic-fontconfig-sys/28ea5ea928ea2a7d/out/build_script_build` (exit status: 101)
+E                 --- stdout
+E                 cargo:rerun-if-env-changed=RUST_FONTCONFIG_DLOPEN
+E                 cargo:rerun-if-env-changed=FONTCONFIG_NO_PKG_CONFIG
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_x86_64-unknown-linux-gnu
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_x86_64_unknown_linux_gnu
+E                 cargo:rerun-if-env-changed=HOST_PKG_CONFIG
+E                 cargo:rerun-if-env-changed=PKG_CONFIG
+E                 cargo:rerun-if-env-changed=FONTCONFIG_STATIC
+E                 cargo:rerun-if-env-changed=FONTCONFIG_DYNAMIC
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_ALL_STATIC
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_ALL_DYNAMIC
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_PATH_x86_64-unknown-linux-gnu
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_PATH_x86_64_unknown_linux_gnu
+E                 cargo:rerun-if-env-changed=HOST_PKG_CONFIG_PATH
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_PATH
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_LIBDIR_x86_64-unknown-linux-gnu
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_LIBDIR_x86_64_unknown_linux_gnu
+E                 cargo:rerun-if-env-changed=HOST_PKG_CONFIG_LIBDIR
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_LIBDIR
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_SYSROOT_DIR_x86_64-unknown-linux-gnu
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_SYSROOT_DIR_x86_64_unknown_linux_gnu
+E                 cargo:rerun-if-env-changed=HOST_PKG_CONFIG_SYSROOT_DIR
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_SYSROOT_DIR
+E               
+E                 --- stderr
+E               
+E                 thread 'main' (19843) panicked at /home/kavin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/yeslogic-fontconfig-sys-6.0.2/build.rs:8:62:
+E                 called `Result::unwrap()` on an `Err` value: "\npkg-config exited with status code 1\n> PKG_CONFIG_ALLOW_SYSTEM_LIBS=1 PKG_CONFIG_ALLOW_SYSTEM_CFLAGS=1 pkg-config --libs --cflags fontconfig\n\npkg-config output:\n  Package fontconfig was not found in the pkg-config search path.\n  Perhaps you should add the directory containing `fontconfig.pc'\n  to the PKG_CONFIG_PATH environment variable\n  Package 'fontconfig', required by 'virtual:world', not found\n\nThe system library `fontconfig` required by crate `yeslogic-fontconfig-sys` was not found.\nThe file `fontconfig.pc` needs to be installed and the PKG_CONFIG_PATH environment variable must contain its parent directory.\nThe PKG_CONFIG_PATH environment variable is not set.\n\nHINT: if you have installed the library, try setting PKG_CONFIG_PATH to the directory containing `fontconfig.pc`.\n"
+E                 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+E               warning: build failed, waiting for other jobs to finish...
+
+tests\files\test_kain_files_e2e.py:55: RuntimeError
+____________ ERROR at setup of test_10k_files_load_and_search_perf ____________
+
+    @pytest.fixture(scope="module")
+    def kain_files_bin() -> str:
+>       return _ensure_host_binary()
+               ^^^^^^^^^^^^^^^^^^^^^
+
+tests\files\test_kain_files_e2e.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _ensure_host_binary() -> str:
+        """Build native Linux kain-files binary in WSL2 (or native Linux) and return path."""
+        if IS_WINDOWS:
+            wsl_manifest = _to_wsl_path(SLINT_MANIFEST)
+            target_dir = "/tmp/kain-files-host-target"
+            bin_wsl = f"{target_dir}/release/kain-files"
+            build_cmd = (
+                f'export PATH="$HOME/.cargo/bin:$PATH"; '
+                f'CARGO_TARGET_DIR="{target_dir}" '
+                f'cargo build --release -p kain-files --manifest-path "{wsl_manifest}"'
+            )
+            res = subprocess.run(
+                ["wsl", "-d", "Ubuntu-24.04", "--", "bash", "-c", build_cmd],
+                capture_output=True,
+                text=True,
+                timeout=300,
+            )
+            if res.returncode != 0:
+>               raise RuntimeError(f"WSL cargo build failed:\n{res.stderr}\n{res.stdout}")
+E               RuntimeError: WSL cargo build failed:
+E                  Compiling proc-macro2 v1.0.107
+E                  Compiling quote v1.0.47
+E                  Compiling unicode-ident v1.0.27
+E                  Compiling libc v0.2.191
+E                  Compiling cfg-if v1.0.5
+E                  Compiling portable-atomic v1.15.0
+E                  Compiling pkg-config v0.3.34
+E                  Compiling bitflags v2.13.2
+E                  Compiling critical-section v1.2.0
+E                  Compiling log v0.4.35
+E                  Compiling autocfg v1.5.1
+E                  Compiling version_check v0.9.5
+E                  Compiling smallvec v1.16.6
+E                  Compiling serde_core v1.0.230
+E                  Compiling shlex v2.0.1
+E                  Compiling find-msvc-tools v0.1.18
+E                  Compiling rustix v1.1.6
+E                  Compiling libm v0.2.16
+E                  Compiling pin-project-lite v0.2.19
+E                  Compiling linux-raw-sys v0.12.1
+E                  Compiling crc32fast v1.5.6
+E                  Compiling memchr v2.8.4
+E                  Compiling crossbeam-utils v0.8.23
+E                  Compiling foldhash v0.2.0
+E                  Compiling num-traits v0.2.19
+E                  Compiling hashbrown v0.17.2
+E                  Compiling stable_deref_trait v1.2.1
+E                  Compiling libloading v0.8.9
+E                  Compiling dlib v0.5.3
+E                  Compiling serde v1.0.230
+E                  Compiling winnow v1.0.5
+E                  Compiling equivalent v1.0.3
+E                  Compiling toml_datetime v1.1.3+spec-1.1.0
+E                  Compiling getrandom v0.4.4
+E                  Compiling toml_writer v1.2.0+spec-1.1.0
+E                  Compiling indexmap v2.14.2
+E                  Compiling zerocopy v0.8.66
+E                  Compiling slab v0.4.12
+E                  Compiling futures-core v0.3.34
+E                  Compiling rustversion v1.0.23
+E                  Compiling icu_properties_data v2.4.0
+E                  Compiling icu_locale_fallback_data v2.4.0
+E                  Compiling once_cell v1.21.4
+E                  Compiling icu_normalizer_data v2.4.0
+E                  Compiling toml_parser v1.1.7+spec-1.1.0
+E                  Compiling wayland-sys v0.31.11
+E                  Compiling syn v3.0.10
+E                  Compiling syn v2.0.119
+E                  Compiling downcast-rs v1.2.1
+E                  Compiling writeable v0.6.4
+E                  Compiling simd-adler32 v0.3.10
+E                  Compiling arrayvec v0.7.9
+E                  Compiling jobserver v0.1.35
+E                  Compiling getrandom v0.2.17
+E                  Compiling futures-io v0.3.34
+E                  Compiling scoped-tls v1.0.1
+E                  Compiling adler2 v2.0.1
+E                  Compiling cc v1.14.0
+E                  Compiling rand_core v0.6.4
+E                  Compiling toml_edit v0.25.21+spec-1.1.0
+E                  Compiling zmij v1.0.23
+E                  Compiling tracing-core v0.1.36
+E                  Compiling quick-xml v0.41.0
+E                  Compiling siphasher v1.0.5
+E                  Compiling litemap v0.8.3
+E                  Compiling parking v2.2.1
+E                  Compiling fastrand v2.5.0
+E                  Compiling wayland-client v0.31.15
+E                  Compiling cfg_aliases v0.2.2
+E                  Compiling icu_decimal_data v2.4.0
+E                  Compiling miniz_oxide v0.9.1
+E                  Compiling memmap2 v0.9.12
+E                  Compiling proc-macro-crate v3.5.0
+E                  Compiling generic-array v0.14.7
+E                  Compiling zlib-rs v0.6.9
+E                  Compiling uuid v1.29.3
+E                  Compiling errno v0.3.15
+E                  Compiling memoffset v0.9.1
+E                  Compiling typenum v1.20.1
+E                  Compiling pulldown-cmark v0.13.6
+E                  Compiling wayland-scanner v0.31.11
+E                  Compiling unicode-segmentation v1.14.0
+E                  Compiling signal-hook-registry v1.4.9
+E                  Compiling unicode-xid v0.2.6
+E                  Compiling float-cmp v0.9.0
+E                  Compiling crossbeam-epoch v0.9.21
+E                  Compiling utf_types v1.0.0
+E                  Compiling convert_case v0.10.0
+E                  Compiling strict-num v0.1.1
+E                  Compiling thiserror v1.0.69
+E                  Compiling utf8_iter v1.1.0
+E                  Compiling semver v1.0.28
+E                  Compiling heck v0.5.0
+E                  Compiling arrayref v0.3.9
+E                  Compiling event-listener v5.4.2
+E                  Compiling rustc_version v0.4.1
+E                  Compiling concurrent-queue v2.5.0
+E                  Compiling wayland-backend v0.3.17
+E                  Compiling crossbeam-deque v0.8.8
+E                  Compiling endi v1.1.1
+E                  Compiling itoa v1.0.19
+E                  Compiling polling v3.12.0
+E                  Compiling synstructure v0.14.0
+E                  Compiling scopeguard v1.2.0
+E                  Compiling crypto-common v0.1.7
+E                  Compiling flate2 v1.1.11
+E                  Compiling event-listener-strategy v0.5.4
+E                  Compiling futures-lite v2.7.0
+E                  Compiling slotmap v1.1.1
+E                  Compiling atomic-waker v1.1.2
+E                  Compiling subtle v2.6.1
+E                  Compiling rustix v0.38.44
+E                  Compiling miniz_oxide v0.8.9
+E                  Compiling fdeflate v0.3.7
+E                  Compiling polycool v0.4.0
+E                  Compiling async-io v2.6.0
+E                  Compiling linux-raw-sys v0.4.15
+E                  Compiling rayon-core v1.13.0
+E                  Compiling serde_json v1.0.157
+E                  Compiling png v0.18.1
+E                  Compiling kurbo v0.13.1
+E                  Compiling euclid v0.22.14
+E                  Compiling bytemuck_derive v1.12.1
+E                  Compiling zerofrom-derive v0.1.8
+E                  Compiling yoke-derive v0.8.4
+E                  Compiling serde_derive v1.0.230
+E                  Compiling displaydoc v0.2.7
+E                  Compiling zerovec-derive v0.11.7
+E                  Compiling thiserror-impl v2.0.21
+E                  Compiling async-trait v0.1.92
+E                  Compiling yeslogic-fontconfig-sys v6.0.2
+E                  Compiling byteorder-lite v0.1.0
+E                  Compiling zerocopy-derive v0.8.66
+E                  Compiling enumflags2_derive v0.7.12
+E                  Compiling tracing-attributes v0.1.31
+E                  Compiling derive_more-impl v2.1.1
+E                  Compiling thiserror-impl v1.0.69
+E                  Compiling strum_macros v0.28.0
+E                  Compiling zune-core v0.5.4
+E                  Compiling async-task v4.8.0
+E                  Compiling zerofrom v0.1.8
+E                  Compiling yoke v0.8.4
+E                  Compiling weezl v0.1.12
+E                  Compiling bytemuck v1.25.2
+E                  Compiling zerovec v0.11.9
+E                  Compiling zerotrie v0.2.5
+E                  Compiling font-types v0.12.7
+E                  Compiling wayland-protocols v0.32.13
+E                  Compiling read-fonts v0.41.0
+E                  Compiling tinystr v0.8.5
+E                  Compiling potential_utf v0.1.6
+E                  Compiling tiny-skia-path v0.12.0
+E                  Compiling quick-error v2.0.1
+E                  Compiling icu_locale_core v2.4.0
+E                  Compiling thiserror v2.0.21
+E                  Compiling tinyvec v1.13.3
+E                  Compiling tracing v0.1.44
+E                  Compiling icu_collections v2.4.0
+E                  Compiling futures-sink v0.3.34
+E                  Compiling futures-channel v0.3.34
+E                  Compiling zune-jpeg v0.5.15
+E                  Compiling fontdb v0.24.0
+E                  Compiling icu_provider v2.4.0
+E                  Compiling zcheapstr v1.4.0
+E                  Compiling enumflags2 v0.7.12
+E                  Compiling zvariant_utils v4.2.0
+E                  Compiling svgtypes v0.16.2
+E                  Compiling icu_properties v2.4.0
+E                  Compiling icu_normalizer v2.4.0
+E                  Compiling futures-macro v0.3.34
+E                  Compiling async-channel v2.5.0
+E                  Compiling simplecss v0.2.2
+E                  Compiling zvariant_derive v5.15.1
+E                  Compiling roxmltree v0.21.2
+E                  Compiling ahash v0.8.17
+E                  Compiling cpufeatures v0.2.17
+E                  Compiling imagesize v0.15.0
+E                  Compiling color_quant v1.1.0
+E                  Compiling data-url v0.3.2
+E                  Compiling xmlwriter v0.1.0
+E                  Compiling pico-args v0.5.0
+E                  Compiling unicode-vo v0.1.0
+E                  Compiling base64 v0.23.1
+E                  Compiling allocator-api2 v0.2.22
+E                  Compiling zvariant v5.15.1
+E                  Compiling futures-task v0.3.34
+E                  Compiling unicode-script v0.5.9
+E                  Compiling unicode-bidi v0.3.18
+E                  Compiling image-webp v0.2.5
+E                  Compiling gif v0.14.2
+E                  Compiling futures-util v0.3.34
+E               error: failed to run custom build command for `yeslogic-fontconfig-sys v6.0.2`
+E               
+E               Caused by:
+E                 process didn't exit successfully: `/tmp/kain-files-host-target/release/build/yeslogic-fontconfig-sys/28ea5ea928ea2a7d/out/build_script_build` (exit status: 101)
+E                 --- stdout
+E                 cargo:rerun-if-env-changed=RUST_FONTCONFIG_DLOPEN
+E                 cargo:rerun-if-env-changed=FONTCONFIG_NO_PKG_CONFIG
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_x86_64-unknown-linux-gnu
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_x86_64_unknown_linux_gnu
+E                 cargo:rerun-if-env-changed=HOST_PKG_CONFIG
+E                 cargo:rerun-if-env-changed=PKG_CONFIG
+E                 cargo:rerun-if-env-changed=FONTCONFIG_STATIC
+E                 cargo:rerun-if-env-changed=FONTCONFIG_DYNAMIC
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_ALL_STATIC
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_ALL_DYNAMIC
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_PATH_x86_64-unknown-linux-gnu
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_PATH_x86_64_unknown_linux_gnu
+E                 cargo:rerun-if-env-changed=HOST_PKG_CONFIG_PATH
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_PATH
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_LIBDIR_x86_64-unknown-linux-gnu
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_LIBDIR_x86_64_unknown_linux_gnu
+E                 cargo:rerun-if-env-changed=HOST_PKG_CONFIG_LIBDIR
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_LIBDIR
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_SYSROOT_DIR_x86_64-unknown-linux-gnu
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_SYSROOT_DIR_x86_64_unknown_linux_gnu
+E                 cargo:rerun-if-env-changed=HOST_PKG_CONFIG_SYSROOT_DIR
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_SYSROOT_DIR
+E               
+E                 --- stderr
+E               
+E                 thread 'main' (19843) panicked at /home/kavin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/yeslogic-fontconfig-sys-6.0.2/build.rs:8:62:
+E                 called `Result::unwrap()` on an `Err` value: "\npkg-config exited with status code 1\n> PKG_CONFIG_ALLOW_SYSTEM_LIBS=1 PKG_CONFIG_ALLOW_SYSTEM_CFLAGS=1 pkg-config --libs --cflags fontconfig\n\npkg-config output:\n  Package fontconfig was not found in the pkg-config search path.\n  Perhaps you should add the directory containing `fontconfig.pc'\n  to the PKG_CONFIG_PATH environment variable\n  Package 'fontconfig', required by 'virtual:world', not found\n\nThe system library `fontconfig` required by crate `yeslogic-fontconfig-sys` was not found.\nThe file `fontconfig.pc` needs to be installed and the PKG_CONFIG_PATH environment variable must contain its parent directory.\nThe PKG_CONFIG_PATH environment variable is not set.\n\nHINT: if you have installed the library, try setting PKG_CONFIG_PATH to the directory containing `fontconfig.pc`.\n"
+E                 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+E               warning: build failed, waiting for other jobs to finish...
+
+tests\files\test_kain_files_e2e.py:55: RuntimeError
+__ ERROR at setup of test_e2e_playwright_viewports_fixtures_and_review_shots __
+
+    @pytest.fixture(scope="module")
+    def kain_files_bin() -> str:
+>       return _ensure_host_binary()
+               ^^^^^^^^^^^^^^^^^^^^^
+
+tests\files\test_kain_files_e2e.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _ensure_host_binary() -> str:
+        """Build native Linux kain-files binary in WSL2 (or native Linux) and return path."""
+        if IS_WINDOWS:
+            wsl_manifest = _to_wsl_path(SLINT_MANIFEST)
+            target_dir = "/tmp/kain-files-host-target"
+            bin_wsl = f"{target_dir}/release/kain-files"
+            build_cmd = (
+                f'export PATH="$HOME/.cargo/bin:$PATH"; '
+                f'CARGO_TARGET_DIR="{target_dir}" '
+                f'cargo build --release -p kain-files --manifest-path "{wsl_manifest}"'
+            )
+            res = subprocess.run(
+                ["wsl", "-d", "Ubuntu-24.04", "--", "bash", "-c", build_cmd],
+                capture_output=True,
+                text=True,
+                timeout=300,
+            )
+            if res.returncode != 0:
+>               raise RuntimeError(f"WSL cargo build failed:\n{res.stderr}\n{res.stdout}")
+E               RuntimeError: WSL cargo build failed:
+E                  Compiling proc-macro2 v1.0.107
+E                  Compiling quote v1.0.47
+E                  Compiling unicode-ident v1.0.27
+E                  Compiling libc v0.2.191
+E                  Compiling cfg-if v1.0.5
+E                  Compiling portable-atomic v1.15.0
+E                  Compiling pkg-config v0.3.34
+E                  Compiling bitflags v2.13.2
+E                  Compiling critical-section v1.2.0
+E                  Compiling log v0.4.35
+E                  Compiling autocfg v1.5.1
+E                  Compiling version_check v0.9.5
+E                  Compiling smallvec v1.16.6
+E                  Compiling serde_core v1.0.230
+E                  Compiling shlex v2.0.1
+E                  Compiling find-msvc-tools v0.1.18
+E                  Compiling rustix v1.1.6
+E                  Compiling libm v0.2.16
+E                  Compiling pin-project-lite v0.2.19
+E                  Compiling linux-raw-sys v0.12.1
+E                  Compiling crc32fast v1.5.6
+E                  Compiling memchr v2.8.4
+E                  Compiling crossbeam-utils v0.8.23
+E                  Compiling foldhash v0.2.0
+E                  Compiling num-traits v0.2.19
+E                  Compiling hashbrown v0.17.2
+E                  Compiling stable_deref_trait v1.2.1
+E                  Compiling libloading v0.8.9
+E                  Compiling dlib v0.5.3
+E                  Compiling serde v1.0.230
+E                  Compiling winnow v1.0.5
+E                  Compiling equivalent v1.0.3
+E                  Compiling toml_datetime v1.1.3+spec-1.1.0
+E                  Compiling getrandom v0.4.4
+E                  Compiling toml_writer v1.2.0+spec-1.1.0
+E                  Compiling indexmap v2.14.2
+E                  Compiling zerocopy v0.8.66
+E                  Compiling slab v0.4.12
+E                  Compiling futures-core v0.3.34
+E                  Compiling rustversion v1.0.23
+E                  Compiling icu_properties_data v2.4.0
+E                  Compiling icu_locale_fallback_data v2.4.0
+E                  Compiling once_cell v1.21.4
+E                  Compiling icu_normalizer_data v2.4.0
+E                  Compiling toml_parser v1.1.7+spec-1.1.0
+E                  Compiling wayland-sys v0.31.11
+E                  Compiling syn v3.0.10
+E                  Compiling syn v2.0.119
+E                  Compiling downcast-rs v1.2.1
+E                  Compiling writeable v0.6.4
+E                  Compiling simd-adler32 v0.3.10
+E                  Compiling arrayvec v0.7.9
+E                  Compiling jobserver v0.1.35
+E                  Compiling getrandom v0.2.17
+E                  Compiling futures-io v0.3.34
+E                  Compiling scoped-tls v1.0.1
+E                  Compiling adler2 v2.0.1
+E                  Compiling cc v1.14.0
+E                  Compiling rand_core v0.6.4
+E                  Compiling toml_edit v0.25.21+spec-1.1.0
+E                  Compiling zmij v1.0.23
+E                  Compiling tracing-core v0.1.36
+E                  Compiling quick-xml v0.41.0
+E                  Compiling siphasher v1.0.5
+E                  Compiling litemap v0.8.3
+E                  Compiling parking v2.2.1
+E                  Compiling fastrand v2.5.0
+E                  Compiling wayland-client v0.31.15
+E                  Compiling cfg_aliases v0.2.2
+E                  Compiling icu_decimal_data v2.4.0
+E                  Compiling miniz_oxide v0.9.1
+E                  Compiling memmap2 v0.9.12
+E                  Compiling proc-macro-crate v3.5.0
+E                  Compiling generic-array v0.14.7
+E                  Compiling zlib-rs v0.6.9
+E                  Compiling uuid v1.29.3
+E                  Compiling errno v0.3.15
+E                  Compiling memoffset v0.9.1
+E                  Compiling typenum v1.20.1
+E                  Compiling pulldown-cmark v0.13.6
+E                  Compiling wayland-scanner v0.31.11
+E                  Compiling unicode-segmentation v1.14.0
+E                  Compiling signal-hook-registry v1.4.9
+E                  Compiling unicode-xid v0.2.6
+E                  Compiling float-cmp v0.9.0
+E                  Compiling crossbeam-epoch v0.9.21
+E                  Compiling utf_types v1.0.0
+E                  Compiling convert_case v0.10.0
+E                  Compiling strict-num v0.1.1
+E                  Compiling thiserror v1.0.69
+E                  Compiling utf8_iter v1.1.0
+E                  Compiling semver v1.0.28
+E                  Compiling heck v0.5.0
+E                  Compiling arrayref v0.3.9
+E                  Compiling event-listener v5.4.2
+E                  Compiling rustc_version v0.4.1
+E                  Compiling concurrent-queue v2.5.0
+E                  Compiling wayland-backend v0.3.17
+E                  Compiling crossbeam-deque v0.8.8
+E                  Compiling endi v1.1.1
+E                  Compiling itoa v1.0.19
+E                  Compiling polling v3.12.0
+E                  Compiling synstructure v0.14.0
+E                  Compiling scopeguard v1.2.0
+E                  Compiling crypto-common v0.1.7
+E                  Compiling flate2 v1.1.11
+E                  Compiling event-listener-strategy v0.5.4
+E                  Compiling futures-lite v2.7.0
+E                  Compiling slotmap v1.1.1
+E                  Compiling atomic-waker v1.1.2
+E                  Compiling subtle v2.6.1
+E                  Compiling rustix v0.38.44
+E                  Compiling miniz_oxide v0.8.9
+E                  Compiling fdeflate v0.3.7
+E                  Compiling polycool v0.4.0
+E                  Compiling async-io v2.6.0
+E                  Compiling linux-raw-sys v0.4.15
+E                  Compiling rayon-core v1.13.0
+E                  Compiling serde_json v1.0.157
+E                  Compiling png v0.18.1
+E                  Compiling kurbo v0.13.1
+E                  Compiling euclid v0.22.14
+E                  Compiling bytemuck_derive v1.12.1
+E                  Compiling zerofrom-derive v0.1.8
+E                  Compiling yoke-derive v0.8.4
+E                  Compiling serde_derive v1.0.230
+E                  Compiling displaydoc v0.2.7
+E                  Compiling zerovec-derive v0.11.7
+E                  Compiling thiserror-impl v2.0.21
+E                  Compiling async-trait v0.1.92
+E                  Compiling yeslogic-fontconfig-sys v6.0.2
+E                  Compiling byteorder-lite v0.1.0
+E                  Compiling zerocopy-derive v0.8.66
+E                  Compiling enumflags2_derive v0.7.12
+E                  Compiling tracing-attributes v0.1.31
+E                  Compiling derive_more-impl v2.1.1
+E                  Compiling thiserror-impl v1.0.69
+E                  Compiling strum_macros v0.28.0
+E                  Compiling zune-core v0.5.4
+E                  Compiling async-task v4.8.0
+E                  Compiling zerofrom v0.1.8
+E                  Compiling yoke v0.8.4
+E                  Compiling weezl v0.1.12
+E                  Compiling bytemuck v1.25.2
+E                  Compiling zerovec v0.11.9
+E                  Compiling zerotrie v0.2.5
+E                  Compiling font-types v0.12.7
+E                  Compiling wayland-protocols v0.32.13
+E                  Compiling read-fonts v0.41.0
+E                  Compiling tinystr v0.8.5
+E                  Compiling potential_utf v0.1.6
+E                  Compiling tiny-skia-path v0.12.0
+E                  Compiling quick-error v2.0.1
+E                  Compiling icu_locale_core v2.4.0
+E                  Compiling thiserror v2.0.21
+E                  Compiling tinyvec v1.13.3
+E                  Compiling tracing v0.1.44
+E                  Compiling icu_collections v2.4.0
+E                  Compiling futures-sink v0.3.34
+E                  Compiling futures-channel v0.3.34
+E                  Compiling zune-jpeg v0.5.15
+E                  Compiling fontdb v0.24.0
+E                  Compiling icu_provider v2.4.0
+E                  Compiling zcheapstr v1.4.0
+E                  Compiling enumflags2 v0.7.12
+E                  Compiling zvariant_utils v4.2.0
+E                  Compiling svgtypes v0.16.2
+E                  Compiling icu_properties v2.4.0
+E                  Compiling icu_normalizer v2.4.0
+E                  Compiling futures-macro v0.3.34
+E                  Compiling async-channel v2.5.0
+E                  Compiling simplecss v0.2.2
+E                  Compiling zvariant_derive v5.15.1
+E                  Compiling roxmltree v0.21.2
+E                  Compiling ahash v0.8.17
+E                  Compiling cpufeatures v0.2.17
+E                  Compiling imagesize v0.15.0
+E                  Compiling color_quant v1.1.0
+E                  Compiling data-url v0.3.2
+E                  Compiling xmlwriter v0.1.0
+E                  Compiling pico-args v0.5.0
+E                  Compiling unicode-vo v0.1.0
+E                  Compiling base64 v0.23.1
+E                  Compiling allocator-api2 v0.2.22
+E                  Compiling zvariant v5.15.1
+E                  Compiling futures-task v0.3.34
+E                  Compiling unicode-script v0.5.9
+E                  Compiling unicode-bidi v0.3.18
+E                  Compiling image-webp v0.2.5
+E                  Compiling gif v0.14.2
+E                  Compiling futures-util v0.3.34
+E               error: failed to run custom build command for `yeslogic-fontconfig-sys v6.0.2`
+E               
+E               Caused by:
+E                 process didn't exit successfully: `/tmp/kain-files-host-target/release/build/yeslogic-fontconfig-sys/28ea5ea928ea2a7d/out/build_script_build` (exit status: 101)
+E                 --- stdout
+E                 cargo:rerun-if-env-changed=RUST_FONTCONFIG_DLOPEN
+E                 cargo:rerun-if-env-changed=FONTCONFIG_NO_PKG_CONFIG
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_x86_64-unknown-linux-gnu
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_x86_64_unknown_linux_gnu
+E                 cargo:rerun-if-env-changed=HOST_PKG_CONFIG
+E                 cargo:rerun-if-env-changed=PKG_CONFIG
+E                 cargo:rerun-if-env-changed=FONTCONFIG_STATIC
+E                 cargo:rerun-if-env-changed=FONTCONFIG_DYNAMIC
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_ALL_STATIC
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_ALL_DYNAMIC
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_PATH_x86_64-unknown-linux-gnu
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_PATH_x86_64_unknown_linux_gnu
+E                 cargo:rerun-if-env-changed=HOST_PKG_CONFIG_PATH
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_PATH
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_LIBDIR_x86_64-unknown-linux-gnu
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_LIBDIR_x86_64_unknown_linux_gnu
+E                 cargo:rerun-if-env-changed=HOST_PKG_CONFIG_LIBDIR
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_LIBDIR
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_SYSROOT_DIR_x86_64-unknown-linux-gnu
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_SYSROOT_DIR_x86_64_unknown_linux_gnu
+E                 cargo:rerun-if-env-changed=HOST_PKG_CONFIG_SYSROOT_DIR
+E                 cargo:rerun-if-env-changed=PKG_CONFIG_SYSROOT_DIR
+E               
+E                 --- stderr
+E               
+E                 thread 'main' (19843) panicked at /home/kavin/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/yeslogic-fontconfig-sys-6.0.2/build.rs:8:62:
+E                 called `Result::unwrap()` on an `Err` value: "\npkg-config exited with status code 1\n> PKG_CONFIG_ALLOW_SYSTEM_LIBS=1 PKG_CONFIG_ALLOW_SYSTEM_CFLAGS=1 pkg-config --libs --cflags fontconfig\n\npkg-config output:\n  Package fontconfig was not found in the pkg-config search path.\n  Perhaps you should add the directory containing `fontconfig.pc'\n  to the PKG_CONFIG_PATH environment variable\n  Package 'fontconfig', required by 'virtual:world', not found\n\nThe system library `fontconfig` required by crate `yeslogic-fontconfig-sys` was not found.\nThe file `fontconfig.pc` needs to be installed and the PKG_CONFIG_PATH environment variable must contain its parent directory.\nThe PKG_CONFIG_PATH environment variable is not set.\n\nHINT: if you have installed the library, try setting PKG_CONFIG_PATH to the directory containing `fontconfig.pc`.\n"
+E                 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+E               warning: build failed, waiting for other jobs to finish...
+
+tests\files\test_kain_files_e2e.py:55: RuntimeError
+_ ERROR at setup of TestLaunchReadyE2E.test_01_boot_preload_and_top_bar_pills _
+
+cls = <class 'test_launch_ready_e2e.TestLaunchReadyE2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+>       cls.app = KainMasterOSApp(cls.root, test_mode=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\prelaunch\test_launch_ready_e2e.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x0000024FC07D8D50>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+_ ERROR at setup of TestLaunchReadyE2E.test_02_google_files_explorer_categories_and_preview _
+
+cls = <class 'test_launch_ready_e2e.TestLaunchReadyE2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+>       cls.app = KainMasterOSApp(cls.root, test_mode=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\prelaunch\test_launch_ready_e2e.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x0000024FC07D8D50>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+_ ERROR at setup of TestLaunchReadyE2E.test_03_edge_browser_tabs_navigation_and_widgets _
+
+cls = <class 'test_launch_ready_e2e.TestLaunchReadyE2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+>       cls.app = KainMasterOSApp(cls.root, test_mode=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\prelaunch\test_launch_ready_e2e.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x0000024FC07D8D50>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+_ ERROR at setup of TestLaunchReadyE2E.test_04_google_phone_keypad_call_and_tabs _
+
+cls = <class 'test_launch_ready_e2e.TestLaunchReadyE2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+>       cls.app = KainMasterOSApp(cls.root, test_mode=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\prelaunch\test_launch_ready_e2e.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x0000024FC07D8D50>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+_ ERROR at setup of TestLaunchReadyE2E.test_05_messenger_threads_and_send_button _
+
+cls = <class 'test_launch_ready_e2e.TestLaunchReadyE2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+>       cls.app = KainMasterOSApp(cls.root, test_mode=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\prelaunch\test_launch_ready_e2e.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x0000024FC07D8D50>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+_ ERROR at setup of TestLaunchReadyE2E.test_06_wps_viewer_terminal_settings_store_and_snap _
+
+cls = <class 'test_launch_ready_e2e.TestLaunchReadyE2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+>       cls.app = KainMasterOSApp(cls.root, test_mode=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\prelaunch\test_launch_ready_e2e.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x0000024FC07D8D50>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+_ ERROR at setup of TestLaunchReadyE2E.test_07_fullscreen_toggle_and_lenovo_tablet_zui_mode _
+
+cls = <class 'test_launch_ready_e2e.TestLaunchReadyE2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+>       cls.app = KainMasterOSApp(cls.root, test_mode=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\prelaunch\test_launch_ready_e2e.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x0000024FC07D8D50>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+_ ERROR at setup of TestFullE2EInteractions.test_01_embedded_widgets_survive_metrics_tick_across_all_apps _
+
+cls = <class 'test_full_e2e_interactions.TestFullE2EInteractions'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+>       cls.app = KainMasterOSApp(cls.root, test_mode=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\ui\test_full_e2e_interactions.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x0000024FC1190510>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+_ ERROR at setup of TestFullE2EInteractions.test_02_typing_and_actions_work_in_web_shell_settings_store _
+
+cls = <class 'test_full_e2e_interactions.TestFullE2EInteractions'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+>       cls.app = KainMasterOSApp(cls.root, test_mode=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\ui\test_full_e2e_interactions.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x0000024FC1190510>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+_ ERROR at setup of TestFullE2EInteractions.test_03_all_24_apps_and_3_device_modes_render_cleanly _
+
+cls = <class 'test_full_e2e_interactions.TestFullE2EInteractions'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+>       cls.app = KainMasterOSApp(cls.root, test_mode=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\ui\test_full_e2e_interactions.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x0000024FC1190510>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+================================== FAILURES ===================================
+_____ TestOSDevAndPendrives.test_01_laptop_pendrive_complete_and_verified _____
+
+self = <test_osdev_and_pendrives.TestOSDevAndPendrives testMethod=test_01_laptop_pendrive_complete_and_verified>
+
+    def test_01_laptop_pendrive_complete_and_verified(self):
+        for rel in (
+            "boot_kain_fullscreen.bat",
+            "run_kain_os.bat",
+            "setup.bat",
+            "setup.sh",
+            "EFI/BOOT/grub.cfg",
+            "EFI/BOOT/default_grub",
+            "EFI/BOOT/themes/obsidian_neon/theme.txt",
+            "tools/simulator/kain_live_desktop.py",
+            "README_LAPTOP_PENDRIVE.txt",
+            "SHA256SUMS",
+        ):
+>           self.assertTrue((LAPTOP_DIR / rel).is_file(), f"Missing in laptop_pendrive: {rel}")
+E           AssertionError: False is not true : Missing in laptop_pendrive: tools/simulator/kain_live_desktop.py
+
+tests\boot\test_osdev_and_pendrives.py:51: AssertionError
+_____ TestReleaseReadiness.test_04_release_images_sha256_and_ed25519_sig ______
+
+self = <test_release_readiness.TestReleaseReadiness testMethod=test_04_release_images_sha256_and_ed25519_sig>
+
+    def test_04_release_images_sha256_and_ed25519_sig(self):
+        rel_dir = ROOT_DIR / "images" / "release"
+        sha_f = rel_dir / "SHA256SUMS"
+        sig_f = rel_dir / "SHA256SUMS.sig"
+        self.assertTrue(sha_f.exists(), "Run build_release_images.py first")
+        self.assertTrue(sig_f.exists())
+    
+        signer = KaipPackageSigner()
+        pub = serialization.load_pem_public_key((signer.key_dir / "developer_ed25519_pub.pem").read_bytes())
+        sha_bytes = sha_f.read_bytes()
+        pub.verify(sig_f.read_bytes(), sha_bytes)
+    
+        filenames = set()
+        for line in sha_bytes.decode("utf-8").strip().splitlines():
+            digest, fname = line.split()
+            filenames.add(fname)
+            actual = hashlib.sha256((rel_dir / fname).read_bytes()).hexdigest()
+            self.assertEqual(digest, actual)
+    
+        # Release artifacts must be actual boot media, not checksum-valid text
+        # placeholders. Both entries are copies of images exercised in QEMU.
+        self.assertEqual(filenames, {
+            "kain_os_v0.1.0_x86_64_live.iso",
+            "kain_os_v0.1.0_x86_64_live.img",
+        })
+        iso = rel_dir / "kain_os_v0.1.0_x86_64_live.iso"
+        self.assertGreater(iso.stat().st_size, 50_000_000)
+        with iso.open("rb") as fp:
+            fp.seek(32_768)
+            self.assertEqual(fp.read(5), b"\x01CD00")
+        disk = rel_dir / "kain_os_v0.1.0_x86_64_live.img"
+        self.assertGreater(disk.stat().st_size, 500_000_000)
+>       self.assertEqual(disk.stat().st_size, (ROOT_DIR / "images" / "kain-desktop" / "kain-os-x86_64-live.img").stat().st_size)
+E       AssertionError: 1389707264 != 1421164544
+
+tests\prelaunch\test_release_readiness.py:115: AssertionError
+____ TestLayoutAndOverlaps.test_simulator_top_bar_pills_have_zero_overlap _____
+
+self = <test_layout_overlaps.TestLayoutAndOverlaps testMethod=test_simulator_top_bar_pills_have_zero_overlap>
+
+    def test_simulator_top_bar_pills_have_zero_overlap(self):
+        try:
+            root = tk.Tk()
+        except tk.TclError as exc:
+            self.skipTest(f"Tk runtime/display unavailable: {exc}")
+        try:
+>           app = KainMasterOSApp(root, test_mode=True)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\ui\test_layout_overlaps.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x0000024F9F538410>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+_______________ test_on_disk_tv_qemu_screenshot_and_serial_log ________________
+
+    def test_on_disk_tv_qemu_screenshot_and_serial_log():
+        shot = ROOT_DIR / "images" / "screenshots" / "kain_tv_x86_64_1920x1080_qemu.png"
+        log = ROOT_DIR / "evidence" / "phase1" / "kain_tv_x86_64_serial.log"
+    
+        assert shot.is_file() and shot.stat().st_size > 10_000, f"Missing or tiny TV screenshot: {shot}"
+        with Image.open(shot) as im:
+            assert im.size == (1920, 1080), f"Expected 1920x1080 TV screenshot, got {im.size}"
+    
+        assert log.is_file() and log.stat().st_size > 1_000, f"Missing TV serial log: {log}"
+        txt = log.read_text(encoding="utf-8", errors="ignore")
+>       assert "KAIN_SHELL_LAYOUT profile=TV_10FT size=1920x1080" in txt
+E       assert 'KAIN_SHELL_LAYOUT profile=TV_10FT size=1920x1080' in '[    0.000000] Linux version 6.12.121 (kavin@SOULLEP) (x86_64-linux-gcc.br_real (Buildroot 2021.11-10014-g6257e8c) 12...2298] ---[ end Kernel panic - not syncing: VFS: Unable to mount root fs on "/dev/vda" or unknown-block(253,0) ]---\n\n'
+
+tests\unit\test_tv_profile.py:137: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/boot/test_osdev_and_pendrives.py::TestOSDevAndPendrives::test_01_laptop_pendrive_complete_and_verified
+FAILED tests/prelaunch/test_release_readiness.py::TestReleaseReadiness::test_04_release_images_sha256_and_ed25519_sig
+FAILED tests/ui/test_layout_overlaps.py::TestLayoutAndOverlaps::test_simulator_top_bar_pills_have_zero_overlap
+FAILED tests/unit/test_tv_profile.py::test_on_disk_tv_qemu_screenshot_and_serial_log
+ERROR tests/files/test_kain_files_e2e.py::test_security_token_and_range_streaming
+ERROR tests/files/test_kain_files_e2e.py::test_10k_files_load_and_search_perf
+ERROR tests/files/test_kain_files_e2e.py::test_e2e_playwright_viewports_fixtures_and_review_shots
+ERROR tests/prelaunch/test_launch_ready_e2e.py::TestLaunchReadyE2E::test_01_boot_preload_and_top_bar_pills
+ERROR tests/prelaunch/test_launch_ready_e2e.py::TestLaunchReadyE2E::test_02_google_files_explorer_categories_and_preview
+ERROR tests/prelaunch/test_launch_ready_e2e.py::TestLaunchReadyE2E::test_03_edge_browser_tabs_navigation_and_widgets
+ERROR tests/prelaunch/test_launch_ready_e2e.py::TestLaunchReadyE2E::test_04_google_phone_keypad_call_and_tabs
+ERROR tests/prelaunch/test_launch_ready_e2e.py::TestLaunchReadyE2E::test_05_messenger_threads_and_send_button
+ERROR tests/prelaunch/test_launch_ready_e2e.py::TestLaunchReadyE2E::test_06_wps_viewer_terminal_settings_store_and_snap
+ERROR tests/prelaunch/test_launch_ready_e2e.py::TestLaunchReadyE2E::test_07_fullscreen_toggle_and_lenovo_tablet_zui_mode
+ERROR tests/ui/test_full_e2e_interactions.py::TestFullE2EInteractions::test_01_embedded_widgets_survive_metrics_tick_across_all_apps
+ERROR tests/ui/test_full_e2e_interactions.py::TestFullE2EInteractions::test_02_typing_and_actions_work_in_web_shell_settings_store
+ERROR tests/ui/test_full_e2e_interactions.py::TestFullE2EInteractions::test_03_all_24_apps_and_3_device_modes_render_cleanly
+4 failed, 1225 passed, 13 errors in 219.99s (0:03:39)
+make: *** [Makefile:126: test] Error 1
