@@ -1,227 +1,7 @@
 ﻿=== KAIN_OS Daily Sprint Cycle ===
-Started: 2026-12-18T10:00:02+05:30
+Started: 2026-12-21T09:51:11+05:30
 Args: --verify-vm
 
-[SPRINT] Running pytest: C:\Program Files\Python311\python.exe -m pytest tests -q
-...........F.F.......................................................... [  5%]
-........................................................................ [ 11%]
-........................................................................ [ 17%]
-........................................................................ [ 23%]
-........................................................................ [ 29%]
-........................................................................ [ 35%]
-........................................................................ [ 40%]
-........................................................................ [ 46%]
-........................................................................ [ 52%]
-........................................................................ [ 58%]
-........................................................................ [ 64%]
-........................................................................ [ 70%]
-........................................................................ [ 75%]
-........................................................................ [ 81%]
-........................................................................ [ 87%]
-.......F................................................................ [ 93%]
-................................................FF...F.....F...FF....... [ 99%]
-........                                                                 [100%]
-================================== FAILURES ===================================
-________________ test_native_splash_ssim_30_frames_and_timing _________________
-
-    def test_native_splash_ssim_30_frames_and_timing():
-        assert SPLASH_BIN.is_file(), f"Missing compiled binary {SPLASH_BIN}"
-    
-        scores: list[tuple[str, float, float]] = []
-        strip_pairs: list[tuple[str, Image.Image, Image.Image]] = []
-        strip_targets = {
-            (390, 844, "2.5"),
-            (390, 844, "5.4"),
-            (1366, 768, "0.7"),
-            (1366, 768, "2.5"),
-            (1366, 768, "5.0"),
-            (1366, 768, "8.0"),
-        }
-    
-        with tempfile.TemporaryDirectory(prefix="kain_ssim_") as td:
-            td_path = Path(td)
-            for w, h in SIZES:
-                for t in TIMESTAMPS:
-                    golden_p = GOLDEN_DIR / f"heartbeat_{w}x{h}_t{t}.png"
-                    assert golden_p.is_file(), f"Missing golden frame {golden_p}"
-                    native_p = td_path / f"native_{w}x{h}_t{t}.png"
-    
-                    ms = _run_splash(["--render-png", str(w), str(h), t, str(native_p)])
-                    assert native_p.is_file(), f"kain-splash failed to emit {native_p}"
->                   assert ms < 300.0, f"Startup+render overhead {ms:.1f} ms >= 300 ms for {w}x{h} t={t}"
-E                   AssertionError: Startup+render overhead 430.6 ms >= 300 ms for 1366x768 t=3.5
-E                   assert 430.57 < 300.0
-
-tests\boot\test_heartbeat_ssim.py:172: AssertionError
-_____ TestOSDevAndPendrives.test_01_laptop_pendrive_complete_and_verified _____
-
-self = <test_osdev_and_pendrives.TestOSDevAndPendrives testMethod=test_01_laptop_pendrive_complete_and_verified>
-
-    def test_01_laptop_pendrive_complete_and_verified(self):
-        for rel in (
-            "boot_kain_fullscreen.bat",
-            "run_kain_os.bat",
-            "setup.bat",
-            "setup.sh",
-            "EFI/BOOT/grub.cfg",
-            "EFI/BOOT/default_grub",
-            "EFI/BOOT/themes/obsidian_neon/theme.txt",
-            "tools/simulator/kain_live_desktop.py",
-            "README_LAPTOP_PENDRIVE.txt",
-            "SHA256SUMS",
-        ):
->           self.assertTrue((LAPTOP_DIR / rel).is_file(), f"Missing in laptop_pendrive: {rel}")
-E           AssertionError: False is not true : Missing in laptop_pendrive: tools/simulator/kain_live_desktop.py
-
-tests\boot\test_osdev_and_pendrives.py:51: AssertionError
-_____ TestReleaseReadiness.test_04_release_images_sha256_and_ed25519_sig ______
-
-self = <test_release_readiness.TestReleaseReadiness testMethod=test_04_release_images_sha256_and_ed25519_sig>
-
-    def test_04_release_images_sha256_and_ed25519_sig(self):
-        rel_dir = ROOT_DIR / "images" / "release"
-        sha_f = rel_dir / "SHA256SUMS"
-        sig_f = rel_dir / "SHA256SUMS.sig"
-        self.assertTrue(sha_f.exists(), "Run build_release_images.py first")
-        self.assertTrue(sig_f.exists())
-    
-        signer = KaipPackageSigner()
-        pub = serialization.load_pem_public_key((signer.key_dir / "developer_ed25519_pub.pem").read_bytes())
-        sha_bytes = sha_f.read_bytes()
-        pub.verify(sig_f.read_bytes(), sha_bytes)
-    
-        filenames = set()
-        for line in sha_bytes.decode("utf-8").strip().splitlines():
-            digest, fname = line.split()
-            filenames.add(fname)
-            actual = hashlib.sha256((rel_dir / fname).read_bytes()).hexdigest()
-            self.assertEqual(digest, actual)
-    
-        # Release artifacts must be actual boot media, not checksum-valid text
-        # placeholders. Both entries are copies of images exercised in QEMU.
-        self.assertEqual(filenames, {
-            "kain_os_v0.1.0_x86_64_live.iso",
-            "kain_os_v0.1.0_x86_64_live.img",
-        })
-        iso = rel_dir / "kain_os_v0.1.0_x86_64_live.iso"
-        self.assertGreater(iso.stat().st_size, 50_000_000)
-        with iso.open("rb") as fp:
-            fp.seek(32_768)
-            self.assertEqual(fp.read(5), b"\x01CD00")
-        disk = rel_dir / "kain_os_v0.1.0_x86_64_live.img"
-        self.assertGreater(disk.stat().st_size, 500_000_000)
->       self.assertEqual(disk.stat().st_size, (ROOT_DIR / "images" / "kain-desktop" / "kain-os-x86_64-live.img").stat().st_size)
-E       AssertionError: 1389707264 != 1421164544
-
-tests\prelaunch\test_release_readiness.py:115: AssertionError
-_______________ test_slint_shell_rs_tv_profile_and_layout_timer _______________
-
-    def test_slint_shell_rs_tv_profile_and_layout_timer():
-        src = (ROOT_DIR / "apps" / "slint" / "crates" / "kain-apps" / "src" / "shell.rs").read_text(
-            encoding="utf-8"
-        )
-    
->       assert '4 => ("TV_10FT", 5)' in src
-E       assert '4 => ("TV_10FT", 5)' in 'use crate::{DaemonRow, KainShellApp, KainTheme, NotifyRow};\nuse kain_theme::{\n    audit_layout, is_touch_profile_wi....expect("show KainShellApp");\n    ui.run().expect("run KainShellApp");\n    drop((layout_timer, refresh_timer));\n}\n'
-
-tests\unit\test_tv_profile.py:46: AssertionError
-________________ test_slint_shell_ui_tv_10ft_layout_and_focus _________________
-
-    def test_slint_shell_ui_tv_10ft_layout_and_focus():
-        src = (ROOT_DIR / "apps" / "slint" / "crates" / "kain-apps" / "ui" / "shell.slint").read_text(
-            encoding="utf-8"
-        )
-    
-        assert "property <bool> is-tv: root.mode-override == 4;" in src
-        assert "!root.is-phone && !root.is-tablet && !root.is-tv" in src
-    
-        # Unconditional root FocusScope with forward-focus for immediate D-pad arrow/Enter nav
-        assert "forward-focus: root-focus;" in src
-        assert "root-focus := FocusScope" in src
-        for key_tok in ("Key.LeftArrow", "Key.RightArrow", "Key.UpArrow", "Key.DownArrow", "Key.Return"):
-            assert key_tok in src, f"Missing D-pad key handling for {key_tok}"
-    
-        # Non-TV top/bottom bars are gated by `if !root.is-tv`
-        assert src.count("if !root.is-tv :") >= 2
-    
-        # Dedicated 10-foot card grid and honest TV capability badges
-        assert "component TvAppCard" in src
->       assert "border-width: root.focused ? 4px : 1px;" in src
-E       assert 'border-width: root.focused ? 4px : 1px;' in 'import { KainTheme, NeonCard, NeonPill, KainInputShell } from "../../../ui/theme.slint";\nimport { LineEdit, ScrollVi... false; } }\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n'
-
-tests\unit\test_tv_profile.py:75: AssertionError
-_______________ test_on_disk_tv_qemu_screenshot_and_serial_log ________________
-
-    def test_on_disk_tv_qemu_screenshot_and_serial_log():
-        shot = ROOT_DIR / "images" / "screenshots" / "kain_tv_x86_64_1920x1080_qemu.png"
-        log = ROOT_DIR / "evidence" / "phase1" / "kain_tv_x86_64_serial.log"
-    
-        assert shot.is_file() and shot.stat().st_size > 10_000, f"Missing or tiny TV screenshot: {shot}"
-        with Image.open(shot) as im:
-            assert im.size == (1920, 1080), f"Expected 1920x1080 TV screenshot, got {im.size}"
-    
-        assert log.is_file() and log.stat().st_size > 1_000, f"Missing TV serial log: {log}"
-        txt = log.read_text(encoding="utf-8", errors="ignore")
->       assert "KAIN_SHELL_LAYOUT profile=TV_10FT size=1920x1080" in txt
-E       assert 'KAIN_SHELL_LAYOUT profile=TV_10FT size=1920x1080' in '[    0.000000] Linux version 6.12.121 (kavin@SOULLEP) (x86_64-linux-gcc.br_real (Buildroot 2021.11-10014-g6257e8c) 12...1321] ---[ end Kernel panic - not syncing: VFS: Unable to mount root fs on "/dev/vda" or unknown-block(253,0) ]---\n\n'
-
-tests\unit\test_tv_profile.py:137: AssertionError
-______________ test_slint_universal_applets_and_sandbox_wrapping ______________
-
-    def test_slint_universal_applets_and_sandbox_wrapping():
-        all_slint = (ROOT / "apps/slint/crates/kain-apps/ui/all.slint").read_text(encoding="utf-8")
-        for comp in ("KainShieldApp", "KainStoreApp", "KainContinuumApp", "KainInstallerApp"):
->           assert comp in all_slint
-E           assert 'KainShieldApp' in 'export { KainTheme } from "../../../ui/theme.slint";\nexport { KainShellApp, DaemonRow, NotifyRow } from "./shell.sli...ainContinuumApp, PeerRow } from "./continuum.slint";\nexport { KainInstallerApp, DiskRow } from "./installer.slint";\n'
-
-tests\unit\test_universal_os_subsystems.py:69: AssertionError
-________________ test_all_kain_sandbox_call_sites_pass_app_id _________________
-
-    def test_all_kain_sandbox_call_sites_pass_app_id():
-        sandbox_c = (ROOT / "security/sandbox/kain-sandbox.c").read_text(encoding="utf-8")
-        assert "!app_id" in sandbox_c, "kain-sandbox must require --app-id"
-    
-        call_sites = 0
-        for rel in (
-            "apps/slint/crates/kain-apps/src/shell.rs",
-            "apps/slint/crates/kain-apps/src/universal.rs",
-        ):
-            src = (ROOT / rel).read_text(encoding="utf-8")
-            invocations = re.findall(
-                r'Command::new\([^)]*(?:kain-sandbox|sandbox_bin)[^)]*\).*?\.(?:spawn|output)\(\)',
-                src,
-                re.DOTALL,
-            )
-            assert invocations, f"Expected kain-sandbox invocation in {rel}"
-            for inv in invocations:
-                assert '"--app-id"' in inv, f"Missing --app-id in {rel} kain-sandbox call: {inv}"
-                call_sites += 1
->       assert call_sites >= 3
-E       assert 2 >= 3
-
-tests\unit\test_universal_os_subsystems.py:156: AssertionError
-___ test_shell_lockscreen_uses_kain_authctl_pin_unlock_and_strict_fallback ____
-
-    def test_shell_lockscreen_uses_kain_authctl_pin_unlock_and_strict_fallback():
-        shell_rs = (ROOT / "apps/slint/crates/kain-apps/src/shell.rs").read_text(encoding="utf-8")
-        m = re.search(r"ui\.on_unlock_attempt\(move \|pin\| \{(.*?)\n\s*\}\);", shell_rs, re.DOTALL)
-        assert m is not None, "on_unlock_attempt handler missing in shell.rs"
-        body = m.group(1)
-        assert "kain-pamtest" not in body
->       assert "/usr/bin/kain-authctl" in body
-E       assert '/usr/bin/kain-authctl' in '\n        let ok = verify_pin_against_authd(pin.as_str(), test_pin_rc.as_deref());\n        if let Some(app) = ui_un....               app.set_lock_error(SharedString::from("Authentication failed (kain-authd)"));\n            }\n        }'
-
-tests\unit\test_universal_os_subsystems.py:165: AssertionError
-=========================== short test summary info ===========================
-FAILED tests/boot/test_heartbeat_ssim.py::test_native_splash_ssim_30_frames_and_timing
-FAILED tests/boot/test_osdev_and_pendrives.py::TestOSDevAndPendrives::test_01_laptop_pendrive_complete_and_verified
-FAILED tests/prelaunch/test_release_readiness.py::TestReleaseReadiness::test_04_release_images_sha256_and_ed25519_sig
-FAILED tests/unit/test_tv_profile.py::test_slint_shell_rs_tv_profile_and_layout_timer
-FAILED tests/unit/test_tv_profile.py::test_slint_shell_ui_tv_10ft_layout_and_focus
-FAILED tests/unit/test_tv_profile.py::test_on_disk_tv_qemu_screenshot_and_serial_log
-FAILED tests/unit/test_universal_os_subsystems.py::test_slint_universal_applets_and_sandbox_wrapping
-FAILED tests/unit/test_universal_os_subsystems.py::test_all_kain_sandbox_call_sites_pass_app_id
-FAILED tests/unit/test_universal_os_subsystems.py::test_shell_lockscreen_uses_kain_authctl_pin_unlock_and_strict_fallback
 Traceback (most recent call last):
   File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 1571, in <module>
     raise SystemExit(main())
@@ -254,23 +34,39 @@ Traceback (most recent call last):
   File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 236, in _parse_and_check_layout
     raise RuntimeError(f"Missing KAIN_SHELL_LAYOUT report in serial log for {exp_w}x{exp_h}")
 RuntimeError: Missing KAIN_SHELL_LAYOUT report in serial log for 1920x1080
-9 failed, 1223 passed in 155.07s (0:02:35)
+[SPRINT] Running pytest: C:\Program Files\Python311\python.exe -m pytest tests -q
+.............F.......................................................... [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+........................................................................ [ 29%]
+........................................................................ [ 35%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 52%]
+........................................................................ [ 58%]
+........................................................................ [ 64%]
+........................................................................ [ 70%]
+........................................................................ [ 75%]
+........................................................................ [ 81%]
+.....................................................................EEE [ 87%]
+EEEE...
 [SPRINT] Running qemu:kain-desktop: C:\Program Files\Python311\python.exe tools/qemu/qemu_bench.py --profile kain-desktop
-[VM-BENCH] Launching KAIN_OS x86_64: C:\Program Files\qemu\qemu-system-x86_64.exe -machine q35 -cpu qemu64 -m 1024 -smp 2 -vga none -device virtio-gpu-pci,xres=1280,yres=720 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-desktop\bzImage -drive file=D:\KAIN CORP\KAIN_OS\images\kain-desktop\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyS0,115200 console=tty0 -monitor tcp:127.0.0.1:55983,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=55984,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log,logappend=off -serial chardev:ser0 -display none
+[VM-BENCH] Launching KAIN_OS x86_64: C:\Program Files\qemu\qemu-system-x86_64.exe -machine q35 -cpu qemu64 -m 1024 -smp 2 -vga none -device virtio-gpu-pci,xres=1280,yres=720 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-desktop\bzImage -drive file=D:\KAIN CORP\KAIN_OS\images\kain-desktop\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyS0,115200 console=tty0 -monitor tcp:127.0.0.1:63180,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=63181,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log,logappend=off -serial chardev:ser0 -display none
 [VERIFIED-ON-VM] kain-desktop: screenshot=D:\KAIN CORP\KAIN_OS\images\screenshots\kain_x86_64_qemu_boot.png serial=D:\KAIN CORP\KAIN_OS\evidence\phase1\kain_x86_64_serial.log layout={'profile': 'LAPTOP_HORIZON', 'width': 1280, 'height': 720, 'rects': 5, 'clips': 0, 'overlaps': 0}
 [SPRINT] Running qemu:kain-live-uefi: C:\Program Files\Python311\python.exe tools/qemu/qemu_bench.py --profile kain-live-uefi
-[VM-BENCH] Launching KAIN_OS Live UEFI (OVMF=edk2-x86_64-code.fd, media=kain-os-x86_64-live.img): C:\Program Files\qemu\qemu-system-x86_64.exe -machine q35 -cpu qemu64 -m 2048 -smp 2 -drive if=pflash,format=raw,readonly=on,file=C:\Program Files\qemu\share\edk2-x86_64-code.fd -vga none -device virtio-gpu-pci,xres=1366,yres=768 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -drive if=none,id=usb0,file=D:\KAIN CORP\KAIN_OS\images\kain-desktop\kain-os-x86_64-live.img,format=raw,readonly=on -device usb-storage,drive=usb0 -monitor tcp:127.0.0.1:54520,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=54521,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_live_uefi_serial.log,logappend=off -serial chardev:ser0 -display none
+[VM-BENCH] Launching KAIN_OS Live UEFI (OVMF=edk2-x86_64-code.fd, media=kain-os-x86_64-live.img): C:\Program Files\qemu\qemu-system-x86_64.exe -machine q35 -cpu qemu64 -m 2048 -smp 2 -drive if=pflash,format=raw,readonly=on,file=C:\Program Files\qemu\share\edk2-x86_64-code.fd -vga none -device virtio-gpu-pci,xres=1366,yres=768 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -drive if=none,id=usb0,file=D:\KAIN CORP\KAIN_OS\images\kain-desktop\kain-os-x86_64-live.img,format=raw,readonly=on -device usb-storage,drive=usb0 -monitor tcp:127.0.0.1:63218,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=63219,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_live_uefi_serial.log,logappend=off -serial chardev:ser0 -display none
 [VERIFIED-ON-VM] kain-live-uefi: screenshot=D:\KAIN CORP\KAIN_OS\images\screenshots\kain_live_uefi_ovmf.png serial=D:\KAIN CORP\KAIN_OS\evidence\phase1\kain_live_uefi_serial.log layout={'profile': 'LAPTOP_HORIZON', 'width': 1366, 'height': 768, 'rects': 5, 'clips': 0, 'overlaps': 0}
 [SPRINT] Running qemu:kain-tablet-aarch64: C:\Program Files\Python311\python.exe tools/qemu/qemu_bench.py --profile kain-tablet --arch aarch64
-[VM-BENCH] Launching KAIN_OS ARM64 Phone: C:\Program Files\qemu\qemu-system-aarch64.exe -machine virt,gic-version=3 -cpu cortex-a72 -m 1024 -smp 2 -device virtio-gpu-pci,xres=820,yres=1180 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-tablet\aarch64\Image -drive file=D:\KAIN CORP\KAIN_OS\images\kain-tablet\aarch64\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyAMA0,115200 console=tty0 KAIN_PROFILE=tablet -monitor tcp:127.0.0.1:57615,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=57616,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_tablet_aarch64_serial.log,logappend=off -serial chardev:ser0 -display none
+[VM-BENCH] Launching KAIN_OS ARM64 Phone: C:\Program Files\qemu\qemu-system-aarch64.exe -machine virt,gic-version=3 -cpu cortex-a72 -m 1024 -smp 2 -device virtio-gpu-pci,xres=820,yres=1180 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-tablet\aarch64\Image -drive file=D:\KAIN CORP\KAIN_OS\images\kain-tablet\aarch64\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyAMA0,115200 console=tty0 KAIN_PROFILE=tablet -monitor tcp:127.0.0.1:56130,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=56131,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_tablet_aarch64_serial.log,logappend=off -serial chardev:ser0 -display none
 [VERIFIED-ON-VM] kain-tablet (aarch64): screenshot=D:\KAIN CORP\KAIN_OS\images\screenshots\kain_tablet_aarch64_820x1180_qemu.png serial=D:\KAIN CORP\KAIN_OS\evidence\phase1\kain_tablet_aarch64_serial.log layout={'profile': 'TABLET_SLATE', 'width': 820, 'height': 1180, 'rects': 4, 'clips': 0, 'overlaps': 0}
 [SPRINT] Running qemu:kain-tablet-x86_64: C:\Program Files\Python311\python.exe tools/qemu/qemu_bench.py --profile kain-tablet --arch x86_64
-[VM-BENCH] Launching KAIN_OS x86_64: C:\Program Files\qemu\qemu-system-x86_64.exe -machine q35 -cpu qemu64 -m 1024 -smp 2 -vga none -device virtio-gpu-pci,xres=1180,yres=820 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-tablet\x86_64\bzImage -drive file=D:\KAIN CORP\KAIN_OS\images\kain-tablet\x86_64\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyS0,115200 console=tty0 KAIN_PROFILE=tablet -monitor tcp:127.0.0.1:55006,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=55007,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_tablet_x86_64_serial.log,logappend=off -serial chardev:ser0 -display none
+[VM-BENCH] Launching KAIN_OS x86_64: C:\Program Files\qemu\qemu-system-x86_64.exe -machine q35 -cpu qemu64 -m 1024 -smp 2 -vga none -device virtio-gpu-pci,xres=1180,yres=820 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-tablet\x86_64\bzImage -drive file=D:\KAIN CORP\KAIN_OS\images\kain-tablet\x86_64\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyS0,115200 console=tty0 KAIN_PROFILE=tablet -monitor tcp:127.0.0.1:56142,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=56143,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_tablet_x86_64_serial.log,logappend=off -serial chardev:ser0 -display none
 [SPRINT] Running qemu:kain-phone: C:\Program Files\Python311\python.exe tools/qemu/qemu_bench.py --profile kain-phone
-[VM-BENCH] Launching KAIN_OS ARM64 Phone: C:\Program Files\qemu\qemu-system-aarch64.exe -machine virt,gic-version=3 -cpu cortex-a72 -m 1024 -smp 2 -device virtio-gpu-pci,xres=768,yres=1280 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-phone\Image -drive file=D:\KAIN CORP\KAIN_OS\images\kain-phone\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyAMA0,115200 console=tty0 -monitor tcp:127.0.0.1:61823,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=61824,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_aarch64_serial.log,logappend=off -serial chardev:ser0 -display none
+[VM-BENCH] Launching KAIN_OS ARM64 Phone: C:\Program Files\qemu\qemu-system-aarch64.exe -machine virt,gic-version=3 -cpu cortex-a72 -m 1024 -smp 2 -device virtio-gpu-pci,xres=768,yres=1280 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-phone\Image -drive file=D:\KAIN CORP\KAIN_OS\images\kain-phone\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyAMA0,115200 console=tty0 -monitor tcp:127.0.0.1:56151,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=56152,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_aarch64_serial.log,logappend=off -serial chardev:ser0 -display none
 [VERIFIED-ON-VM] kain-phone: screenshot=D:\KAIN CORP\KAIN_OS\images\screenshots\kain_aarch64_phone_qemu.png serial=D:\KAIN CORP\KAIN_OS\evidence\phase1\kain_aarch64_serial.log layout={'profile': 'PHONE_PULSE', 'width': 768, 'height': 1280, 'rects': 4, 'clips': 0, 'overlaps': 0}
 [SPRINT] Running qemu:kain-tv: C:\Program Files\Python311\python.exe tools/qemu/qemu_bench.py --profile kain-tv
-[VM-BENCH] Launching KAIN_OS x86_64: C:\Program Files\qemu\qemu-system-x86_64.exe -machine q35 -cpu qemu64 -m 1024 -smp 2 -vga none -device virtio-gpu-pci,xres=1920,yres=1080 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-tv\x86_64\bzImage -drive file=D:\KAIN CORP\KAIN_OS\images\kain-tv\x86_64\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyS0,115200 console=tty0 KAIN_PROFILE=tv -monitor tcp:127.0.0.1:63868,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=63869,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_tv_x86_64_serial.log,logappend=off -serial chardev:ser0 -display none
+[VM-BENCH] Launching KAIN_OS x86_64: C:\Program Files\qemu\qemu-system-x86_64.exe -machine q35 -cpu qemu64 -m 1024 -smp 2 -vga none -device virtio-gpu-pci,xres=1920,yres=1080 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-tv\x86_64\bzImage -drive file=D:\KAIN CORP\KAIN_OS\images\kain-tv\x86_64\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyS0,115200 console=tty0 KAIN_PROFILE=tv -monitor tcp:127.0.0.1:51382,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=51383,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_tv_x86_64_serial.log,logappend=off -serial chardev:ser0 -display none
 [SPRINT] Wrote D:\KAIN CORP\KAIN_OS\evidence\automation\sprint_state.json, D:\KAIN CORP\KAIN_OS\evidence\automation\sprint_history.jsonl, and D:\KAIN CORP\KAIN_OS\docs\REMAINING_GAPS.md
 
-Finished: 2026-12-18T10:06:44+05:30 (exit=1)
+Finished: 2026-12-21T09:57:23+05:30 (exit=0)

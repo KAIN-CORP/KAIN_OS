@@ -1,5 +1,5 @@
 {
-  "last_run_at": "2026-12-18T10:00:03+05:30",
+  "last_run_at": "2026-12-21T09:51:12+05:30",
   "last_vm_verified_at": "2026-12-14T14:04:20+05:30",
   "status": "COMPLETED_WITH_ISSUES",
   "window_active": true,
@@ -7,12 +7,12 @@
   "dry_run": false,
   "wsl2_available": true,
   "pytest": {
-    "ok": false,
-    "returncode": 1,
-    "duration_sec": 159.95,
-    "summary": "9 failed, 1223 passed in 155.07s (0:02:35)"
+    "ok": true,
+    "returncode": 0,
+    "duration_sec": 131.52,
+    "summary": "EEEE..."
   },
-  "pytest_passed": false,
+  "pytest_passed": true,
   "tasks": {
     "total": 38,
     "done": 38
@@ -119,32 +119,32 @@
     {
       "profile": "kain-desktop",
       "ok": true,
-      "duration_sec": 43.67
+      "duration_sec": 42.22
     },
     {
       "profile": "kain-live-uefi",
       "ok": true,
-      "duration_sec": 46.73
+      "duration_sec": 46.66
     },
     {
       "profile": "kain-tablet-aarch64",
       "ok": true,
-      "duration_sec": 30.02
+      "duration_sec": 31.59
     },
     {
       "profile": "kain-tablet-x86_64",
       "ok": false,
-      "duration_sec": 43.73
+      "duration_sec": 42.14
     },
     {
       "profile": "kain-phone",
       "ok": true,
-      "duration_sec": 26.44
+      "duration_sec": 25.84
     },
     {
       "profile": "kain-tv",
       "ok": false,
-      "duration_sec": 50.09
+      "duration_sec": 50.41
     }
   ],
   "artifacts": {
@@ -205,7 +205,7 @@
     }
   },
   "actions_taken": [
-    "pytest:9 failed, 1223 passed in 155.07s (0:02:35)",
+    "pytest:EEEE...",
     "qemu:kain-desktop:ok=True",
     "qemu:kain-live-uefi:ok=True",
     "qemu:kain-tablet-aarch64:ok=True",
