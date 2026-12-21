@@ -244,6 +244,9 @@ def _parse_and_check_layout(serial_buf: str, exp_w: int, exp_h: int, png_path: P
     )
     with Image.open(png_path) as im:
         img_w, img_h = im.size
+        # A layout report can precede the first successful DRM scan-out.
+        if all(low == high for low, high in im.convert("RGB").getextrema()):
+            raise RuntimeError(f"Blank shell frame despite layout report: {png_path}")
     if (rw, rh) != (exp_w, exp_h):
         raise RuntimeError(f"Shell did not configure to display size: got {rw}x{rh}, expected {exp_w}x{exp_h}")
     if (img_w, img_h) != (exp_w, exp_h):
@@ -452,6 +455,7 @@ def boot_kain_phone(
     kernel_path: Path | None = None,
     rootfs_path: Path | None = None,
     output_dir: Path | None = None,
+    root_device: str = "/dev/vda",
 ) -> dict:
     """Boot the KAIN_OS ARM64 (aarch64) kernel + Buildroot phone rootfs, verify login & capture virtio-gpu screenshot."""
     kernel = kernel_path or (ROOT_DIR / "images" / "kain-phone" / "Image")
@@ -476,7 +480,7 @@ def boot_kain_phone(
     serial_log = ev1_dir / f"{log_stem}.log"
     stderr_log = ev1_dir / f"{log_stem}_stderr.log"
 
-    append_line = "root=/dev/vda rw console=ttyAMA0,115200 console=tty0"
+    append_line = f"root={root_device} rw console=ttyAMA0,115200 console=tty0"
     if kernel_extra:
         append_line = f"{append_line} {kernel_extra}"
 
