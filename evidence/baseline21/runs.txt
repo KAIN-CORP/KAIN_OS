@@ -1,0 +1,7 @@
+phone aarch64 0 15.9456339
+tablet x86_64 1 36.5506158
+tablet aarch64 0 15.5685946
+desktop x86_64 0 21.2644165
+live-uefi x86_64 0 44.31448
+live-uefi iso 0 45.5629251
+apps x86_64 0 48.7675217

@@ -153,3 +153,7 @@
 - `x265` Licensing (`GPL-2.0` / Commercial): <https://x265.readthedocs.io/en/master/>
 - `libraw` Dual License (`LGPL-2.1` / `CDDL-1.0`): <https://www.libraw.org/about>
 - Alliance for Open Media AV1 Royalty-Free License: <https://aomedia.org/license/>
+
+## 2026-12-21 · Removable media
+
+[PinePhone boot priority](https://pine64.org/documentation/PinePhone/Installation/Boot_priority/) and [original PineTab](https://pine64.org/documentation/PineTab/_full/) document microSD startup. The original PinePhone cannot start from a live USB stick. [U-Boot sunxi](https://docs.u-boot.org/en/latest/board/allwinner/sunxi.html) specifies sector 16 for the combined SPL image with MBR. [Debian arm64](https://packages.debian.org/trixie/arm64/u-boot-sunxi/download) published the matching SHA-256 for 2025.01-3+deb13u1. The package contains both board binaries. [Kernel releases](https://cdn.kernel.org/releases.html) and [Buildroot releases](https://www.buildroot.org/download.html) are the upstream maintenance references. The local 6.6.37 and 2024.02.5 builds need a patch review before distribution.
