@@ -43,17 +43,48 @@ def _to_wsl_path(p: Path) -> str:
 
 
 def _run_splash(args: list[str]) -> float:
-    """Run kain-splash (via WSL2 on Windows or directly on Linux) and return wall ms."""
+    """Run kain-splash (via WSL2 /tmp staging on Windows or directly on Linux) and return wall ms."""
     if os.name == "nt":
         wsl_bin = _to_wsl_path(SPLASH_BIN)
-        wsl_args = [_to_wsl_path(Path(a)) if (":\\" in a or ":/" in a) else a for a in args]
-        # Measure inside Linux so Windows->WSL2 VM launch overhead is excluded
-        py_cmd = (
-            "import subprocess, time; "
-            f"t0 = time.perf_counter(); "
-            f"subprocess.run({[wsl_bin, *wsl_args]!r}, check=True); "
-            "print(f'MS={(time.perf_counter()-t0)*1000:.2f}')"
-        )
+        # Stage binary and output PNG inside Linux /tmp so we measure real ELF startup +
+        # render + PNG-write on Linux ext4/tmpfs without Windows<->WSL2 9p translation delay,
+        # then copy the resulting PNG back to the Windows path for SSIM verification.
+        arg_specs: list[tuple[str, str | None]] = []
+        for a in args:
+            if len(a) >= 2 and a[1] == ":":
+                arg_specs.append(("out", _to_wsl_path(Path(a))))
+            else:
+                arg_specs.append(("lit", a))
+        py_cmd = "\n".join([
+            "import os, shutil, subprocess, tempfile, time",
+            f"src = {wsl_bin!r}",
+            "staged = '/tmp/kain_splash_test_bin'",
+            "st_src = os.stat(src)",
+            "need_copy = (not os.path.exists(staged)) or (os.stat(staged).st_size != st_src.st_size) or (os.stat(staged).st_mtime_ns != st_src.st_mtime_ns)",
+            "if need_copy:",
+            "    shutil.copy2(src, staged)",
+            "    os.chmod(staged, 0o755)",
+            "copies = []",
+            "cmd = [staged]",
+            f"specs = {arg_specs!r}",
+            "tmp_dir = tempfile.mkdtemp(prefix='kain_splash_out_', dir='/tmp')",
+            "try:",
+            "    for idx, (kind, val) in enumerate(specs):",
+            "        if kind == 'out':",
+            "            tmp_out = os.path.join(tmp_dir, f'frame_{idx}.png')",
+            "            cmd.append(tmp_out)",
+            "            copies.append((tmp_out, val))",
+            "        else:",
+            "            cmd.append(val)",
+            "    t0 = time.perf_counter()",
+            "    subprocess.run(cmd, check=True)",
+            "    ms = (time.perf_counter() - t0) * 1000.0",
+            "    for tmp_out, win_dest in copies:",
+            "        shutil.copyfile(tmp_out, win_dest)",
+            "    print(f'MS={ms:.2f}')",
+            "finally:",
+            "    shutil.rmtree(tmp_dir, ignore_errors=True)",
+        ])
         res = subprocess.run(["wsl", "python3", "-c", py_cmd], capture_output=True, text=True, check=True)
         for line in res.stdout.splitlines():
             if line.startswith("MS="):

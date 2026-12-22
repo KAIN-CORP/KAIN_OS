@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#00F0FF">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>KAIN Web Notes PWA</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #070A12;
+      color: #F5F3FF;
+      font-family: Inter, system-ui, "DejaVu Sans", sans-serif;
+    }
+    .card {
+      max-width: 640px;
+      margin: 0 auto;
+      background: #0E1424;
+      border: 1px solid #243356;
+      border-top: 3px solid #00F0FF;
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    h1 { margin: 0; font-size: 20px; color: #00F0FF; }
+    .status {
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #131B2E;
+      border: 1px solid #243356;
+      font-size: 13px;
+      color: #34D399;
+      font-weight: 600;
+    }
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #243356;
+      background: #131B2E;
+      color: #F5F3FF;
+      font-size: 14px;
+      resize: vertical;
+    }
+    button {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 8px;
+      border: 1px solid #00F0FF;
+      background: #131B2E;
+      color: #00F0FF;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>KAIN Web Notes PWA</h1>
+    <div class="status" id="sw-status">Service Worker: Registering...</div>
+    <textarea id="pwa-note" aria-label="Offline Note" placeholder="Write a note cached locally by KAIN Web PWA..."></textarea>
+    <button id="btn-save" type="button">Save Offline Note</button>
+  </main>
+  <script>
+    (function () {
+      var st = document.getElementById("sw-status");
+      var note = document.getElementById("pwa-note");
+      var btn = document.getElementById("btn-save");
+      try {
+        var saved = localStorage.getItem("kain_pwa_note");
+        if (saved) note.value = saved;
+      } catch (e) {}
+      btn.addEventListener("click", function () {
+        try { localStorage.setItem("kain_pwa_note", note.value); } catch (e) {}
+        st.textContent = "Note saved locally (" + note.value.length + " chars)";
+      });
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").then(function () {
+          return navigator.serviceWorker.ready;
+        }).then(function (reg) {
+          st.textContent = "Service Worker: Active (" + (reg.scope || "./") + ")";
+        }).catch(function (err) {
+          st.textContent = "Service Worker Error: " + (err && err.message ? err.message : err);
+        });
+      } else {
+        st.textContent = "Service Worker: Unsupported in current context";
+      }
+    })();
+  </script>
+</body>
+</html>

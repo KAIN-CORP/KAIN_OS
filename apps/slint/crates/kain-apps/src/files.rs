@@ -1,11 +1,12 @@
 use crate::{schedule_app_report, FileRow, KainFilesApp};
+use kain_theme::{is_touch_profile_width, LayoutBox};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::ffi::CString;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-fn statvfs_str(path: &Path) -> String {
+pub(crate) fn statvfs_str(path: &Path) -> String {
     let Ok(cstr) = CString::new(path.to_string_lossy().as_bytes()) else {
         return "FS".into();
     };
@@ -131,6 +132,37 @@ pub fn run() {
         &ui,
         "org.kainos.files",
         format!("path={} entries={}", start_dir.display(), cnt),
+        |w, h| {
+            let touch = is_touch_profile_width(w);
+            let nav_h: f32 = if touch { 52.0 } else { 44.0 };
+            let pad: f32 = 12.0;
+            let btn_h: f32 = if touch { 44.0 } else { 32.0 };
+            let wide = w >= 720.0;
+            let list_w = if wide {
+                (w - pad * 2.0 - 10.0 - 250.0).max(120.0)
+            } else {
+                (w - pad * 2.0).max(120.0)
+            };
+            let body_h = (h - pad * 2.0 - nav_h - 10.0).max(80.0);
+            let mut boxes = vec![
+                LayoutBox::container("files_nav", 1, pad, pad, (w - pad * 2.0).max(80.0), nav_h, w, h),
+                LayoutBox::pill("files_up", 2, pad + 12.0, pad + (nav_h - btn_h) * 0.5, 56.0, btn_h, w, h, "UP", 12.0),
+                LayoutBox::container("files_list", 1, pad, pad + nav_h + 10.0, list_w, body_h, w, h),
+            ];
+            if wide {
+                boxes.push(LayoutBox::container(
+                    "files_inspector",
+                    1,
+                    pad + list_w + 10.0,
+                    pad + nav_h + 10.0,
+                    250.0,
+                    body_h,
+                    w,
+                    h,
+                ));
+            }
+            boxes
+        },
     );
     ui.run().expect("run KainFilesApp");
 }

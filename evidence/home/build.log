@@ -1,0 +1,5 @@
+[SLINT] Building workspace for aarch64-unknown-linux-gnu (sysroot=/home/kavin/kain-build/br-output/phone/host/aarch64-buildroot-linux-gnu/sysroot)...
+   Compiling kain-apps v0.2.0 (/mnt/d/KAIN CORP/KAIN_OS/apps/slint/crates/kain-apps)
+    Finished `release` profile [optimized] target(s) in 42.16s
+total 15M
+-rwxrwxrwx 1 kavin kavin 15M Dec 21  2026 kain-apps

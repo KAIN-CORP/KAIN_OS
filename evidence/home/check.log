@@ -1,0 +1,693 @@
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x410fd083]
+[    0.000000] Linux version 6.6.37 (kavin@SOULLEP) (aarch64-linux-gcc.br_real (Buildroot 2021.11-10014-g6257e8c) 12.3.0, GNU ld (GNU Binutils) 2.40) #3 SMP PREEMPT Wed Dec 16 11:28:43 UTC 2026
+[    0.000000] KASLR enabled
+[    0.000000] random: crng init done
+[    0.000000] Machine model: linux,dummy-virt
+[    0.000000] efi: UEFI not found.
+[    0.000000] NUMA: No NUMA configuration found
+[    0.000000] NUMA: Faking a node at [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] NUMA: NODE_DATA [mem 0x7fdf09c0-0x7fdf2fff]
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000]   DMA32    empty
+[    0.000000]   Normal   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] cma: Reserved 32 MiB at 0x000000007cc00000 on node -1
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: PSCIv1.1 detected in firmware.
+[    0.000000] psci: Using standard PSCI v0.2 function IDs
+[    0.000000] psci: Trusted OS migration not required
+[    0.000000] psci: SMC Calling Convention v1.0
+[    0.000000] percpu: Embedded 22 pages/cpu s50920 r8192 d31000 u90112
+[    0.000000] Detected PIPT I-cache on CPU0
+[    0.000000] CPU features: detected: GIC system register CPU interface
+[    0.000000] CPU features: detected: Spectre-v2
+[    0.000000] CPU features: detected: Spectre-v3a
+[    0.000000] CPU features: detected: Spectre-v4
+[    0.000000] CPU features: detected: Spectre-BHB
+[    0.000000] CPU features: kernel page table isolation forced ON by KASLR
+[    0.000000] CPU features: detected: Kernel page table isolation (KPTI)
+[    0.000000] CPU features: detected: ARM erratum 1742098
+[    0.000000] CPU features: detected: ARM errata 1165522, 1319367, or 1530923
+[    0.000000] alternatives: applying boot alternatives
+[    0.000000] Kernel command line: root=PARTUUID=4b504831-02 rootwait rw console=tty0 console=ttyAMA0,115200 KAIN_PROFILE=phone init=/sbin/kain-pine
+[    0.000000] Unknown kernel command line parameters "KAIN_PROFILE=phone", will be passed to user space.
+[    0.000000] Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.000000] Fallback order for Node 0: 0 
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 258048
+[    0.000000] Policy zone: DMA
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] software IO TLB: area num 2.
+[    0.000000] software IO TLB: mapped [mem 0x0000000078c00000-0x000000007cc00000] (64MB)
+[    0.000000] Memory: 885460K/1048576K available (17536K kernel code, 4288K rwdata, 10928K rodata, 9280K init, 557K bss, 130348K reserved, 32768K cma-reserved)
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=8 to nr_cpu_ids=2.
+[    0.000000] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] GICv3: 256 SPIs implemented
+[    0.000000] GICv3: 0 Extended SPIs implemented
+[    0.000000] Root IRQ handler: gic_handle_irq
+[    0.000000] GICv3: GICv3 features: 16 PPIs
+[    0.000000] GICv3: CPU0: found redistributor 0 region 0:0x00000000080a0000
+[    0.000000] ITS [mem 0x08080000-0x0809ffff]
+[    0.000000] ITS@0x0000000008080000: allocated 8192 Devices @42c40000 (indirect, esz 8, psz 64K, shr 1)
+[    0.000000] ITS@0x0000000008080000: allocated 8192 Interrupt Collections @42c50000 (flat, esz 8, psz 64K, shr 1)
+[    0.000000] GICv3: using LPI property table @0x0000000042c60000
+[    0.000000] GICv3: CPU0: using allocated LPI pending table @0x0000000042c70000
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] arch_timer: cp15 timer(s) running at 62.50MHz (virt).
+[    0.000000] clocksource: arch_sys_counter: mask: 0x1ffffffffffffff max_cycles: 0x1cd42e208c, max_idle_ns: 881590405314 ns
+[    0.000065] sched_clock: 57 bits at 63MHz, resolution 16ns, wraps every 4398046511096ns
+[    0.007734] Console: colour dummy device 80x25
+[    0.008037] printk: console [tty0] enabled
+[    0.012468] Calibrating delay loop (skipped), value calculated using timer frequency.. 125.00 BogoMIPS (lpj=250000)
+[    0.012634] pid_max: default: 32768 minimum: 301
+[    0.013767] LSM: initializing lsm=capability,landlock,yama,integrity
+[    0.014117] landlock: Up and running.
+[    0.014150] Yama: becoming mindful.
+[    0.016281] Mount-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.016414] Mountpoint-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.045550] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1.
+[    0.046070] RCU Tasks Trace: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1.
+[    0.047137] rcu: Hierarchical SRCU implementation.
+[    0.047184] rcu: 	Max phase no-delay instances is 1000.
+[    0.050389] Platform MSI: its@8080000 domain created
+[    0.050883] PCI/MSI: /intc@8000000/its@8080000 domain created
+[    0.051289] fsl-mc MSI: its@8080000 domain created
+[    0.052612] EFI services will not be available.
+[    0.054259] smp: Bringing up secondary CPUs ...
+[    0.057759] Detected PIPT I-cache on CPU1
+[    0.058320] GICv3: CPU1: found redistributor 1 region 0:0x00000000080c0000
+[    0.058494] GICv3: CPU1: using allocated LPI pending table @0x0000000042c80000
+[    0.058849] CPU1: Booted secondary processor 0x0000000001 [0x410fd083]
+[    0.061974] smp: Brought up 1 node, 2 CPUs
+[    0.062064] SMP: Total of 2 processors activated.
+[    0.062138] CPU features: detected: 32-bit EL0 Support
+[    0.062160] CPU features: detected: 32-bit EL1 Support
+[    0.062215] CPU features: detected: CRC32 instructions
+[    0.064006] CPU: All CPU(s) started at EL1
+[    0.064191] alternatives: applying system-wide alternatives
+[    0.081257] devtmpfs: initialized
+[    0.094563] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.094782] futex hash table entries: 512 (order: 3, 32768 bytes, linear)
+[    0.099261] pinctrl core: initialized pinctrl subsystem
+[    0.105549] DMI not present or invalid.
+[    0.113447] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.121656] DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+[    0.122063] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    0.122244] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    0.122471] audit: initializing netlink subsys (disabled)
+[    0.124649] audit: type=2000 audit(0.092:1): state=initialized audit_enabled=0 res=1
+[    0.127035] thermal_sys: Registered thermal governor 'step_wise'
+[    0.127071] thermal_sys: Registered thermal governor 'power_allocator'
+[    0.127428] cpuidle: using governor menu
+[    0.128390] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.128899] ASID allocator initialised with 32768 entries
+[    0.132657] Serial: AMBA PL011 UART driver
+[    0.163760] 9000000.pl011: ttyAMA0 at MMIO 0x9000000 (irq = 13, base_baud = 0) is a PL011 rev1
+[    0.164957] printk: console [ttyAMA0] enabled
+[    0.197405] Modules: 2G module region forced by RANDOMIZE_MODULE_REGION_FULL
+[    0.197663] Modules: 0 pages in range for non-PLT usage
+[    0.197680] Modules: 513584 pages in range for PLT usage
+[    0.202088] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+[    0.202464] HugeTLB: 0 KiB vmemmap can be freed for a 1.00 GiB page
+[    0.202632] HugeTLB: registered 32.0 MiB page size, pre-allocated 0 pages
+[    0.202778] HugeTLB: 0 KiB vmemmap can be freed for a 32.0 MiB page
+[    0.202910] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.203050] HugeTLB: 0 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.203178] HugeTLB: registered 64.0 KiB page size, pre-allocated 0 pages
+[    0.203315] HugeTLB: 0 KiB vmemmap can be freed for a 64.0 KiB page
+[    0.211442] ACPI: Interpreter disabled.
+[    0.215493] iommu: Default domain type: Translated
+[    0.215672] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.217696] SCSI subsystem initialized
+[    0.219646] usbcore: registered new interface driver usbfs
+[    0.219981] usbcore: registered new interface driver hub
+[    0.220376] usbcore: registered new device driver usb
+[    0.222515] pps_core: LinuxPPS API ver. 1 registered
+[    0.222673] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.222934] PTP clock support registered
+[    0.223365] EDAC MC: Ver: 3.0.0
+[    0.225410] scmi_core: SCMI protocol bus registered
+[    0.227709] FPGA manager framework
+[    0.228353] Advanced Linux Sound Architecture Driver Initialized.
+[    0.237519] vgaarb: loaded
+[    0.240328] clocksource: Switched to clocksource arch_sys_counter
+[    0.241491] VFS: Disk quotas dquot_6.6.0
+[    0.241699] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    0.244137] pnp: PnP ACPI: disabled
+[    0.269825] NET: Registered PF_INET protocol family
+[    0.271597] IP idents hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.276990] tcp_listen_portaddr_hash hash table entries: 512 (order: 1, 8192 bytes, linear)
+[    0.277488] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.277837] TCP established hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.278327] TCP bind hash table entries: 8192 (order: 6, 262144 bytes, linear)
+[    0.278814] TCP: Hash tables configured (established 8192 bind 8192)
+[    0.280081] UDP hash table entries: 512 (order: 2, 16384 bytes, linear)
+[    0.280515] UDP-Lite hash table entries: 512 (order: 2, 16384 bytes, linear)
+[    0.281849] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.284910] RPC: Registered named UNIX socket transport module.
+[    0.285468] RPC: Registered udp transport module.
+[    0.285664] RPC: Registered tcp transport module.
+[    0.285848] RPC: Registered tcp-with-tls transport module.
+[    0.286058] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.286436] PCI: CLS 0 bytes, default 64
+[    0.291272] kvm [1]: HYP mode not available
+[    0.293937] Initialise system trusted keyrings
+[    0.295237] workingset: timestamp_bits=42 max_order=18 bucket_order=0
+[    0.296581] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    0.298541] NFS: Registering the id_resolver key type
+[    0.299228] Key type id_resolver registered
+[    0.299485] Key type id_legacy registered
+[    0.300012] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    0.300565] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    0.302010] 9p: Installing v9fs 9p2000 file system support
+[    0.325534] Key type asymmetric registered
+[    0.325823] Asymmetric key parser 'x509' registered
+[    0.326205] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 245)
+[    0.326465] io scheduler mq-deadline registered
+[    0.326604] io scheduler kyber registered
+[    0.326979] io scheduler bfq registered
+[    0.341074] pl061_gpio 9030000.pl061: PL061 GPIO chip registered
+[    0.345344] pci-host-generic 4010000000.pcie: host bridge /pcie@10000000 ranges:
+[    0.345997] pci-host-generic 4010000000.pcie:       IO 0x003eff0000..0x003effffff -> 0x0000000000
+[    0.346631] pci-host-generic 4010000000.pcie:      MEM 0x0010000000..0x003efeffff -> 0x0010000000
+[    0.346903] pci-host-generic 4010000000.pcie:      MEM 0x8000000000..0xffffffffff -> 0x8000000000
+[    0.347452] pci-host-generic 4010000000.pcie: Memory resource size exceeds max for 32 bits
+[    0.347981] pci-host-generic 4010000000.pcie: ECAM at [mem 0x4010000000-0x401fffffff] for [bus 00-ff]
+[    0.349372] pci-host-generic 4010000000.pcie: PCI host bridge to bus 0000:00
+[    0.349926] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.350215] pci_bus 0000:00: root bus resource [io  0x0000-0xffff]
+[    0.350500] pci_bus 0000:00: root bus resource [mem 0x10000000-0x3efeffff]
+[    0.350745] pci_bus 0000:00: root bus resource [mem 0x8000000000-0xffffffffff]
+[    0.352743] pci 0000:00:00.0: [1b36:0008] type 00 class 0x060000
+[    0.356460] pci 0000:00:01.0: [1af4:1050] type 00 class 0x038000
+[    0.356785] pci 0000:00:01.0: reg 0x14: [mem 0x00000000-0x00000fff]
+[    0.356984] pci 0000:00:01.0: reg 0x20: [mem 0x00000000-0x00003fff 64bit pref]
+[    0.357821] pci 0000:00:02.0: [1b36:000d] type 00 class 0x0c0330
+[    0.357981] pci 0000:00:02.0: reg 0x10: [mem 0x00000000-0x00003fff 64bit]
+[    0.358347] pci 0000:00:02.0: enabling Extended Tags
+[    0.358825] pci 0000:00:03.0: [1af4:1001] type 00 class 0x010000
+[    0.359022] pci 0000:00:03.0: reg 0x10: [io  0x0000-0x007f]
+[    0.359167] pci 0000:00:03.0: reg 0x14: [mem 0x00000000-0x00000fff]
+[    0.359314] pci 0000:00:03.0: reg 0x20: [mem 0x00000000-0x00003fff 64bit pref]
+[    0.361033] pci 0000:00:01.0: BAR 4: assigned [mem 0x8000000000-0x8000003fff 64bit pref]
+[    0.361437] pci 0000:00:02.0: BAR 0: assigned [mem 0x8000004000-0x8000007fff 64bit]
+[    0.361645] pci 0000:00:03.0: BAR 4: assigned [mem 0x8000008000-0x800000bfff 64bit pref]
+[    0.361844] pci 0000:00:01.0: BAR 1: assigned [mem 0x10000000-0x10000fff]
+[    0.362005] pci 0000:00:03.0: BAR 1: assigned [mem 0x10001000-0x10001fff]
+[    0.362168] pci 0000:00:03.0: BAR 0: assigned [io  0x1000-0x107f]
+[    0.363250] pci 0000:00:02.0: enabling device (0000 -> 0002)
+[    0.371373] EINJ: ACPI disabled.
+[    0.398974] virtio-pci 0000:00:01.0: enabling device (0000 -> 0002)
+[    0.402897] virtio-pci 0000:00:03.0: enabling device (0000 -> 0003)
+[    0.415333] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    0.421177] SuperH (H)SCI(F) driver initialized
+[    0.421934] msm_serial: driver initialized
+[    0.422718] STM32 USART driver initialized
+[    0.426730] [drm] pci: virtio-gpu-pci detected at 0000:00:01.0
+[    0.427355] [drm] features: -virgl +edid -resource_blob -host_visible
+[    0.427371] [drm] features: -context_init
+[    0.434149] [drm] number of scanouts: 1
+[    0.434324] [drm] number of cap sets: 0
+[    0.445446] [drm] Initialized virtio_gpu 0.1.0 0 for 0000:00:01.0 on minor 0
+[    0.483366] Console: switching to colour frame buffer device 90x90
+[    0.491420] virtio-pci 0000:00:01.0: [drm] fb0: virtio_gpudrmfb frame buffer device
+[    0.506863] loop: module loaded
+[    0.508521] virtio_blk virtio1: 2/0/0 default/read/poll queues
+[    0.512937] virtio_blk virtio1: [vda] 1196032 512-byte logical blocks (612 MB/584 MiB)
+[    0.522082]  vda: vda1 vda2
+[    0.527795] megasas: 07.725.01.00-rc1
+[    0.532914] physmap-flash 0.flash: physmap platform flash device: [mem 0x00000000-0x03ffffff]
+[    0.534974] 0.flash: Found 2 x16 devices at 0x0 in 32-bit bank. Manufacturer ID 0x000000 Chip ID 0x000000
+[    0.535716] Intel/Sharp Extended Query Table at 0x0031
+[    0.536698] Using buffer write method
+[    0.539049] physmap-flash 0.flash: physmap platform flash device: [mem 0x04000000-0x07ffffff]
+[    0.540678] 0.flash: Found 2 x16 devices at 0x0 in 32-bit bank. Manufacturer ID 0x000000 Chip ID 0x000000
+[    0.541734] Intel/Sharp Extended Query Table at 0x0031
+[    0.542775] Using buffer write method
+[    0.543777] Concatenating MTD devices:
+[    0.544516] (0): "0.flash"
+[    0.546050] (1): "0.flash"
+[    0.546198] into device "0.flash"
+[    0.570886] tun: Universal TUN/TAP device driver, 1.6
+[    0.573708] thunder_xcv, ver 1.0
+[    0.573937] thunder_bgx, ver 1.0
+[    0.574078] nicpf, ver 1.0
+[    0.575579] hns3: Hisilicon Ethernet Network Driver for Hip08 Family - version
+[    0.575778] hns3: Copyright (c) 2017 Huawei Corporation.
+[    0.576115] hclge is initializing
+[    0.578260] e1000: Intel(R) PRO/1000 Network Driver
+[    0.578967] e1000: Copyright (c) 1999-2006 Intel Corporation.
+[    0.579827] e1000e: Intel(R) PRO/1000 Network Driver
+[    0.580590] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[    0.580868] igb: Intel(R) Gigabit Ethernet Network Driver
+[    0.581015] igb: Copyright (c) 2007-2014 Intel Corporation.
+[    0.581204] igbvf: Intel(R) Gigabit Virtual Function Network Driver
+[    0.581366] igbvf: Copyright (c) 2009 - 2012 Intel Corporation.
+[    0.581949] sky2: driver version 1.30
+[    0.585721] VFIO - User Level meta-driver version: 0.3
+[    0.591891] usbcore: registered new interface driver usb-storage
+[    0.600234] rtc-pl031 9010000.pl031: registered as rtc0
+[    0.601630] rtc-pl031 9010000.pl031: setting system clock to 2026-12-21T17:33:36 UTC (1797874416)
+[    0.603737] i2c_dev: i2c /dev entries driver
+[    0.615926] device-mapper: ioctl: 4.48.0-ioctl (2023-03-01) initialised: dm-devel@redhat.com
+[    0.622840] sdhci: Secure Digital Host Controller Interface driver
+[    0.624024] sdhci: Copyright(c) Pierre Ossman
+[    0.626177] Synopsys Designware Multimedia Card Interface Driver
+[    0.628111] sdhci-pltfm: SDHCI platform and OF driver helper
+[    0.632570] ledtrig-cpu: registered to indicate activity on CPUs
+[    0.639322] usbcore: registered new interface driver usbhid
+[    0.641099] usbhid: USB HID core driver
+[    0.648379] hw perfevents: enabled with armv8_pmuv3 PMU driver, 7 counters available
+[    0.660304] NET: Registered PF_PACKET protocol family
+[    0.662564] 9pnet: Installing 9P2000 support
+[    0.663737] Key type dns_resolver registered
+[    0.678430] registered taskstats version 1
+[    0.680297] Loading compiled-in X.509 certificates
+[    0.693849] Key type .fscrypt registered
+[    0.697314] Key type fscrypt-provisioning registered
+[    0.709312] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+[    0.720724] clk: Disabling unused clocks
+[    0.724978] ALSA device list:
+[    0.728310]   No soundcards found.
+[    0.736359] uart-pl011 9000000.pl011: no DMA platform data
+[    0.779299] EXT4-fs (vda2): mounted filesystem 893bbb1b-0204-4fea-b865-f5c569ea2050 r/w with ordered data mode. Quota mode: none.
+[    0.785977] VFS: Mounted root (ext4 filesystem) on device 254:2.
+[    0.791792] devtmpfs: mounted
+[    0.838803] Freeing unused kernel memory: 9280K
+[    0.842025] Run /sbin/kain-pine as init process
+sh: write error: Input/output error
+[90m[[0m2026-12-21T17:33:37.119Z [32mINFO [0m kain_init[90m][0m ==============================================
+[90m[[0m2026-12-21T17:33:37.123Z [32mINFO [0m kain_init[90m][0m   KAIN_OS Init Daemon v0.1.0
+[90m[[0m2026-12-21T17:33:37.123Z [32mINFO [0m kain_init[90m][0m   PID: 1
+[90m[[0m2026-12-21T17:33:37.125Z [32mINFO [0m kain_init[90m][0m ==============================================
+[90m[[0m2026-12-21T17:33:37.128Z [32mINFO [0m kain_init[90m][0m [INIT] Mounted proc on /proc
+[90m[[0m2026-12-21T17:33:37.129Z [32mINFO [0m kain_init[90m][0m [INIT] Mounted sysfs on /sys
+[90m[[0m2026-12-21T17:33:37.129Z [33mWARN [0m kain_init[90m][0m [INIT] Mount devtmpfs on /dev: EBUSY: Device or resource busy (may already be mounted)
+[90m[[0m2026-12-21T17:33:37.130Z [32mINFO [0m kain_init[90m][0m [INIT] Mounted tmpfs on /run
+[90m[[0m2026-12-21T17:33:37.132Z [32mINFO [0m kain_init[90m][0m [INIT] Mounted tmpfs on /tmp
+[90m[[0m2026-12-21T17:33:37.134Z [32mINFO [0m kain_init[90m][0m [INIT] Mounted cgroup2 on /sys/fs/cgroup
+[90m[[0m2026-12-21T17:33:37.136Z [32mINFO [0m kain_init[90m][0m [INIT] Mounted binderfs on /dev/binderfs
+[90m[[0m2026-12-21T17:33:37.139Z [32mINFO [0m kain_init[90m][0m [INIT] Hostname: kain-phone
+KAIN_SPLASH stage=1 anim_pct=100 reduced_motion=0 size=720x1440
+[    1.385724] udevd[78]: starting version 3.2.14
+[    1.479201] udevd[79]: starting eudev-3.2.14
+[    3.189835] xhci_hcd 0000:00:02.0: xHCI Host Controller
+[    3.194313] xhci_hcd 0000:00:02.0: new USB bus registered, assigned bus number 1
+[    3.207117] xhci_hcd 0000:00:02.0: hcc params 0x00087001 hci version 0x100 quirks 0x0000000000000010
+[    3.244115] xhci_hcd 0000:00:02.0: xHCI Host Controller
+[    3.268773] xhci_hcd 0000:00:02.0: new USB bus registered, assigned bus number 2
+[    3.272882] xhci_hcd 0000:00:02.0: Host supports USB 3.0 SuperSpeed
+[    3.301192] hub 1-0:1.0: USB hub found
+[    3.322157] hub 1-0:1.0: 4 ports detected
+[    3.353223] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[    3.383775] hub 2-0:1.0: USB hub found
+[    3.405622] hub 2-0:1.0: 4 ports detected
+[    3.598342] usb 1-1: new high-speed USB device number 2 using xhci_hcd
+[    3.772872] input: QEMU QEMU USB Keyboard as /devices/platform/4010000000.pcie/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input1
+[    3.844518] hid-generic 0003:0627:0001.0001: input: USB HID v1.11 Keyboard [QEMU QEMU USB Keyboard] on usb-0000:00:02.0-1/input0
+[    3.980901] usb 1-2: new high-speed USB device number 3 using xhci_hcd
+[    4.142085] input: QEMU QEMU USB Tablet as /devices/platform/4010000000.pcie/pci0000:00/0000:00:02.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/input/input2
+[    4.146627] hid-generic 0003:0627:0001.0002: input: USB HID v0.01 Mouse [QEMU QEMU USB Tablet] on usb-0000:00:02.0-2/input0
+[90m[[0m2026-12-21T17:33:40.258Z [32mINFO [0m kain_init[90m][0m [INIT] udevd initialized
+KAIN_SPLASH stage=2 anim_pct=100 reduced_motion=0 size=720x1440
+[90m[[0m2026-12-21T17:33:40.350Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-notifications (KAIN_OS Notification Daemon)
+[90m[[0m2026-12-21T17:33:40.353Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-network (KAIN_OS Network Connectivity Daemon)
+[90m[[0m2026-12-21T17:33:40.355Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-portal (KAIN_OS Runtime Permission & Scoped Content Broker)
+[90m[[0m2026-12-21T17:33:40.358Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-getty-ttyAMA0 (KAIN_OS ARM64 PL011 Serial Console Login)
+[90m[[0m2026-12-21T17:33:40.360Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-power (KAIN_OS Power Management & Thermal Regulation Daemon)
+[90m[[0m2026-12-21T17:33:40.361Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-hwreport (KAIN_OS Hardware & Firmware Diagnostic Export to USB KAIN_EFI)
+[90m[[0m2026-12-21T17:33:40.363Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-firewall (KAIN_OS Kernel Netfilter Stealth Firewall (nftables))
+[90m[[0m2026-12-21T17:33:40.365Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-access (KAIN_OS Accessibility, TTS & Live Captions Daemon)
+[90m[[0m2026-12-21T17:33:40.367Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-continuumd (KAIN_OS Cross-Device Continuity & Encrypted File Drop Daemon)
+[90m[[0m2026-12-21T17:33:40.369Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-update (KAIN_OS A/B Atomic Update & Rollback Daemon)
+[90m[[0m2026-12-21T17:33:40.371Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-compositor (KAIN_OS Wayland Compositor (wlroots DRM/KMS))
+KAIN_SPLASH stage=3 anim_pct=100 reduced_motion=0 size=720x1440
+[90m[[0m2026-12-21T17:33:40.453Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-network
+[90m[[0m2026-12-21T17:33:40.455Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-network started with PID 114
+[90m[[0m2026-12-21T17:33:40.457Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-portal
+[90m[[0m2026-12-21T17:33:40.458Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-portal started with PID 115
+[90m[[0m2026-12-21T17:33:40.459Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-power
+[90m[[0m2026-12-21T17:33:40.460Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-power started with PID 116
+[90m[[0m2026-12-21T17:33:40.461Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-hwreport
+[KAIN_NETWORK] Starting real kernel netlink/sysfs network daemon...
+[90m[[0m2026-12-21T17:33:40.468Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-hwreport started with PID 117
+[90m[[0m2026-12-21T17:33:40.469Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-access
+[kain-power] KAIN_OS Power Daemon v0.3.0 starting...
+[KAIN_NETWORK] Kernel network interfaces (/sys/class/net + getifaddrs):
+[90m[[0m2026-12-21T17:33:40.477Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-access started with PID 118
+  - lo       type=loop  state=down    mac=00:00:00:00:00:00 ip=unassigned
+[kain-power] Applying governor: schedutil
+[kain-power] Control IPC listening on /run/kain/power.sock
+[kain-access] KAIN_OS Accessibility Daemon v0.1.0 starting (scale=100% high_contrast=0)
+[kain-access] Listening on /run/kain/accessibility.sock
+[kain-portal] KAIN_OS Runtime Permission & Content Portal v0.1.0 starting (4 grants)...
+[kain-portal] Listening on /run/kain/portal.sock
+[90m[[0m2026-12-21T17:33:40.584Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-getty-ttyAMA0
+[90m[[0m2026-12-21T17:33:40.585Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-getty-ttyAMA0 started with PID 131
+[90m[[0m2026-12-21T17:33:40.586Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-firewall
+[90m[[0m2026-12-21T17:33:40.587Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-firewall started with PID 132
+[90m[[0m2026-12-21T17:33:40.588Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-update
+[90m[[0m2026-12-21T17:33:40.591Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-update started with PID 133
+[90m[[0m2026-12-21T17:33:40.592Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-compositor
+[90m[[0m2026-12-21T17:33:40.599Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-compositor started with PID 134
+[90m[[0m2026-12-21T17:33:40Z [32mINFO [0m kain_update[90m][0m ==============================================
+[90m[[0m2026-12-21T17:33:40Z [32mINFO [0m kain_update[90m][0m   KAIN_OS Update Service v0.1.0
+[90m[[0m2026-12-21T17:33:40Z [32mINFO [0m kain_update[90m][0m ==============================================
+[90m[[0m2026-12-21T17:33:40Z [32mINFO [0m kain_update[90m][0m [UPDATE] Starting update daemon (check interval: 4h)
+[90m[[0m2026-12-21T17:33:40Z [33mWARN [0m kain_update[90m][0m [UPDATE] No slot metadata at /dev/kain-slot-metadata; using defaults
+[90m[[0m2026-12-21T17:33:40Z [32mINFO [0m kain_update[90m][0m [UPDATE] Checking for updates at: https://updates.kain-os.dev/v1/latest.toml
+[90m[[0m2026-12-21T17:33:40Z [32mINFO [0m kain_update[90m][0m [UPDATE] No local update manifest found. Production server check not implemented in QEMU mode.
+[90m[[0m2026-12-21T17:33:40Z [32mINFO [0m kain_update[90m][0m [UPDATE] Place /var/kain-update/update.toml to test updates.
+[90m[[0m2026-12-21T17:33:40Z [32mINFO [0m kain_update[90m][0m [UPDATE] No updates.
+[90m[[0m2026-12-21T17:33:40.711Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-notifications
+[90m[[0m2026-12-21T17:33:40.712Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-notifications started with PID 139
+
+00:00:00.000 [1;34m[src/main.c:1311] ==============================================[0m
+00:00:00.002 [1;34m[src/main.c:1312]   kain-compositor v0.2.0 (wlroots 0.16.2)[0m
+00:00:00.004 [1;34m[src/main.c:1313] ==============================================[0m
+00:00:00.004 [1;34m[src/main.c:1332] [COMPOSITOR] Profile: phone[0m
+00:00:00.006 [1;34m[backend/backend.c:297] Loading user-specified backends due to WLR_BACKENDS: drm,libinput[0m
+[kain-notify] KAIN_OS Notification Daemon v0.2.0 starting...
+========================================
+  KAIN_OS v0.2 (Linux 6.12 LTS ARM64 Phone)
+  Init: kain-init (PID 1)
+========================================
+kain-phone login: [kain-notify] [system.boot] #1 (1): KAIN_OS Ready - Wayland session & IPC notifications active
+[KAIN_FIREWALL] Loaded kernel nftables stealth ruleset (/etc/kain/firewall.nft)
+[kain-notify] [system.security] #2 (0): Kernel Security Active - Landlock + Seccomp + nftables enforced
+[kain-notify] Listening on /run/kain/notifications.sock
+00:00:00.019 [1;34m[libseat] [seatd/seat.c:39] Created VT-bound seat seat0[0m
+00:00:00.024 [1;34m[libseat] [seatd/server.c:145] New client connected (pid: 134, uid: 0, gid: 0)[0m
+00:00:00.027 [1;34m[libseat] [libseat/backend/seatd.c:633] Started embedded seatd[0m
+00:00:00.029 [1;34m[libseat] [seatd/seat.c:170] Added client 1 to seat0[0m
+00:00:00.031 [1;34m[libseat] [seatd/seat.c:480] Opened client 1 on seat0[0m
+00:00:00.033 [1;34m[libseat] [libseat/libseat.c:62] Seat opened with backend 'builtin'[0m
+00:00:00.034 [1;34m[libseat] [libseat/backend/seatd.c:212] Enabling seat[0m
+00:00:00.034 [1;34m[backend/session/session.c:109] Successfully loaded libseat session[0m
+00:00:00.049 [1;34m[backend/backend.c:220] Found 1 GPUs[0m
+00:00:00.051 [1;34m[backend/drm/backend.c:200] Initializing DRM backend for /dev/dri/card0 (virtio_gpu)[0m
+00:00:00.053 [1;90m[backend/drm/drm.c:88] Using atomic DRM interface[0m
+00:00:00.054 [1;90m[backend/drm/drm.c:100] ADDFB2 modifiers unsupported[0m
+00:00:00.056 [1;34m[backend/drm/drm.c:253] Found 1 DRM CRTCs[0m
+00:00:00.060 [1;34m[backend/drm/drm.c:180] Found 1 DRM planes[0m
+00:00:00.064 [1;34m[util/env.c:25] Loading WLR_RENDERER option: pixman[0m
+00:00:00.064 [1;34m[render/pixman/renderer.c:515] Creating pixman renderer[0m
+00:00:00.066 [1;90m[render/allocator/allocator.c:131] Trying to create drm dumb allocator[0m
+00:00:00.068 [1;90m[render/allocator/drm_dumb.c:235] Created DRM dumb allocator[0m
+00:00:00.079 [1;90m[xcursor/wlr_xcursor.c:243] Loaded cursor theme 'default' at size 24 (26 available cursors)[0m
+00:00:00.083 [1;34m[backend/drm/drm.c:1338] Scanning DRM connectors on /dev/dri/card0[0m
+[90m[[0m2026-12-21T17:33:40.815Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-continuumd
+00:00:00.089 [1;34m[backend/drm/drm.c:1389] Found connector 'Virtual-1'[0m
+00:00:00.090 [1;34m[backend/drm/drm.c:1414] 'Virtual-1' connected[0m
+00:00:00.091 [1;90m[backend/drm/drm.c:1220] Current CRTC: 33[0m
+00:00:00.091 [1;34m[util/env.c:9] Loading WLR_NO_HARDWARE_CURSORS option: 1[0m
+00:00:00.092 [1;90m[types/output/output.c:382] WLR_NO_HARDWARE_CURSORS set, forcing software cursors[0m
+00:00:00.092 [1;34m[backend/drm/drm.c:1230] Physical size: 180x360[0m
+[90m[[0m2026-12-21T17:33:40.824Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-continuumd started with PID 149
+00:00:00.097 [1;34m[backend/drm/drm.c:1287] Detected modes:[0m
+00:00:00.098 [1;34m[backend/drm/drm.c:1315]   720x1440 @ 74.999 Hz (preferred)[0m
+00:00:00.098 [1;34m[backend/drm/drm.c:1315]   5120x2160 @ 50.000 Hz [0m
+00:00:00.099 [1;34m[backend/drm/drm.c:1315]   4096x2160 @ 50.000 Hz [0m
+00:00:00.099 [1;34m[backend/drm/drm.c:1315]   3840x2160 @ 60.000 Hz [0m
+00:00:00.100 [1;34m[backend/drm/drm.c:1315]   3840x2160 @ 59.940 Hz [0m
+00:00:00.101 [1;34m[backend/drm/drm.c:1315]   3840x2160 @ 50.000 Hz [0m
+00:00:00.101 [1;34m[backend/drm/drm.c:1315]   1920x1440 @ 60.000 Hz [0m
+00:00:00.102 [1;34m[backend/drm/drm.c:1315]   2560x1080 @ 50.000 Hz [kain-continuum] KAIN_OS Continuity Daemon v0.1.0 (port=17160 peers=0)
+[0m
+00:00:00.112 [1;34m[backend/drm/drm.c:1315]   1856x1392 @ 59.995 Hz [0m
+00:00:00.113 [1;34m[backend/drm/drm.c:1315]   1792x1344 @ 60.000 Hz [0m
+00:00:00.113 [1;34m[backend/drm/drm.c:1315]   2048x1152 @ 60.000 Hz [0m
+00:00:00.113 [1;34m[backend/drm/drm.c:1315]   1920x1200 @ 59.885 Hz [0m
+00:00:00.114 [1;34m[backend/drm/drm.c:1315]   1920x1080 @ 60.000 Hz [0m
+00:00:00.114 [1;34m[backend/drm/drm.c:1315]   1920x1080 @ 50.000 Hz [0m
+00:00:00.116 [1;34m[backend/drm/drm.c:1315]   1600x1200 @ 60.000 Hz [0m
+00:00:00.116 [1;34m[backend/drm/drm.c:1315]   1680x1050 @ 59.954 Hz [0m
+00:00:00.117 [1;34m[backend/drm/drm.c:1315]   1400x1050 @ 59.978 Hz [0m
+00:00:00.117 [1;34m[backend/drm/drm.c:1315]   1280x1024 @ 60.020 Hz [0m
+00:00:00.118 [1;34m[backend/drm/drm.c:1315]   1440x900 @ 59.887 Hz [0m
+00:00:00.118 [1;34m[backend/drm/drm.c:1315]   1280x960 @ 60.000 Hz [kain-continuum] Listening on /run/kain/continuum.sock and TCP :17160
+[0m
+00:00:00.121 [1;34m[backend/drm/drm.c:1315]   1360x768 @ 60.015 Hz [0m
+00:00:00.121 [1;34m[backend/drm/drm.c:1315]   1280x768 @ 59.870 Hz [0m
+00:00:00.124 [1;34m[backend/drm/drm.c:1315]   1024x768 @ 60.004 Hz [0m
+00:00:00.125 [1;34m[backend/drm/drm.c:1315]   800x600 @ 60.317 Hz [0m
+00:00:00.125 [1;34m[backend/drm/drm.c:1315]   640x480 @ 60.000 Hz [0m
+00:00:00.126 [1;34m[backend/drm/drm.c:1315]   640x480 @ 59.940 Hz [0m
+00:00:00.127 [1;90m[backend/drm/drm.c:1011] Reallocating CRTCs[0m
+00:00:00.127 [1;90m[backend/drm/drm.c:1022] State before reallocation:[0m
+00:00:00.128 [1;90m[backend/drm/drm.c:1036]   'Virtual-1' crtc=0 status=1 want_crtc=1[0m
+00:00:00.128 [1;90m[backend/drm/drm.c:1078] State after reallocation:[0m
+00:00:00.129 [1;90m[backend/drm/drm.c:1085]   'Virtual-1' crtc=0 status=1[0m
+00:00:00.129 [1;34m[backend/drm/drm.c:1447] connector Virtual-1: Requesting modeset[0m
+00:00:00.130 [1;34m[src/main.c:584] [OUTPUT] Virtual-1: mode 720x1440 @ 74Hz[0m
+00:00:00.131 [1;90m[types/output/render.c:229] Attaching empty buffer to output for modeset[0m
+00:00:00.132 [1;90m[types/output/render.c:75] Choosing primary buffer format XR24 (0x34325258) for output 'Virtual-1'[0m
+00:00:00.133 [1;90m[render/swapchain.c:105] Allocating new swapchain buffer[0m
+00:00:00.239 [1;90m[render/allocator/drm_dumb.c:112] Allocated 720x1440 DRM dumb buffer[0m
+00:00:00.241 [1;90m[render/pixman/renderer.c:120] Created pixman buffer 720x1440[0m
+00:00:00.255 [1;34m[backend/drm/drm.c:586] connector Virtual-1: Modesetting with 720x1440 @ 74.999 Hz[0m
+00:00:00.265 [1;34m[src/main.c:634] [COMPOSITOR] Output connected: Virtual-1 (720x1440 @ 74Hz)[0m
+00:00:00.266 [1;90m[backend/libinput/backend.c:87] Starting libinput backend[0m
+KAIN_SPLASH stage=4 anim_pct=100 reduced_motion=0 size=720x1440
+KAIN_SPLASH stage=fade anim_pct=100 reduced_motion=0 size=720x1440
+[90m[[0m2026-12-21T17:33:41.177Z [32mINFO [0m kain_init[90m][0m [INIT] All services started. Entering main loop.
+00:00:00.476 [1;34m[util/env.c:9] Loading WLR_LIBINPUT_NO_DEVICES option: 1[0m
+00:00:00.477 [1;90m[backend/libinput/backend.c:128] libinput successfully initialized[0m
+00:00:00.478 [1;34m[src/main.c:1491] [COMPOSITOR] Wayland socket: wayland-0[0m
+00:00:00.478 [1;34m[src/main.c:1492] [COMPOSITOR] Running event loop...[0m
+00:00:00.482 [1;90m[render/swapchain.c:105] Allocating new swapchain buffer[0m
+00:00:00.571 [1;90m[render/allocator/drm_dumb.c:112] Allocated 720x1440 DRM dumb buffer[0m
+00:00:00.572 [1;90m[render/pixman/renderer.c:120] Created pixman buffer 720x1440[0m
+[    5.565931] kain-shell[179]: memfd_create() called without MFD_EXEC or MFD_NOEXEC_SEAL set
+================ KAIN_OS HARDWARE DIAGNOSTIC REPORT ================
+Date/Kernel: Linux kain-phone 6.6.37 #3 SMP PREEMPT Wed Dec 16 11:28:43 UTC 2026 aarch64 GNU/Linux
+Machine:     unknown | unknown | BIOS unknown
+CPU / RAM:   unknown | 906 MB
+--- [GPU & Display] ---
+  DRM card0: driver=virtio-pci modes=720x1440 5120x2160 4096x2160 
+  DRM card0-Virtual-1: driver=driver modes=720x1440 5120x2160 4096x2160 
+  Backlight: 
+--- [Wi-Fi & Bluetooth] ---
+  USB: Bus 001 Device 001: ID 1d6b:0002
+  USB: Bus 001 Device 002: ID 0627:0001
+  USB: Bus 002 Device 001: ID 1d6b:0003
+  USB: Bus 001 Device 003: ID 0627:0001
+  BT HCI: 
+--- [Audio (SOF / HDA / PipeWire)] ---
+  No ALSA soundcards registered (/proc/asound/cards empty)
+--- [Touchpad, Keyboard & Sensors] ---
+  Input: gpio-keys -> H: Handlers=kbd event0 
+  Input: QEMU QEMU USB Keyboard -> H: Handlers=sysrq kbd leds event1 
+  Input: QEMU QEMU USB Tablet -> H: Handlers=js0 event2 
+  IIO Sensors: 
+--- [Fingerprint / Biometrics (libfprint)] ---
+  RAW EVIDENCE (enumeration only; verdict is derived from it, never guessed)
+  lsusb (all devices):
+    Bus 001 Device 001: ID 1d6b:0002
+    Bus 001 Device 002: ID 0627:0001
+    Bus 002 Device 001: ID 1d6b:0003
+    Bus 001 Device 003: ID 0627:0001
+  SPI/I2C device names + modalias:
+  VERDICT: NO_READER_DETECTED (no fingerprint device in the raw evidence above)
+  fprintd: NOT INSTALLED (enrolment via fprintd/PAM on Linux image; templates stay in fprintd)
+  D-Bus system bus: absent
+  Supported list: https://fprint.freedesktop.org/supported-devices.html
+--- [IR Camera / Face unlock (optional, off by default)] ---
+  /sys/class/video4linux: absent (no camera)
+  dmesg camera lines (raw):
+  VERDICT: NO_IR_CAMERA_EVIDENCE (no V4L2 device name contains IR/infrared)
+  Note: IR face unlock is OPTIONAL, OFF BY DEFAULT and weaker than PIN/fingerprint;
+        it must never unlock the disk or approve admin actions.
+--- [TPM 2.0] ---
+  /dev/tpm0: absent
+  /dev/tpmrm0: absent
+  /sys/class/tpm/tpm0: absent
+  dmesg TPM lines (raw):
+--- [Battery & Thermal] ---
+  No battery power_supply sysfs nodes (VM or AC only)
+--- [Firmware Needed & Missing (dmesg + /lib/firmware)] ---
+  dmesg firmware errors: NONE observed
+  FW intel/iwlwifi/iwlwifi-gl-c0-fm-c0-92.ucode   : PRESENT
+  FW intel/ibt-0190-0291-pci.sfi                  : PRESENT
+  FW intel/sof-ipc4/arl                           : PRESENT
+  FW intel/sof-ipc4/mtl                           : PRESENT
+  FW i915/mtl_dmc.bin                             : PRESENT
+  FW xe/lnl_guc_70.bin                            : PRESENT
+====================================================================
+[KAIN-HWREPORT] KAIN_EFI FAT32 partition not attached; saved at /run/kain-hwreport.txt
+[90m[[0m2026-12-21T17:33:41.745Z [32mINFO [0m kain_init[90m][0m [INIT] Child 117 exited with code 0
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+00:00:01.216 [1;90m[types/wlr_compositor.c:673] New wlr_surface 0xaaaae5d34990 (res 0xaaaae5d34cf0)[0m
+00:00:01.217 [1;90m[types/xdg_shell/wlr_xdg_surface.c:388] new xdg_surface 0xaaaae5d34d80 (res 0xaaaae5d34eb0)[0m
+00:00:01.218 [1;90m[types/wlr_xdg_decoration_v1.c:207] new xdg_toplevel_decoration 0xaaaae5d326d0 (res 0xaaaae5ce6f70)[0m
+00:00:01.505 [1;34m[src/main.c:755] [VIEW] Mapped (SHELL_BOTTOM): app_id=(none) title=KAIN_OS Shell pos=(0,0)[0m
+00:00:01.509 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:01.510 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+[kain-shell] KAIN_SHELL_LAYOUT profile=PHONE_PULSE size=720x1440 rects=10 clips=0 overlaps=0 out_of_bounds=0 min_touch=44 min_font=12
+00:00:01.520 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:01.521 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:01.596 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:01.597 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:01.603 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:01.604 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:10.794 [1;90m[backend/libinput/events.c:70] Adding QEMU QEMU USB Keyboard [1575:1][0m
+00:00:10.872 [1;90m[backend/libinput/events.c:70] Adding QEMU QEMU USB Tablet [1575:1][0m
+00:00:10.873 [1;90m[backend/libinput/events.c:70] Adding gpio-keys [1:1][0m
+xkbcommon: ERROR: couldn't find a Compose file for locale "C" (mapped to "C")
+00:00:10.923 [1;90m[types/wlr_compositor.c:673] New wlr_surface 0xaaaae5d74ba0 (res 0xaaaae5d917b0)[0m
+00:00:11.625 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.626 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.630 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.631 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.654 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.655 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.659 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.660 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.667 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.668 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.672 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.673 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.679 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.680 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.682 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.683 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.689 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.689 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.693 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.693 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.698 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.699 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.701 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.701 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.709 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.710 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.712 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.713 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.717 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.718 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.721 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.722 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.729 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.729 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.732 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.733 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.739 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.740 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:11.742 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:11.742 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.424 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.425 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.428 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.428 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.433 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.434 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.437 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.438 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.444 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.444 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.447 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.447 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.455 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.456 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.459 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.460 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.465 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.466 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.468 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.469 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.476 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.477 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.479 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.479 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.485 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.487 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.490 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.490 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.497 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.497 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.501 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.501 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.507 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.508 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.510 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.511 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.515 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.516 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.519 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.520 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.526 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.527 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.530 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.530 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.536 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.537 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.540 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.541 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.547 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.547 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.550 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.550 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.558 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.558 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.561 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.562 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.630 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.630 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.633 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.633 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.642 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.643 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.647 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.651 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+xkbcommon: ERROR: couldn't find a Compose file for locale "C" (mapped to "C")
+00:00:12.661 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.661 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.664 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.665 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.672 [1;90m[types/wlr_compositor.c:673] New wlr_surface 0xaaaae5dc9000 (res 0xaaaae5d87790)[0m
+00:00:12.677 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.677 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.680 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.680 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.687 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.688 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.695 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.696 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.698 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.698 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.707 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.708 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.709 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.710 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.718 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.719 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.722 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.722 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.730 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.731 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.739 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.740 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.743 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.744 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.750 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.750 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+00:00:12.754 [1;90m[backend/drm/renderer.c:315] Failed to get DMA-BUF from buffer[0m
+00:00:12.754 [1;90m[backend/drm/drm.c:423] connector Virtual-1: Failed to import buffer for scan-out[0m
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+00:00:12.868 [1;90m[types/wlr_compositor.c:673] New wlr_surface 0xaaaae5dc9360 (res 0xaaaae5d694f0)[0m
+00:00:12.869 [1;90m[types/xdg_shell/wlr_xdg_surface.c:388] new xdg_surface 0xaaaae5dc96c0 (res 0xaaaae5d695a0)[0m
+00:00:12.870 [1;90m[types/wlr_xdg_decoration_v1.c:207] new xdg_toplevel_decoration 0xaaaae5db7970 (res 0xaaaae5d6d2a0)[0m
+00:00:12.983 [1;34m[src/main.c:755] [VIEW] Mapped (APP): app_id=(none) title=KAIN Files pos=(8,68)[0m
+00:00:12.996 [1;90m[types/wlr_text_input_v3.c:185] Text input commit received without focus[0m
+KAIN_APP app=org.kainos.files size=704x1300 rects=3 clips=0 overlaps=0 out_of_bounds=0 min_touch=44 min_font=12 path=/ entries=20

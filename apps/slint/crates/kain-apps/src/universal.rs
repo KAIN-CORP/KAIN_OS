@@ -1,6 +1,6 @@
 use crate::{
     schedule_app_report, DiskRow, KainContinuumApp, KainInstallerApp, KainStoreApp, PeerRow,
-    PortalGrantRow, StorePkgRow,
+    StorePkgRow,
 };
 use kain_theme::{is_touch_profile_width, kain_store_dir, read_trimmed, write_synced, LayoutBox};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
@@ -12,47 +12,7 @@ use std::path::Path;
 use std::process::Command;
 use std::rc::Rc;
 
-// ─── 1. Real Portal Grants Reader (Zero fabricated fallback rows) ─────────────
-pub fn load_portal_grants() -> (Vec<PortalGrantRow>, String) {
-    let mut rows = Vec::new();
-    match Command::new("/usr/bin/kain-portal").arg("--list").output() {
-        Ok(o) if o.status.success() => {
-            let txt = String::from_utf8_lossy(&o.stdout);
-            for line in txt.lines() {
-                if line.starts_with("END") || line.trim().is_empty() {
-                    continue;
-                }
-                let cols: Vec<&str> = line.split('\t').collect();
-                if cols.len() >= 3 {
-                    rows.push(PortalGrantRow {
-                        app: SharedString::from(cols[0]),
-                        cap: SharedString::from(cols[1]),
-                        allowed: cols[2] == "ALLOW",
-                    });
-                }
-            }
-            let status = if rows.is_empty() {
-                "kain-portal active (0 capability grants recorded)".to_string()
-            } else {
-                format!("kain-portal active ({} grants)", rows.len())
-            };
-            (rows, status)
-        }
-        Ok(o) => (
-            rows,
-            format!(
-                "kain-portal error (exit={})",
-                o.status.code().unwrap_or(-1)
-            ),
-        ),
-        Err(_) => (
-            rows,
-            "kain-portal unavailable (/usr/bin/kain-portal not running)".to_string(),
-        ),
-    }
-}
-
-// ─── 2. Deferred: KAIN Store (not in primary dock; preserved for --app=kain-store) ─
+// ─── 1. Deferred: KAIN Store (not in primary dock; preserved for --app=kain-store) ─
 fn catalog_packages() -> Vec<(&'static str, &'static str, &'static str, &'static str, bool)> {
     vec![
         ("org.kainos.files", "KAIN Files", "0.2.0", "/usr/bin/kain-files", false),

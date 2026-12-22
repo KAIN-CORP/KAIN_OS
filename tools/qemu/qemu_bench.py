@@ -456,6 +456,7 @@ def boot_kain_phone(
     rootfs_path: Path | None = None,
     output_dir: Path | None = None,
     root_device: str = "/dev/vda",
+    require_password_prompt: bool = False,
 ) -> dict:
     """Boot the KAIN_OS ARM64 (aarch64) kernel + Buildroot phone rootfs, verify login & capture virtio-gpu screenshot."""
     kernel = kernel_path or (ROOT_DIR / "images" / "kain-phone" / "Image")
@@ -480,6 +481,8 @@ def boot_kain_phone(
     serial_log = ev1_dir / f"{log_stem}.log"
     stderr_log = ev1_dir / f"{log_stem}_stderr.log"
 
+    if require_password_prompt and verify_login:
+        raise ValueError("Password prompt checks must not use the test-shell login")
     append_line = f"root={root_device} rw console=ttyAMA0,115200 console=tty0"
     if kernel_extra:
         append_line = f"{append_line} {kernel_extra}"
@@ -540,6 +543,13 @@ def boot_kain_phone(
                         pass
                 time.sleep(0.25)
 
+            if require_password_prompt:
+                if not login_seen or not ser_sock:
+                    raise RuntimeError("No login prompt on ARM64")
+                ser_sock.sendall(b"root\n")
+                prompt = _read_serial_until(ser_sock, "", "Password:", 8)
+                if "Password:" not in prompt:
+                    raise RuntimeError("Root console did not request a password")
             if verify_login and login_seen and ser_sock:
                 ser_sock.sendall(b"root\n")
                 time.sleep(1.5)
@@ -575,10 +585,16 @@ def boot_kain_phone(
                     except OSError:
                         time.sleep(0.1)
 
-            _send_hmp(mon_port, f'screendump "{png_path.as_posix()}" -f png')
-            time.sleep(1.0)
-            if not png_path.is_file() or png_path.stat().st_size == 0:
-                raise RuntimeError(f"QEMU ARM64 screendump did not produce {png_path}")
+            # Serial login can appear several seconds before the first DRM frame.
+            for attempt in range(12):
+                _send_hmp(mon_port, f'screendump "{png_path.as_posix()}" -f png')
+                time.sleep(1.0)
+                if png_path.is_file() and png_path.stat().st_size:
+                    with Image.open(png_path) as frame:
+                        if any(lo != hi for lo, hi in frame.convert("RGB").getextrema()):
+                            break
+            else:
+                raise RuntimeError(f"ARM64 never displayed a usable frame: {png_path}")
 
             _send_hmp(mon_port, "quit")
             proc.wait(timeout=5)

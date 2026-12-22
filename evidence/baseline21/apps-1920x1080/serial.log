@@ -1,0 +1,733 @@
+[    0.000000] Linux version 6.12.121 (kavin@SOULLEP) (x86_64-linux-gcc.br_real (Buildroot 2021.11-10014-g6257e8c) 12.3.0, GNU ld (GNU Binutils) 2.40) #1 SMP PREEMPT_DYNAMIC Wed Dec 16 11:12:03 UTC 2026
+[    0.000000] Command line: root=/dev/vda rw console=ttyS0,115200 console=tty0
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff] usable
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff] reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000003ffdbfff] usable
+[    0.000000] BIOS-e820: [mem 0x000000003ffdc000-0x000000003fffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000b0000000-0x00000000bfffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000fed1c000-0x00000000fed1ffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x000000fd00000000-0x000000ffffffffff] reserved
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] SMBIOS 2.8 present.
+[    0.000000] DMI: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+[    0.000000] DMI: Memory slots populated: 1/1
+[    0.000000] tsc: Fast TSC calibration using PIT
+[    0.000000] tsc: Detected 3686.317 MHz processor
+[    0.008913] last_pfn = 0x3ffdc max_arch_pfn = 0x400000000
+[    0.010333] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+[    0.010681] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+[    0.035424] found SMP MP-table at [mem 0x000f54b0-0x000f54bf]
+[    0.045159] ACPI: Early table checksum verification disabled
+[    0.045907] ACPI: RSDP 0x00000000000F52D0 000014 (v00 BOCHS )
+[    0.046483] ACPI: RSDT 0x000000003FFE2385 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.047614] ACPI: FACP 0x000000003FFE2175 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.048681] ACPI: DSDT 0x000000003FFE0040 002135 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.048798] ACPI: FACS 0x000000003FFE0000 000040
+[    0.048877] ACPI: APIC 0x000000003FFE2269 000080 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.048902] ACPI: HPET 0x000000003FFE22E9 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.048928] ACPI: MCFG 0x000000003FFE2321 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.048952] ACPI: WAET 0x000000003FFE235D 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.049083] ACPI: Reserving FACP table memory at [mem 0x3ffe2175-0x3ffe2268]
+[    0.049155] ACPI: Reserving DSDT table memory at [mem 0x3ffe0040-0x3ffe2174]
+[    0.049165] ACPI: Reserving FACS table memory at [mem 0x3ffe0000-0x3ffe003f]
+[    0.049173] ACPI: Reserving APIC table memory at [mem 0x3ffe2269-0x3ffe22e8]
+[    0.049181] ACPI: Reserving HPET table memory at [mem 0x3ffe22e9-0x3ffe2320]
+[    0.049188] ACPI: Reserving MCFG table memory at [mem 0x3ffe2321-0x3ffe235c]
+[    0.049196] ACPI: Reserving WAET table memory at [mem 0x3ffe235d-0x3ffe2384]
+[    0.053255] No NUMA configuration found
+[    0.053298] Faking a node at [mem 0x0000000000000000-0x000000003ffdbfff]
+[    0.054471] NODE_DATA(0) allocated [mem 0x3ffd8940-0x3ffdbfff]
+[    0.058079] Zone ranges:
+[    0.058114]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    0.058243]   DMA32    [mem 0x0000000001000000-0x000000003ffdbfff]
+[    0.058255]   Normal   empty
+[    0.058288] Movable zone start for each node
+[    0.058330] Early memory node ranges
+[    0.058378]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.058634]   node   0: [mem 0x0000000000100000-0x000000003ffdbfff]
+[    0.058837] Initmem setup node 0 [mem 0x0000000000001000-0x000000003ffdbfff]
+[    0.060212] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.060655] On node 0, zone DMA: 97 pages in unavailable ranges
+[    0.091332] On node 0, zone DMA32: 36 pages in unavailable ranges
+[    0.092474] ACPI: PM-Timer IO Port: 0x608
+[    0.093358] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.094164] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+[    0.094362] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.094801] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.094934] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.095295] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.095323] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.095741] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.095813] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+[    0.096573] CPU topo: Max. logical packages:   1
+[    0.096606] CPU topo: Max. logical dies:       1
+[    0.096626] CPU topo: Max. dies per package:   1
+[    0.096821] CPU topo: Max. threads per core:   1
+[    0.097359] CPU topo: Num. cores per package:     2
+[    0.097398] CPU topo: Num. threads per package:   2
+[    0.097413] CPU topo: Allowing 2 present CPUs plus 0 hotplug CPUs
+[    0.099171] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    0.099242] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+[    0.099459] [mem 0x40000000-0xafffffff] available for PCI devices
+[    0.099599] Booting paravirtualized kernel on bare hardware
+[    0.100320] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.119344] setup_percpu: NR_CPUS:32 nr_cpumask_bits:2 nr_cpu_ids:2 nr_node_ids:1
+[    0.121490] percpu: Embedded 57 pages/cpu s192856 r8192 d32424 u1048576
+[    0.124501] Kernel command line: root=/dev/vda rw console=ttyS0,115200 console=tty0
+[    0.126684] Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.127200] Inode-cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.132545] Fallback order for Node 0: 0 
+[    0.133338] Built 1 zonelists, mobility grouping on.  Total pages: 262010
+[    0.133377] Policy zone: DMA32
+[    0.133960] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.154503] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+[    0.170225] Dynamic Preempt: full
+[    0.177826] rcu: Preemptible hierarchical RCU implementation.
+[    0.177884] rcu: 	RCU restricting CPUs from NR_CPUS=32 to nr_cpu_ids=2.
+[    0.178202] 	Trampoline variant of Tasks RCU enabled.
+[    0.178217] 	Tracing variant of Tasks RCU enabled.
+[    0.178497] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.178544] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.181325] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.181452] RCU Tasks Trace: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.220547] NR_IRQS: 4352, nr_irqs: 440, preallocated irqs: 16
+[    0.240770] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.242618] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.254218] Console: colour *CGA 80x25
+[    0.255145] printk: legacy console [tty0] enabled
+[    0.264413] printk: legacy console [ttyS0] enabled
+[    0.394496] ACPI: Core revision 20240827
+[    0.406581] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[    0.419511] APIC: Switch to symmetric I/O mode setup
+[    0.428876] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.438202] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x6a45b08066e, max_idle_ns: 881591008170 ns
+[    0.441775] Calibrating delay loop (skipped), value calculated using timer frequency.. 7372.63 BogoMIPS (lpj=3686317)
+[    0.448577] Last level iTLB entries: 4KB 512, 2MB 255, 4MB 127
+[    0.449203] Last level dTLB entries: 4KB 512, 2MB 255, 4MB 127, 1GB 0
+[    0.450938] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    0.451475] Spectre V2 : Mitigation: Retpolines
+[    0.452212] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+[    0.456981] x86/fpu: x87 FPU will use FXSAVE
+[    0.627915] Freeing SMP alternatives memory: 56K
+[    0.629873] pid_max: default: 32768 minimum: 301
+[    0.638426] LSM: initializing lsm=capability,landlock,yama,apparmor
+[    0.642855] landlock: Up and running.
+[    0.643208] Yama: becoming mindful.
+[    0.651407] AppArmor: AppArmor initialized
+[    0.658163] VFS: Disk quotas dquot_6.6.0
+[    0.659163] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    0.660163] Mount-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.661482] Mountpoint-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.781163] smpboot: CPU0: AMD QEMU Virtual CPU version 2.5+ (family: 0xf, model: 0x6b, stepping: 0x1)
+[    0.798103] Performance Events: PMU not available due to virtualization, using software events only.
+[    0.801066] signal: max sigframe size: 1440
+[    0.802163] rcu: Hierarchical SRCU implementation.
+[    0.802763] rcu: 	Max phase no-delay instances is 400.
+[    0.804991] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.812163] smp: Bringing up secondary CPUs ...
+[    0.822163] smpboot: x86: Booting SMP configuration:
+[    0.822248] .... node  #0, CPUs:      #1
+[    0.184850] calibrate_delay_direct() dropping min bogoMips estimate 1 = 4482303
+[    0.897740] smp: Brought up 1 node, 2 CPUs
+[    0.898252] smpboot: Total of 2 processors activated (18026.37 BogoMIPS)
+[    0.910163] Memory: 982192K/1048040K available (20480K kernel code, 2939K rwdata, 6540K rodata, 2960K init, 2232K bss, 62100K reserved, 0K cma-reserved)
+[    0.922163] devtmpfs: initialized
+[    0.935163] futex hash table entries: 512 (order: 3, 32768 bytes, linear)
+[    0.939241] PM: RTC time: 09:19:50, date: 2026-12-21
+[    0.948962] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.954077] audit: initializing netlink subsys (disabled)
+[    0.957337] audit: type=2000 audit(1797844789.529:1): state=initialized audit_enabled=0 res=1
+[    0.960163] thermal_sys: Registered thermal governor 'step_wise'
+[    0.960163] thermal_sys: Registered thermal governor 'user_space'
+[    0.962562] cpuidle: using governor menu
+[    0.968499] PCI: ECAM [mem 0xb0000000-0xbfffffff] (base 0xb0000000) for domain 0000 [bus 00-ff]
+[    0.970905] PCI: ECAM [mem 0xb0000000-0xbfffffff] reserved as E820 entry
+[    0.972385] PCI: Using configuration type 1 for base access
+[    0.973353] mtrr: your CPUs had inconsistent fixed MTRR settings
+[    0.974163] mtrr: your CPUs had inconsistent variable MTRR settings
+[    0.975192] mtrr: your CPUs had inconsistent MTRRdefType settings
+[    0.976163] mtrr: probably your BIOS does not setup all CPUs.
+[    0.976163] mtrr: corrected configuration.
+[    0.978163] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    0.985886] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.986587] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.990022] cryptd: max_cpu_qlen set to 1000
+[    0.996844] ACPI: Added _OSI(Module Device)
+[    0.997207] ACPI: Added _OSI(Processor Device)
+[    0.998163] ACPI: Added _OSI(Processor Aggregator Device)
+[    1.019163] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    1.038687] ACPI: Interpreter enabled
+[    1.041389] ACPI: PM: (supports S0 S3 S4 S5)
+[    1.042347] ACPI: Using IOAPIC for interrupt routing
+[    1.044561] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    1.046297] PCI: Using E820 reservations for host bridge windows
+[    1.049163] ACPI: Enabled 2 GPEs in block 00 to 3F
+[    1.081075] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    1.082766] acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI HPX-Type3]
+[    1.086163] acpi PNP0A08:00: _OSC: platform does not support [LTR]
+[    1.087163] acpi PNP0A08:00: _OSC: OS now controls [PME PCIeCapability]
+[    1.091799] PCI host bridge to bus 0000:00
+[    1.092290] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    1.093218] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    1.094163] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    1.095203] pci_bus 0000:00: root bus resource [mem 0x40000000-0xafffffff window]
+[    1.096163] pci_bus 0000:00: root bus resource [mem 0xc0000000-0xfebfffff window]
+[    1.096163] pci_bus 0000:00: root bus resource [mem 0x100000000-0x8ffffffff window]
+[    1.097395] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    1.101163] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000 conventional PCI endpoint
+[    1.107391] pci 0000:00:01.0: [1af4:1050] type 00 class 0x038000 conventional PCI endpoint
+[    1.110163] pci 0000:00:01.0: BAR 1 [mem 0xfebfd000-0xfebfdfff]
+[    1.113163] pci 0000:00:01.0: BAR 4 [mem 0xfebf4000-0xfebf7fff 64bit pref]
+[    1.114268] pci 0000:00:02.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+[    1.116163] pci 0000:00:02.0: BAR 0 [io  0xc000-0xc07f]
+[    1.118846] pci 0000:00:02.0: BAR 1 [mem 0xfebfe000-0xfebfefff]
+[    1.121788] pci 0000:00:02.0: BAR 4 [mem 0xfebf8000-0xfebfbfff 64bit pref]
+[    1.124405] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100 conventional PCI endpoint
+[    1.126344] pci 0000:00:1f.0: quirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO
+[    1.128502] pci 0000:00:1f.2: [8086:2922] type 00 class 0x010601 conventional PCI endpoint
+[    1.131894] pci 0000:00:1f.2: BAR 4 [io  0xc0c0-0xc0df]
+[    1.134244] pci 0000:00:1f.2: BAR 5 [mem 0xfebff000-0xfebfffff]
+[    1.138807] pci 0000:00:1f.3: [8086:2930] type 00 class 0x0c0500 conventional PCI endpoint
+[    1.142163] pci 0000:00:1f.3: BAR 4 [io  0x0700-0x073f]
+[    1.148764] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    1.151132] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    1.151780] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    1.152689] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    1.154122] ACPI: PCI: Interrupt link LNKE configured for IRQ 10
+[    1.155689] ACPI: PCI: Interrupt link LNKF configured for IRQ 10
+[    1.156755] ACPI: PCI: Interrupt link LNKG configured for IRQ 11
+[    1.156755] ACPI: PCI: Interrupt link LNKH configured for IRQ 11
+[    1.159385] ACPI: PCI: Interrupt link GSIA configured for IRQ 16
+[    1.160366] ACPI: PCI: Interrupt link GSIB configured for IRQ 17
+[    1.161426] ACPI: PCI: Interrupt link GSIC configured for IRQ 18
+[    1.162302] ACPI: PCI: Interrupt link GSID configured for IRQ 19
+[    1.162350] ACPI: PCI: Interrupt link GSIE configured for IRQ 20
+[    1.164337] ACPI: PCI: Interrupt link GSIF configured for IRQ 21
+[    1.164337] ACPI: PCI: Interrupt link GSIG configured for IRQ 22
+[    1.165163] ACPI: PCI: Interrupt link GSIH configured for IRQ 23
+[    1.170464] iommu: Default domain type: Translated
+[    1.171163] iommu: DMA domain TLB invalidation policy: lazy mode
+[    1.171163] SCSI subsystem initialized
+[    1.175018] ACPI: bus type USB registered
+[    1.176129] usbcore: registered new interface driver usbfs
+[    1.179278] usbcore: registered new interface driver hub
+[    1.179425] usbcore: registered new device driver usb
+[    1.181936] pps_core: LinuxPPS API ver. 1 registered
+[    1.182163] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    1.183313] PTP clock support registered
+[    1.186804] Advanced Linux Sound Architecture Driver Initialized.
+[    1.202896] NetLabel: Initializing
+[    1.203163] NetLabel:  domain hash size = 128
+[    1.203248] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    1.206188] NetLabel:  unlabeled traffic allowed by default
+[    1.212163] PCI: Using ACPI for IRQ routing
+[    1.219163] vgaarb: loaded
+[    1.221678] hpet: 3 channels of 0 reserved for per-cpu timers
+[    1.222849] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
+[    1.223217] hpet0: 3 comparators, 64-bit 100.000000 MHz counter
+[    1.227163] clocksource: Switched to clocksource tsc-early
+[    1.242230] AppArmor: AppArmor Filesystem Enabled
+[    1.244467] pnp: PnP ACPI init
+[    1.250278] ACPI: IRQ 4 override to edge(!), high(!)
+[    1.254312] system 00:05: [mem 0xb0000000-0xbfffffff window] has been reserved
+[    1.260238] pnp: PnP ACPI: found 6 devices
+[    1.296898] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    1.301059] NET: Registered PF_INET protocol family
+[    1.304402] IP idents hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    1.319481] tcp_listen_portaddr_hash hash table entries: 512 (order: 1, 8192 bytes, linear)
+[    1.321561] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    1.323467] TCP established hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    1.325791] TCP bind hash table entries: 8192 (order: 6, 262144 bytes, linear)
+[    1.328325] TCP: Hash tables configured (established 8192 bind 8192)
+[    1.330707] UDP hash table entries: 512 (order: 2, 16384 bytes, linear)
+[    1.333242] UDP-Lite hash table entries: 512 (order: 2, 16384 bytes, linear)
+[    1.337281] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    1.343218] RPC: Registered named UNIX socket transport module.
+[    1.345001] RPC: Registered udp transport module.
+[    1.346551] RPC: Registered tcp transport module.
+[    1.347467] RPC: Registered tcp-with-tls transport module.
+[    1.348473] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    1.354994] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    1.355268] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    1.357505] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    1.357505] pci_bus 0000:00: resource 7 [mem 0x40000000-0xafffffff window]
+[    1.360519] pci_bus 0000:00: resource 8 [mem 0xc0000000-0xfebfffff window]
+[    1.361499] pci_bus 0000:00: resource 9 [mem 0x100000000-0x8ffffffff window]
+[    1.364559] PCI: CLS 0 bytes, default 64
+[    1.796484] Initialise system trusted keyrings
+[    1.803437] workingset: timestamp_bits=40 max_order=18 bucket_order=0
+[    1.809702] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    1.816640] NFS: Registering the id_resolver key type
+[    1.820011] Key type id_resolver registered
+[    1.821561] Key type id_legacy registered
+[    1.824450] 9p: Installing v9fs 9p2000 file system support
+[    1.903877] NET: Registered PF_ALG protocol family
+[    1.905359] Key type asymmetric registered
+[    1.906208] Asymmetric key parser 'x509' registered
+[    1.907343] Asymmetric key parser 'pkcs8' registered
+[    1.908918] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 250)
+[    1.911894] io scheduler mq-deadline registered
+[    1.911894] io scheduler kyber registered
+[    1.921135] input: Power Button as /devices/LNXSYSTM:00/LNXPWRBN:00/input/input0
+[    1.933233] ACPI: button: Power Button [PWRF]
+[    1.949081] ACPI: \_SB_.GSIF: Enabled at IRQ 21
+[    1.962099] ACPI: \_SB_.GSIG: Enabled at IRQ 22
+[    1.965928] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    1.974149] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    1.989580] Non-volatile memory driver v1.3
+[    1.990878] Linux agpgart interface v0.103
+[    1.994778] ACPI: bus type drm_connector registered
+[    2.002527] [drm] pci: virtio-gpu-pci detected at 0000:00:01.0
+[    2.006181] [drm] features: -virgl +edid -resource_blob -host_visible
+[    2.006249] [drm] features: -context_init
+[    2.017969] [drm] number of scanouts: 1
+[    2.020300] [drm] number of cap sets: 0
+[    2.040756] [drm] Initialized virtio_gpu 0.1.0 for 0000:00:01.0 on minor 0
+[    2.151179] Console: switching to colour frame buffer device 240x67
+[    2.174160] virtio-pci 0000:00:01.0: [drm] fb0: virtio_gpudrmfb frame buffer device
+[    2.215099] loop: module loaded
+[    2.219889] virtio_blk virtio1: 2/0/0 default/read/poll queues
+[    2.233055] virtio_blk virtio1: [vda] 2441888 512-byte logical blocks (1.25 GB/1.16 GiB)
+[    2.262836] ACPI: \_SB_.GSIA: Enabled at IRQ 16
+[    2.273751] ahci 0000:00:1f.2: AHCI vers 0001.0000, 32 command slots, 1.5 Gbps, SATA mode
+[    2.277095] ahci 0000:00:1f.2: 6/6 ports implemented (port mask 0x3f)
+[    2.280258] ahci 0000:00:1f.2: flags: 64bit ncq only 
+[    2.298319] scsi host0: ahci
+[    2.306713] scsi host1: ahci
+[    2.309644] scsi host2: ahci
+[    2.314034] scsi host3: ahci
+[    2.317873] scsi host4: ahci
+[    2.321139] scsi host5: ahci
+[    2.323475] ata1: SATA max UDMA/133 abar m4096@0xfebff000 port 0xfebff100 irq 30 lpm-pol 1
+[    2.326589] ata2: SATA max UDMA/133 abar m4096@0xfebff000 port 0xfebff180 irq 30 lpm-pol 1
+[    2.329946] ata3: SATA max UDMA/133 abar m4096@0xfebff000 port 0xfebff200 irq 30 lpm-pol 1
+[    2.334069] ata4: SATA max UDMA/133 abar m4096@0xfebff000 port 0xfebff280 irq 30 lpm-pol 1
+[    2.337829] ata5: SATA max UDMA/133 abar m4096@0xfebff000 port 0xfebff300 irq 30 lpm-pol 1
+[    2.341878] ata6: SATA max UDMA/133 abar m4096@0xfebff000 port 0xfebff380 irq 30 lpm-pol 1
+[    2.352815] e100: Intel(R) PRO/100 Network Driver
+[    2.355799] e100: Copyright(c) 1999-2006 Intel Corporation
+[    2.360946] e1000: Intel(R) PRO/1000 Network Driver
+[    2.363353] e1000: Copyright (c) 1999-2006 Intel Corporation.
+[    2.366135] e1000e: Intel(R) PRO/1000 Network Driver
+[    2.369081] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[    2.371858] sky2: driver version 1.30
+[    2.378695] usbcore: registered new interface driver usblp
+[    2.385293] tsc: Refined TSC clocksource calibration: 3686.400 MHz
+[    2.388184] usbcore: registered new interface driver uas
+[    2.388262] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x6a464ae9873, max_idle_ns: 881590529744 ns
+[    2.392619] usbcore: registered new interface driver usb-storage
+[    2.395928] clocksource: Switched to clocksource tsc
+[    2.395661] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    2.407975] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    2.411525] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    2.420939] rtc_cmos 00:04: RTC can wake from S4
+[    2.421288] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[    2.431812] rtc_cmos 00:04: registered as rtc0
+[    2.439252] rtc_cmos 00:04: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+[    2.446630] device-mapper: ioctl: 4.48.0-ioctl (2023-03-01) initialised: dm-devel@lists.linux.dev
+[    2.453049] i801_smbus 0000:00:1f.3: SMBus using PCI interrupt
+[    2.453143] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled
+[    2.472689] hid: raw HID events driver (C) Jiri Kosina
+[    2.473936] i2c i2c-0: Memory type 0x07 not supported yet, not instantiating SPD
+[    2.490824] usbcore: registered new interface driver usbhid
+[    2.495980] usbhid: USB HID core driver
+[    2.525141] Initializing XFRM netlink socket
+[    2.529916] NET: Registered PF_INET6 protocol family
+[    2.554010] Segment Routing with IPv6
+[    2.558897] In-situ OAM (IOAM) with IPv6
+[    2.567624] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+[    2.579536] NET: Registered PF_PACKET protocol family
+[    2.588312] 9pnet: Installing 9P2000 support
+[    2.595766] Key type dns_resolver registered
+[    2.605631] IPI shorthand broadcast: enabled
+[    2.650416] sched_clock: Marking stable (2465628467, 183850604)->(3104116443, -454637372)
+[    2.662313] registered taskstats version 1
+[    2.668184] Loading compiled-in X.509 certificates
+[    2.690093] ata4: SATA link down (SStatus 0 SControl 300)
+[    2.695848] Demotion targets for Node 0: null
+[    2.702846] ata3: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+[    2.708174] Key type .fscrypt registered
+[    2.715760] ata2: SATA link down (SStatus 0 SControl 300)
+[    2.728093] Key type fscrypt-provisioning registered
+[    2.730208] ata6: SATA link down (SStatus 0 SControl 300)
+[    2.751319] AppArmor: AppArmor sha256 policy hashing enabled
+[    2.751886] ata5: SATA link down (SStatus 0 SControl 300)
+[    2.758061] PM:   Magic number: 6:839:323
+[    2.759422] ata1: SATA link down (SStatus 0 SControl 300)
+[    2.766141] tty tty48: hash matches
+[    2.770393] ata3.00: LPM support broken, forcing max_power
+[    2.780163] printk: legacy console [netcon0] enabled
+[    2.782589] ata3.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[    2.789083] netconsole: network logging started
+[    2.790870] ata3.00: applying bridge limits
+[    2.804510] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    2.812995] ata3.00: LPM support broken, forcing max_power
+[    2.829599] ata3.00: configured for UDMA/100
+[    2.862338] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    2.863190] scsi 2:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[    2.878138] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    2.891508] platform regulatory.0: Direct firmware load for regulatory.db failed with error -2
+[    2.894114] ALSA device list:
+[    2.895656] cfg80211: failed to load regulatory.db
+[    2.899374]   No soundcards found.
+[    2.924621] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input3
+[    2.943952] sr 2:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[    2.966893] cdrom: Uniform CD-ROM driver Revision: 3.20
+[    2.990858] sr 2:0:0:0: Attached scsi generic sg0 type 5
+[    3.000341] md: Waiting for all devices to be available before autodetect
+[    3.006755] md: If you don't use raid, use raid=noautodetect
+[    3.028701] md: Autodetecting RAID arrays.
+[    3.034306] md: autorun ...
+[    3.039810] md: ... autorun DONE.
+[    3.176986] EXT4-fs (vda): mounted filesystem 3d5977f1-4990-4643-80cc-38b669f64c39 r/w with ordered data mode. Quota mode: none.
+[    3.201218] VFS: Mounted root (ext4 filesystem) on device 253:0.
+[    3.214708] devtmpfs: mounted
+[    3.338006] Freeing unused kernel image (initmem) memory: 2960K
+[    3.344020] Write protecting the kernel read-only data: 28672k
+[    3.354570] Freeing unused kernel image (rodata/data gap) memory: 1652K
+[    3.641267] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    3.648460] Run /sbin/init as init process
+[    4.626492] random: crng init done
+[    4.918180] udevd[89]: starting version 3.2.14
+[    5.106249] udevd[90]: starting eudev-3.2.14
+
+========================================
+  KAIN_OS v0.2 (Linux 6.12 LTS x86_64)
+  Init: kain-init (PID 1)
+========================================
+kain-os login: root
+[    7.384962] Bluetooth: Core ver 2.22
+[    7.415768] NET: Registered PF_BLUETOOTH protocol family
+[    7.415851] Bluetooth: HCI device and connection manager initialized
+[    7.416206] Bluetooth: HCI socket layer initialized
+[    7.416315] Bluetooth: L2CAP socket layer initialized
+[    7.416703] Bluetooth: SCO socket layer initialized
+# export WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000; i=0; while [ 
+! -s /tmp/kain-shell-layout.report ] && [ $i -lt 20 ]; do sleep 0.5; i=$((i+1));
+ done; ls /usr/bin/kain-*; echo KAIN_'END'
+[1;32m/usr/bin/kain-access[m         [1;32m/usr/bin/kain-network[m
+[1;32m/usr/bin/kain-apps[m           [1;36m/usr/bin/kain-notes[m
+[1;32m/usr/bin/kain-auth-selftest[m  [1;32m/usr/bin/kain-notifications[m
+[1;32m/usr/bin/kain-authctl[m        [1;32m/usr/bin/kain-pam-helper[m
+[1;32m/usr/bin/kain-authd[m          [1;32m/usr/bin/kain-pamtest[m
+[1;32m/usr/bin/kain-authd-dbus[m     [1;36m/usr/bin/kain-phone[m
+[1;32m/usr/bin/kain-bootcheck[m      [1;32m/usr/bin/kain-portal[m
+[1;36m/usr/bin/kain-calculator[m     [1;32m/usr/bin/kain-power[m
+[1;36m/usr/bin/kain-camera[m         [1;32m/usr/bin/kain-sandbox[m
+[1;36m/usr/bin/kain-clock[m          [1;36m/usr/bin/kain-settings[m
+[1;32m/usr/bin/kain-compositor[m     [1;36m/usr/bin/kain-shell[m
+[1;36m/usr/bin/kain-continuum[m      [1;36m/usr/bin/kain-shield[m
+[1;32m/usr/bin/kain-continuumd[m     [1;32m/usr/bin/kain-splash[m
+[1;36m/usr/bin/kain-files[m          [1;36m/usr/bin/kain-store[m
+[1;32m/usr/bin/kain-firewall[m       [1;36m/usr/bin/kain-terminal[m
+[1;32m/usr/bin/kain-hwreport[m       [1;32m/usr/bin/kain-update[m
+[1;36m/usr/bin/kain-installer[m      [1;32m/usr/bin/kain-web[m
+[1;36m/usr/bin/kain-messages[m
+KAIN_END
+# if test -x /usr/bin/kain-shell; then KAIN_THEME=dark /usr/bin/kain-shell >/tmp
+/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNNING'; f
+i; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+[kain-shell] KAIN_SHELL_LAYOUT profile=TABLET_SLATE size=920x560 rects=4 clips=0 overlaps=0
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-shell 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-settings; then KAIN_THEME=dark /usr/bin/kain-settings
+ >/tmp/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNNI
+NG'; fi; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.settings size=920x560 clips=0 overlaps=0
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-settings 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-files; then KAIN_THEME=dark /usr/bin/kain-files >/tmp
+/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNNING'; f
+i; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.files size=920x560 clips=0 overlaps=0 path=/ entries=21
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-files 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-terminal; then KAIN_THEME=dark /usr/bin/kain-terminal
+ >/tmp/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNNI
+NG'; fi; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.terminal size=920x560 clips=0 overlaps=0 pty=/dev/pts/0
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-terminal 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-phone; then KAIN_THEME=dark /usr/bin/kain-phone >/tmp
+/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNNING'; f
+i; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.phone size=920x560 clips=0 overlaps=0 store=/var/lib/kain/phone/call_log.tsv
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-phone 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-messages; then KAIN_THEME=dark /usr/bin/kain-messages
+ >/tmp/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNNI
+NG'; fi; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.messages size=920x560 clips=0 overlaps=0
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-messages 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-notes; then KAIN_THEME=dark /usr/bin/kain-notes >/tmp
+/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNNING'; f
+i; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.notes size=920x560 clips=0 overlaps=0 dir=/var/lib/kain/notes
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-notes 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-camera; then KAIN_THEME=dark /usr/bin/kain-camera >/t
+mp/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNNING';
+ fi; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.camera size=920x560 clips=0 overlaps=0
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-camera 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-clock; then KAIN_THEME=dark /usr/bin/kain-clock >/tmp
+/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNNING'; f
+i; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.clock size=920x560 clips=0 overlaps=0
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-clock 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-calculator; then KAIN_THEME=dark /usr/bin/kain-calcul
+ator >/tmp/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'R
+UNNING'; fi; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.calculator size=920x560 clips=0 overlaps=0
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-calculator 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-store; then KAIN_THEME=dark /usr/bin/kain-store >/tmp
+/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNNING'; f
+i; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.store size=920x560 clips=0 overlaps=0 engine=kain-store
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-store 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-continuum; then KAIN_THEME=dark /usr/bin/kain-continu
+um >/tmp/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUN
+NING'; fi; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.continuum size=920x560 clips=0 overlaps=0 engine=kain-continuum
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-continuum 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-installer; then KAIN_THEME=dark /usr/bin/kain-install
+er >/tmp/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUN
+NING'; fi; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.installer size=920x560 clips=0 overlaps=0 engine=kain-installer
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-installer 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-web; then KAIN_THEME=dark /usr/bin/kain-web >/tmp/cap
+ture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNNING'; fi; c
+at /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-web 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-shell; then KAIN_THEME=light /usr/bin/kain-shell >/tm
+p/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNNING'; 
+fi; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+[kain-shell] KAIN_SHELL_LAYOUT profile=LAPTOP_HORIZON size=1280x720 rects=5 clips=0 overlaps=0
+[kain-shell] KAIN_SHELL_LAYOUT profile=TABLET_SLATE size=920x560 rects=4 clips=0 overlaps=0
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-shell 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-settings; then KAIN_THEME=light /usr/bin/kain-setting
+s >/tmp/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNN
+ING'; fi; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.settings size=920x560 clips=0 overlaps=0
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-settings 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-files; then KAIN_THEME=light /usr/bin/kain-files >/tm
+p/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNNING'; 
+fi; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.files size=920x560 clips=0 overlaps=0 path=/ entries=21
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-files 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-terminal; then KAIN_THEME=light /usr/bin/kain-termina
+l >/tmp/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNN
+ING'; fi; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.terminal size=920x560 clips=0 overlaps=0 pty=/dev/pts/0
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-terminal 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-phone; then KAIN_THEME=light /usr/bin/kain-phone >/tm
+p/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNNING'; 
+fi; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.phone size=920x560 clips=0 overlaps=0 store=/var/lib/kain/phone/call_log.tsv
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-phone 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-messages; then KAIN_THEME=light /usr/bin/kain-message
+s >/tmp/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNN
+ING'; fi; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.messages size=920x560 clips=0 overlaps=0
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-messages 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-notes; then KAIN_THEME=light /usr/bin/kain-notes >/tm
+p/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNNING'; 
+fi; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.notes size=920x560 clips=0 overlaps=0 dir=/var/lib/kain/notes
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-notes 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-camera; then KAIN_THEME=light /usr/bin/kain-camera >/
+tmp/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNNING'
+; fi; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.camera size=920x560 clips=0 overlaps=0
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-camera 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-clock; then KAIN_THEME=light /usr/bin/kain-clock >/tm
+p/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNNING'; 
+fi; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.clock size=920x560 clips=0 overlaps=0
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-clock 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-calculator; then KAIN_THEME=light /usr/bin/kain-calcu
+lator >/tmp/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'
+RUNNING'; fi; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.calculator size=920x560 clips=0 overlaps=0
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-calculator 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-store; then KAIN_THEME=light /usr/bin/kain-store >/tm
+p/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNNING'; 
+fi; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.store size=920x560 clips=0 overlaps=0 engine=kain-store
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-store 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-continuum; then KAIN_THEME=light /usr/bin/kain-contin
+uum >/tmp/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RU
+NNING'; fi; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.continuum size=920x560 clips=0 overlaps=0 engine=kain-continuum
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-continuum 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-installer; then KAIN_THEME=light /usr/bin/kain-instal
+ler >/tmp/capture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RU
+NNING'; fi; cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+Error watching for xdg desktop settings: Failed to connect to address `unix:path=/run/user/1000/bus`: No such file or directory (os error 2)
+KAIN_APP app=org.kainos.installer size=920x560 clips=0 overlaps=0 engine=kain-installer
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END
+[1]+  Terminated                 /usr/bin/kain-installer 1>/tmp/capture.log 2>&1
+# if test -x /usr/bin/kain-web; then KAIN_THEME=light /usr/bin/kain-web >/tmp/ca
+pture.log 2>&1 & pid=$!; sleep 2; if kill -0 $pid; then echo APP_'RUNNING'; fi; 
+cat /tmp/capture.log; fi; echo KAIN_'END'
+APP_RUNNING
+KAIN_END
+# kill $pid; wait $pid; echo KAIN_'END'
+Terminated
+KAIN_END

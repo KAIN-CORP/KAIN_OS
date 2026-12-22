@@ -1,0 +1,707 @@
+{
+  "apps": [
+    "settings",
+    "explorer",
+    "web",
+    "docs",
+    "sheets",
+    "slides",
+    "reader",
+    "music",
+    "terminal",
+    "notes",
+    "calculator",
+    "phone",
+    "messages",
+    "mail",
+    "calendar",
+    "camera",
+    "weather",
+    "clock",
+    "security",
+    "store",
+    "health",
+    "photos"
+  ],
+  "profiles": {
+    "phone": "phone_390x844",
+    "tablet": "tablet_820x1180",
+    "laptop": "laptop_1920x1080"
+  },
+  "expected": {
+    "phone": [
+      390,
+      844
+    ],
+    "tablet": [
+      820,
+      1180
+    ],
+    "laptop": [
+      1920,
+      1080
+    ]
+  },
+  "results": [
+    {
+      "app": "settings",
+      "device": "phone",
+      "file": "settings_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "settings",
+      "device": "tablet",
+      "file": "settings_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "settings",
+      "device": "laptop",
+      "file": "settings_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "explorer",
+      "device": "phone",
+      "file": "explorer_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "explorer",
+      "device": "tablet",
+      "file": "explorer_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "explorer",
+      "device": "laptop",
+      "file": "explorer_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "web",
+      "device": "phone",
+      "file": "web_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "web",
+      "device": "tablet",
+      "file": "web_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "web",
+      "device": "laptop",
+      "file": "web_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "docs",
+      "device": "phone",
+      "file": "docs_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "docs",
+      "device": "tablet",
+      "file": "docs_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "docs",
+      "device": "laptop",
+      "file": "docs_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "sheets",
+      "device": "phone",
+      "file": "sheets_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "sheets",
+      "device": "tablet",
+      "file": "sheets_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "sheets",
+      "device": "laptop",
+      "file": "sheets_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "slides",
+      "device": "phone",
+      "file": "slides_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "slides",
+      "device": "tablet",
+      "file": "slides_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "slides",
+      "device": "laptop",
+      "file": "slides_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "reader",
+      "device": "phone",
+      "file": "reader_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "reader",
+      "device": "tablet",
+      "file": "reader_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "reader",
+      "device": "laptop",
+      "file": "reader_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "music",
+      "device": "phone",
+      "file": "music_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "music",
+      "device": "tablet",
+      "file": "music_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "music",
+      "device": "laptop",
+      "file": "music_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "terminal",
+      "device": "phone",
+      "file": "terminal_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "terminal",
+      "device": "tablet",
+      "file": "terminal_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "terminal",
+      "device": "laptop",
+      "file": "terminal_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "notes",
+      "device": "phone",
+      "file": "notes_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "notes",
+      "device": "tablet",
+      "file": "notes_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "notes",
+      "device": "laptop",
+      "file": "notes_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "calculator",
+      "device": "phone",
+      "file": "calculator_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "calculator",
+      "device": "tablet",
+      "file": "calculator_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "calculator",
+      "device": "laptop",
+      "file": "calculator_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "phone",
+      "device": "phone",
+      "file": "phone_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "phone",
+      "device": "tablet",
+      "file": "phone_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "phone",
+      "device": "laptop",
+      "file": "phone_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "messages",
+      "device": "phone",
+      "file": "messages_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "messages",
+      "device": "tablet",
+      "file": "messages_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "messages",
+      "device": "laptop",
+      "file": "messages_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "mail",
+      "device": "phone",
+      "file": "mail_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "mail",
+      "device": "tablet",
+      "file": "mail_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "mail",
+      "device": "laptop",
+      "file": "mail_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "calendar",
+      "device": "phone",
+      "file": "calendar_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "calendar",
+      "device": "tablet",
+      "file": "calendar_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "calendar",
+      "device": "laptop",
+      "file": "calendar_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "camera",
+      "device": "phone",
+      "file": "camera_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "camera",
+      "device": "tablet",
+      "file": "camera_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "camera",
+      "device": "laptop",
+      "file": "camera_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "weather",
+      "device": "phone",
+      "file": "weather_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "weather",
+      "device": "tablet",
+      "file": "weather_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "weather",
+      "device": "laptop",
+      "file": "weather_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "clock",
+      "device": "phone",
+      "file": "clock_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "clock",
+      "device": "tablet",
+      "file": "clock_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "clock",
+      "device": "laptop",
+      "file": "clock_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "security",
+      "device": "phone",
+      "file": "security_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "security",
+      "device": "tablet",
+      "file": "security_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "security",
+      "device": "laptop",
+      "file": "security_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "store",
+      "device": "phone",
+      "file": "store_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "store",
+      "device": "tablet",
+      "file": "store_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "store",
+      "device": "laptop",
+      "file": "store_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "health",
+      "device": "phone",
+      "file": "health_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "health",
+      "device": "tablet",
+      "file": "health_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "health",
+      "device": "laptop",
+      "file": "health_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "photos",
+      "device": "phone",
+      "file": "photos_phone.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "photos",
+      "device": "tablet",
+      "file": "photos_tablet.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    },
+    {
+      "app": "photos",
+      "device": "laptop",
+      "file": "photos_laptop.png",
+      "exists": false,
+      "size_ok": false,
+      "nonblank": false,
+      "ok": false,
+      "note": "CalledProcessError"
+    }
+  ]
+}

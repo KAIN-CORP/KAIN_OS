@@ -83,3 +83,7 @@ logic only. **NOT BUILT** = no code. **BLOCKED** = needs hardware we do not have
 ## 2026-12-21 · VERIFIED-ON-HOST and VERIFIED-ON-VM
 
 The [microSD builder](MOBILE_SD_BOOT.md) packages three A64 board variants. Their second partitions boot under QEMU virt. Hardware support remains UNVERIFIED.
+
+## 2026-12-21 · Adaptive ARM64 home
+
+VERIFIED-ON-VM · [Six viewport sizes and three board image root filesystems](../evidence/home/review.png) show the four-column launcher with the guest clock and date. The status area no longer crosses the workspace control in these captures. The [disconnected guest](../evidence/home/board-offline.png) reports No link. The network indicator reports Linux interface state only. No external reachability is inferred.

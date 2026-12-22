@@ -1,0 +1,24 @@
+dist/pine-oEzzmQ4F/pinephone-1.2.img
+default kain
+timeout 10
+label kain
+  menu label KAIN_OS pinephone-1.2 development
+  linux /Image
+  fdt /board.dtb
+  append root=PARTUUID=4b504831-02 rootwait rw console=ttyS0,115200 console=tty0 KAIN_PROFILE=phone init=/sbin/kain-pine
+Kernel identical
+Pine64 PinePhone (1.2)
+okay
+disabled
+dist/pine-oEzzmQ4F/pinetab.img
+default kain
+timeout 10
+label kain
+  menu label KAIN_OS pinetab development
+  linux /Image
+  fdt /board.dtb
+  append root=PARTUUID=4b544231-02 rootwait rw console=ttyS0,115200 console=tty0 KAIN_PROFILE=tablet init=/sbin/kain-pine
+Kernel identical
+PineTab, Development Sample
+okay
+disabled

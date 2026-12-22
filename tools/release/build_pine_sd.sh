@@ -9,6 +9,17 @@ work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 out=$(mktemp -d "$PWD/dist/pine-XXXXXXXX")
 echo "Output: $out"
+mkdir "$work/compositor"
+cp -r compositor/{Makefile,src,protocols} "$work/compositor/"
+make -B -C "$work/compositor" CC="$br/host/bin/aarch64-linux-gcc" \
+    PKG_CONFIG="$br/host/bin/pkg-config" WAYLAND_SCANNER="$br/host/bin/wayland-scanner"
+export KAIN_COMPOSITOR="$work/compositor/kain-compositor"
+export KAIN_XKB="$br/target/usr/share/X11/xkb"
+if [[ ! -f "$KAIN_XKB/rules/evdev" ]]; then
+    # Existing ARM build caches predate BR2_PACKAGE_XKEYBOARD_CONFIG.
+    export KAIN_XKB="${br%/*}/desktop/target/usr/share/X11/xkb"
+fi
+test -f "$KAIN_XKB/rules/evdev"
 deb=u-boot-sunxi_2025.01-3+deb13u1_arm64.deb
 if [[ -n ${SUNXI_DEB:-} ]]; then
     cp "$SUNXI_DEB" "$work/loader.deb"
@@ -56,6 +67,7 @@ label kain
 EOF
     mke2fs -q -t ext2 -L KAINBOOT -d "$boot" -F "$tmp/boot.ext2" 64M
     cp "$source/rootfs.ext4" "$root"
+    bash tools/release/stage_mobile_shell.sh "$root"
     cat > "$tmp/init" <<'EOF'
 #!/bin/sh
 export PATH=/sbin:/bin:/usr/sbin:/usr/bin

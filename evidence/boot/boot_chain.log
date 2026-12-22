@@ -2682,3 +2682,47 @@
 [09:53:17.701] [FIRMWARE] Verified Boot=True Slot=A Mode=NORMAL
 [09:53:17.701] [KERNEL] HAL & Memory/Process Subsystems initialized
 [09:53:17.701] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
+[10:51:34.565] [FALLBACK] Auto-rolled back from Slot A -> Slot B (SAFE_MODE)
+[10:51:34.567] [FIRMWARE] Verified Boot=True Slot=B Mode=SAFE_MODE
+[10:51:34.567] [KERNEL] HAL & Memory/Process Subsystems initialized
+[10:51:34.567] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
+[10:51:51.118] [FIRMWARE] Verified Boot=True Slot=B Mode=NORMAL
+[10:51:51.118] [KERNEL] HAL & Memory/Process Subsystems initialized
+[10:51:51.118] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
+[10:51:52.020] [FIRMWARE] Verified Boot=True Slot=B Mode=NORMAL
+[10:51:52.020] [KERNEL] HAL & Memory/Process Subsystems initialized
+[10:51:52.020] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
+[14:04:57.640] [FALLBACK] Auto-rolled back from Slot B -> Slot A (SAFE_MODE)
+[14:04:57.640] [FIRMWARE] Verified Boot=True Slot=A Mode=SAFE_MODE
+[14:04:57.640] [KERNEL] HAL & Memory/Process Subsystems initialized
+[14:04:57.640] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
+[14:30:25.587] [FIRMWARE] Verified Boot=True Slot=A Mode=NORMAL
+[14:30:25.588] [KERNEL] HAL & Memory/Process Subsystems initialized
+[14:30:25.588] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
+[14:38:54.986] [FIRMWARE] Verified Boot=True Slot=A Mode=NORMAL
+[14:38:54.989] [KERNEL] HAL & Memory/Process Subsystems initialized
+[14:38:54.989] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
+[14:39:10.147] [FALLBACK] Auto-rolled back from Slot A -> Slot B (SAFE_MODE)
+[14:39:10.147] [FIRMWARE] Verified Boot=True Slot=B Mode=SAFE_MODE
+[14:39:10.147] [KERNEL] HAL & Memory/Process Subsystems initialized
+[14:39:10.147] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
+[14:39:11.142] [FIRMWARE] Verified Boot=True Slot=B Mode=NORMAL
+[14:39:11.149] [KERNEL] HAL & Memory/Process Subsystems initialized
+[14:39:11.149] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
+[22:48:26.940] [FIRMWARE] Verified Boot=True Slot=B Mode=NORMAL
+[22:48:26.940] [KERNEL] HAL & Memory/Process Subsystems initialized
+[22:48:26.940] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
+[22:48:34.540] [FALLBACK] Auto-rolled back from Slot B -> Slot A (SAFE_MODE)
+[22:48:34.540] [FIRMWARE] Verified Boot=True Slot=A Mode=SAFE_MODE
+[22:48:34.540] [KERNEL] HAL & Memory/Process Subsystems initialized
+[22:48:34.540] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
+[10:03:27.916] [FIRMWARE] Verified Boot=True Slot=A Mode=NORMAL
+[10:03:27.916] [KERNEL] HAL & Memory/Process Subsystems initialized
+[10:03:27.916] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
+[10:03:34.623] [FIRMWARE] Verified Boot=True Slot=A Mode=NORMAL
+[10:03:34.623] [KERNEL] HAL & Memory/Process Subsystems initialized
+[10:03:34.623] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)
+[10:03:34.965] [FALLBACK] Auto-rolled back from Slot A -> Slot B (SAFE_MODE)
+[10:03:34.965] [FIRMWARE] Verified Boot=True Slot=B Mode=SAFE_MODE
+[10:03:34.965] [KERNEL] HAL & Memory/Process Subsystems initialized
+[10:03:34.966] [SERVICES] Starting core daemons (settings, hardware, network, security, notifications)

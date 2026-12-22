@@ -1,0 +1,254 @@
+apps/slint/crates/kain-apps/src/apps.rs:325:                "[MODEM SIMULATOR ENABLED] Local call state & call_log persistence active."
+apps/slint/crates/kain-apps/src/apps.rs:356:                    "[MODEM SIMULATOR] Connected virtual call to {} (no cellular hardware)",
+apps/slint/crates/kain-apps/src/apps.rs:397:// ─── 3. Messages (Real Persistent Store + Explicit Modem Simulator Tag) ───────
+apps/slint/crates/kain-apps/src/apps.rs:466:    ui.on_simulate_reply(move || {
+apps/slint/crates/kain-apps/src/apps.rs:469:        let line = format!("Peer [MODEM-SIM]\tSimulated SMS delivery check @ {}\t{}\n", stamp, stamp);
+apps/slint/crates/kain-apps/ui/continuum.slint:55:                    LineEdit { horizontal-stretch: 2; placeholder-text: "Peer IP (e.g. 127.0.0.1)"; text <=> root.peer-host; }
+apps/slint/crates/kain-apps/ui/continuum.slint:56:                    LineEdit { horizontal-stretch: 1; placeholder-text: "PIN (4+ digits)"; text <=> root.peer-pin; }
+apps/slint/crates/kain-apps/ui/continuum.slint:61:                    LineEdit { horizontal-stretch: 1; placeholder-text: "Clipboard text to sync..."; text <=> root.clip-text; }
+apps/slint/crates/kain-apps/ui/messages.slint:27:    callback simulate-reply();
+apps/slint/crates/kain-apps/ui/messages.slint:49:                    NeonPill { label: "SIM RX"; accent: KainTheme.accent-violet-bar; min-width: 72px; clicked => { root.simulate-reply(); } }
+apps/slint/crates/kain-apps/ui/messages.slint:92:                    placeholder-text: "Write SMS / தமிழ் / हिन्दी message...";
+apps/slint/crates/kain-apps/ui/shell.slint:787:                            LineEdit { placeholder-text: "PIN..."; input-type: password; text <=> root.lock-pin; accepted(p) => { root.unlock-attempt(p); } }
+apps/slint/crates/kain-apps/ui/terminal.slint:73:                    placeholder-text: "Enter shell command (e.g. ps, ls /etc/kain, df -h)...";
+apps/web/kain_web.c:1510:    gtk_entry_set_placeholder_text(GTK_ENTRY(user_e), "Username");
+apps/web/kain_web.c:1511:    gtk_entry_set_placeholder_text(GTK_ENTRY(pass_e), "Password");
+legacy/animations/kain_boot_animations.py:5:Status: SIMULATED (Pillow renders; real GPU compositor needed for 120 Hz playback)
+legacy/animations/kain_boot_animations.py:99:# QR placeholder
+legacy/animations/kain_boot_animations.py:122:# Light sweep — simulated as a bright arc
+legacy/boot/kain_boot.py:541:    backed by the real boot manager / app initialization, NOT a fake timer.
+legacy/simulator/__init__.py:1:# Frozen Windows Tk desktop simulator prototypes
+legacy/simulator/kain_live_desktop.py:852:        chrome_script = ROOT_DIR / "legacy" / "simulator" / "kain_chrome_browser.py"
+legacy/simulator/kain_live_desktop.py:853:        # real engine embed; never a fake/text-only page
+legacy/simulator/kain_live_desktop.py:862:        edge_script = ROOT_DIR / "legacy" / "simulator" / "kain_edge_browser.py"
+legacy/simulator/kain_live_desktop.py:2726:                    subprocess.Popen([sys.executable, str(ROOT_DIR / "legacy" / "simulator" / "kain_omniviewer.py"), fpath])
+legacy/simulator/kain_live_desktop.py:3094:                subprocess.Popen([sys.executable, str(ROOT_DIR / "legacy" / "simulator" / "kain_omniviewer.py"), fpath])
+legacy/simulator/kain_live_desktop.py:3099:                subprocess.Popen([sys.executable, str(ROOT_DIR / "legacy" / "simulator" / "kain_firefox_browser.py"), "https://www.mozilla.org"])
+legacy/splash/kain_typewriter_splash.py:324:        " Status: IMPLEMENTED (KMS Vector Engine) / SIMULATED (Host Test)",
+legacy/splash/kain_typewriter_splash.py:353:* **Status:** IMPLEMENTED / SIMULATED
+mobile/sanctioned_deploy.py:512:            "Build real ARM64 Linux/AOSP system images (note: `dist/pendrive/phone_pendrive/fastboot_images/` contains signed staging stubs requiring `--allow-stub-flash` guard acknowledgement).",
+sdk/kain_safe_install.py:4:trial sandboxes with fake data. Nothing is executed by this module; it renders
+sdk/kain_safe_install.py:6:directory seeded with clearly-fake data so users can inspect behaviour first.
+sdk/kain_safe_install.py:62:    lines.append("Trial mode: run first in a sandbox with fake data before granting real access.")
+sdk/kain_safe_install.py:83:    """Create an isolated trial directory with fake seed data. Executes nothing."""
+sdk/kain_safe_install.py:87:    (trial / "home" / "README_FAKE_DATA.txt").write_text(
+sdk/kain_safe_install.py:88:        "KAIN Safe Install trial sandbox.\nAll files here are FAKE seed data for inspection only.\n", encoding="utf-8")
+sdk/kain_safe_install.py:89:    (trial / "home" / "sample_note.txt").write_text("fake trial note — not user data\n", encoding="utf-8")
+sdk/kain_safe_install.py:95:        "trial_data": "fake-seed-only",
+sdk/kain_ui/components.py:140:def search_bar(c: tk.Canvas, r: Rect, p: Palette, placeholder: str = "Search", query: str = "", height: int = 44) -> Rect:
+sdk/kain_ui/components.py:144:    shown = query if query else placeholder
+sdk/kain_ui/system.py:7:clearly-labeled `simulated`/`unavailable` result rather than faking success
+sdk/kain_ui/system.py:72:    status: str           # granted | denied | unavailable | simulated
+sdk/kain_ui/system.py:87:    def request(self, permission: str, *, simulate: bool = False) -> PermissionResult:
+sdk/kain_ui/system.py:89:        without the backend the result is `unavailable` (or `simulated` when a
+sdk/kain_ui/system.py:90:        caller explicitly asks for a simulator)."""
+sdk/kain_ui/system.py:93:        if simulate:
+sdk/kain_ui/system.py:94:            return PermissionResult(permission, True, "simulated", "host backend unavailable; simulated grant")
+security/boot/verified_boot.py:4:Simulates and validates root-of-trust signature chain:
+security/firewall/kain_firewall_audit.py:56:        # Simulated test packets arriving at external interface
+security/network/kain_crypto_comms.py:55:        """Encrypts 20ms audio frame with ChaCha20-Poly1305 / AES-GCM simulation."""
+security/network/kain_crypto_comms.py:150:    pcm_audio = b"\x00\x1A\x2F\x7E" * 40 # 160 bytes of mock 20ms PCM audio
+security/permissions/kain_portal.c:3: * Replaces Python-only permission_broker simulation with real AF_UNIX enforcement,
+security/privacy/kain_permission_broker.py:9:provider is wired, indicator state is honestly `unknown` — never faked.
+services/accessibility/kain_accessibility_manager.py:140:# Live Caption overlay (simulated)
+services/accessibility/kain_accessibility_manager.py:231:        """Simulate activating an AssistiveTouch action."""
+services/accessibility/kain_accessibility_manager.py:402:        """Toggle colour inversion on `canvas` (Smart Invert simulation)."""
+services/accessibility/kain_accessibility_manager.py:441:        """Simulate a sound recognition notification.
+services/auth/kain-authctl.py:73:        "reboot": "simulate_reboot",
+services/auth/kain_authd.py:30:    These are documented as gaps, not implemented.
+services/auth/kain_authd.py:841:    def simulate_reboot(self) -> dict[str, Any]:
+services/auth/kain_authd.py:1014:        if cmd == "simulate_reboot":
+services/auth/kain_authd.py:1015:            return {"ok": True, "result": daemon.simulate_reboot()}
+services/auth/virtual_fprint.py:107:        """Simulate one finger touch against an outstanding nonce."""
+services/bridge/kain_bridge.py:80:    """Real boot progress. Every stage runs actual work; the UI never fakes this."""
+services/hal/kain_host.py:7:never fake success: when the host lacks a capability they raise `HostUnavailable`
+services/hardware/device_detector.py:3:device_detector.py — KAIN_OS Universal Weighted Device Detection & Profile Simulator
+services/hardware/device_detector.py:32:SIMULATED_PROFILES: dict[str, DeviceSignals] = {
+services/hardware/device_detector.py:125:    def simulate(cls, name: str) -> dict[str, Any]:
+services/hardware/device_detector.py:126:        if name not in SIMULATED_PROFILES:
+services/hardware/device_detector.py:127:            raise KeyError(f"Unknown simulated profile: {name}")
+services/hardware/device_detector.py:128:        return cls.detect_and_score(SIMULATED_PROFILES[name])
+services/hardware/kain_device_detect.py:7:re-detect, and a built-in simulator. Detection target < 1 s. On any failure,
+services/hardware/kain_device_detect.py:234:# ── Simulator: fake device classes for testing profile switching ─────────────
+services/hardware/kain_device_detect.py:235:SIMULATED_DEVICES = {
+services/hardware/kain_device_detect.py:269:def detect_simulated(name: str) -> DetectionResult:
+services/hardware/kain_device_detect.py:270:    sig = SIMULATED_DEVICES.get(name.lower(), SIMULATED_DEVICES["laptop"])
+services/networking/network_daemon.c:3: * Replaces hardcoded mock interfaces with kernel netlink/sysfs telemetry.
+services/safety/kain_emergency_sos.py:45:# Crash & Fall Detectors (simulated sensor processing)
+services/safety/kain_emergency_sos.py:49:    """Simulates vehicle crash detection (like iOS 16+ crash detection)."""
+services/safety/kain_emergency_sos.py:70:    """Simulates fall detection (Apple Watch fall detection algorithm)."""
+services/safety/kain_emergency_sos.py:304:        """Return simulated GPS coordinates."""
+services/store/kain_app_catalog.py:33:    {"id": "mastodon", "name": "Mastodon", "cat": "Social", "url": "https://mastodon.social", "color": "#6364FF"},
+services/store/kain_app_catalog.py:70:    {"id": "todoist", "name": "Todoist", "cat": "Office", "url": "https://todoist.com/app", "color": "#E44332"},
+services/store/kain_app_catalog.py:241:            firefox_script = ROOT_DIR / "tools" / "simulator" / "kain_firefox_browser.py"
+services/store/kain_app_catalog.py:244:        chrome_script = ROOT_DIR / "tools" / "simulator" / "kain_chrome_browser.py"
+services/updates/src/main.rs:85:        // In QEMU: use files in /var/kain-update/ to simulate slot devices
+services/updates/src/main.rs:93:            info!("[UPDATE] Running in QEMU mode — using file-based slot simulation");
+services/updates/src/main.rs:214:        info!("[UPDATE] QEMU mode: simulating image write to {}", inactive_device.display());
+services/updates/src/main.rs:216:        let stub = format!(
+services/updates/src/main.rs:229:        fs::write(inactive_device, &stub)?;
+services/updates/src/main.rs:231:        info!("[UPDATE] Simulated flash of slot {} complete", inactive_name);
+services/updates/src/main.rs:246:    // Verify the written image (in simulation: just verify hash of stub)
+services/updates/src/main.rs:254:    // In simulation mode we don't check the actual hash against the manifest
+services/updates/src/main.rs:255:    // (since we wrote a stub). On real hardware this is mandatory.
+services/updates/src/main.rs:286:    // In QEMU/development: check a local file or stub server
+services/updates/src/main.rs:306:    info!("[UPDATE] No local update manifest found. Production server check not implemented in QEMU mode.");
+services/updates/src/main.rs:332:            // (simulating a successful boot validation period)
+services/updates/test_rollback.py:8: 3. Slot B corruption simulation (e.g. kernel panic, broken init, failed health check)
+services/updates/test_rollback.py:59:    def simulate_boot(self, corrupt_slot_b: bool = True) -> bool:
+services/updates/test_rollback.py:60:        """Simulates system reboot and health daemon validation"""
+services/updates/test_rollback.py:68:            # Simulate health check timeout or kernel panic
+services/updates/test_rollback.py:108:    # 3. Simulate 3 Boot Attempts with corrupted Slot B
+services/updates/test_rollback.py:111:        supervisor.simulate_boot(corrupt_slot_b=True)
+services/updates/test_rollback.py:114:    healthy = supervisor.simulate_boot(corrupt_slot_b=False)
+shell/personalization/wallpaper_engine.py:193:            # Placeholder — returns a stylised frame
+shell/personalization/wallpaper_engine.py:197:                      "▶  VIDEO_LOOP (placeholder)", fill=(255, 255, 255))
+shell/wm/kain_window_manager.py:297:        Draw thumbnail placeholders for all windows (used by TaskSwitcher /
+site/app/app.js:92:    show("Calculator", '<label for="expression">Expression (numbers and + − × ÷ parentheses)</label><input id="expression" inputmode="decimal" placeholder="12 * (3 + 4)"><button class="button primary" id="calculate">Calculate</button><output id="answer" aria-live="polite"></output>');
+site/app/app.js:99:    show("Phone", '<label for="phone-number">Phone number</label><input id="phone-number" type="tel" autocomplete="tel" placeholder="Enter a number"><div class="actions" id="call-action"></div><p class="subhead">Your device’s phone app handles the call. KAIN Web cannot place calls itself.</p>');
+site/app/app.js:103:    show("Messages", '<label for="sms-number">Phone number</label><input id="sms-number" type="tel" autocomplete="tel" placeholder="Enter a number"><label for="sms-text">Message</label><textarea id="sms-text" aria-label="Message"></textarea><div id="sms-action"></div><p class="subhead">Your messaging app handles the message. KAIN Web does not send SMS directly.</p>');
+tests/boot/test_boot_stability.py:34:                bm.record_boot_failure("simulated_panic")
+tests/boot/test_osdev_and_pendrives.py:47:            "tools/simulator/kain_live_desktop.py",
+tests/fixtures/files/generate_corpus.py:764:    s1.placeholders[1].text = "All-in-One KAIN Files & Viewer Architecture"
+tests/fixtures/files/generate_corpus.py:767:    tf = s2.placeholders[1].text_frame
+tests/fixtures/files/generate_corpus.py:785:    mtf = ms1.placeholders[1].text_frame
+tests/fixtures/files/generate_corpus.py:852:        "```rust\npub fn verify_sha256(bytes: &[u8]) -> [u8; 32] { todo!() }\n```\n",
+tests/forge/test_forge_suite.py:7: 2. Rollback after a deliberately broken mod (simulated shell crash) -> verifies auto-rollback to snapshot.
+tests/forge/test_forge_suite.py:36:    success = engine.apply_mod(patch, simulate_crash=False)
+tests/forge/test_forge_suite.py:52:    # Simulate shell crash on launch
+tests/forge/test_forge_suite.py:53:    success = engine.apply_mod(broken_patch, simulate_crash=True)
+tests/forge/test_forge_suite.py:95:    # Simulate A/B slot swap (Slot A -> Slot B)
+tests/forge/test_forge_suite.py:96:    simulated_slot = "b"
+tests/forge/test_forge_suite.py:100:    print(f"  ✓ Mod '{active_mods[0].name}' survived simulated OTA slot swap to Slot {simulated_slot.upper()}")
+tests/hardware/test_device_detection.py:3:test_device_detection.py — Weighted Device Detection, Live Hot-Plug Switching & Simulator Tests
+tests/hardware/test_device_detection.py:17:    def test_simulated_profiles_detect_accurately(self):
+tests/hardware/test_device_detection.py:18:        self.assertEqual(DeviceDetector.simulate("phone")["profile"], "MOBILE")
+tests/hardware/test_device_detection.py:19:        self.assertEqual(DeviceDetector.simulate("tablet")["profile"], "TABLET")
+tests/hardware/test_device_detection.py:20:        self.assertEqual(DeviceDetector.simulate("laptop")["profile"], "LAPTOP")
+tests/hardware/test_device_detection.py:21:        self.assertEqual(DeviceDetector.simulate("watch")["profile"], "WATCH")
+tests/hardware/test_device_detection.py:22:        self.assertEqual(DeviceDetector.simulate("tv")["profile"], "TV")
+tests/hardware/test_device_detection.py:23:        self.assertEqual(DeviceDetector.simulate("auto")["profile"], "AUTO")
+tests/hardware/test_device_detection.py:24:        self.assertEqual(DeviceDetector.simulate("vm")["profile"], "LAPTOP")
+tests/hardware/test_device_detection.py:27:        undocked = DeviceDetector.simulate("convertible_undocked")
+tests/hardware/test_device_detection.py:28:        docked = DeviceDetector.simulate("convertible_docked")
+tests/hardware/test_device_detection.py:31:        dex = DeviceDetector.simulate("phone_dex")
+tests/hardware/test_device_detection.py:35:        res = DeviceDetector.simulate("watch")
+tests/personalization/test_personalization_suite.py:70:    # video loop placeholder
+tests/personalization/test_personalization_suite.py:73:    check("render VIDEO_LOOP placeholder", img_v.size == (1200, 800))
+tests/personalization/test_personalization_suite.py:85:    engine.set_wallpaper(WallpaperMode.PHOTO_SHUFFLE, {"paths": ["/fake/a.jpg", "/fake/b.jpg"]})
+tests/personalization/test_personalization_suite.py:233:    class FakeTk:
+tests/personalization/test_personalization_suite.py:236:    te.apply_to_root(FakeTk())
+tests/personalization/test_personalization_suite.py:237:    check("apply_to_root no crash with mock", True)
+tests/prelaunch/test_1000_prelaunch.py:44:from legacy.simulator.kain_chrome_browser import normalize_url as chrome_normalize_url
+tests/prelaunch/test_1000_prelaunch.py:45:from legacy.simulator.kain_firefox_browser import normalize_url as firefox_normalize_url
+tests/prelaunch/test_1000_prelaunch.py:218:        ("kain://note/todo?tag=work", "note", "todo"),
+tests/prelaunch/test_launch_ready_e2e.py:17:from legacy.simulator.kain_live_desktop import KainMasterOSApp
+tests/prelaunch/test_release_readiness.py:69:                "tools/simulator/kain_live_desktop.py",
+tests/prelaunch/test_release_readiness.py:103:        # placeholders. Both entries are copies of images exercised in QEMU.
+tests/security/test_feature_modules.py:157:    assert (trial / "README_FAKE_DATA.txt").exists() or (trial / "home" / "README_FAKE_DATA.txt").exists()
+tests/security/test_feature_modules.py:160:    assert profile["trial_data"] == "fake-seed-only"
+tests/security/test_kain_authd.py:257:def test_simulate_reboot_requires_pin(make_daemon):
+tests/security/test_kain_authd.py:265:    d.simulate_reboot()
+tests/services/test_services_suite.py:60:        """Simulates systemd/kain-init boot watchdog."""
+tests/services/test_services_suite.py:99:    # 2. Simulate 3 failed boot attempts on Slot B
+tests/store/test_app_catalog.py:15:from legacy.simulator.kain_chrome_browser import normalize_url
+tests/ui/test_full_e2e_interactions.py:15:from legacy.simulator.kain_live_desktop import KainMasterOSApp
+tests/ui/test_full_e2e_interactions.py:42:            # Simulate 800ms timer tick
+tests/ui/test_layout_overlaps.py:15:from legacy.simulator.kain_live_desktop import KainMasterOSApp
+tests/ui/test_layout_overlaps.py:46:    def test_simulator_top_bar_pills_have_zero_overlap(self):
+tests/ui/test_ui_engine.py:50:    # Pacing jitter simulation: 60 frames at 120Hz (8.333ms per step)
+tests/ui/test_ui_engine.py:249:    print("  [PASS] Spring Physics & 60/120Hz Pacing Simulator")
+tests/unit/test_kain_ui.py:74:    assert pm.request("camera", simulate=True).status == "simulated"
+tests/unit/test_sanctioned_phone_deploy.py:4:deployment CLI/API, locked-device rejections, stub-flash safety guards, and
+tests/unit/test_sanctioned_phone_deploy.py:163:def test_stub_flash_guards_and_r3_policy_compliance():
+tests/unit/test_sanctioned_phone_deploy.py:170:        assert p.is_file(), f"Missing fastboot stub script: {rel}"
+tests/unit/test_sanctioned_phone_deploy.py:172:        assert "--allow-stub-flash" not in txt
+tests/unit/test_sanctioned_phone_deploy.py:181:    assert "--allow-stub-flash" not in fastboot_py
+tests/unit/test_sanctioned_phone_deploy.py:182:    assert "--allow-stub-flash" not in pendrives_py
+tests/unit/test_universal_os_subsystems.py:183:    assert '"1234"' not in shell_rs, "Hardcoded PIN 1234 fallback must not exist in shell.rs"
+tools/automation/kain_daily_sprint.py:521:        "Apps such as `Mail`, `Calendar`, `Docs`, `Sheets`, `Slides`, `Music`, `Maps`, `Store`, `Health`, `Reader`, `Weather`, and `Shield GUI` exist only in the Windows host simulator (`tools/simulator/kain_live_desktop.py`) and are not native Linux Wayland apps.",
+tools/automation/kain_daily_sprint.py:553:        "- **Synthetic Fastboot Staging Stubs:** `dist/pendrive/phone_pendrive/fastboot_images/` holds signed staging stubs for packaging/Ed25519 verification only (guarded by `--allow-stub-flash`), not a bootable device ROM.",
+tools/bench/motion_bench.py:10:Simulates 120Hz (8.33ms delta) and 60Hz (16.67ms delta) display refresh loops across
+tools/bench/motion_bench.py:97:        # 120Hz Simulation (dt = 0.008333s)
+tools/build_apps.py:11: 6. Kain Camera & Gallery (viewfinder, album grid, mock sensor HAL)
+tools/build_apps.py:16: 11. Kain Phone & SMS (cellular call state, SMS messaging, mock modem HAL)
+tools/build_apps.py:114:        "hardware": "Needs real hardware testing (HAL mock in QEMU)",
+tools/build_apps.py:115:        "status": "Simulated (Mock HAL)",
+tools/build_apps.py:158:        "hardware": "Needs real hardware testing (GNSS mock in QEMU)",
+tools/build_apps.py:159:        "status": "Simulated (Mock GPS)",
+tools/build_apps.py:169:        "hardware": "Needs real hardware testing (Cellular modem mock in QEMU)",
+tools/build_apps.py:170:        "status": "Simulated (Mock Modem)",
+tools/build_apps.py:268:        "hardware": "Needs real hardware testing (PPG/accelerometer mock in QEMU)",
+tools/build_apps.py:269:        "status": "Simulated (Mock Sensors)",
+tools/build_apps.py:302:        "status": "Simulated (Mock Camera)",
+tools/build_apps.py:539:    # Center Mockup Visual
+tools/build_apps.py:579:        # 2. QML (if main.qml doesn't already exist or if stub)
+tools/build_chrome_app.py:61:    # 2. Launcher script & Mock Binary
+tools/continuum/kain_continuum.py:3:KAIN Continuum — P2P Device Handoff Protocol Simulation
+tools/continuum/kain_continuum.py:50:    """Simulates a local mDNS multicast bus without real sockets."""
+tools/continuum/kain_continuum.py:95:    # Simulate chunked transfer
+tools/continuum/kain_continuum.py:112:    # 1. Auth challenge (simulated ECDH)
+tools/drive.py:15:from tools.simulator.kain_live_desktop import KainMasterOSApp
+tools/forge/kain_forge.py:208:    def apply_mod(self, mod_data: dict, simulate_crash: bool = False) -> bool:
+tools/forge/kain_forge.py:224:            if simulate_crash:
+tools/forge/kain_forge.py:225:                raise RuntimeError("Shell QML syntax error: missing token on line 42 (Crash simulated)")
+tools/installer/kain_installer.py:62:        """Simulates GPT partition generation with A/B scheme."""
+tools/kain_key/kain_key_builder.py:2:KAIN Key Builder — Hybrid UEFI + BIOS USB Boot Image Simulator
+tools/kain_key/kain_key_builder.py:5:Status: SIMULATED (Python emulation — real USB write requires dd/rufus on Linux/Windows host)
+tools/kain_key/kain_key_builder.py:19:  T-12  Secure Boot shim + MOK enrollment simulation
+tools/kain_key/kain_key_builder.py:44:# ── Simulated image layout ───────────────────────────────────────
+tools/kain_key/kain_key_builder.py:46:    """Simulated USB disk image in memory"""
+tools/kain_key/kain_key_builder.py:77:section("T-01 — UEFI + Secure Boot (OVMF simulation)")
+tools/kain_key/kain_key_builder.py:86:SHIM_PAYLOAD = b"SHIM_EFI_MICROSOFT_SIGNED_PLACEHOLDER_v15.6"
+tools/kain_key/kain_key_builder.py:88:MOK_DER      = b"KAIN_MOK_CERTIFICATE_DER_PLACEHOLDER"
+tools/kain_key/kain_key_builder.py:97:# Simulate OVMF chain: shim → grub → kernel
+tools/kain_key/kain_key_builder.py:118:SYSLINUX_MBR = b"SYSLINUX_MBR_STUB_440B"
+tools/kain_key/kain_key_builder.py:130:HOME_DATA = b"MOCK_USER_HOME_DIR_DATA_" * 64
+tools/kain_key/kain_key_builder.py:137:log("  Mount simulation: /dev/sdb4 → /run/persist (overlay on live root)")
+tools/kain_key/kain_key_builder.py:151:    def simulate_boot(self):
+tools/kain_key/kain_key_builder.py:162:booted, next_normal = mgr.simulate_boot()
+tools/kain_key/kain_key_builder.py:171:# Simulate BCD GUID/store manipulation (no real Windows needed)
+tools/kain_key/kain_key_builder.py:211:fake_iso = bytes(range(256)) * 1000
+tools/kain_key/kain_key_builder.py:212:partial, err = fw.write(fake_iso, 0.3)
+tools/kain_key/kain_key_builder.py:213:log(f"  Simulated write of {len(fake_iso)}B, failed at {len(partial)}B ({len(partial)/len(fake_iso)*100:.0f}%)")
+tools/kain_key/kain_key_builder.py:217:expected_sha = hashlib.sha256(fake_iso).hexdigest()[:16]
+tools/kain_key/kain_key_builder.py:225:truncated = fake_iso[:int(len(fake_iso) * 0.6)]  # 60% written
+tools/kain_key/kain_key_builder.py:226:log(f"  Simulated power loss: {len(truncated)}/{len(fake_iso)} bytes written")
+tools/kain_key/kain_key_builder.py:290:    fake_img = hashlib.sha256(sbc["file"].encode()).hexdigest()
+tools/kain_key/kain_key_builder.py:291:    log(f"  ✓  {sbc['board']:<24} → {sbc['file']}  sha256={fake_img[:16]}...")
+tools/override/create_kain_pendrive.py:92:    parser.add_argument("--dry-run", action="store_true", help="Simulate drive staging without writing")
+tools/override/kain_override_protocol.py:105:    def detect_connected_usb_devices(mock: bool = True) -> list:
+tools/override/kain_override_protocol.py:130:        if mock or not devices:
+tools/override/kain_override_protocol.py:319:    mobile_devices = DeviceDetector.detect_connected_usb_devices(mock=True)
+tools/override/kain_override_protocol.py:389:    parser.add_argument("--dry-run", action="store_true", help="Simulate override steps without executing disk writes")
+tools/override/kain_override_protocol.py:398:        mobiles = DeviceDetector.detect_connected_usb_devices(mock=True)
+tools/override/kain_override_protocol.py:411:        mobiles = DeviceDetector.detect_connected_usb_devices(mock=True)
+tools/override/kain_override_protocol.py:431:        mobiles = DeviceDetector.detect_connected_usb_devices(mock=False)
+tools/qemu/kain_emu_harness.py:7: 1. Hardware/Firmware verified boot simulation (GRUB / FIT image signature checks)
+tools/qemu/kain_emu_harness.py:139:def simulate_boot_sequence(profile_name):
+tools/qemu/kain_emu_harness.py:482:    desktop_boot = simulate_boot_sequence("desktop")
+tools/qemu/kain_emu_harness.py:494:        b_data = simulate_boot_sequence(p)
+tools/qemu/kain_emu_harness.py:516:    boot_data = simulate_boot_sequence(args.profile)
+tools/release/build_device_pendrives.py:210:            "tools/simulator",
+tools/release/build_device_pendrives.py:230:the Windows simulator, and the EFI/BOOT files are configuration templates.
+tools/release/build_zip_distributable.py:2:"""Build the KAIN_OS simulator/source tools bundle with honest scope notes."""
+tools/release/build_zip_distributable.py:19:This archive contains the Windows simulator, selected source tools, and an
+tools/release/build_zip_distributable.py:27:3. Choose the simulator, read the x86_64 live USB instructions, or explicitly
+tools/release/build_zip_distributable.py:31:The simulator runs as an app inside its host OS. The Android launcher is an app
+tools/release/build_zip_distributable.py:56:    print("[ZIP_BUILDER] Building simulator/source tools bundle.")
+tools/release/build_zip_distributable.py:62:        "boot/bootloader", "services", "security", "sdk", "tools/simulator",
+tools/release/test_rpi_matrix.py:38:    """Simulates Matrix Olm / Megolm ratchet encryption protocol"""
+tools/screenshot_matrix.py:19:DESKTOP = ROOT / "tools" / "simulator" / "kain_live_desktop.py"
+tools/setup/kain_boot_setup.py:61:    desktop_script = str(ROOT_DIR / "tools" / "simulator" / "kain_live_desktop.py")
+tools/setup/kain_setup.py:8: 3. Dry-run mode for safe simulation without writing to disk
+tools/setup/kain_setup.py:77:        # Simulate sgdisk backup (actual disk operations skipped in emulation)
+tools/setup/kain_setup.py:91:            "checksum": hashlib.sha256(b"simulated_gpt_backup_content").hexdigest()
+tools/setup/kain_setup.py:173:    parser.add_argument("--dry-run", action="store_true", default=True, help="Safe simulation mode (no writes)")
+tools/setup_wizard/kain_setup_wizard.py:5:Status: SIMULATED
+tools/setup_wizard/kain_setup_wizard.py:68:            ("no bad disk sectors",         True),  # simulated: S.M.A.R.T. OK
+tools/setup_wizard/kain_setup_wizard.py:210:    "SIMULATE_BOOT_ENTRY",
+tools/setup_wizard/kain_setup_wizard.py:271:BACKUP_DATA = b"MOCK_BACKUP_IMAGE_" + bytes(range(256)) * 512
+tools/setup_wizard/kain_setup_wizard.py:273:restored    = BACKUP_DATA  # simulated successful restore
+tools/shot.py:13:DESKTOP = ROOT_DIR / "tools" / "simulator" / "kain_live_desktop.py"
+tools/telephony/render_comms_proofs.py:151:    d.text((72, 570), "• IMSI-Catcher / Stingray Defense: Automatic alert and call drop if rogue 2G fake cell tower detected.", fill=GREEN, font=get_font(13))
+tools/ui_showcase/render_ios_features.py:123:    # Translucent Glass Backdrop with subtle blur simulation

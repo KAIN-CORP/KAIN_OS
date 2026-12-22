@@ -1,0 +1,21 @@
+     Locking 11 packages to highest compatible versions
+   Compiling zmij v1.0.23
+   Compiling serde_core v1.0.230
+   Compiling serde_json v1.0.157
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.4
+   Compiling auth-check v0.1.0 (/tmp/tmp.iBGuw641M0)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.50s
+     Running unittests lib.rs (target/debug/build/auth-check/1401a11d5823eb7a/out/auth_check-1401a11d5823eb7a)
+
+running 1 test
+test tests::only_primary_success_unlocks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests auth_check
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

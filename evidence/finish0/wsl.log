@@ -1,0 +1,30 @@
+/mnt/d/KAIN CORP/KAIN_OS
+/usr/bin/gcc
+/usr/bin/aarch64-linux-gnu-gcc
+/home/kavin/.cargo/bin/rustc
+/home/kavin/.cargo/bin/cargo
+missing-qemu-system-x86_64
+missing-qemu-system-aarch64
+missing-trivy
+missing-syft
+missing-grype
+missing-chromium
+bin
+br-external
+br-output
+buildroot-2024.02.5
+buildroot-2024.02.5.tar.gz
+esp-stage
+fonts
+fw-extra
+initramfs-stage
+iso-stage
+kernel
+logs
+slint-target
+sof-bin-2026.09.2.tar.gz
+ls: cannot access '/home/kavin/.cache/ms-playwright': No such file or directory
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdd       1007G   54G  903G   6% /
+desktop
+phone

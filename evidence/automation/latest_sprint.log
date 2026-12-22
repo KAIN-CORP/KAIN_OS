@@ -1,72 +1,602 @@
 ﻿=== KAIN_OS Daily Sprint Cycle ===
-Started: 2026-12-21T09:51:11+05:30
+Started: 2026-12-22T10:00:01+05:30
 Args: --verify-vm
 
+[SPRINT] Running pytest: C:\Program Files\Python311\python.exe -m pytest tests -q
+..................F.........FFF......................................... [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+........................................................................ [ 28%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 69%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+............EEEEEEE...F................................................. [ 92%]
+..................EEE...F...........................................F... [ 98%]
+.......F...............                                                  [100%]
+=================================== ERRORS ====================================
+_ ERROR at setup of TestLaunchReadyE2E.test_01_boot_preload_and_top_bar_pills _
+
+cls = <class 'test_launch_ready_e2e.TestLaunchReadyE2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+>       cls.app = KainMasterOSApp(cls.root, test_mode=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\prelaunch\test_launch_ready_e2e.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x000001AAEDB0B5D0>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+_ ERROR at setup of TestLaunchReadyE2E.test_02_google_files_explorer_categories_and_preview _
+
+cls = <class 'test_launch_ready_e2e.TestLaunchReadyE2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+>       cls.app = KainMasterOSApp(cls.root, test_mode=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\prelaunch\test_launch_ready_e2e.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x000001AAEDB0B5D0>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+_ ERROR at setup of TestLaunchReadyE2E.test_03_edge_browser_tabs_navigation_and_widgets _
+
+cls = <class 'test_launch_ready_e2e.TestLaunchReadyE2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+>       cls.app = KainMasterOSApp(cls.root, test_mode=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\prelaunch\test_launch_ready_e2e.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x000001AAEDB0B5D0>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+_ ERROR at setup of TestLaunchReadyE2E.test_04_google_phone_keypad_call_and_tabs _
+
+cls = <class 'test_launch_ready_e2e.TestLaunchReadyE2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+>       cls.app = KainMasterOSApp(cls.root, test_mode=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\prelaunch\test_launch_ready_e2e.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x000001AAEDB0B5D0>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+_ ERROR at setup of TestLaunchReadyE2E.test_05_messenger_threads_and_send_button _
+
+cls = <class 'test_launch_ready_e2e.TestLaunchReadyE2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+>       cls.app = KainMasterOSApp(cls.root, test_mode=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\prelaunch\test_launch_ready_e2e.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x000001AAEDB0B5D0>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+_ ERROR at setup of TestLaunchReadyE2E.test_06_wps_viewer_terminal_settings_store_and_snap _
+
+cls = <class 'test_launch_ready_e2e.TestLaunchReadyE2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+>       cls.app = KainMasterOSApp(cls.root, test_mode=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\prelaunch\test_launch_ready_e2e.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x000001AAEDB0B5D0>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+_ ERROR at setup of TestLaunchReadyE2E.test_07_fullscreen_toggle_and_lenovo_tablet_zui_mode _
+
+cls = <class 'test_launch_ready_e2e.TestLaunchReadyE2E'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+>       cls.app = KainMasterOSApp(cls.root, test_mode=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\prelaunch\test_launch_ready_e2e.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x000001AAEDB0B5D0>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+_ ERROR at setup of TestFullE2EInteractions.test_01_embedded_widgets_survive_metrics_tick_across_all_apps _
+
+cls = <class 'test_full_e2e_interactions.TestFullE2EInteractions'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+>       cls.app = KainMasterOSApp(cls.root, test_mode=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\ui\test_full_e2e_interactions.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x000001AAEDB11F50>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+_ ERROR at setup of TestFullE2EInteractions.test_02_typing_and_actions_work_in_web_shell_settings_store _
+
+cls = <class 'test_full_e2e_interactions.TestFullE2EInteractions'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+>       cls.app = KainMasterOSApp(cls.root, test_mode=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\ui\test_full_e2e_interactions.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x000001AAEDB11F50>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+_ ERROR at setup of TestFullE2EInteractions.test_03_all_24_apps_and_3_device_modes_render_cleanly _
+
+cls = <class 'test_full_e2e_interactions.TestFullE2EInteractions'>
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+>       cls.app = KainMasterOSApp(cls.root, test_mode=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\ui\test_full_e2e_interactions.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x000001AAEDB11F50>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+================================== FAILURES ===================================
+_____ TestOSDevAndPendrives.test_01_laptop_pendrive_complete_and_verified _____
+
+self = <test_osdev_and_pendrives.TestOSDevAndPendrives testMethod=test_01_laptop_pendrive_complete_and_verified>
+
+    def test_01_laptop_pendrive_complete_and_verified(self):
+        for rel in (
+            "boot_kain_fullscreen.bat",
+            "run_kain_os.bat",
+            "setup.bat",
+            "setup.sh",
+            "EFI/BOOT/grub.cfg",
+            "EFI/BOOT/default_grub",
+            "EFI/BOOT/themes/obsidian_neon/theme.txt",
+            "tools/simulator/kain_live_desktop.py",
+            "README_LAPTOP_PENDRIVE.txt",
+            "SHA256SUMS",
+        ):
+>           self.assertTrue((LAPTOP_DIR / rel).is_file(), f"Missing in laptop_pendrive: {rel}")
+E           AssertionError: False is not true : Missing in laptop_pendrive: tools/simulator/kain_live_desktop.py
+
+tests\boot\test_osdev_and_pendrives.py:51: AssertionError
+___________________ test_security_token_and_range_streaming ___________________
+
+kain_files_bin = '/tmp/kain-files-host-target/release/kain-files'
+
+    def test_security_token_and_range_streaming(kain_files_bin: str) -> None:
+        with tempfile.TemporaryDirectory(prefix="kf_sec_") as td:
+            root = Path(td) / "fixtures"
+            shutil.copytree(FIXTURES_DIR, root)
+            with KainFilesServer(
+                kain_files_bin, root, {"KAIN_FILES_TOKEN": "testtoken_deterministic_123456"}
+            ) as srv:
+                base = f"http://127.0.0.1:{srv.port}"
+                # Unauthenticated -> 401
+                code, _, _ = _http_get(f"{base}/api/v1/list")
+                assert code == 401
+                code_root, _, _ = _http_get(f"{base}/")
+                assert code_root == 401
+    
+                # Authenticated -> 200
+                hdr = {"X-Kain-Token": srv.token}
+                code_ok, _, body = _http_get(f"{base}/api/v1/health", hdr)
+                assert code_ok == 200
+                assert json.loads(body)["ok"] is True
+    
+                # Traversal -> 403
+                code_trav, _, _ = _http_get(f"{base}/api/v1/stat?path=../../etc/passwd", hdr)
+                assert code_trav == 403
+    
+                # Range request 206 Partial Content on WAV/MP4
+                code_rng, rng_hdrs, rng_body = _http_get(
+                    f"{base}/api/v1/stream?path=media/sine_880hz.wav",
+                    {**hdr, "Range": "bytes=0-1023"},
+                )
+                assert code_rng == 206
+                assert len(rng_body) == 1024
+>               assert "bytes 0-1023/" in rng_hdrs.get("Content-Range", "")
+E               AssertionError: assert 'bytes 0-1023/' in ''
+E                +  where '' = <built-in method get of dict object at 0x000001AAED236240>('Content-Range', '')
+E                +    where <built-in method get of dict object at 0x000001AAED236240> = {'content-type': 'audio/wav', 'accept-ranges': 'bytes', 'content-range': 'bytes 0-1023/176444', 'content-length': '1024', ...}.get
+
+tests\files\test_kain_files_e2e.py:261: AssertionError
+_____________________ test_10k_files_load_and_search_perf _____________________
+
+kain_files_bin = '/tmp/kain-files-host-target/release/kain-files'
+
+    def test_10k_files_load_and_search_perf(kain_files_bin: str) -> None:
+        with tempfile.TemporaryDirectory(prefix="kf_10k_") as td:
+            root = Path(td)
+            for d in range(20):
+                sub = root / f"folder_{d:02d}"
+                sub.mkdir()
+                for f in range(500):
+                    (sub / f"rec_{d:02d}_{f:04d}.txt").write_text("k", encoding="utf-8")
+            (root / "folder_09" / "special_tamil_needle.txt").write_text("needle", encoding="utf-8")
+    
+            t0 = time.monotonic()
+            with KainFilesServer(kain_files_bin, root) as srv:
+                startup_ms = (time.monotonic() - t0) * 1000.0
+                hdr = {"X-Kain-Token": srv.token}
+                _, _, hbody = _http_get(f"http://127.0.0.1:{srv.port}/api/v1/health", hdr)
+                h = json.loads(hbody)
+                assert h["index_count"] >= 10000
+>               assert startup_ms < 5000.0, f"10k server startup took {startup_ms:.1f} ms"
+E               AssertionError: 10k server startup took 6046.0 ms
+E               assert 6045.999999999993 < 5000.0
+
+tests\files\test_kain_files_e2e.py:281: AssertionError
+___________ test_e2e_playwright_viewports_fixtures_and_review_shots ___________
+
+kain_files_bin = '/tmp/kain-files-host-target/release/kain-files'
+
+    def test_e2e_playwright_viewports_fixtures_and_review_shots(kain_files_bin: str) -> None:
+        REVIEW_ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="kf_e2e_") as td:
+            root = Path(td) / "corpus"
+            shutil.copytree(FIXTURES_DIR, root)
+    
+            with KainFilesServer(kain_files_bin, root) as srv:
+                with sync_playwright() as p:
+                    browser = _launch_browser(p)
+                    try:
+                        # 1. Desktop 1366x768 full feature walkthrough
+                        ctx = browser.new_context(viewport={"width": 1366, "height": 768})
+                        page = ctx.new_page()
+                        page_errors: list[str] = []
+                        page.on("pageerror", lambda err: page_errors.append(str(err)))
+    
+                        page.goto(srv.url, wait_until="networkidle")
+                        page.wait_for_selector(".file-row")
+                        audit_desktop = _audit_dom_geometry(page, 1366)
+                        assert not audit_desktop["docOverflow"], audit_desktop
+                        assert audit_desktop["overlaps"] == 0, audit_desktop
+                        assert not audit_desktop["issues"], audit_desktop
+                        _save_compact_shot(page, REVIEW_ASSETS_DIR / "desktop_1366x768_files.png")
+    
+                        # Open documents/ -> project_specification.docx (fidelity banner + Tamil/Hindi)
+                        page.locator(".file-row", has_text="documents").click()
+                        page.wait_for_selector('.file-row:has-text("project_specification.docx")')
+                        page.locator('.file-row', has_text="project_specification.docx").click()
+                        page.wait_for_selector("#pv-banner:not(.hidden)")
+                        assert "OOXML v1" in page.locator("#pv-banner").inner_text()
+                        _save_compact_shot(page, REVIEW_ASSETS_DIR / "desktop_1366x768_docx_preview.png")
+    
+                        # Check XLSX, PPTX, EPUB, PDF
+                        for doc_name in [
+                            "budget_metrics_2026.xlsx",
+                            "kain_os_briefing.pptx",
+                            "kain_handbook.epub",
+                            "kain_architecture_overview.pdf",
+                        ]:
+                            page.locator(".file-row", has_text=doc_name).click()
+                            page.wait_for_timeout(180)
+>                           assert page.locator("#pv-title").inner_text() == doc_name
+E                           AssertionError: assert 'kain_handbook.epub' == 'kain_archite..._overview.pdf'
+E                             
+E                             - kain_architecture_overview.pdf
+E                             + kain_handbook.epub
+
+tests\files\test_kain_files_e2e.py:336: AssertionError
+_____ TestReleaseReadiness.test_04_release_images_sha256_and_ed25519_sig ______
+
+self = <test_release_readiness.TestReleaseReadiness testMethod=test_04_release_images_sha256_and_ed25519_sig>
+
+    def test_04_release_images_sha256_and_ed25519_sig(self):
+        rel_dir = ROOT_DIR / "images" / "release"
+        sha_f = rel_dir / "SHA256SUMS"
+        sig_f = rel_dir / "SHA256SUMS.sig"
+        self.assertTrue(sha_f.exists(), "Run build_release_images.py first")
+        self.assertTrue(sig_f.exists())
+    
+        signer = KaipPackageSigner()
+        pub = serialization.load_pem_public_key((signer.key_dir / "developer_ed25519_pub.pem").read_bytes())
+        sha_bytes = sha_f.read_bytes()
+        pub.verify(sig_f.read_bytes(), sha_bytes)
+    
+        filenames = set()
+        for line in sha_bytes.decode("utf-8").strip().splitlines():
+            digest, fname = line.split()
+            filenames.add(fname)
+            actual = hashlib.sha256((rel_dir / fname).read_bytes()).hexdigest()
+            self.assertEqual(digest, actual)
+    
+        # Release artifacts must be actual boot media, not checksum-valid text
+        # placeholders. Both entries are copies of images exercised in QEMU.
+        self.assertEqual(filenames, {
+            "kain_os_v0.1.0_x86_64_live.iso",
+            "kain_os_v0.1.0_x86_64_live.img",
+        })
+        iso = rel_dir / "kain_os_v0.1.0_x86_64_live.iso"
+        self.assertGreater(iso.stat().st_size, 50_000_000)
+        with iso.open("rb") as fp:
+            fp.seek(32_768)
+            self.assertEqual(fp.read(5), b"\x01CD00")
+        disk = rel_dir / "kain_os_v0.1.0_x86_64_live.img"
+        self.assertGreater(disk.stat().st_size, 500_000_000)
+>       self.assertEqual(disk.stat().st_size, (ROOT_DIR / "images" / "kain-desktop" / "kain-os-x86_64-live.img").stat().st_size)
+E       AssertionError: 1389707264 != 1421164544
+
+tests\prelaunch\test_release_readiness.py:115: AssertionError
+____ TestLayoutAndOverlaps.test_simulator_top_bar_pills_have_zero_overlap _____
+
+self = <test_layout_overlaps.TestLayoutAndOverlaps testMethod=test_simulator_top_bar_pills_have_zero_overlap>
+
+    def test_simulator_top_bar_pills_have_zero_overlap(self):
+        try:
+            root = tk.Tk()
+        except tk.TclError as exc:
+            self.skipTest(f"Tk runtime/display unavailable: {exc}")
+        try:
+>           app = KainMasterOSApp(root, test_mode=True)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\ui\test_layout_overlaps.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+legacy\simulator\kain_live_desktop.py:519: in __init__
+    self.settings_store = SettingsStore()
+                          ^^^^^^^^^^^^^^^
+services\settings\settings_store.py:55: in __init__
+    self._migrate()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <services.settings.settings_store.SettingsStore object at 0x000001AAED0E9190>
+
+    def _migrate(self):
+        cur = self._conn.cursor()
+>       cur.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+E       sqlite3.OperationalError: unsupported file format
+
+services\settings\settings_store.py:59: OperationalError
+_______________ test_on_disk_tv_qemu_screenshot_and_serial_log ________________
+
+    def test_on_disk_tv_qemu_screenshot_and_serial_log():
+        shot = ROOT_DIR / "images" / "screenshots" / "kain_tv_x86_64_1920x1080_qemu.png"
+        log = ROOT_DIR / "evidence" / "phase1" / "kain_tv_x86_64_serial.log"
+    
+        assert shot.is_file() and shot.stat().st_size > 10_000, f"Missing or tiny TV screenshot: {shot}"
+        with Image.open(shot) as im:
+            assert im.size == (1920, 1080), f"Expected 1920x1080 TV screenshot, got {im.size}"
+    
+        assert log.is_file() and log.stat().st_size > 1_000, f"Missing TV serial log: {log}"
+        txt = log.read_text(encoding="utf-8", errors="ignore")
+>       assert "KAIN_SHELL_LAYOUT profile=TV_10FT size=1920x1080" in txt
+E       assert 'KAIN_SHELL_LAYOUT profile=TV_10FT size=1920x1080' in '[    0.000000] Linux version 6.12.121 (kavin@SOULLEP) (x86_64-linux-gcc.br_real (Buildroot 2021.11-10014-g6257e8c) 12...5558] ---[ end Kernel panic - not syncing: VFS: Unable to mount root fs on "/dev/vda" or unknown-block(253,0) ]---\n\n'
+
+tests\unit\test_tv_profile.py:137: AssertionError
+___ test_shell_lockscreen_uses_kain_authctl_pin_unlock_and_strict_fallback ____
+
+    def test_shell_lockscreen_uses_kain_authctl_pin_unlock_and_strict_fallback():
+        shell_rs = (ROOT / "apps/slint/crates/kain-apps/src/shell.rs").read_text(encoding="utf-8")
+        m_fn = re.search(r"fn verify_pin_against_authd\(.*?\n\}", shell_rs, re.DOTALL)
+>       assert m_fn is not None, "verify_pin_against_authd helper missing in shell.rs"
+E       AssertionError: verify_pin_against_authd helper missing in shell.rs
+E       assert None is not None
+
+tests\unit\test_universal_os_subsystems.py:169: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/boot/test_osdev_and_pendrives.py::TestOSDevAndPendrives::test_01_laptop_pendrive_complete_and_verified
+FAILED tests/files/test_kain_files_e2e.py::test_security_token_and_range_streaming
+FAILED tests/files/test_kain_files_e2e.py::test_10k_files_load_and_search_perf
+FAILED tests/files/test_kain_files_e2e.py::test_e2e_playwright_viewports_fixtures_and_review_shots
+FAILED tests/prelaunch/test_release_readiness.py::TestReleaseReadiness::test_04_release_images_sha256_and_ed25519_sig
+FAILED tests/ui/test_layout_overlaps.py::TestLayoutAndOverlaps::test_simulator_top_bar_pills_have_zero_overlap
+FAILED tests/unit/test_tv_profile.py::test_on_disk_tv_qemu_screenshot_and_serial_log
+FAILED tests/unit/test_universal_os_subsystems.py::test_shell_lockscreen_uses_kain_authctl_pin_unlock_and_strict_fallback
+ERROR tests/prelaunch/test_launch_ready_e2e.py::TestLaunchReadyE2E::test_01_boot_preload_and_top_bar_pills
+ERROR tests/prelaunch/test_launch_ready_e2e.py::TestLaunchReadyE2E::test_02_google_files_explorer_categories_and_preview
+ERROR tests/prelaunch/test_launch_ready_e2e.py::TestLaunchReadyE2E::test_03_edge_browser_tabs_navigation_and_widgets
+ERROR tests/prelaunch/test_launch_ready_e2e.py::TestLaunchReadyE2E::test_04_google_phone_keypad_call_and_tabs
+ERROR tests/prelaunch/test_launch_ready_e2e.py::TestLaunchReadyE2E::test_05_messenger_threads_and_send_button
+ERROR tests/prelaunch/test_launch_ready_e2e.py::TestLaunchReadyE2E::test_06_wps_viewer_terminal_settings_store_and_snap
+ERROR tests/prelaunch/test_launch_ready_e2e.py::TestLaunchReadyE2E::test_07_fullscreen_toggle_and_lenovo_tablet_zui_mode
+ERROR tests/ui/test_full_e2e_interactions.py::TestFullE2EInteractions::test_01_embedded_widgets_survive_metrics_tick_across_all_apps
+ERROR tests/ui/test_full_e2e_interactions.py::TestFullE2EInteractions::test_02_typing_and_actions_work_in_web_shell_settings_store
+ERROR tests/ui/test_full_e2e_interactions.py::TestFullE2EInteractions::test_03_all_24_apps_and_3_device_modes_render_cleanly
 Traceback (most recent call last):
-  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 1571, in <module>
+  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 1591, in <module>
     raise SystemExit(main())
                      ^^^^^^
-  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 1550, in main
+  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 1570, in main
     res = boot_kain_tablet(arch=arch, wait_sec=args.wait, gui=args.gui, xres=xr, yres=yr, output_dir=output_dir)
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 621, in boot_kain_tablet
+  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 641, in boot_kain_tablet
     return boot_kain_desktop(
            ^^^^^^^^^^^^^^^^^^
-  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 418, in boot_kain_desktop
+  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 421, in boot_kain_desktop
     layout_info = _parse_and_check_layout(buf, xres, yres, png_path) if verify_login else {}
                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 236, in _parse_and_check_layout
     raise RuntimeError(f"Missing KAIN_SHELL_LAYOUT report in serial log for {exp_w}x{exp_h}")
 RuntimeError: Missing KAIN_SHELL_LAYOUT report in serial log for 1180x820
 Traceback (most recent call last):
-  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 1571, in <module>
+  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 1591, in <module>
     raise SystemExit(main())
                      ^^^^^^
-  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 1555, in main
+  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 1575, in main
     res = boot_kain_tv(arch=arch, wait_sec=args.wait, gui=args.gui, xres=xr or 1920, yres=yr or 1080, output_dir=output_dir)
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 648, in boot_kain_tv
+  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 668, in boot_kain_tv
     res = boot_kain_desktop(
           ^^^^^^^^^^^^^^^^^^
-  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 418, in boot_kain_desktop
+  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 421, in boot_kain_desktop
     layout_info = _parse_and_check_layout(buf, xres, yres, png_path) if verify_login else {}
                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 236, in _parse_and_check_layout
     raise RuntimeError(f"Missing KAIN_SHELL_LAYOUT report in serial log for {exp_w}x{exp_h}")
 RuntimeError: Missing KAIN_SHELL_LAYOUT report in serial log for 1920x1080
-[SPRINT] Running pytest: C:\Program Files\Python311\python.exe -m pytest tests -q
-.............F.......................................................... [  5%]
-........................................................................ [ 11%]
-........................................................................ [ 17%]
-........................................................................ [ 23%]
-........................................................................ [ 29%]
-........................................................................ [ 35%]
-........................................................................ [ 40%]
-........................................................................ [ 46%]
-........................................................................ [ 52%]
-........................................................................ [ 58%]
-........................................................................ [ 64%]
-........................................................................ [ 70%]
-........................................................................ [ 75%]
-........................................................................ [ 81%]
-.....................................................................EEE [ 87%]
-EEEE...
+8 failed, 1229 passed, 10 errors in 213.69s (0:03:33)
 [SPRINT] Running qemu:kain-desktop: C:\Program Files\Python311\python.exe tools/qemu/qemu_bench.py --profile kain-desktop
-[VM-BENCH] Launching KAIN_OS x86_64: C:\Program Files\qemu\qemu-system-x86_64.exe -machine q35 -cpu qemu64 -m 1024 -smp 2 -vga none -device virtio-gpu-pci,xres=1280,yres=720 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-desktop\bzImage -drive file=D:\KAIN CORP\KAIN_OS\images\kain-desktop\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyS0,115200 console=tty0 -monitor tcp:127.0.0.1:63180,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=63181,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log,logappend=off -serial chardev:ser0 -display none
+[VM-BENCH] Launching KAIN_OS x86_64: C:\Program Files\qemu\qemu-system-x86_64.exe -machine q35 -cpu qemu64 -m 1024 -smp 2 -vga none -device virtio-gpu-pci,xres=1280,yres=720 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-desktop\bzImage -drive file=D:\KAIN CORP\KAIN_OS\images\kain-desktop\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyS0,115200 console=tty0 -monitor tcp:127.0.0.1:57432,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=57433,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_x86_64_serial.log,logappend=off -serial chardev:ser0 -display none
 [VERIFIED-ON-VM] kain-desktop: screenshot=D:\KAIN CORP\KAIN_OS\images\screenshots\kain_x86_64_qemu_boot.png serial=D:\KAIN CORP\KAIN_OS\evidence\phase1\kain_x86_64_serial.log layout={'profile': 'LAPTOP_HORIZON', 'width': 1280, 'height': 720, 'rects': 5, 'clips': 0, 'overlaps': 0}
 [SPRINT] Running qemu:kain-live-uefi: C:\Program Files\Python311\python.exe tools/qemu/qemu_bench.py --profile kain-live-uefi
-[VM-BENCH] Launching KAIN_OS Live UEFI (OVMF=edk2-x86_64-code.fd, media=kain-os-x86_64-live.img): C:\Program Files\qemu\qemu-system-x86_64.exe -machine q35 -cpu qemu64 -m 2048 -smp 2 -drive if=pflash,format=raw,readonly=on,file=C:\Program Files\qemu\share\edk2-x86_64-code.fd -vga none -device virtio-gpu-pci,xres=1366,yres=768 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -drive if=none,id=usb0,file=D:\KAIN CORP\KAIN_OS\images\kain-desktop\kain-os-x86_64-live.img,format=raw,readonly=on -device usb-storage,drive=usb0 -monitor tcp:127.0.0.1:63218,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=63219,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_live_uefi_serial.log,logappend=off -serial chardev:ser0 -display none
+[VM-BENCH] Launching KAIN_OS Live UEFI (OVMF=edk2-x86_64-code.fd, media=kain-os-x86_64-live.img): C:\Program Files\qemu\qemu-system-x86_64.exe -machine q35 -cpu qemu64 -m 2048 -smp 2 -drive if=pflash,format=raw,readonly=on,file=C:\Program Files\qemu\share\edk2-x86_64-code.fd -vga none -device virtio-gpu-pci,xres=1366,yres=768 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -drive if=none,id=usb0,file=D:\KAIN CORP\KAIN_OS\images\kain-desktop\kain-os-x86_64-live.img,format=raw,readonly=on -device usb-storage,drive=usb0 -monitor tcp:127.0.0.1:57444,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=57445,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_live_uefi_serial.log,logappend=off -serial chardev:ser0 -display none
 [VERIFIED-ON-VM] kain-live-uefi: screenshot=D:\KAIN CORP\KAIN_OS\images\screenshots\kain_live_uefi_ovmf.png serial=D:\KAIN CORP\KAIN_OS\evidence\phase1\kain_live_uefi_serial.log layout={'profile': 'LAPTOP_HORIZON', 'width': 1366, 'height': 768, 'rects': 5, 'clips': 0, 'overlaps': 0}
 [SPRINT] Running qemu:kain-tablet-aarch64: C:\Program Files\Python311\python.exe tools/qemu/qemu_bench.py --profile kain-tablet --arch aarch64
-[VM-BENCH] Launching KAIN_OS ARM64 Phone: C:\Program Files\qemu\qemu-system-aarch64.exe -machine virt,gic-version=3 -cpu cortex-a72 -m 1024 -smp 2 -device virtio-gpu-pci,xres=820,yres=1180 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-tablet\aarch64\Image -drive file=D:\KAIN CORP\KAIN_OS\images\kain-tablet\aarch64\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyAMA0,115200 console=tty0 KAIN_PROFILE=tablet -monitor tcp:127.0.0.1:56130,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=56131,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_tablet_aarch64_serial.log,logappend=off -serial chardev:ser0 -display none
+[VM-BENCH] Launching KAIN_OS ARM64 Phone: C:\Program Files\qemu\qemu-system-aarch64.exe -machine virt,gic-version=3 -cpu cortex-a72 -m 1024 -smp 2 -device virtio-gpu-pci,xres=820,yres=1180 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-tablet\aarch64\Image -drive file=D:\KAIN CORP\KAIN_OS\images\kain-tablet\aarch64\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyAMA0,115200 console=tty0 KAIN_PROFILE=tablet -monitor tcp:127.0.0.1:57450,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=57451,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_tablet_aarch64_serial.log,logappend=off -serial chardev:ser0 -display none
 [VERIFIED-ON-VM] kain-tablet (aarch64): screenshot=D:\KAIN CORP\KAIN_OS\images\screenshots\kain_tablet_aarch64_820x1180_qemu.png serial=D:\KAIN CORP\KAIN_OS\evidence\phase1\kain_tablet_aarch64_serial.log layout={'profile': 'TABLET_SLATE', 'width': 820, 'height': 1180, 'rects': 4, 'clips': 0, 'overlaps': 0}
 [SPRINT] Running qemu:kain-tablet-x86_64: C:\Program Files\Python311\python.exe tools/qemu/qemu_bench.py --profile kain-tablet --arch x86_64
-[VM-BENCH] Launching KAIN_OS x86_64: C:\Program Files\qemu\qemu-system-x86_64.exe -machine q35 -cpu qemu64 -m 1024 -smp 2 -vga none -device virtio-gpu-pci,xres=1180,yres=820 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-tablet\x86_64\bzImage -drive file=D:\KAIN CORP\KAIN_OS\images\kain-tablet\x86_64\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyS0,115200 console=tty0 KAIN_PROFILE=tablet -monitor tcp:127.0.0.1:56142,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=56143,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_tablet_x86_64_serial.log,logappend=off -serial chardev:ser0 -display none
+[VM-BENCH] Launching KAIN_OS x86_64: C:\Program Files\qemu\qemu-system-x86_64.exe -machine q35 -cpu qemu64 -m 1024 -smp 2 -vga none -device virtio-gpu-pci,xres=1180,yres=820 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-tablet\x86_64\bzImage -drive file=D:\KAIN CORP\KAIN_OS\images\kain-tablet\x86_64\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyS0,115200 console=tty0 KAIN_PROFILE=tablet -monitor tcp:127.0.0.1:57457,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=57458,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_tablet_x86_64_serial.log,logappend=off -serial chardev:ser0 -display none
 [SPRINT] Running qemu:kain-phone: C:\Program Files\Python311\python.exe tools/qemu/qemu_bench.py --profile kain-phone
-[VM-BENCH] Launching KAIN_OS ARM64 Phone: C:\Program Files\qemu\qemu-system-aarch64.exe -machine virt,gic-version=3 -cpu cortex-a72 -m 1024 -smp 2 -device virtio-gpu-pci,xres=768,yres=1280 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-phone\Image -drive file=D:\KAIN CORP\KAIN_OS\images\kain-phone\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyAMA0,115200 console=tty0 -monitor tcp:127.0.0.1:56151,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=56152,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_aarch64_serial.log,logappend=off -serial chardev:ser0 -display none
+[VM-BENCH] Launching KAIN_OS ARM64 Phone: C:\Program Files\qemu\qemu-system-aarch64.exe -machine virt,gic-version=3 -cpu cortex-a72 -m 1024 -smp 2 -device virtio-gpu-pci,xres=768,yres=1280 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-phone\Image -drive file=D:\KAIN CORP\KAIN_OS\images\kain-phone\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyAMA0,115200 console=tty0 -monitor tcp:127.0.0.1:57470,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=57471,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_aarch64_serial.log,logappend=off -serial chardev:ser0 -display none
 [VERIFIED-ON-VM] kain-phone: screenshot=D:\KAIN CORP\KAIN_OS\images\screenshots\kain_aarch64_phone_qemu.png serial=D:\KAIN CORP\KAIN_OS\evidence\phase1\kain_aarch64_serial.log layout={'profile': 'PHONE_PULSE', 'width': 768, 'height': 1280, 'rects': 4, 'clips': 0, 'overlaps': 0}
 [SPRINT] Running qemu:kain-tv: C:\Program Files\Python311\python.exe tools/qemu/qemu_bench.py --profile kain-tv
-[VM-BENCH] Launching KAIN_OS x86_64: C:\Program Files\qemu\qemu-system-x86_64.exe -machine q35 -cpu qemu64 -m 1024 -smp 2 -vga none -device virtio-gpu-pci,xres=1920,yres=1080 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-tv\x86_64\bzImage -drive file=D:\KAIN CORP\KAIN_OS\images\kain-tv\x86_64\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyS0,115200 console=tty0 KAIN_PROFILE=tv -monitor tcp:127.0.0.1:51382,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=51383,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_tv_x86_64_serial.log,logappend=off -serial chardev:ser0 -display none
+[VM-BENCH] Launching KAIN_OS x86_64: C:\Program Files\qemu\qemu-system-x86_64.exe -machine q35 -cpu qemu64 -m 1024 -smp 2 -vga none -device virtio-gpu-pci,xres=1920,yres=1080 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-tv\x86_64\bzImage -drive file=D:\KAIN CORP\KAIN_OS\images\kain-tv\x86_64\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyS0,115200 console=tty0 KAIN_PROFILE=tv -monitor tcp:127.0.0.1:57077,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=57078,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/phase1/kain_tv_x86_64_serial.log,logappend=off -serial chardev:ser0 -display none
 [SPRINT] Wrote D:\KAIN CORP\KAIN_OS\evidence\automation\sprint_state.json, D:\KAIN CORP\KAIN_OS\evidence\automation\sprint_history.jsonl, and D:\KAIN CORP\KAIN_OS\docs\REMAINING_GAPS.md
 
-Finished: 2026-12-21T09:57:23+05:30 (exit=0)
+Finished: 2026-12-22T10:06:02+05:30 (exit=1)

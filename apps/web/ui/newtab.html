@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="pwa_demo/icon.svg" type="image/svg+xml">
+  <title>New Tab — KAIN Web</title>
+  <style>
+    :root {
+      --bg-void: #070A12;
+      --bg-panel: #0E1424;
+      --bg-card: #131B2E;
+      --bg-hover: #1A243D;
+      --border: #243356;
+      --cyan: #00F0FF;
+      --violet: #A855F7;
+      --green: #34D399;
+      --text: #F5F3FF;
+      --muted: #C4C9DB;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 50% 0%, #101B34 0%, #070A12 65%);
+      color: var(--text);
+      font-family: Inter, system-ui, "DejaVu Sans", "Lohit Tamil", "Lohit Devanagari", sans-serif;
+      font-size: 14px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 0.4px;
+      color: var(--cyan);
+    }
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .search-form {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .search-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.22);
+    }
+    .search-btn {
+      min-height: 46px;
+      padding: 0 20px;
+      border-radius: 10px;
+      border: 1px solid var(--cyan);
+      background: var(--bg-card);
+      color: var(--cyan);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .search-btn:hover { background: var(--bg-hover); }
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 88px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--text);
+    }
+    .tile:hover {
+      border-color: var(--cyan);
+      background: var(--bg-card);
+    }
+    .tile-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+    .tile-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .panels {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .panel h2 {
+      margin: 0;
+      font-size: 15px;
+      color: var(--violet);
+    }
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .status-val {
+      color: var(--green);
+      font-weight: 600;
+    }
+    .bookmark-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bookmark-list a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .bookmark-list a:hover { border-color: var(--cyan); }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>KAIN Web</h1>
+      <p>Private, Sandboxed &amp; Local-First Browser &middot; தமிழ் / हिन्दी / English</p>
+    </header>
+
+    <form class="search-form" id="nav-form">
+      <input class="search-input" id="nav-input" type="text" placeholder="Enter URL or search privately" aria-label="Address or search">
+      <button class="search-btn" type="submit">Go</button>
+    </form>
+
+    <section class="tiles" aria-label="Quick Links">
+      <a class="tile" href="about.html">
+        <span class="tile-title">About KAIN Web</span>
+        <span class="tile-desc">Sandbox, privacy, DoH &amp; Media/DRM capabilities</span>
+      </a>
+      <a class="tile" href="media_test.html">
+        <span class="tile-title">Media &amp; HLS Player</span>
+        <span class="tile-desc">H.264/VP9/HLS + multilingual WebVTT captions</span>
+      </a>
+      <a class="tile" href="pwa_demo/index.html">
+        <span class="tile-title">PWA Install Demo</span>
+        <span class="tile-desc">Manifest + offline Service Worker verification</span>
+      </a>
+      <a class="tile" href="../test_page.html">
+        <span class="tile-title">Engine Diagnostics</span>
+        <span class="tile-desc">WebKitGTK DOM, viewport &amp; font shaping check</span>
+      </a>
+    </section>
+
+    <section class="panels">
+      <article class="panel">
+        <h2>Shields &amp; Telemetry</h2>
+        <div class="status-line"><span>Ad &amp; Tracker Filter</span><span class="status-val">Active</span></div>
+        <div class="status-line"><span>HTTPS-First Upgrade</span><span class="status-val">Active</span></div>
+        <div class="status-line"><span>Process Sandbox</span><span class="status-val">Bubblewrap + Seccomp</span></div>
+        <div class="status-line"><span>OS Telemetry</span><span class="status-val">Zero</span></div>
+      </article>
+      <article class="panel">
+        <h2>Default Bookmarks</h2>
+        <ul class="bookmark-list" id="bookmarks">
+          <li><a href="about.html">KAIN Web Runtime Info</a></li>
+          <li><a href="media_test.html">Offline HTML5 &amp; HLS Media Suite</a></li>
+          <li><a href="pwa_demo/index.html">KAIN Web Notes PWA</a></li>
+        </ul>
+      </article>
+    </section>
+  </main>
+  <script>
+    (function () {
+      var form = document.getElementById("nav-form");
+      var inp = document.getElementById("nav-input");
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var v = (inp.value || "").trim();
+        if (!v) return;
+        if (/^https?:\/\//i.test(v) || /^file:\/\//i.test(v) || /^about:/i.test(v) || /^kain:/i.test(v)) {
+          window.location.href = v;
+        } else if (v.indexOf(".") !== -1 && v.indexOf(" ") === -1) {
+          window.location.href = "https://" + v;
+        } else {
+          window.location.href = "https://duckduckgo.com/?q=" + encodeURIComponent(v);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

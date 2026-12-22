@@ -1,6 +1,12 @@
-use crate::{schedule_app_report, KainSettingsApp, NetIfaceRow};
-use kain_theme::{kain_store_dir, read_mem_mb, read_trimmed, write_synced};
-use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use crate::{schedule_app_report, KainSettingsApp, KainTheme, NetIfaceRow, PortalGrantRow};
+use kain_theme::{
+    is_touch_profile_width, kain_store_dir, load_portal_grants, probe_firewall_status,
+    read_authd_status, read_boot_theme, read_mem_mb, read_power_summary, read_reduced_motion,
+    read_scale_pct, read_theme_dark, read_trimmed, save_boot_theme, save_reduced_motion,
+    save_scale_pct, save_theme_dark, toggle_authd_lockdown, toggle_portal_grant, write_synced,
+    LayoutBox,
+};
+use slint::{ComponentHandle, Global, ModelRc, SharedString, VecModel};
 use std::collections::HashMap;
 use std::ffi::CStr;
 use std::fs;
@@ -55,8 +61,22 @@ fn collect_ifaces() -> Vec<NetIfaceRow> {
     rows
 }
 
+fn refresh_portal_ui(ui: &KainSettingsApp) {
+    let (raw_grants, portal_status) = load_portal_grants();
+    let rows: Vec<PortalGrantRow> = raw_grants
+        .into_iter()
+        .map(|g| PortalGrantRow {
+            app: SharedString::from(g.app),
+            cap: SharedString::from(g.cap),
+            allowed: g.allowed,
+        })
+        .collect();
+    ui.set_portal_status(SharedString::from(portal_status));
+    ui.set_grants(ModelRc::from(Rc::new(VecModel::from(rows))));
+}
+
 fn populate(ui: &KainSettingsApp) {
-    let rel = read_trimmed("/proc/sys/kernel/osrelease").unwrap_or_else(|| "6.12.121".into());
+    let rel = read_trimmed("/proc/sys/kernel/osrelease").unwrap_or_else(|| "unknown".into());
     ui.set_kernel_str(SharedString::from(format!("Linux {} {}", rel, std::env::consts::ARCH)));
     ui.set_hostname_str(SharedString::from(
         read_trimmed("/etc/hostname").unwrap_or_else(|| "kain-os".into()),
@@ -64,21 +84,27 @@ fn populate(ui: &KainSettingsApp) {
     let (used, total) = read_mem_mb();
     ui.set_mem_str(SharedString::from(format!("{} / {} MB", used, total)));
     ui.set_lsm_str(SharedString::from(
-        read_trimmed("/sys/kernel/security/lsm").unwrap_or_else(|| "landlock,apparmor".into()),
+        read_trimmed("/sys/kernel/security/lsm").unwrap_or_else(|| "unavailable".into()),
     ));
-    let pwr = fs::read_to_string("/run/kain-power.status")
-        .ok()
-        .map(|s| s.lines().collect::<Vec<_>>().join(" | "))
-        .unwrap_or_else(|| "kain-power active (AC / schedutil)".into());
-    ui.set_power_str(SharedString::from(pwr));
+    ui.set_fw_str(SharedString::from(probe_firewall_status()));
+
+    let pwr = read_power_summary();
+    ui.set_battery_str(SharedString::from(pwr.battery_text));
+    ui.set_backlight_str(SharedString::from(pwr.backlight_text));
+    ui.set_thermal_str(SharedString::from(pwr.thermal_text));
+
+    let (lockdown, auth_s) = read_authd_status();
+    ui.set_lockdown_active(lockdown);
+    ui.set_auth_str(SharedString::from(auth_s));
+
+    refresh_portal_ui(ui);
     ui.set_ifaces(ModelRc::from(Rc::new(VecModel::from(collect_ifaces()))));
 }
 
 fn load_prefs() -> (i32, bool, String) {
     let (dir, _) = kain_store_dir("settings");
     let mut lang = 0i32;
-    let mut reduced = std::path::Path::new("/etc/kain/reduced_motion").exists()
-        || std::path::Path::new("/run/kain-reduced-motion").exists();
+    let mut reduced = read_reduced_motion();
     let mut prof = "Balanced".to_string();
     if let Ok(txt) = fs::read_to_string(dir.join("prefs.conf")) {
         for line in txt.lines() {
@@ -96,19 +122,28 @@ fn load_prefs() -> (i32, bool, String) {
 
 fn save_prefs(lang: i32, reduced: bool, prof: &str) {
     let (dir, _) = kain_store_dir("settings");
-    let body = format!("lang={}\nreduced_motion={}\nprofile={}\n", lang, if reduced { 1 } else { 0 }, prof);
+    let body = format!(
+        "lang={}\nreduced_motion={}\nprofile={}\n",
+        lang,
+        if reduced { 1 } else { 0 },
+        prof
+    );
     let _ = write_synced(&dir.join("prefs.conf"), &body);
-    if reduced {
-        let _ = fs::write("/run/kain-reduced-motion", "1\n");
-    } else {
-        let _ = fs::remove_file("/run/kain-reduced-motion");
-    }
+    save_reduced_motion(reduced);
 }
 
 pub fn run() {
     let ui = KainSettingsApp::new().expect("create KainSettingsApp");
+    let dark = read_theme_dark();
+    let theme = KainTheme::get(&ui);
+    theme.set_dark_mode(dark);
+    theme.invoke_sync_palette();
+
     let (lang, reduced, prof) = load_prefs();
     ui.set_lang_idx(lang);
+    ui.set_dark_mode(dark);
+    ui.set_scale_pct(read_scale_pct());
+    ui.set_boot_theme(SharedString::from(read_boot_theme()));
     ui.set_reduced_motion(reduced);
     ui.set_active_profile(SharedString::from(prof));
     populate(&ui);
@@ -119,29 +154,99 @@ pub fn run() {
             populate(&app);
         }
     });
+
     let ui_w2 = ui.as_weak();
     ui.on_profile_selected(move |gov| {
-        let _ = fs::write("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor", format!("{}\n", gov));
+        let _ = fs::write(
+            "/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor",
+            format!("{}\n", gov),
+        );
         if let Some(app) = ui_w2.upgrade() {
-            save_prefs(app.get_lang_idx(), app.get_reduced_motion(), app.get_active_profile().as_str());
+            save_prefs(
+                app.get_lang_idx(),
+                app.get_reduced_motion(),
+                app.get_active_profile().as_str(),
+            );
         }
     });
+
     let ui_w3 = ui.as_weak();
     ui.on_lang_selected(move |idx| {
         if let Some(app) = ui_w3.upgrade() {
-            save_prefs(idx, app.get_reduced_motion(), app.get_active_profile().as_str());
+            save_prefs(
+                idx,
+                app.get_reduced_motion(),
+                app.get_active_profile().as_str(),
+            );
         }
     });
+
+    let ui_wt = ui.as_weak();
+    ui.on_toggle_theme(move || {
+        if let Some(app) = ui_wt.upgrade() {
+            let next = !app.get_dark_mode();
+            app.set_dark_mode(next);
+            save_theme_dark(next);
+            let theme = KainTheme::get(&app);
+            theme.set_dark_mode(next);
+            theme.invoke_sync_palette();
+        }
+    });
+
+    ui.on_scale_selected(move |pct| {
+        save_scale_pct(pct);
+    });
+
+    ui.on_boot_theme_selected(move |bt| {
+        save_boot_theme(bt.as_str());
+    });
+
     let ui_w4 = ui.as_weak();
     ui.on_toggle_reduced_motion(move || {
         if let Some(app) = ui_w4.upgrade() {
             let next = !app.get_reduced_motion();
             app.set_reduced_motion(next);
-            save_prefs(app.get_lang_idx(), next, app.get_active_profile().as_str());
+            save_prefs(
+                app.get_lang_idx(),
+                next,
+                app.get_active_profile().as_str(),
+            );
         }
     });
 
+    let ui_wl = ui.as_weak();
+    ui.on_toggle_lockdown(move || {
+        if let Some(app) = ui_wl.upgrade() {
+            let enable = !app.get_lockdown_active();
+            let (next_lockdown, msg) = toggle_authd_lockdown(enable, None);
+            app.set_lockdown_active(next_lockdown);
+            app.set_auth_str(SharedString::from(msg));
+            refresh_portal_ui(&app);
+        }
+    });
+
+    let ui_wg = ui.as_weak();
+    ui.on_toggle_grant(move |app_id, cap, allow| {
+        let _ = toggle_portal_grant(app_id.as_str(), cap.as_str(), allow);
+        if let Some(app) = ui_wg.upgrade() {
+            refresh_portal_ui(&app);
+        }
+    });
+
+    ui.on_close_window(|| {
+        let _ = slint::quit_event_loop();
+    });
+
     ui.show().expect("show KainSettingsApp");
-    schedule_app_report(&ui, "org.kainos.settings", String::new());
+    schedule_app_report(&ui, "org.kainos.settings", String::new(), |w, h| {
+        let th = if is_touch_profile_width(w) { 44.0 } else { 32.0 };
+        let inner_w = (w - 24.0).max(1.0);
+        vec![
+            LayoutBox::container("settings_hdr", 1, 12.0, 12.0, inner_w, 96.0, w, h),
+            LayoutBox::pill("settings_sync", 2, (w - 134.0).max(12.0), 20.0, 64.0, th, w, h, "SYNC", 12.0),
+            LayoutBox::pill("settings_close", 2, (w - 64.0).max(82.0), 20.0, 44.0, th, w, h, "X", 12.0),
+            LayoutBox::container("settings_body", 1, 12.0, 118.0, inner_w, (h - 130.0).max(40.0), w, h),
+        ]
+    });
     ui.run().expect("run KainSettingsApp");
 }

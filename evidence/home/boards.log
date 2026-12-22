@@ -1,0 +1,265 @@
+Output: /mnt/d/KAIN CORP/KAIN_OS/dist/pine-xnLL0YCn
+make: Entering directory '/tmp/tmp.aTrDIVnOES/compositor'
+/home/kavin/kain-build/br-output/phone/host/bin/wayland-scanner server-header protocols/xdg-shell.xml protocols/xdg-shell-protocol.h
+/home/kavin/kain-build/br-output/phone/host/bin/wayland-scanner server-header protocols/wlr-layer-shell-unstable-v1.xml protocols/wlr-layer-shell-unstable-v1-protocol.h
+/home/kavin/kain-build/br-output/phone/host/bin/aarch64-linux-gcc -Wall -Wextra -Wshadow -Wpointer-arith -Wstrict-prototypes -std=c11 -O2 -g -Iprotocols -Isrc -I/home/kavin/kain-build/br-output/phone/host/bin/../aarch64-buildroot-linux-gnu/sysroot/usr/include/libdrm -I/home/kavin/kain-build/br-output/phone/host/bin/../aarch64-buildroot-linux-gnu/sysroot/usr/include/pixman-1  -c src/main.c -o src/main.o
+/home/kavin/kain-build/br-output/phone/host/bin/aarch64-linux-gcc src/main.o -o kain-compositor -L/home/kavin/kain-build/br-output/phone/host/bin/../aarch64-buildroot-linux-gnu/sysroot/usr/lib -lwlroots -lwayland-server -linput -lxkbcommon  -lm
+[COMPOSITOR] Built: kain-compositor
+make: Leaving directory '/tmp/tmp.aTrDIVnOES/compositor'
+/tmp/tmp.aTrDIVnOES/loader.deb: OK
+make: Entering directory '/home/kavin/kain-build/br-output/phone/build/linux-6.6.37'
+  CC [M]  /tmp/tmp.aTrDIVnOES/panel-feixin-k101-im2ba02.o
+  CC [M]  /tmp/tmp.aTrDIVnOES/panel-ilitek-ili9881c.o
+  MODPOST /tmp/tmp.aTrDIVnOES/Module.symvers
+  CC [M]  /tmp/tmp.aTrDIVnOES/panel-feixin-k101-im2ba02.mod.o
+  LD [M]  /tmp/tmp.aTrDIVnOES/panel-feixin-k101-im2ba02.ko
+  CC [M]  /tmp/tmp.aTrDIVnOES/panel-ilitek-ili9881c.mod.o
+  LD [M]  /tmp/tmp.aTrDIVnOES/panel-ilitek-ili9881c.ko
+make: Leaving directory '/home/kavin/kain-build/br-output/phone/build/linux-6.6.37'
+Pine64 PinePhone (1.2)
+Creating regular file /tmp/tmp.aTrDIVnOES/pinephone-1.2/boot.ext2
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs: rm /etc/shadow
+
+debugfs: write /tmp/tmp.cfeWHrg3Ng/shadow /etc/shadow
+Allocated inode: 203
+debugfs: set_inode_field /etc/shadow mode 0100600
+debugfs: rm /usr/bin/kain-apps
+
+debugfs: write apps/slint/dist/aarch64/kain-apps /usr/bin/kain-apps
+Allocated inode: 2728
+debugfs: set_inode_field /usr/bin/kain-apps mode 0100755
+debugfs: symlink /usr/bin/kain-saveit /usr/bin/kain-apps
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+Inode: 2728   Type: regular    Mode:  0755   Flags: 0x80000
+debugfs 1.47.0 (5-Feb-2023)
+debugfs: rm /usr/bin/kain-compositor
+
+debugfs: write /tmp/tmp.aTrDIVnOES/compositor/kain-compositor /usr/bin/kain-compositor
+Allocated inode: 2736
+debugfs: set_inode_field /usr/bin/kain-compositor mode 0100755
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+/usr/share/X11/xkb/rules/evdev: File not found by ext2_lookup 
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+Verified locked root credential and ARM64 shell
+debugfs 1.47.0 (5-Feb-2023)
+Allocated inode: 4434
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+Fast link dest: "/sbin/udevadm"
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+rootfs: 4435/32768 files (0.9% non-contiguous), 63440/131072 blocks
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+KAINBOOT: 15/16384 files (0.0% non-contiguous), 11251/16384 blocks
+Checking that no-one is using this disk right now ... OK
+
+Disk /tmp/tmp.aTrDIVnOES/pinephone-1.2.img: 584 MiB, 612368384 bytes, 1196032 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+
+>>> Script header accepted.
+>>> Script header accepted.
+>>> Created a new DOS (MBR) disklabel with disk identifier 0x4b504831.
+/tmp/tmp.aTrDIVnOES/pinephone-1.2.img1: Created a new partition 1 of type 'Linux' and of size 64 MiB.
+/tmp/tmp.aTrDIVnOES/pinephone-1.2.img2: Created a new partition 2 of type 'Linux' and of size 512 MiB.
+/tmp/tmp.aTrDIVnOES/pinephone-1.2.img3: Done.
+
+New situation:
+Disklabel type: dos
+Disk identifier: 0x4b504831
+
+Device                                 Boot  Start     End Sectors  Size Id Type
+/tmp/tmp.aTrDIVnOES/pinephone-1.2.img1 *     16384  147455  131072   64M 83 Linux
+/tmp/tmp.aTrDIVnOES/pinephone-1.2.img2      147456 1196031 1048576  512M 83 Linux
+
+The partition table has been altered.
+Syncing disks.
+/tmp/tmp.aTrDIVnOES/pinephone-1.2.img:
+No errors detected.
+PineTab, Development Sample
+Creating regular file /tmp/tmp.aTrDIVnOES/pinetab/boot.ext2
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs: rm /etc/shadow
+
+debugfs: write /tmp/tmp.qUr0Aok6C3/shadow /etc/shadow
+Allocated inode: 203
+debugfs: set_inode_field /etc/shadow mode 0100600
+debugfs: rm /usr/bin/kain-apps
+
+debugfs: write apps/slint/dist/aarch64/kain-apps /usr/bin/kain-apps
+Allocated inode: 2728
+debugfs: set_inode_field /usr/bin/kain-apps mode 0100755
+debugfs: symlink /usr/bin/kain-saveit /usr/bin/kain-apps
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+Inode: 2728   Type: regular    Mode:  0755   Flags: 0x80000
+debugfs 1.47.0 (5-Feb-2023)
+debugfs: rm /usr/bin/kain-compositor
+
+debugfs: write /tmp/tmp.aTrDIVnOES/compositor/kain-compositor /usr/bin/kain-compositor
+Allocated inode: 2736
+debugfs: set_inode_field /usr/bin/kain-compositor mode 0100755
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+/usr/share/X11/xkb/rules/evdev: File not found by ext2_lookup 
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+Verified locked root credential and ARM64 shell
+debugfs 1.47.0 (5-Feb-2023)
+Allocated inode: 4434
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+Allocated inode: 4435
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+Fast link dest: "/sbin/udevadm"
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+rootfs: 4436/32768 files (0.9% non-contiguous), 63456/131072 blocks
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+KAINBOOT: 15/16384 files (0.0% non-contiguous), 11251/16384 blocks
+Checking that no-one is using this disk right now ... OK
+
+Disk /tmp/tmp.aTrDIVnOES/pinetab.img: 584 MiB, 612368384 bytes, 1196032 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+
+>>> Script header accepted.
+>>> Script header accepted.
+>>> Created a new DOS (MBR) disklabel with disk identifier 0x4b544231.
+/tmp/tmp.aTrDIVnOES/pinetab.img1: Created a new partition 1 of type 'Linux' and of size 64 MiB.
+/tmp/tmp.aTrDIVnOES/pinetab.img2: Created a new partition 2 of type 'Linux' and of size 512 MiB.
+/tmp/tmp.aTrDIVnOES/pinetab.img3: Done.
+
+New situation:
+Disklabel type: dos
+Disk identifier: 0x4b544231
+
+Device                           Boot  Start     End Sectors  Size Id Type
+/tmp/tmp.aTrDIVnOES/pinetab.img1 *     16384  147455  131072   64M 83 Linux
+/tmp/tmp.aTrDIVnOES/pinetab.img2      147456 1196031 1048576  512M 83 Linux
+
+The partition table has been altered.
+Syncing disks.
+/tmp/tmp.aTrDIVnOES/pinetab.img:
+No errors detected.
+PineTab, Early Adopter's version
+Creating regular file /tmp/tmp.aTrDIVnOES/pinetab-early-adopter/boot.ext2
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs: rm /etc/shadow
+
+debugfs: write /tmp/tmp.Vl4iMnHxZb/shadow /etc/shadow
+Allocated inode: 203
+debugfs: set_inode_field /etc/shadow mode 0100600
+debugfs: rm /usr/bin/kain-apps
+
+debugfs: write apps/slint/dist/aarch64/kain-apps /usr/bin/kain-apps
+Allocated inode: 2728
+debugfs: set_inode_field /usr/bin/kain-apps mode 0100755
+debugfs: symlink /usr/bin/kain-saveit /usr/bin/kain-apps
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+Inode: 2728   Type: regular    Mode:  0755   Flags: 0x80000
+debugfs 1.47.0 (5-Feb-2023)
+debugfs: rm /usr/bin/kain-compositor
+
+debugfs: write /tmp/tmp.aTrDIVnOES/compositor/kain-compositor /usr/bin/kain-compositor
+Allocated inode: 2736
+debugfs: set_inode_field /usr/bin/kain-compositor mode 0100755
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+/usr/share/X11/xkb/rules/evdev: File not found by ext2_lookup 
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+Verified locked root credential and ARM64 shell
+debugfs 1.47.0 (5-Feb-2023)
+Allocated inode: 4434
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+Allocated inode: 4435
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+Fast link dest: "/sbin/udevadm"
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+rootfs: 4436/32768 files (0.9% non-contiguous), 63459/131072 blocks
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+KAINBOOT: 15/16384 files (0.0% non-contiguous), 11251/16384 blocks
+Checking that no-one is using this disk right now ... OK
+
+Disk /tmp/tmp.aTrDIVnOES/pinetab-early-adopter.img: 584 MiB, 612368384 bytes, 1196032 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+
+>>> Script header accepted.
+>>> Script header accepted.
+>>> Created a new DOS (MBR) disklabel with disk identifier 0x4b544232.
+/tmp/tmp.aTrDIVnOES/pinetab-early-adopter.img1: Created a new partition 1 of type 'Linux' and of size 64 MiB.
+/tmp/tmp.aTrDIVnOES/pinetab-early-adopter.img2: Created a new partition 2 of type 'Linux' and of size 512 MiB.
+/tmp/tmp.aTrDIVnOES/pinetab-early-adopter.img3: Done.
+
+New situation:
+Disklabel type: dos
+Disk identifier: 0x4b544232
+
+Device                                         Boot  Start     End Sectors  Size Id Type
+/tmp/tmp.aTrDIVnOES/pinetab-early-adopter.img1 *     16384  147455  131072   64M 83 Linux
+/tmp/tmp.aTrDIVnOES/pinetab-early-adopter.img2      147456 1196031 1048576  512M 83 Linux
+
+The partition table has been altered.
+Syncing disks.
+/tmp/tmp.aTrDIVnOES/pinetab-early-adopter.img:
+No errors detected.
+pinephone-1.2.img: OK
+pinetab.img: OK
+pinetab-early-adopter.img: OK
+Development images only. Physical boot has not been verified.

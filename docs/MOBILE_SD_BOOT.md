@@ -2,7 +2,7 @@
 
 **Development builds only · 21 December 2026 · UNVERIFIED on hardware**
 
-Use only the [final image directory](../dist/pine-PSP1MwHY/). Each image is 584 MiB. Earlier build directories are intermediate outputs. Confirm the board revision before selecting a file. If you cannot identify it, stop here.
+Use only the [final image directory](../dist/pine-T0Peh0p5/). Each image is 584 MiB. Earlier build directories are intermediate outputs. Confirm the board revision before selecting a file. If you cannot identify it, stop here.
 
 | Exact device | Image | LCD driver |
 |---|---|---|
@@ -10,7 +10,7 @@ Use only the [final image directory](../dist/pine-PSP1MwHY/). Each image is 584 
 | Original PineTab A64 Early Adopter | pinetab-early-adopter.img | ILI9881C |
 | PineTab A64 development sample | pinetab.img | Feixin K101-IM2BA02 |
 
-These files exclude PinePhone Pro, PineTab2, PineTab-V, iPhones and general Android hardware. Never use fastboot, internal storage or the synthetic pendrive payloads. The Linux device trees disable the eMMC controller. Firmware executes before Linux, so this does not guarantee isolation. There is no verified boot chain. The development console permits root login without a password. Keep the device offline, leave out the SIM, and use no personal data. Never rely on this build for emergency calls.
+These files exclude PinePhone Pro, PineTab2, PineTab-V, iPhones and general Android hardware. Never use fastboot, internal storage or the synthetic pendrive payloads. The Linux device trees disable the eMMC controller. Firmware executes before Linux, so this does not guarantee isolation. There is no verified boot chain. The root password is locked in these builds. Earlier builds allowed passwordless serial login. The graphical session still starts automatically and these images have no enrolled user authentication. Keep the device offline, leave out the SIM, and use no personal data. Never rely on this build for emergency calls.
 
 ## Before inserting a card
 
@@ -18,9 +18,9 @@ These files exclude PinePhone Pro, PineTab2, PineTab-V, iPhones and general Andr
 2. In PowerShell at the repository root, check the file against the recorded build digest. Change only the file name to match the board.
 
 ```powershell
-$folder = 'dist\pine-PSP1MwHY'
+$folder = 'dist\pine-T0Peh0p5'
 $name = 'pinetab-early-adopter.img'
-$expected = Get-Content 'evidence\baseline21\SHA256SUMS' | Where-Object { $_.EndsWith("  $name") }
+$expected = Get-Content 'evidence\home\SHA256SUMS' | Where-Object { $_.EndsWith("  $name") }
 if (-not $expected -or (Get-FileHash (Join-Path $folder $name)).Hash -ne $expected.Split(' ')[0]) { throw 'Wrong or damaged image' }
 ```
 
@@ -30,9 +30,9 @@ if (-not $expected -or (Get-FileHash (Join-Path $folder $name)).Hash -ne $expect
 
 ## What was tested
 
-**VERIFIED-ON-HOST** · [Build](../evidence/baseline21/pine-final.log), [readback](../evidence/baseline21/final-readback.txt) and [hashes](../evidence/baseline21/SHA256SUMS). Each MBR has the combined Allwinner SPL and U-Boot at 8 KiB, a 64 MiB ext2 boot partition starting at 8 MiB, and a 512 MiB ext4 root starting at 72 MiB. The readback lists the model, microSD status and eMMC status in that order.
+**VERIFIED-ON-HOST** · [Build](../evidence/home/boards.log), [hashes](../evidence/home/SHA256SUMS). Each MBR has the combined Allwinner SPL and U-Boot at 8 KiB, a 64 MiB ext2 boot partition starting at 8 MiB, and a 512 MiB ext4 root starting at 72 MiB. The builder compares the shell and shadow file after writing them to the staged root.
 
-**VERIFIED-ON-VM** · [Guest screenshots](../evidence/baseline21/pine-review.png). QEMU virt loaded an identical kernel directly, mounted partition two by PARTUUID in a disposable overlay and ran the mobile init script and KAIN shell. This skips BootROM, SPL, U-Boot, the physical LCD and board DTB. Both tablet screenshots have overlapping status text. The phone has excess empty space.
+**VERIFIED-ON-VM** · [Guest screenshots](../evidence/home/review.png). QEMU virt loaded an identical kernel directly, mounted partition two by PARTUUID in a disposable overlay and ran the mobile init script and KAIN shell. This skips BootROM, SPL, U-Boot, the physical LCD and board DTB. The launcher now shows a four-column app grid. Serial login prompted for a password in all three VMs.
 
 **UNVERIFIED** · Physical startup, touch, charging, thermal limits, suspend, radio, modem, camera, audio, updates and recovery. Hardware verification remains 0%.
 
@@ -41,8 +41,9 @@ if (-not $expected -or (Get-FileHash (Join-Path $folder $name)).Hash -ne $expect
 Use Ubuntu WSL with the matching Linux 6.6.37 Buildroot phone output, cross compiler, e2fsprogs, util-linux, device-tree-compiler and curl. The builder requires existing images under images/kain-phone and images/kain-tablet/aarch64. It creates a fresh output directory, prints its name and never selects a block device. Substitute the printed directory in the VM commands after rebuilding.
 
 ```powershell
+wsl.exe -- bash apps/slint/build-target.sh aarch64 -p kain-apps
 wsl.exe -- bash tools/release/build_pine_sd.sh
-python tools/qemu/check_pine_sd.py dist/pine-PSP1MwHY pinephone-1.2
-python tools/qemu/check_pine_sd.py dist/pine-PSP1MwHY pinetab-early-adopter
-python tools/qemu/check_pine_sd.py dist/pine-PSP1MwHY pinetab
+python tools/qemu/check_pine_sd.py dist/pine-T0Peh0p5 pinephone-1.2
+python tools/qemu/check_pine_sd.py dist/pine-T0Peh0p5 pinetab-early-adopter
+python tools/qemu/check_pine_sd.py dist/pine-T0Peh0p5 pinetab
 ```

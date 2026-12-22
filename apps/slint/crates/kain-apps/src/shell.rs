@@ -281,7 +281,7 @@ fn audit_shell_geometry(
         }
 
         let bell_lbl = format!("Alerts {}", ui.get_notify_count());
-        let bell_w = if is_phone { 58.0 } else { 72.0 };
+        let bell_w = 72.0;
         let osk_w = if is_phone { 46.0 } else { 54.0 };
         let lock_w = if is_phone { 48.0 } else { 58.0 };
         let mem_w = if !is_phone && !is_tablet {
@@ -364,12 +364,12 @@ fn audit_shell_geometry(
             h_px,
         ));
         let dock_labels: Vec<&str> = if is_phone {
-            vec!["Files", "Web", "Term", "Settings"]
+            vec!["SaveIt", "Web", "Term", "Settings"]
         } else if is_tablet {
-            vec!["Files", "Web", "Term", "Calc", "Phone", "Msg", "Settings"]
+            vec!["SaveIt", "Web", "Term", "Calc", "Phone", "Msg", "Settings"]
         } else {
             vec![
-                "Files", "Web", "Term", "Calc", "Phone", "Msg", "Cam", "Clock", "Settings",
+                "SaveIt", "Web", "Term", "Calc", "Phone", "Msg", "Cam", "Clock", "Settings",
             ]
         };
         let total_pills = dock_labels.len() as f32;

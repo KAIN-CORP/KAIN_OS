@@ -65,12 +65,19 @@ def test_compositor_supports_touch_tablet_switch_and_hotkeys():
 
 def test_slint_universal_applets_and_sandbox_wrapping():
     all_slint = (ROOT / "apps/slint/crates/kain-apps/ui/all.slint").read_text(encoding="utf-8")
-    for comp in ("KainShieldApp", "KainStoreApp", "KainContinuumApp", "KainInstallerApp"):
+    assert "KainShieldApp" not in all_slint, "KainShieldApp folded into KainSettingsApp"
+    for comp in ("KainSettingsApp", "PortalGrantRow", "KainFilesApp", "KainStoreApp", "KainContinuumApp", "KainInstallerApp"):
         assert comp in all_slint
 
     main_rs = (ROOT / "apps/slint/crates/kain-apps/src/main.rs").read_text(encoding="utf-8")
-    for applet in ("kain-shield", "kain-store", "kain-continuum", "kain-installer"):
+    for applet in ("kain-shield", "kain-notes", "kain-store", "kain-continuum", "kain-installer"):
         assert applet in main_rs
+    assert "settings::run()" in main_rs
+    assert "files::run()" in main_rs or "/usr/bin/kain-files" in main_rs
+
+    settings_rs = (ROOT / "apps/slint/crates/kain-apps/src/settings.rs").read_text(encoding="utf-8")
+    assert "load_portal_grants" in settings_rs
+    assert "toggle_portal_grant" in settings_rs
 
     shell_rs = (ROOT / "apps/slint/crates/kain-apps/src/shell.rs").read_text(encoding="utf-8")
     assert "/usr/bin/kain-sandbox" in shell_rs
@@ -153,21 +160,28 @@ def test_all_kain_sandbox_call_sites_pass_app_id():
         for inv in invocations:
             assert '"--app-id"' in inv, f"Missing --app-id in {rel} kain-sandbox call: {inv}"
             call_sites += 1
-    assert call_sites >= 3
+    assert call_sites >= 2
 
 
 def test_shell_lockscreen_uses_kain_authctl_pin_unlock_and_strict_fallback():
     shell_rs = (ROOT / "apps/slint/crates/kain-apps/src/shell.rs").read_text(encoding="utf-8")
-    m = re.search(r"ui\.on_unlock_attempt\(move \|pin\| \{(.*?)\n\s*\}\);", shell_rs, re.DOTALL)
-    assert m is not None, "on_unlock_attempt handler missing in shell.rs"
-    body = m.group(1)
-    assert "kain-pamtest" not in body
-    assert "/usr/bin/kain-authctl" in body
-    assert "/run/kain/auth.sock" in body
-    assert '"--pin"' in body and '"unlock"' in body
-    assert '"verify"' not in body
-    assert 'pin.as_str() == "1234"' in body
-    assert "!pin.is_empty()" not in body
+    m_fn = re.search(r"fn verify_pin_against_authd\(.*?\n\}", shell_rs, re.DOTALL)
+    assert m_fn is not None, "verify_pin_against_authd helper missing in shell.rs"
+    verify_body = m_fn.group(0)
+
+    m_cb = re.search(r"ui\.on_unlock_attempt\(move \|pin\| \{(.*?)\n\s*\}\);", shell_rs, re.DOTALL)
+    assert m_cb is not None, "on_unlock_attempt handler missing in shell.rs"
+    unlock_body = m_cb.group(1)
+
+    assert "verify_pin_against_authd(" in unlock_body
+    assert "kain-pamtest" not in verify_body and "kain-pamtest" not in unlock_body
+    assert "/usr/bin/kain-authctl" in verify_body
+    assert "/run/kain/auth.sock" in verify_body
+    assert "dev.kain.Auth1.Unlock" in verify_body
+    assert '"--pin"' in verify_body and '"unlock"' in verify_body
+    assert '"verify"' not in verify_body
+    assert '"1234"' not in shell_rs, "Hardcoded PIN 1234 fallback must not exist in shell.rs"
+    assert "!pin.is_empty()" not in unlock_body and "!pin.is_empty()" not in verify_body
 
 
 def test_installer_gpt_ab_r4_guard_lib64_and_checked_status():

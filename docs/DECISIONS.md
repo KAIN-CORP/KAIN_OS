@@ -7,3 +7,7 @@ Use separate microSD images for the original Allwinner A64 PinePhone 1.2 and Pin
 ## 2026-12-21 · Panel variants
 
 The default Linux pinetab device tree identifies a development sample. The Early Adopter uses a different DSI panel. Build both separately with the matching driver. Keep controller mmc2 disabled in Linux and select the root by PARTUUID. The board loaders remain untested.
+
+## 2026-12-21 · Launcher and authentication
+
+Only the primary profile can unlock the shell. The daemon uses newline-delimited JSON and keeps its socket open. Read a single bounded message, check the nested authentication result, and keep the request off the UI thread. Remove the test PIN option. Hide the manual lock action when the service socket is absent to avoid an unrecoverable prompt. An external lock request still locks. Use existing ARM64 roots plus a freshly compiled multicall executable. Preserve earlier image files for comparison. Do not use them for new tests.

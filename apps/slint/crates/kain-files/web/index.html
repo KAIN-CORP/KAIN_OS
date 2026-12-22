@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KAIN Files</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <script>window.__KAIN_BOOT__ = __KAIN_BOOT_JSON__;</script>
+
+  <div id="app-shell" class="app-shell">
+    <!-- Mobile / Tablet Sidebar Backdrop -->
+    <div id="drawer-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="File Categories and Tools">
+      <div class="sidebar-brand">
+        <div class="brand-dot" aria-hidden="true"></div>
+        <div class="brand-text">
+          <span class="brand-title">KAIN Files</span>
+          <span id="health-badge" class="brand-sub">Indexing…</span>
+        </div>
+        <button id="btn-close-drawer" class="icon-btn mobile-only" aria-label="Close Menu">✕</button>
+      </div>
+
+      <nav class="nav-group" aria-label="Browse">
+        <button class="nav-item active" data-nav="files" data-cat="all">📁 All Files</button>
+        <button class="nav-item" data-nav="files" data-cat="docs">📄 Documents</button>
+        <button class="nav-item" data-nav="files" data-cat="photos">🖼️ Photos &amp; Images</button>
+        <button class="nav-item" data-nav="files" data-cat="audio">🎵 Audio</button>
+        <button class="nav-item" data-nav="files" data-cat="video">🎬 Video</button>
+        <button class="nav-item" data-nav="files" data-cat="archives">🗜️ Archives</button>
+      </nav>
+
+      <div class="nav-divider"></div>
+
+      <nav class="nav-group" aria-label="Workspaces">
+        <button class="nav-item" data-nav="notes">📝 Notes</button>
+        <button class="nav-item" data-nav="safe">🔐 Safe Folder</button>
+        <button class="nav-item" data-nav="trash">🗑️ Trash</button>
+        <button class="nav-item" data-nav="storage">🧹 Storage &amp; Cleaner</button>
+        <button class="nav-item" data-nav="share">📡 Nearby Share</button>
+      </nav>
+
+      <div class="nav-divider"></div>
+
+      <div class="mounts-box">
+        <div class="section-label">MOUNTS</div>
+        <div id="mounts-list" class="mounts-list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div id="storage-pill" class="storage-pill">Storage: —</div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-col">
+      <!-- Chooser Banner (hidden unless --chooser) -->
+      <div id="chooser-banner" class="chooser-banner hidden" role="region" aria-label="File Chooser">
+        <div class="chooser-info">
+          <strong id="chooser-title">Select File</strong>
+          <span id="chooser-count" class="muted">0 selected</span>
+        </div>
+        <div class="chooser-actions">
+          <button id="btn-chooser-cancel" class="btn btn-ghost">Cancel</button>
+          <button id="btn-chooser-ok" class="btn btn-primary">Select</button>
+        </div>
+      </div>
+
+      <!-- Top Toolbar -->
+      <header class="topbar">
+        <div class="topbar-row">
+          <button id="btn-drawer" class="icon-btn touch-target mobile-only" aria-label="Open Navigation">☰</button>
+          <button id="btn-up" class="btn btn-ghost touch-target" title="Parent Folder (Backspace)" aria-label="Up">↑ Up</button>
+          <div id="breadcrumbs" class="breadcrumbs" aria-label="Path Breadcrumbs"></div>
+          <div class="topbar-right">
+            <button id="btn-theme" class="btn btn-ghost touch-target" aria-label="Toggle Theme">◐ Theme</button>
+          </div>
+        </div>
+        <div class="topbar-row toolbar-actions">
+          <div class="search-wrap">
+            <input id="search-input" class="search-input" type="search" placeholder="Search files &amp; text… (/)" aria-label="Search files" autocomplete="off">
+            <span id="search-meta" class="search-meta"></span>
+          </div>
+          <div class="action-buttons">
+            <select id="sort-select" class="select-ctrl" aria-label="Sort by">
+              <option value="name">Name</option>
+              <option value="size">Size</option>
+              <option value="mtime">Modified</option>
+              <option value="type">Type</option>
+            </select>
+            <button id="btn-view-mode" class="btn btn-ghost touch-target" aria-label="Toggle Grid or List">Grid</button>
+            <button id="btn-mkdir" class="btn btn-ghost touch-target" title="New Folder (n)">+ Folder</button>
+            <button id="btn-newfile" class="btn btn-ghost touch-target">+ File</button>
+            <button id="btn-batch-rename" class="btn btn-ghost touch-target" title="Batch Rename Selected">Batch</button>
+            <button id="btn-undo" class="btn btn-ghost touch-target" title="Undo (Ctrl+Z)">Undo</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Notification Toast -->
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- Content Area -->
+      <main id="content-area" class="content-area">
+        <!-- Files View (List/Grid + Preview Pane) -->
+        <section id="view-files" class="files-split">
+          <div class="list-pane">
+            <div class="list-header">
+              <span id="list-summary" class="muted">0 items</span>
+              <div class="list-header-actions">
+                <button id="btn-clear-search" class="btn btn-xs hidden">Clear Search</button>
+              </div>
+            </div>
+            <div id="virtual-scroll" class="virtual-scroll" tabindex="0" role="listbox" aria-label="Files">
+              <div id="virtual-spacer" class="virtual-spacer"></div>
+              <div id="virtual-items" class="virtual-items"></div>
+            </div>
+          </div>
+
+          <aside id="preview-pane" class="preview-pane empty" aria-label="Preview and Inspector">
+            <div id="preview-empty" class="preview-empty">
+              <div class="preview-empty-icon">📂</div>
+              <p>Select any file to preview, edit, inspect EXIF, or verify SHA-256 / BLAKE3 checksums.</p>
+            </div>
+            <div id="preview-body" class="preview-body hidden">
+              <div class="preview-header">
+                <div class="preview-title-wrap">
+                  <h2 id="pv-title" class="pv-title">File</h2>
+                  <span id="pv-meta" class="pv-meta"></span>
+                </div>
+                <div class="pv-head-actions">
+                  <button id="pv-btn-rename" class="btn btn-xs touch-target">Rename</button>
+                  <button id="pv-btn-trash" class="btn btn-xs btn-danger touch-target">Trash</button>
+                  <button id="pv-btn-close" class="icon-btn touch-target" aria-label="Close Preview">✕</button>
+                </div>
+              </div>
+              <div id="pv-banner" class="fidelity-banner hidden"></div>
+              <div id="pv-content" class="pv-content"></div>
+              <div id="pv-inspector" class="pv-inspector">
+                <div class="inspector-row">
+                  <button id="pv-btn-checksum" class="btn btn-xs touch-target">Compute SHA-256 &amp; BLAKE3</button>
+                  <span id="pv-checksum-out" class="mono-sm"></span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        <!-- Notes Workspace -->
+        <section id="view-notes" class="panel-view hidden">
+          <div class="panel-head">
+            <h2>Notes</h2>
+            <div class="panel-head-actions">
+              <input id="note-name-input" class="text-input" type="text" placeholder="note_title.md" aria-label="Note filename">
+              <button id="btn-note-new" class="btn btn-ghost touch-target">New Note</button>
+              <button id="btn-note-save" class="btn btn-primary touch-target">Save Note</button>
+            </div>
+          </div>
+          <div class="notes-split">
+            <div id="notes-list" class="notes-list"></div>
+            <div class="notes-editor-wrap">
+              <textarea id="note-editor" class="code-editor" aria-label="Note Markdown Editor" placeholder="# Write Markdown note…"></textarea>
+              <div id="note-preview" class="md-preview"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Safe Folder -->
+        <section id="view-safe" class="panel-view hidden">
+          <div class="panel-head">
+            <h2>Safe Folder (ChaCha20-Poly1305 + Argon2)</h2>
+            <button id="btn-safe-lock" class="btn btn-ghost hidden touch-target">Lock Vault</button>
+          </div>
+          <div id="safe-locked-card" class="card-box">
+            <p class="muted">Enter your Safe Folder passphrase (validated with Argon2 &amp; kain-authd when active).</p>
+            <div class="inline-form">
+              <input id="safe-pass-input" class="text-input" type="password" placeholder="Passphrase" aria-label="Safe Folder Passphrase">
+              <button id="btn-safe-unlock" class="btn btn-primary touch-target">Unlock Safe</button>
+            </div>
+          </div>
+          <div id="safe-unlocked-card" class="hidden">
+            <div class="card-box">
+              <h3>Seal Secret Note or File</h3>
+              <div class="inline-form">
+                <input id="safe-seal-name" class="text-input" type="text" placeholder="secret.txt" aria-label="Secret name">
+                <input id="safe-seal-text" class="text-input" type="text" placeholder="Confidential content…" aria-label="Secret content">
+                <button id="btn-safe-seal" class="btn btn-primary touch-target">Seal AEAD</button>
+              </div>
+            </div>
+            <div id="safe-entries-list" class="cards-grid"></div>
+            <pre id="safe-opened-view" class="code-box hidden"></pre>
+          </div>
+        </section>
+
+        <!-- XDG Trash -->
+        <section id="view-trash" class="panel-view hidden">
+          <div class="panel-head">
+            <h2>Trash (30-Day XDG Retention)</h2>
+            <button id="btn-trash-empty" class="btn btn-danger touch-target">Empty Trash</button>
+          </div>
+          <div id="trash-list" class="cards-list"></div>
+        </section>
+
+        <!-- Storage & Cleaner -->
+        <section id="view-storage" class="panel-view hidden">
+          <div class="panel-head">
+            <h2>Storage Analyzer &amp; Duplicate Cleaner</h2>
+            <div class="panel-head-actions">
+              <button id="btn-storage-refresh" class="btn btn-ghost touch-target">Rescan</button>
+              <button id="btn-storage-clean" class="btn btn-primary touch-target">Clean Junk Files</button>
+            </div>
+          </div>
+          <div id="storage-content" class="storage-grid"></div>
+        </section>
+
+        <!-- Nearby Share -->
+        <section id="view-share" class="panel-view hidden">
+          <div class="panel-head">
+            <h2>E2E Nearby Share (X25519 + ChaCha20-Poly1305)</h2>
+            <button id="btn-share-start" class="btn btn-primary touch-target">Start Receiver</button>
+          </div>
+          <div id="share-status-card" class="card-box">
+            <p class="muted">Start a receiver session or send a file to a peer's X25519 public key.</p>
+          </div>
+          <div class="card-box">
+            <h3>Send File E2E</h3>
+            <div class="share-form">
+              <input id="share-host" class="text-input" type="text" value="127.0.0.1" placeholder="Host" aria-label="Peer host">
+              <input id="share-port" class="text-input" type="number" placeholder="Port" aria-label="Peer port">
+              <input id="share-pubkey" class="text-input" type="text" placeholder="Peer X25519 Public Key (hex)" aria-label="Peer public key">
+              <input id="share-filepath" class="text-input" type="text" placeholder="Relative file path to send" aria-label="File path">
+              <button id="btn-share-send" class="btn btn-primary touch-target">Send Encrypted</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Reusable Input Dialog Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <h3 id="modal-title">Action</h3>
+      <p id="modal-desc" class="muted"></p>
+      <div id="modal-fields" class="modal-fields"></div>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="btn btn-ghost touch-target">Cancel</button>
+        <button id="modal-ok" class="btn btn-primary touch-target">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

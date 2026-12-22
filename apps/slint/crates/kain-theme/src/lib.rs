@@ -359,6 +359,229 @@ pub fn read_power_summary() -> PowerSummary {
     }
 }
 
+// ─── Shared Firewall, Permission Portal & Authd Helpers ───────────────────────
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PortalGrant {
+    pub app: String,
+    pub cap: String,
+    pub allowed: bool,
+}
+
+pub fn probe_firewall_status() -> String {
+    if let Some(st) = read_trimmed("/run/kain/firewall.status") {
+        if !st.is_empty() {
+            return st;
+        }
+    }
+    for bin in ["/usr/sbin/nft", "nft"] {
+        if let Ok(out) = std::process::Command::new(bin).args(["list", "tables"]).output() {
+            if out.status.success() {
+                let txt = String::from_utf8_lossy(&out.stdout);
+                if txt.contains("kain_shield") {
+                    return "nftables: ENFORCED".into();
+                }
+                return "nftables: INACTIVE".into();
+            }
+        }
+    }
+    "nftables: UNKNOWN".into()
+}
+
+pub fn load_portal_grants() -> (Vec<PortalGrant>, String) {
+    let mut rows = Vec::new();
+    match std::process::Command::new("/usr/bin/kain-portal")
+        .arg("--list")
+        .output()
+    {
+        Ok(o) if o.status.success() => {
+            let txt = String::from_utf8_lossy(&o.stdout);
+            for line in txt.lines() {
+                if line.starts_with("END") || line.trim().is_empty() {
+                    continue;
+                }
+                let cols: Vec<&str> = line.split('\t').collect();
+                if cols.len() >= 3 {
+                    rows.push(PortalGrant {
+                        app: cols[0].to_string(),
+                        cap: cols[1].to_string(),
+                        allowed: cols[2] == "ALLOW",
+                    });
+                }
+            }
+            let status = if rows.is_empty() {
+                "kain-portal active (0 capability grants recorded)".to_string()
+            } else {
+                format!("kain-portal active ({} grants)", rows.len())
+            };
+            (rows, status)
+        }
+        Ok(o) => (
+            rows,
+            format!(
+                "kain-portal error (exit={})",
+                o.status.code().unwrap_or(-1)
+            ),
+        ),
+        Err(_) => (
+            rows,
+            "kain-portal unavailable (/usr/bin/kain-portal not running)".to_string(),
+        ),
+    }
+}
+
+pub fn toggle_portal_grant(app: &str, cap: &str, allow: bool) -> bool {
+    let op = if allow { "--grant" } else { "--revoke" };
+    std::process::Command::new("/usr/bin/kain-portal")
+        .args([op, app, cap])
+        .output()
+        .map(|o| o.status.success())
+        .unwrap_or(false)
+}
+
+#[cfg(unix)]
+fn query_auth_sock(json_req: &str) -> Option<String> {
+    use std::io::{Read, Write};
+    use std::os::unix::net::UnixStream;
+    let mut stream = UnixStream::connect("/run/kain/auth.sock").ok()?;
+    let _ = stream.set_read_timeout(Some(std::time::Duration::from_millis(800)));
+    stream.write_all(json_req.as_bytes()).ok()?;
+    let mut buf = String::new();
+    let _ = stream.read_to_string(&mut buf);
+    if buf.is_empty() {
+        None
+    } else {
+        Some(buf)
+    }
+}
+
+#[cfg(not(unix))]
+fn query_auth_sock(_json_req: &str) -> Option<String> {
+    None
+}
+
+pub fn read_authd_status() -> (bool, String) {
+    let flag = Path::new("/run/kain/lockdown").exists();
+    if let Some(resp) = query_auth_sock("{\"cmd\":\"is_unlocked\",\"args\":{\"user\":\"kain\"}}\n") {
+        let daemon_lockdown = resp.contains("\"lockdown\": true") || resp.contains("\"lockdown\":true");
+        let unlocked = resp.contains("\"unlocked\": true") || resp.contains("\"unlocked\":true");
+        let lockdown = flag || daemon_lockdown;
+        let msg = if lockdown {
+            "Lockdown ACTIVE (kain-authd)".to_string()
+        } else if unlocked {
+            "kain-authd connected (unlocked)".to_string()
+        } else {
+            "kain-authd connected (locked)".to_string()
+        };
+        return (lockdown, msg);
+    }
+    if Path::new("/run/dbus/system_bus_socket").exists() && Path::new("/usr/bin/dbus-send").exists() {
+        if let Ok(out) = std::process::Command::new("/usr/bin/dbus-send")
+            .args([
+                "--system",
+                "--print-reply",
+                "--dest=dev.kain.Auth1",
+                "/dev/kain/Auth1",
+                "dev.kain.Auth1.IsUnlocked",
+            ])
+            .output()
+        {
+            if out.status.success() {
+                let txt = String::from_utf8_lossy(&out.stdout);
+                let unlocked = txt.contains("boolean true");
+                let msg = if flag {
+                    "Lockdown ACTIVE (/run/kain/lockdown)".to_string()
+                } else if unlocked {
+                    "dev.kain.Auth1 connected (unlocked)".to_string()
+                } else {
+                    "dev.kain.Auth1 connected (locked)".to_string()
+                };
+                return (flag, msg);
+            }
+        }
+    }
+    if flag {
+        (true, "Lockdown flag active (/run/kain/lockdown)".to_string())
+    } else {
+        (false, "kain-authd inactive (/run/kain/auth.sock absent)".to_string())
+    }
+}
+
+pub fn toggle_authd_lockdown(enable: bool, pin: Option<&str>) -> (bool, String) {
+    if enable {
+        let mut via_daemon = false;
+        if let Some(resp) = query_auth_sock("{\"cmd\":\"lockdown_enter\",\"args\":{\"trigger\":\"settings\"}}\n") {
+            via_daemon = resp.contains("\"ok\": true") || resp.contains("\"ok\":true");
+        } else if Path::new("/run/dbus/system_bus_socket").exists() && Path::new("/usr/bin/dbus-send").exists() {
+            if let Ok(out) = std::process::Command::new("/usr/bin/dbus-send")
+                .args([
+                    "--system",
+                    "--print-reply",
+                    "--dest=dev.kain.Auth1",
+                    "/dev/kain/Auth1",
+                    "dev.kain.Auth1.LockdownEnter",
+                ])
+                .output()
+            {
+                via_daemon = out.status.success() && String::from_utf8_lossy(&out.stdout).contains("boolean true");
+            }
+        }
+        let _ = fs::create_dir_all("/run/kain");
+        let _ = fs::write("/run/kain/lockdown", "1\n");
+        let msg = if via_daemon {
+            "Lockdown ACTIVE (kain-authd + portal)".to_string()
+        } else {
+            "Lockdown ACTIVE (/run/kain/lockdown)".to_string()
+        };
+        return (true, msg);
+    }
+
+    // Exiting lockdown: fail-closed when kain-authd is active and no valid PIN was supplied.
+    let sock_active = Path::new("/run/kain/auth.sock").exists();
+    if sock_active {
+        let Some(p) = pin.filter(|s| !s.is_empty()) else {
+            return (true, "PIN required via kain-shell lockscreen to exit lockdown".to_string());
+        };
+        let escaped = p.replace('\\', "\\\\").replace('"', "\\\"");
+        let req = format!(
+            "{{\"cmd\":\"lockdown_exit\",\"args\":{{\"user\":\"kain\",\"pin\":\"{}\"}}}}\n",
+            escaped
+        );
+        if let Some(resp) = query_auth_sock(&req) {
+            if resp.contains("\"ok\": true") && !resp.contains("\"ok\": false") {
+                let _ = fs::remove_file("/run/kain/lockdown");
+                return (false, "Lockdown cleared via kain-authd".to_string());
+            }
+        }
+        return (true, "PIN rejected — lockdown remains active".to_string());
+    }
+
+    if Path::new("/run/dbus/system_bus_socket").exists() && Path::new("/usr/bin/dbus-send").exists() {
+        if let Some(p) = pin.filter(|s| !s.is_empty()) {
+            if let Ok(out) = std::process::Command::new("/usr/bin/dbus-send")
+                .args([
+                    "--system",
+                    "--print-reply",
+                    "--dest=dev.kain.Auth1",
+                    "/dev/kain/Auth1",
+                    "dev.kain.Auth1.LockdownExit",
+                    &format!("string:{}", p),
+                ])
+                .output()
+            {
+                if out.status.success() && String::from_utf8_lossy(&out.stdout).contains("boolean true") {
+                    let _ = fs::remove_file("/run/kain/lockdown");
+                    return (false, "Lockdown cleared via dev.kain.Auth1".to_string());
+                }
+                return (true, "PIN rejected — lockdown remains active".to_string());
+            }
+        }
+    }
+
+    let _ = fs::remove_file("/run/kain/lockdown");
+    read_authd_status()
+}
+
 // ─── Real Layout & Bounds Auditor ─────────────────────────────────────────────
 
 #[derive(Debug, Clone)]
@@ -561,5 +784,22 @@ mod tests {
         assert_eq!(sum.thermal_text, "42.5 °C");
         assert!(!sum.battery_text.contains("-1"));
         assert!(!sum.backlight_text.contains("-1"));
+    }
+
+    #[test]
+    fn portal_grants_and_authd_helpers_do_not_fabricate() {
+        let g = PortalGrant {
+            app: "org.kainos.web".into(),
+            cap: "network".into(),
+            allowed: true,
+        };
+        assert_eq!(g.app, "org.kainos.web");
+        let (rows, status) = load_portal_grants();
+        if !Path::new("/usr/bin/kain-portal").exists() {
+            assert!(rows.is_empty());
+            assert!(status.contains("unavailable"));
+        }
+        let (_lockdown, auth_s) = read_authd_status();
+        assert!(!auth_s.is_empty());
     }
 }

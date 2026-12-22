@@ -1,0 +1,23 @@
+[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[Dscreendump "D:/KAIN CORP/KAIN_OS/evidence/home/board-offline.png" -f png[K
+
+(qemu) 
+[Dinfo [K[D[D[D[D[Dinfo m[K[D[D[D[D[D[Dinfo mi[K[D[D[D[D[D[D[Dinfo mic[K[D[D[D[D[D[D[D[Dinfo mice[K
+
+* Mouse #2: QEMU HID Tablet (absolute)
+
+(qemu) 
+ 128[K[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[Dmouse_move 4700 1289[K[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[Dmouse_move 4700 12890[K
+
+(qemu) 
+[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[Dscreendump "D:/KAIN CORP/KAIN_OS/evidence/home/hover.png" -f png[K
+
+(qemu) 
+Dmouse_butto[K[D[D[D[D[D[D[D[D[D[D[Dmouse_button[K[D[D[D[D[D[D[D[D[D[D[D[Dmouse_button [K[D[D[D[D[D[D[D[D[D[D[D[D[Dmouse_button 1[K
+
+(qemu) 
+Dmouse_butto[K[D[D[D[D[D[D[D[D[D[D[Dmouse_button[K[D[D[D[D[D[D[D[D[D[D[D[Dmouse_button [K[D[D[D[D[D[D[D[D[D[D[D[D[Dmouse_button 0[K
+
+(qemu) 
+[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[D[Dscreendump "D:/KAIN CORP/KAIN_OS/evidence/home/board-files.png" -f png[K
+
+(qemu) 

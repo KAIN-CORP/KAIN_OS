@@ -80,11 +80,36 @@ export component KainCameraApp inherits Window {
                 }
                 HorizontalLayout {
                     alignment: center;
-                    NeonPill {
-                        label: "SHUTTER / CAPTURE";
-                        accent: KainTheme.accent-cyan;
-                        active: root.has-camera;
-                        clicked => { root.capture-frame(); }
+                    Rectangle {
+                        min-height: KainTheme.touch-min;
+                        min-width: 196px;
+                        border-radius: KainTheme.radius-sm;
+                        border-width: 1px;
+                        border-color: root.has-camera ? KainTheme.accent-cyan : KainTheme.border-subtle;
+                        background: root.has-camera ? KainTheme.pill-active-bg : KainTheme.bg-elevated;
+                        opacity: root.has-camera ? 1.0 : 0.55;
+
+                        HorizontalLayout {
+                            padding-left: 14px;
+                            padding-right: 14px;
+                            Text {
+                                text: root.has-camera ? "SHUTTER / CAPTURE" : "SHUTTER DISABLED (NO SENSOR)";
+                                color: root.has-camera ? KainTheme.accent-cyan : KainTheme.text-muted;
+                                font-size: KainTheme.font-caption;
+                                font-weight: root.has-camera ? 700 : 500;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        TouchArea {
+                            enabled: root.has-camera;
+                            clicked => {
+                                if (root.has-camera) {
+                                    root.capture-frame();
+                                }
+                            }
+                        }
                     }
                 }
             }

@@ -148,7 +148,7 @@ export component KainShellApp inherits Window {
                 return accept;
             }
             if (event.text == Key.Return || event.text == Key.Space) {
-                if (root.tv-focus-idx == 0) { root.launch-app("kain-files"); }
+                if (root.tv-focus-idx == 0) { root.launch-app("kain-saveit"); }
                 else if (root.tv-focus-idx == 1) { root.launch-app("kain-terminal"); }
                 else if (root.tv-focus-idx == 2) { root.launch-app("kain-web"); }
                 else if (root.tv-focus-idx == 3) { root.launch-app("kain-settings"); }
@@ -250,7 +250,7 @@ export component KainShellApp inherits Window {
                 }
                 NeonPill {
                     label: "Alerts " + root.notify-count;
-                    min-width: root.is-phone ? 58px : 72px;
+                    min-width: 72px;
                     active: root.show-notifications;
                     accent: KainTheme.accent-cyan;
                     clicked => { root.show-notifications = !root.show-notifications; }
@@ -331,7 +331,7 @@ export component KainShellApp inherits Window {
                         subtitle: "Files, Docs & Photos";
                         accent: KainTheme.accent-cyan;
                         focused: root.tv-focus-idx == 0;
-                        clicked => { root.tv-focus-idx = 0; root.launch-app("kain-files"); }
+                        clicked => { root.tv-focus-idx = 0; root.launch-app("kain-saveit"); }
                     }
                     TvAppCard {
                         horizontal-stretch: 1;
@@ -558,7 +558,7 @@ export component KainShellApp inherits Window {
                 spacing: 6px;
                 alignment: center;
 
-                NeonPill { label: "Files"; horizontal-stretch: root.is-phone ? 1 : 0; clicked => { root.launch-app("kain-files"); } }
+                NeonPill { label: "SaveIt"; horizontal-stretch: root.is-phone ? 1 : 0; clicked => { root.launch-app("kain-saveit"); } }
                 NeonPill { label: "Web"; horizontal-stretch: root.is-phone ? 1 : 0; clicked => { root.launch-app("kain-web"); } }
                 NeonPill { label: "Term"; horizontal-stretch: root.is-phone ? 1 : 0; clicked => { root.launch-app("kain-terminal"); } }
                 if !root.is-phone : NeonPill { label: "Calc"; clicked => { root.launch-app("kain-calculator"); } }

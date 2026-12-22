@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="pwa_demo/icon.svg" type="image/svg+xml">
+  <title>About KAIN Web</title>
+  <style>
+    :root {
+      --bg-void: #070A12;
+      --bg-panel: #0E1424;
+      --bg-card: #131B2E;
+      --border: #243356;
+      --cyan: #00F0FF;
+      --violet: #A855F7;
+      --green: #34D399;
+      --amber: #FBBF24;
+      --text: #F5F3FF;
+      --muted: #C4C9DB;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-void);
+      color: var(--text);
+      font-family: Inter, system-ui, "DejaVu Sans", "Lohit Tamil", "Lohit Devanagari", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0E1424 0%, #131B2E 100%);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--cyan);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .hero-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .hero-brand h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      color: var(--cyan);
+    }
+    .hero-brand p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      min-height: 32px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #12314A;
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+    }
+    .pill.ok {
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--green);
+      border-color: var(--green);
+    }
+    .pill.warn {
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--amber);
+      border-color: var(--amber);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 15px;
+      color: var(--cyan);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .card.drm h2 { color: var(--amber); }
+    .card.lang h2 { color: var(--violet); }
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 13px;
+      border-bottom: 1px dashed rgba(36, 51, 86, 0.65);
+      padding-bottom: 6px;
+    }
+    .kv:last-child { border-bottom: none; padding-bottom: 0; }
+    .kv .k { color: var(--muted); }
+    .kv .v { color: var(--text); font-weight: 600; text-align: right; word-break: break-word; }
+    .note {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 8px;
+      border: 1px solid var(--cyan);
+      background: var(--bg-card);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #1A243D; }
+    .btn.secondary { border-color: var(--violet); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-brand">
+        <svg width="46" height="46" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <polygon points="32,4 60,32 32,60 4,32" stroke="#00F0FF" stroke-width="3.5" fill="#071B2A"/>
+          <polygon points="32,16 48,32 32,48 16,32" stroke="#A855F7" stroke-width="2.5"/>
+          <circle cx="32" cy="32" r="5" fill="#34D399"/>
+        </svg>
+        <div>
+          <h1>KAIN Web</h1>
+          <p>Sandboxed Wayland Browser &middot; Zero Telemetry &middot; Obsidian Neon</p>
+        </div>
+      </div>
+      <div class="pill-row">
+        <span class="pill ok">Sandbox: Active (bwrap + seccomp)</span>
+        <span class="pill">Tracker Blocker: Enabled</span>
+        <span class="pill">HTTPS-First: Enabled</span>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Security &amp; Privacy</h2>
+        <div class="kv"><span class="k">Browser Brand</span><span class="v">KAIN Web 1.0</span></div>
+        <div class="kv"><span class="k">Rendering Core</span><span class="v">WebKitGTK 2.44 (Wayland)</span></div>
+        <div class="kv"><span class="k">Process Isolation</span><span class="v">Bubblewrap + Seccomp + Ephemeral Mode</span></div>
+        <div class="kv"><span class="k">Content Blocker</span><span class="v">Declarative Ad &amp; Tracker Filter</span></div>
+        <div class="kv"><span class="k">DNS Privacy</span><span class="v">DoH Configurable (SQLite Settings)</span></div>
+        <div class="kv"><span class="k">Permissions</span><span class="v">kain-portal (/run/kain/portal.sock)</span></div>
+        <div class="kv"><span class="k">Credential Vault</span><span class="v">kain-authd Seal / Unseal Gate</span></div>
+      </article>
+
+      <article class="card drm">
+        <h2>Media &amp; Widevine DRM Limits</h2>
+        <div class="kv"><span class="k">Audio Pipeline</span><span class="v">PipeWire + WirePlumber</span></div>
+        <div class="kv"><span class="k">Codecs &amp; Streams</span><span class="v">H.264/AAC, VP9/Opus, AV1, HLS, DASH, MSE</span></div>
+        <div class="kv"><span class="k">Captions</span><span class="v">WebVTT (English / Tamil / Hindi)</span></div>
+        <div class="kv"><span class="k">W3C ClearKey EME</span><span class="v">Supported</span></div>
+        <div class="kv"><span class="k">Proprietary Widevine DRM</span><span class="v"><span class="pill warn">Unsupported in v1</span></span></div>
+        <p class="note">
+          Honest limitation: Buildroot WebKitGTK does not include proprietary Widevine L3/L1 CDMs, and KAIN Web
+          never performs DRM circumvention. Protected subscription DRM streams are unsupported; unencrypted
+          HTML5, MSE, HLS, and ClearKey EME playback are supported.
+        </p>
+      </article>
+
+      <article class="card lang">
+        <h2>Multilingual &amp; Runtime</h2>
+        <div class="kv"><span class="k">Spellcheck Languages</span><span class="v">en_US, ta_IN, hi_IN (Hunspell)</span></div>
+        <div class="kv"><span class="k">Tamil UTF-8</span><span class="v">தமிழ் &mdash; கெய்ன் வெப்</span></div>
+        <div class="kv"><span class="k">Hindi UTF-8</span><span class="v">हिन्दी &mdash; केन वेब ब्राउज़र</span></div>
+        <div class="kv"><span class="k">Viewport</span><span class="v" id="about-vp">--</span></div>
+        <div class="kv"><span class="k">User-Agent</span><span class="v" id="about-ua">--</span></div>
+      </article>
+    </section>
+
+    <nav class="actions" aria-label="KAIN Web Quick Links">
+      <a class="btn" href="newtab.html">Open New Tab</a>
+      <a class="btn" href="media_test.html">Media &amp; HLS Test Player</a>
+      <a class="btn secondary" href="pwa_demo/index.html">PWA Install Demo</a>
+      <a class="btn secondary" href="../test_page.html">Engine Diagnostics</a>
+    </nav>
+  </main>
+  <script>
+    (function () {
+      var vp = document.getElementById("about-vp");
+      var ua = document.getElementById("about-ua");
+      if (vp) vp.textContent = window.innerWidth + "x" + window.innerHeight + " (DPR " + (window.devicePixelRatio || 1) + ")";
+      if (ua) ua.textContent = navigator.userAgent;
+    })();
+  </script>
+</body>
+</html>

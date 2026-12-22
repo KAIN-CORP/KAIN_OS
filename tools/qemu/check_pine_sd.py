@@ -33,17 +33,17 @@ def verify(folder, board):
         print(board, digest, flush=True)
     result = q.boot_kain_phone(
         rootfs_path=img, kernel_path=kernel, wait_sec=120,
-        xres=width, yres=height, quick_shell_only=True,
+        xres=width, yres=height, verify_login=False, require_password_prompt=True,
         root_device=root.removeprefix("root="),
         kernel_extra=f"rootwait init=/sbin/kain-pine KAIN_PROFILE={profile}",
-        output_dir=q.ROOT_DIR / "evidence/baseline21" / board,
+        output_dir=q.ROOT_DIR / "evidence/home" / board,
     )
     log = Path(result["serial_log"]).read_text(errors="replace")
     if ("vda1 vda2" not in log or "Run /sbin/kain-pine" not in log
             or "Mounted root (ext4 filesystem) on device 254:2" not in log
             or not result["login_seen"]):
         raise RuntimeError("Guest did not confirm partition discovery, mobile init and login")
-    print(result["layout"])
+    print("Serial login requests a password. Inspect", result["screenshot"])
 
 
 if __name__ == "__main__":

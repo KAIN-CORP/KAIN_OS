@@ -1,0 +1,50 @@
+ M apps/slint/build-target.sh
+ M apps/slint/crates/kain-apps/src/apps.rs
+ M apps/slint/crates/kain-apps/src/files.rs
+ M apps/slint/crates/kain-apps/src/main.rs
+ M apps/slint/crates/kain-apps/src/settings.rs
+ M apps/slint/crates/kain-apps/src/shell.rs
+ M apps/slint/crates/kain-apps/src/universal.rs
+ M apps/slint/crates/kain-apps/ui/camera.slint
+ M apps/slint/crates/kain-apps/ui/shell.slint
+ M apps/slint/crates/kain-files/Cargo.toml
+ M apps/slint/crates/kain-files/build.rs
+ M apps/slint/crates/kain-files/src/main.rs
+ M apps/slint/crates/kain-settings/src/main.rs
+ M apps/slint/crates/kain-theme/src/lib.rs
+ M apps/web/Makefile
+ M apps/web/kain_web.c
+ M apps/web/test_page.html
+ M build/test_forge_scratch/audit.json
+ M build/test_forge_scratch/mods/org.kainos.mod.notch.kmod
+ M build/test_security_scratch/sample_app.kaip
+ M build/test_security_scratch/sample_app_tampered.kaip
+ M build/test_security_scratch/test_crypto_meta.json
+ M build/test_services_scratch/slot_metadata.json
+ M docs/REMAINING_GAPS.md
+ M evidence/automation/latest_sprint.log
+ M evidence/automation/sprint_history.jsonl
+ M evidence/automation/sprint_state.json
+ M evidence/boot/boot_chain.log
+ M evidence/phase1/kain_aarch64_serial.log
+ M evidence/phase1/kain_live_uefi_serial.log
+ M evidence/phase1/kain_tablet_aarch64_serial.log
+ M evidence/phase1/kain_tablet_x86_64_serial.log
+ M evidence/phase1/kain_tv_x86_64_serial.log
+ M evidence/phase1/kain_x86_64_serial.log
+ M services/settings/system_settings.json
+ M tests/boot/test_heartbeat_ssim.py
+ M tests/unit/test_tv_profile.py
+ M tests/unit/test_universal_os_subsystems.py
+?? apps/kain-files-core/
+?? apps/slint/crates/kain-files/src/server.rs
+?? apps/slint/crates/kain-files/src/webkit_host.c
+?? apps/slint/crates/kain-files/web/
+?? apps/web/content_filter.json
+?? apps/web/ui/
+?? docs/BROWSER_TEST_RESULTS.md
+?? docs/review/
+?? evidence/finish0/
+?? tests/browser/
+?? tests/conftest.py
+?? tests/files/

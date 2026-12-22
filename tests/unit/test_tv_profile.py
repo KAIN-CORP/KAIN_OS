@@ -43,7 +43,7 @@ def test_slint_shell_rs_tv_profile_and_layout_timer():
         encoding="utf-8"
     )
 
-    assert '4 => ("TV_10FT", 5)' in src
+    assert '4 => "TV_10FT",' in src
     assert '"tv" => ui.set_mode_override(4)' in src
     # Both env var KAIN_PROFILE and --profile= CLI map "tv" -> 4
     assert src.count('"tv" => ui.set_mode_override(4)') >= 2

@@ -1,0 +1,136 @@
+{
+  "build_check": {
+    "kain_web_binary_bytes": 94152,
+    "warnings": 0,
+    "linked_libs": [
+      "libwebkit2gtk-4.1.so.0",
+      "libgtk-3.so.0",
+      "libsqlite3.so.0",
+      "libgio-2.0.so.0"
+    ],
+    "sysroot_webdriver_present": false
+  },
+  "content_filter": {
+    "rule_count": 15,
+    "blocked_hits": 2,
+    "allowed_hits": 3
+  },
+  "pwa": {
+    "manifest_name": "KAIN Web Notes PWA",
+    "service_worker_active": true
+  },
+  "media_playback": {
+    "youtube_attempt": {
+      "status": "OFFLINE-FALLBACK",
+      "reason": "Network/navigation exception: Page.goto: Timeout 10000ms exceeded."
+    },
+    "offline_bundle": {
+      "generated_via": "ffmpeg",
+      "mp4_360": "video_360p.mp4",
+      "mp4_720": "video_720p.mp4",
+      "webm": "video_vp9.webm",
+      "hls_master": "master.m3u8",
+      "ts_segments": 2
+    },
+    "mp4_360_current_time": 1.01,
+    "res_360": "640x360",
+    "res_720": "1280x720",
+    "captions": {
+      "en": "KAIN Web HTML5 Media Verification Active",
+      "ta": "\u0ba4\u0bae\u0bbf\u0bb4\u0bcd: \u0b95\u0bc6\u0baf\u0bcd\u0ba9\u0bcd \u0bb5\u0bc6\u0baa\u0bcd \u0b8a\u0b9f\u0b95 \u0b9a\u0bcb\u0ba4\u0ba9\u0bc8",
+      "hi": "\u0939\u093f\u0928\u094d\u0926\u0940: \u0915\u0947\u0928 \u0935\u0947\u092c \u092e\u0940\u0921\u093f\u092f\u093e \u092a\u0930\u0940\u0915\u094d\u0937\u0923"
+    },
+    "fullscreen_verified": true
+  },
+  "review_assets_png_bytes": 744572,
+  "ui_layouts": [
+    {
+      "page": "about",
+      "viewport": "1366x768",
+      "rects": 28,
+      "hOverflow": false,
+      "overlaps": 0,
+      "oob": 0,
+      "minTouch": 44,
+      "minFont": 13,
+      "screenshot": "about_1366x768.png"
+    },
+    {
+      "page": "newtab",
+      "viewport": "390x844",
+      "rects": 14,
+      "hOverflow": false,
+      "overlaps": 0,
+      "oob": 0,
+      "minTouch": 44,
+      "minFont": 13,
+      "screenshot": "newtab_390x844.png"
+    },
+    {
+      "page": "newtab",
+      "viewport": "820x1180",
+      "rects": 14,
+      "hOverflow": false,
+      "overlaps": 0,
+      "oob": 0,
+      "minTouch": 44,
+      "minFont": 13,
+      "screenshot": "newtab_820x1180.png"
+    },
+    {
+      "page": "newtab",
+      "viewport": "1366x768",
+      "rects": 14,
+      "hOverflow": false,
+      "overlaps": 0,
+      "oob": 0,
+      "minTouch": 44,
+      "minFont": 13,
+      "screenshot": "newtab_1366x768.png"
+    },
+    {
+      "page": "test_page",
+      "viewport": "390x844",
+      "rects": 10,
+      "hOverflow": false,
+      "overlaps": 0,
+      "oob": 0,
+      "minTouch": 44,
+      "minFont": 13,
+      "screenshot": null
+    },
+    {
+      "page": "test_page",
+      "viewport": "1366x768",
+      "rects": 10,
+      "hOverflow": false,
+      "overlaps": 0,
+      "oob": 0,
+      "minTouch": 44,
+      "minFont": 13,
+      "screenshot": "test_page_1366x768.png"
+    },
+    {
+      "page": "pwa",
+      "viewport": "390x844",
+      "rects": 4,
+      "hOverflow": false,
+      "overlaps": 0,
+      "oob": 0,
+      "minTouch": 44,
+      "minFont": 13,
+      "screenshot": null
+    },
+    {
+      "page": "pwa",
+      "viewport": "1366x768",
+      "rects": 4,
+      "hOverflow": false,
+      "overlaps": 0,
+      "oob": 0,
+      "minTouch": 44,
+      "minFont": 13,
+      "screenshot": null
+    }
+  ]
+}

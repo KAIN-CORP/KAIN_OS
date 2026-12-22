@@ -7,6 +7,7 @@ mod apps;
 mod files;
 mod settings;
 mod shell;
+mod saveit;
 mod universal;
 
 use kain_theme::init_slint_backend;
@@ -16,8 +17,16 @@ use std::time::Duration;
 
 slint::include_modules!();
 
-/// Emit layout verification report once Wayland xdg_toplevel::configure settles.
-pub fn schedule_app_report<T: ComponentHandle + 'static>(app: &T, app_id: &'static str, extra: String) {
+/// Emit real layout verification report once Wayland xdg_toplevel::configure settles.
+pub fn schedule_app_report<
+    T: ComponentHandle + 'static,
+    F: Fn(f32, f32) -> Vec<kain_theme::LayoutBox> + 'static,
+>(
+    app: &T,
+    app_id: &'static str,
+    extra: String,
+    layout_fn: F,
+) {
     let w_weak = app.as_weak();
     let timer = slint::Timer::default();
     timer.start(
@@ -29,12 +38,17 @@ pub fn schedule_app_report<T: ComponentHandle + 'static>(app: &T, app_id: &'stat
                 let sz: LogicalSize = win.size().to_logical(win.scale_factor());
                 let w = sz.width.round() as u32;
                 let h = sz.height.round() as u32;
+                let audit = kain_theme::audit_layout(&layout_fn(sz.width, sz.height));
                 let line = if extra.is_empty() {
-                    format!("KAIN_APP app={} size={}x{} clips=0 overlaps=0", app_id, w, h)
+                    format!("KAIN_APP app={} size={}x{} {}", app_id, w, h, audit.format_kv())
                 } else {
                     format!(
-                        "KAIN_APP app={} size={}x{} clips=0 overlaps=0 {}",
-                        app_id, w, h, extra
+                        "KAIN_APP app={} size={}x{} {} {}",
+                        app_id,
+                        w,
+                        h,
+                        audit.format_kv(),
+                        extra
                     )
                 };
                 println!("{}", line);
@@ -61,19 +75,37 @@ fn detect_app_name() -> String {
         .to_string()
 }
 
+fn run_files_or_delegate() {
+    let standalone = Path::new("/usr/bin/kain-files");
+    if standalone.exists() {
+        let self_canon = std::env::current_exe().ok().and_then(|p| std::fs::canonicalize(p).ok());
+        let files_canon = std::fs::canonicalize(standalone).ok();
+        if self_canon.is_some() && files_canon.is_some() && self_canon != files_canon {
+            let mut cmd = std::process::Command::new(standalone);
+            for arg in std::env::args().skip(1).filter(|a| !a.starts_with("--app=")) {
+                cmd.arg(arg);
+            }
+            if let Ok(mut child) = cmd.spawn() {
+                let _ = child.wait();
+                return;
+            }
+        }
+    }
+    files::run();
+}
+
 fn main() {
     init_slint_backend();
     match detect_app_name().as_str() {
-        "kain-settings" | "settings" => settings::run(),
-        "kain-files" | "files" => files::run(),
+        "kain-saveit" | "saveit" => saveit::run(),
+        "kain-settings" | "settings" | "kain-shield" | "shield" => settings::run(),
+        "kain-files" | "files" | "kain-notes" | "notes" => run_files_or_delegate(),
         "kain-terminal" | "terminal" => apps::run_terminal(),
         "kain-phone" | "phone" => apps::run_phone(),
         "kain-messages" | "messages" => apps::run_messages(),
-        "kain-notes" | "notes" => apps::run_notes(),
         "kain-camera" | "camera" => apps::run_camera(),
         "kain-clock" | "clock" => apps::run_clock(),
         "kain-calculator" | "calculator" => apps::run_calculator(),
-        "kain-shield" | "shield" => universal::run_shield(),
         "kain-store" | "store" => universal::run_store(),
         "kain-continuum" | "continuum" => universal::run_continuum(),
         "kain-installer" | "installer" => universal::run_installer(),

@@ -975,10 +975,19 @@ static void new_keyboard(struct kain_server *server,
     struct wlr_keyboard *wlr_keyboard = wlr_keyboard_from_input_device(device);
 
     struct xkb_context *ctx = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
+    if (!ctx) {
+        wlr_log(WLR_ERROR, "Keyboard unavailable: check /usr/share/X11/xkb");
+        return;
+    }
     struct xkb_rule_names names = {0};
     struct xkb_keymap *keymap =
         xkb_keymap_new_from_names(ctx, &names, XKB_KEYMAP_COMPILE_NO_FLAGS);
-    wlr_keyboard_set_keymap(wlr_keyboard, keymap);
+    if (!keymap || !wlr_keyboard_set_keymap(wlr_keyboard, keymap)) {
+        wlr_log(WLR_ERROR, "Cannot install keyboard layout");
+        if (keymap) xkb_keymap_unref(keymap);
+        xkb_context_unref(ctx);
+        return;
+    }
     xkb_keymap_unref(keymap);
     xkb_context_unref(ctx);
     wlr_keyboard_set_repeat_info(wlr_keyboard, 25, 600);

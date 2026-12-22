@@ -1,0 +1,17 @@
+[VM-BENCH] Launching KAIN_OS x86_64: C:\Program Files\qemu\qemu-system-x86_64.exe -machine q35 -cpu qemu64 -m 1024 -smp 2 -vga none -device virtio-gpu-pci,xres=1920,yres=1080 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -kernel D:\KAIN CORP\KAIN_OS\images\kain-tv\x86_64\bzImage -drive file=D:\KAIN CORP\KAIN_OS\images\kain-tv\x86_64\rootfs.ext4,format=raw,if=virtio,snapshot=on -append root=/dev/vda rw console=ttyS0,115200 console=tty0 KAIN_PROFILE=tv -monitor tcp:127.0.0.1:50116,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=50117,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/finish0/kain_tv_x86_64_serial.log,logappend=off -serial chardev:ser0 -display none
+Traceback (most recent call last):
+  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 1571, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 1555, in main
+    res = boot_kain_tv(arch=arch, wait_sec=args.wait, gui=args.gui, xres=xr or 1920, yres=yr or 1080, output_dir=output_dir)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 648, in boot_kain_tv
+    res = boot_kain_desktop(
+          ^^^^^^^^^^^^^^^^^^
+  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 418, in boot_kain_desktop
+    layout_info = _parse_and_check_layout(buf, xres, yres, png_path) if verify_login else {}
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 236, in _parse_and_check_layout
+    raise RuntimeError(f"Missing KAIN_SHELL_LAYOUT report in serial log for {exp_w}x{exp_h}")
+RuntimeError: Missing KAIN_SHELL_LAYOUT report in serial log for 1920x1080

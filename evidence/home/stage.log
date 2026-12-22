@@ -1,0 +1,24 @@
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs: rm /etc/shadow
+
+debugfs: write /tmp/tmp.ZhC3wTT8ro/shadow /etc/shadow
+Allocated inode: 203
+debugfs: set_inode_field /etc/shadow mode 0100600
+debugfs: rm /usr/bin/kain-apps
+
+debugfs: write apps/slint/dist/aarch64/kain-apps /usr/bin/kain-apps
+Allocated inode: 2728
+debugfs: set_inode_field /usr/bin/kain-apps mode 0100755
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+Inode: 2728   Type: regular    Mode:  0755   Flags: 0x80000
+Verified locked root credential and ARM64 shell
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+rootfs: 4119/32768 files (1.0% non-contiguous), 62362/131072 blocks

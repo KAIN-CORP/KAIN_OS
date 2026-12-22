@@ -1,0 +1,18 @@
+{
+  "name": "KAIN Web Notes PWA",
+  "short_name": "KAIN PWA",
+  "description": "Offline-capable KAIN Web Progressive Web App demo",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070A12",
+  "theme_color": "#00F0FF",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

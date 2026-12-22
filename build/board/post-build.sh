@@ -99,7 +99,7 @@ fi
 
 if [ -x "$SLINT_DIST/kain-apps" ]; then
     install -m 0755 "$SLINT_DIST/kain-apps" "$TARGET_DIR/usr/bin/kain-apps"
-    for applet in kain-shell kain-settings kain-files kain-terminal kain-phone kain-messages kain-notes kain-camera kain-clock kain-calculator kain-shield kain-store kain-continuum kain-installer; do
+    for applet in kain-shell kain-saveit kain-settings kain-files kain-terminal kain-phone kain-messages kain-notes kain-camera kain-clock kain-calculator kain-shield kain-store kain-continuum kain-installer; do
         ln -sf /usr/bin/kain-apps "$TARGET_DIR/usr/bin/$applet"
     done
 fi

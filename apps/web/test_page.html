@@ -2,67 +2,105 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>KAIN_OS Web — Local Engine Verification</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="ui/pwa_demo/icon.svg" type="image/svg+xml">
+  <title>KAIN Web — Local Engine Verification</title>
   <style>
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
-      padding: 28px;
+      padding: 0;
       background: radial-gradient(circle at 20% 20%, #0D253F 0%, #070A12 70%);
-      color: #F1F5FF;
-      font-family: system-ui, "DejaVu Sans", "Lohit Tamil", "Lohit Devanagari", sans-serif;
+      color: #F5F3FF;
+      font-family: Inter, system-ui, "DejaVu Sans", "Lohit Tamil", "Lohit Devanagari", sans-serif;
+      overflow-x: hidden;
     }
     .grid {
-      max-width: 860px;
+      max-width: 900px;
       margin: 0 auto;
+      padding: 20px 16px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 14px;
     }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+    }
     .card {
       background: #0E1424;
-      border: 1px solid #1E2C4A;
+      border: 1px solid #243356;
       border-top: 3px solid #00F0FF;
       border-radius: 12px;
       padding: 18px;
+      min-width: 0;
     }
     .card.violet { border-top-color: #A855F7; }
-    .card.green  { border-top-color: #2DFF9E; grid-column: span 2; }
-    h1 { margin: 0 0 8px 0; font-size: 20px; color: #00F0FF; letter-spacing: 0.5px; }
+    .card.green  { border-top-color: #34D399; grid-column: 1 / -1; }
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 20px;
+      color: #00F0FF;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
     h2 { margin: 0 0 8px 0; font-size: 13px; color: #A855F7; text-transform: uppercase; }
-    p  { margin: 6px 0; font-size: 13px; color: #CBD5E1; line-height: 1.45; }
-    code { color: #2DFF9E; background: #131B2E; padding: 2px 6px; border-radius: 4px; }
+    p  { margin: 6px 0; font-size: 13px; color: #C4C9DB; line-height: 1.45; word-break: break-word; }
+    code { color: #34D399; background: #131B2E; padding: 2px 6px; border-radius: 4px; }
     .pill {
       display: inline-block;
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
-      background: rgba(45, 255, 158, 0.14);
-      color: #2DFF9E;
-      border: 1px solid #2DFF9E;
+      background: rgba(52, 211, 153, 0.14);
+      color: #34D399;
+      border: 1px solid #34D399;
     }
-    svg { width: 42px; height: 42px; vertical-align: middle; margin-right: 10px; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid #00F0FF;
+      background: #131B2E;
+      color: #F5F3FF;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    svg { width: 38px; height: 38px; flex-shrink: 0; }
   </style>
 </head>
 <body>
   <div class="grid">
     <div class="card green">
       <h1>
-        <svg viewBox="0 0 64 64" fill="none">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
           <polygon points="32,4 60,32 32,60 4,32" stroke="#00F0FF" stroke-width="4" fill="#071B2A"/>
           <polygon points="32,16 48,32 32,48 16,32" stroke="#A855F7" stroke-width="2.5"/>
         </svg>
-        KAIN_OS Web Browser (WebKitGTK 2.44 Wayland)
+        <span>KAIN Web (WebKitGTK Wayland)</span>
       </h1>
       <p><span id="js-status" class="pill">Checking JavaScript Runtime...</span></p>
       <p id="ua-line">User-Agent pending...</p>
+      <div class="links">
+        <a href="ui/about.html">About KAIN Web</a>
+        <a href="ui/newtab.html">New Tab</a>
+        <a href="ui/media_test.html">Media Player</a>
+        <a href="ui/pwa_demo/index.html">PWA Demo</a>
+      </div>
     </div>
 
     <div class="card">
       <h2>Engine &amp; Security</h2>
       <p>Backend: <code>GTK3 Wayland + WebKit2GTK 4.1</code></p>
-      <p>Telemetry: <code>ZERO (Offline Local-First)</code></p>
+      <p>Sandbox: <code>Bubblewrap + Seccomp</code></p>
+      <p>Telemetry: <code>ZERO (Local-First)</code></p>
       <p>Firewall: <code>nftables inet kain_shield</code></p>
       <p>Screen Size: <code id="vp-line">--</code></p>
     </div>
@@ -80,7 +118,7 @@
       var st = document.getElementById("js-status");
       var ua = document.getElementById("ua-line");
       var vp = document.getElementById("vp-line");
-      st.textContent = "VERIFIED: WebKitGTK DOM + CSS Grid + JS Active";
+      st.textContent = "VERIFIED: KAIN Web DOM + CSS Grid + JS Active";
       ua.textContent = "Engine UA: " + navigator.userAgent;
       vp.textContent = window.innerWidth + "x" + window.innerHeight + " (DPR " + (window.devicePixelRatio || 1) + ")";
     })();

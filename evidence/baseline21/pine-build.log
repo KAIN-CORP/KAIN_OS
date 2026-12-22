@@ -1,0 +1,108 @@
+Output: /mnt/d/KAIN CORP/KAIN_OS/dist/pine-oEzzmQ4F
+/tmp/tmp.4sutpnsZng/loader.deb: OK
+make: Entering directory '/home/kavin/kain-build/br-output/phone/build/linux-6.6.37'
+  CC [M]  /tmp/tmp.4sutpnsZng/panel-feixin-k101-im2ba02.o
+  MODPOST /tmp/tmp.4sutpnsZng/Module.symvers
+  CC [M]  /tmp/tmp.4sutpnsZng/panel-feixin-k101-im2ba02.mod.o
+  LD [M]  /tmp/tmp.4sutpnsZng/panel-feixin-k101-im2ba02.ko
+make: Leaving directory '/home/kavin/kain-build/br-output/phone/build/linux-6.6.37'
+Pine64 PinePhone (1.2)
+Creating regular file /tmp/tmp.4sutpnsZng/pinephone/boot.ext2
+debugfs 1.47.0 (5-Feb-2023)
+Allocated inode: 4120
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+Fast link dest: "/sbin/udevadm"
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+rootfs: 4121/32768 files (1.0% non-contiguous), 62328/131072 blocks
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+KAINBOOT: 15/16384 files (0.0% non-contiguous), 11251/16384 blocks
+Checking that no-one is using this disk right now ... OK
+
+Disk /mnt/d/KAIN CORP/KAIN_OS/dist/pine-oEzzmQ4F/pinephone-1.2.img: 584 MiB, 612368384 bytes, 1196032 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+
+>>> Script header accepted.
+>>> Script header accepted.
+>>> Created a new DOS (MBR) disklabel with disk identifier 0x4b504831.
+/mnt/d/KAIN CORP/KAIN_OS/dist/pine-oEzzmQ4F/pinephone-1.2.img1: Created a new partition 1 of type 'Linux' and of size 64 MiB.
+/mnt/d/KAIN CORP/KAIN_OS/dist/pine-oEzzmQ4F/pinephone-1.2.img2: Created a new partition 2 of type 'Linux' and of size 512 MiB.
+/mnt/d/KAIN CORP/KAIN_OS/dist/pine-oEzzmQ4F/pinephone-1.2.img3: Done.
+
+New situation:
+Disklabel type: dos
+Disk identifier: 0x4b504831
+
+Device                                                         Boot  Start     End Sectors  Size Id Type
+/mnt/d/KAIN CORP/KAIN_OS/dist/pine-oEzzmQ4F/pinephone-1.2.img1 *     16384  147455  131072   64M 83 Linux
+/mnt/d/KAIN CORP/KAIN_OS/dist/pine-oEzzmQ4F/pinephone-1.2.img2      147456 1196031 1048576  512M 83 Linux
+
+The partition table has been altered.
+Syncing disks.
+/mnt/d/KAIN CORP/KAIN_OS/dist/pine-oEzzmQ4F/pinephone-1.2.img:
+No errors detected.
+PineTab, Development Sample
+Creating regular file /tmp/tmp.4sutpnsZng/pinetab/boot.ext2
+debugfs 1.47.0 (5-Feb-2023)
+Allocated inode: 4120
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+Allocated inode: 4121
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+Fast link dest: "/sbin/udevadm"
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+rootfs: 4122/32768 files (1.0% non-contiguous), 62344/131072 blocks
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+KAINBOOT: 15/16384 files (0.0% non-contiguous), 11251/16384 blocks
+Checking that no-one is using this disk right now ... OK
+
+Disk /mnt/d/KAIN CORP/KAIN_OS/dist/pine-oEzzmQ4F/pinetab.img: 584 MiB, 612368384 bytes, 1196032 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+
+>>> Script header accepted.
+>>> Script header accepted.
+>>> Created a new DOS (MBR) disklabel with disk identifier 0x4b544231.
+/mnt/d/KAIN CORP/KAIN_OS/dist/pine-oEzzmQ4F/pinetab.img1: Created a new partition 1 of type 'Linux' and of size 64 MiB.
+/mnt/d/KAIN CORP/KAIN_OS/dist/pine-oEzzmQ4F/pinetab.img2: Created a new partition 2 of type 'Linux' and of size 512 MiB.
+/mnt/d/KAIN CORP/KAIN_OS/dist/pine-oEzzmQ4F/pinetab.img3: Done.
+
+New situation:
+Disklabel type: dos
+Disk identifier: 0x4b544231
+
+Device                                                   Boot  Start     End Sectors  Size Id Type
+/mnt/d/KAIN CORP/KAIN_OS/dist/pine-oEzzmQ4F/pinetab.img1 *     16384  147455  131072   64M 83 Linux
+/mnt/d/KAIN CORP/KAIN_OS/dist/pine-oEzzmQ4F/pinetab.img2      147456 1196031 1048576  512M 83 Linux
+
+The partition table has been altered.
+Syncing disks.
+/mnt/d/KAIN CORP/KAIN_OS/dist/pine-oEzzmQ4F/pinetab.img:
+No errors detected.
+tools/release/build_pine_sd.sh: line 106: img: unbound variable
