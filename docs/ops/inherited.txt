@@ -1,0 +1,27 @@
+ M apps/slint/crates/kain-files/src/main.rs
+ M apps/slint/crates/kain-files/web/styles.css
+ M build/Config.in
+ M build/board/post-build.sh
+ M build/configs/kain_desktop_defconfig
+ M build/configs/kain_phone_defconfig
+ M build/configs/kain_tablet_arm64_defconfig
+ M build/configs/kain_tablet_x86_64_defconfig
+ M build/external.mk
+ M build/scripts/download-buildroot.sh
+ M docs/review/assets/browser/host_e2e_summary.json
+ M docs/review/assets/browser/media_player_1366x768.png
+ M docs/review/assets/files/desktop_1366x768_docx_preview.png
+ M docs/review/assets/files/desktop_1366x768_files.png
+ M services/settings/system_settings.json
+ M tests/files/test_kain_files_e2e.py
+ M tests/unit/test_universal_os_subsystems.py
+ M tools/release/build_arm64_phone_qemu.sh
+ M tools/release/build_baremetal_linux_usb.sh
+ M tools/release/build_tablet_qemu.sh
+ M tools/release/build_tv_qemu.sh
+?? build/packages/hunspell/
+?? docs/review/assets/files/desktop_1366x768_light_photos.png
+?? docs/review/assets/files/phone_390x844_corrupt_banner.png
+?? docs/review/assets/files/phone_390x844_files.png
+?? docs/review/assets/files/tablet_820x1180_files.png
+?? docs/review/files_review.md

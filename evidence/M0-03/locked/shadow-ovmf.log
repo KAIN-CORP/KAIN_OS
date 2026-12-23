@@ -1,0 +1,13 @@
+kain-os-x86_64-live.img 4fa8e2fea74744502b14376898b782e8cedc4587d8b3c4eb9cafa54668c965ff
+[VM-BENCH] Launching KAIN_OS Live UEFI (OVMF=edk2-x86_64-code.fd, media=kain-os-x86_64-live.img): C:\Program Files\qemu\qemu-system-x86_64.exe -machine q35 -cpu qemu64 -m 2048 -smp 2 -drive if=pflash,format=raw,readonly=on,file=C:\Program Files\qemu\share\edk2-x86_64-code.fd -vga none -device virtio-gpu-pci,xres=1366,yres=768 -device qemu-xhci -device usb-kbd -device usb-tablet -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -drive if=none,id=usb0,file=D:\KAIN CORP\KAIN_OS\dist\desktop-rEQtdLfv\kain-os-x86_64-live.img,format=raw,readonly=on -device usb-storage,drive=usb0 -monitor tcp:127.0.0.1:62392,server,nowait -chardev socket,id=ser0,host=127.0.0.1,port=62393,server=on,wait=off,logfile=D:/KAIN CORP/KAIN_OS/evidence/M0-03/locked/guest/kain_live_uefi_serial.log,logappend=off -serial chardev:ser0 -display none
+Traceback (most recent call last):
+  File "D:\KAIN CORP\KAIN_OS\tools\qemu\check_locked_live.py", line 34, in <module>
+    verify(args.directory.resolve(), args.evidence.resolve())
+  File "D:\KAIN CORP\KAIN_OS\tools\qemu\check_locked_live.py", line 20, in verify
+    result = qemu_bench.boot_kain_live_uefi(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 1510, in boot_kain_live_uefi
+    _require_password_prompt(ser_sock)
+  File "D:\KAIN CORP\KAIN_OS\tools\qemu\qemu_bench.py", line 1405, in _require_password_prompt
+    raise RuntimeError("Guest accepted a passwordless root login")
+RuntimeError: Guest accepted a passwordless root login

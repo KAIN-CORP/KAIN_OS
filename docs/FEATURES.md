@@ -87,3 +87,10 @@ The [microSD builder](MOBILE_SD_BOOT.md) packages three A64 board variants. Thei
 ## 2026-12-21 · Adaptive ARM64 home
 
 VERIFIED-ON-VM · [Six viewport sizes and three board image root filesystems](../evidence/home/review.png) show the four-column launcher with the guest clock and date. The status area no longer crosses the workspace control in these captures. The [disconnected guest](../evidence/home/board-offline.png) reports No link. The network indicator reports Linux interface state only. No external reachability is inferred.
+
+
+## 22 December 2026 · M0 retest
+
+VERIFIED-ON-VM · The existing ARM SD development builds display the SaveIt shortcut in the launcher. See evidence/M0-06/pinephone-1.2. The x86 images still display a diagnostic view. No app parity claim.
+
+23 December · VERIFIED-ON-VM · A read-only OVMF test verifies a serial password challenge, live overlay and shell mapping for the repacked IMG and ISO. See LAPTOP_CONSOLE_CHECK.md.

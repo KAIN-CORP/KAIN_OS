@@ -1,0 +1,163 @@
+FFFFFFFF                                                                 [100%]
+================================== FAILURES ===================================
+______________________ test_stop_before_probes[chunks0] _______________________
+
+chunks = [b'root\r\nPass', b'word: ']
+
+    @pytest.mark.parametrize("chunks", [
+        [b"root\r\nPass", b"word: "],
+        [b"root\r\nPassword: \r\n# "],
+        [b"Login incorrect\r\n", b""],
+        [b"noise # ", b""],
+        [b""],
+    ])
+    def test_stop_before_probes(chunks):
+        sock = Mock()
+        sock.recv.side_effect = chunks
+        with pytest.raises(RuntimeError):
+>           bench._enter_test_shell(sock)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'tools.qemu.qemu_bench' has no attribute '_enter_test_shell'
+
+tests\boot\test_serial_gate.py:20: AttributeError
+______________________ test_stop_before_probes[chunks1] _______________________
+
+chunks = [b'root\r\nPassword: \r\n# ']
+
+    @pytest.mark.parametrize("chunks", [
+        [b"root\r\nPass", b"word: "],
+        [b"root\r\nPassword: \r\n# "],
+        [b"Login incorrect\r\n", b""],
+        [b"noise # ", b""],
+        [b""],
+    ])
+    def test_stop_before_probes(chunks):
+        sock = Mock()
+        sock.recv.side_effect = chunks
+        with pytest.raises(RuntimeError):
+>           bench._enter_test_shell(sock)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'tools.qemu.qemu_bench' has no attribute '_enter_test_shell'
+
+tests\boot\test_serial_gate.py:20: AttributeError
+______________________ test_stop_before_probes[chunks2] _______________________
+
+chunks = [b'Login incorrect\r\n', b'']
+
+    @pytest.mark.parametrize("chunks", [
+        [b"root\r\nPass", b"word: "],
+        [b"root\r\nPassword: \r\n# "],
+        [b"Login incorrect\r\n", b""],
+        [b"noise # ", b""],
+        [b""],
+    ])
+    def test_stop_before_probes(chunks):
+        sock = Mock()
+        sock.recv.side_effect = chunks
+        with pytest.raises(RuntimeError):
+>           bench._enter_test_shell(sock)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'tools.qemu.qemu_bench' has no attribute '_enter_test_shell'
+
+tests\boot\test_serial_gate.py:20: AttributeError
+______________________ test_stop_before_probes[chunks3] _______________________
+
+chunks = [b'noise # ', b'']
+
+    @pytest.mark.parametrize("chunks", [
+        [b"root\r\nPass", b"word: "],
+        [b"root\r\nPassword: \r\n# "],
+        [b"Login incorrect\r\n", b""],
+        [b"noise # ", b""],
+        [b""],
+    ])
+    def test_stop_before_probes(chunks):
+        sock = Mock()
+        sock.recv.side_effect = chunks
+        with pytest.raises(RuntimeError):
+>           bench._enter_test_shell(sock)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'tools.qemu.qemu_bench' has no attribute '_enter_test_shell'
+
+tests\boot\test_serial_gate.py:20: AttributeError
+______________________ test_stop_before_probes[chunks4] _______________________
+
+chunks = [b'']
+
+    @pytest.mark.parametrize("chunks", [
+        [b"root\r\nPass", b"word: "],
+        [b"root\r\nPassword: \r\n# "],
+        [b"Login incorrect\r\n", b""],
+        [b"noise # ", b""],
+        [b""],
+    ])
+    def test_stop_before_probes(chunks):
+        sock = Mock()
+        sock.recv.side_effect = chunks
+        with pytest.raises(RuntimeError):
+>           bench._enter_test_shell(sock)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'tools.qemu.qemu_bench' has no attribute '_enter_test_shell'
+
+tests\boot\test_serial_gate.py:20: AttributeError
+_________ test_debug_console_requires_positive_confirmation[chunks0] __________
+
+chunks = [b'root\r\n', b'# ']
+
+    @pytest.mark.parametrize("chunks", [
+        [b"root\r\n", b"# "],
+        [b"login[129]: root log", b"in on 'ttyS0'\r\n"],
+        [TimeoutError(), b"\r\n/ # "],
+    ])
+    def test_debug_console_requires_positive_confirmation(chunks):
+        sock = Mock()
+        sock.recv.side_effect = chunks
+>       bench._enter_test_shell(sock)
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'tools.qemu.qemu_bench' has no attribute '_enter_test_shell'
+
+tests\boot\test_serial_gate.py:32: AttributeError
+_________ test_debug_console_requires_positive_confirmation[chunks1] __________
+
+chunks = [b'login[129]: root log', b"in on 'ttyS0'\r\n"]
+
+    @pytest.mark.parametrize("chunks", [
+        [b"root\r\n", b"# "],
+        [b"login[129]: root log", b"in on 'ttyS0'\r\n"],
+        [TimeoutError(), b"\r\n/ # "],
+    ])
+    def test_debug_console_requires_positive_confirmation(chunks):
+        sock = Mock()
+        sock.recv.side_effect = chunks
+>       bench._enter_test_shell(sock)
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'tools.qemu.qemu_bench' has no attribute '_enter_test_shell'
+
+tests\boot\test_serial_gate.py:32: AttributeError
+_________ test_debug_console_requires_positive_confirmation[chunks2] __________
+
+chunks = [TimeoutError(), b'\r\n/ # ']
+
+    @pytest.mark.parametrize("chunks", [
+        [b"root\r\n", b"# "],
+        [b"login[129]: root log", b"in on 'ttyS0'\r\n"],
+        [TimeoutError(), b"\r\n/ # "],
+    ])
+    def test_debug_console_requires_positive_confirmation(chunks):
+        sock = Mock()
+        sock.recv.side_effect = chunks
+>       bench._enter_test_shell(sock)
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'tools.qemu.qemu_bench' has no attribute '_enter_test_shell'
+
+tests\boot\test_serial_gate.py:32: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/boot/test_serial_gate.py::test_stop_before_probes[chunks0] - Att...
+FAILED tests/boot/test_serial_gate.py::test_stop_before_probes[chunks1] - Att...
+FAILED tests/boot/test_serial_gate.py::test_stop_before_probes[chunks2] - Att...
+FAILED tests/boot/test_serial_gate.py::test_stop_before_probes[chunks3] - Att...
+FAILED tests/boot/test_serial_gate.py::test_stop_before_probes[chunks4] - Att...
+FAILED tests/boot/test_serial_gate.py::test_debug_console_requires_positive_confirmation[chunks0]
+FAILED tests/boot/test_serial_gate.py::test_debug_console_requires_positive_confirmation[chunks1]
+FAILED tests/boot/test_serial_gate.py::test_debug_console_requires_positive_confirmation[chunks2]
+8 failed in 0.41s

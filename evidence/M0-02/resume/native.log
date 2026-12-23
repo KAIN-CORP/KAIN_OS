@@ -1,0 +1,57 @@
+     Locking 685 packages to highest compatible versions
+   Compiling kain-files v0.2.0 (/tmp/kain-files-m0.iJsmHsKs/apps/slint/crates/kain-files)
+   Compiling kain-files-core v0.2.0 (/tmp/kain-files-m0.iJsmHsKs/apps/kain-files-core)
+    Finished `release` profile [optimized] target(s) in 1m 01s
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+___________ test_e2e_playwright_viewports_fixtures_and_review_shots ____________
+
+kain_files_bin = '/tmp/kain-files-m0.iJsmHsKs/target/kain-files-host/release/kain-files'
+
+    def test_e2e_playwright_viewports_fixtures_and_review_shots(kain_files_bin: str) -> None:
+        REVIEW_ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="kf_e2e_") as td:
+            root = Path(td) / "corpus"
+            shutil.copytree(FIXTURES_DIR, root)
+            # The deterministic 52 MiB sample is intentionally excluded from Git.
+            # Run the copied generator so the repository itself remains untouched.
+            large_csv = root / "large" / "large_dataset_52mb.csv"
+            if not large_csv.exists():
+                runpy.run_path(str(root / "generate_corpus.py"))["generate_large"]([])
+            manifest = json.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+            expected = next(item for item in manifest["files"]
+                            if item["path"] == large_csv.relative_to(root).as_posix())
+            with large_csv.open("rb") as stream:
+                assert hashlib.file_digest(stream, "sha256").hexdigest() == expected["sha256"]
+    
+    
+            with KainFilesServer(kain_files_bin, root) as srv:
+                with sync_playwright() as p:
+>                   browser = _launch_browser(p)
+                              ^^^^^^^^^^^^^^^^^^
+
+tests/files/test_kain_files_e2e.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+p = <Playwright type=Playwright guid=Playwright>
+
+    def _launch_browser(p):
+        for channel in ("msedge", "chrome", None):
+            try:
+                if channel:
+                    return p.chromium.launch(channel=channel, headless=True)
+                return p.chromium.launch(headless=True)
+            except Exception:
+                continue
+>       raise RuntimeError("No Chromium/Edge browser available for Playwright")
+E       RuntimeError: No Chromium/Edge browser available for Playwright
+
+tests/files/test_kain_files_e2e.py:182: RuntimeError
+============================= slowest 4 durations ==============================
+1.22s call     tests/files/test_kain_files_e2e.py::test_e2e_playwright_viewports_fixtures_and_review_shots
+0.88s call     tests/files/test_kain_files_e2e.py::test_10k_files_load_and_search_perf
+0.72s setup    tests/files/test_kain_files_e2e.py::test_security_token_and_range_streaming
+0.12s call     tests/files/test_kain_files_e2e.py::test_security_token_and_range_streaming
+=========================== short test summary info ============================
+FAILED tests/files/test_kain_files_e2e.py::test_e2e_playwright_viewports_fixtures_and_review_shots
+1 failed, 2 passed in 3.21s

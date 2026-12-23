@@ -124,3 +124,8 @@ tools/continuum/kain-continuumd
 
 # Local, board-specific microSD outputs
 dist/pine-*/
+dist/desktop-????????/
+# Generated test output and local signing material
+build/test_*_scratch/
+security/boot/platform_root_key.bin
+security/crypto/keys/developer_ed25519.pem

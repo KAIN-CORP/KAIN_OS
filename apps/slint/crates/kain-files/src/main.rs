@@ -11,6 +11,7 @@ use kain_files_core::KainFilesCore;
 use kain_theme::{init_slint_backend, is_touch_profile_width, kain_store_dir, read_theme_dark, LayoutBox};
 use server::{start_loopback_server, BootOptions};
 use slint::{ComponentHandle, LogicalSize, ModelRc, SharedString, VecModel};
+#[cfg(all(target_os = "linux", has_webkitgtk))]
 use std::ffi::CString;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -321,7 +322,7 @@ fn main() {
     }
 
     let core = Arc::new(KainFilesCore::open(cfg).expect("initialize kain-files-core"));
-    let entries_count = core
+    let _entries_count = core
         .list(&ListQuery {
             path: Some(initial_rel.clone()),
             limit: Some(500),
@@ -395,7 +396,7 @@ fn main() {
                 c_title.as_ptr(),
                 c_appid.as_ptr(),
                 c_dir.as_ptr(),
-                entries_count as std::os::raw::c_int,
+                _entries_count as std::os::raw::c_int,
                 if cli.chooser { 1 } else { 0 },
             )
         };

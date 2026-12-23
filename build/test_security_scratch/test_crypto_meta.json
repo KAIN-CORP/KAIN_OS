@@ -2,7 +2,7 @@
   "volume": "kain_userdata_test",
   "cipher": "aes-xts-plain64",
   "key_size_bits": 512,
-  "salt_hex": "49f63e974406b6c0b581e263fce0d1bc07688497c8ba64ee34b444c0fab317bc",
-  "wrapped_key_hex": "0174ccceef3bda73b922ef539cd1faad577a49ddb1bc50b1e1bf0c4e93a8bb41",
+  "salt_hex": "a5b85813d5f3961a66dc580c72c17d9444838ccd383fa95a22b83ce4cc70e82e",
+  "wrapped_key_hex": "766de862bad8405519477673de858bbfd754e4b0905d4582bf689c3fa1742e6d",
   "status": "encrypted_locked"
 }

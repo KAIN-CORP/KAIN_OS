@@ -1,0 +1,4 @@
+[TEST] Running the complete KAIN_OS test suite...
+python3 -m pytest "/tmp/kain-m0.ZKs2rN3F/tests" -q
+/usr/bin/python3: No module named pytest
+make: *** [Makefile:126: test] Error 1

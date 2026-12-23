@@ -34,3 +34,24 @@ Existing artifacts only. Elapsed seconds include serial probes and screenshot ca
 ## UNVERIFIED
 
 Complete app and control coverage, full SBOM/CVEs, clean builds of every variant, power, frame pacing, comparative performance, input and physical hardware remain open. Hardware verification is 0%. This baseline does not authorize release.
+
+
+## 22 December 2026 · M0 retest
+
+**VERIFIED-ON-HOST** · The Windows make test run in an isolated archive of 17bb20a recorded 1,231 passed, 12 failed, 3 errors and 1 skipped. See [initial output](../evidence/M0-02/windows-suite.log). The WSL system interpreter lacked pytest. The Windows sandbox blocked WSL and browser launches. A [targeted retry](../evidence/M0-02/retry.log) outside the sandbox ran 14 cases with 8 passes and 6 failures. The runs overlap and must not be added together. The archive excludes uncommitted work, ignored media and compiled tools.
+
+**VERIFIED-ON-VM** · Both existing x86 laptop images reached the old diagnostics UI under OVMF. Both accepted root on serial without a password and printed the completion marker. The [x86 tablet](../evidence/M0-04/kain_tablet_x86_64_1180x820_qemu.png) reached the old shell but challenged login. The test incorrectly sent shell commands at the password prompt, so service and layout assertions failed. [Run log](../evidence/M0-03/run.log). The [ARM checks](../evidence/M0-05/run.log) reached the newer SaveIt launcher on three guest root filesystems. They bypass the board firmware. Elapsed harness times include checks and shutdown.
+
+**UNVERIFIED** · No clean rebuild, complete service audit, physical boot or release sign-off. Keep these images offline. Physical verification remains 0%.
+
+Priority order
+1. Remove passwordless root on laptop media, separate graphical privileges, and make the VM test stop sending commands until a shell is confirmed.
+2. Build missing web and heartbeat prerequisites before retesting. Resolve package, signature and TV evidence dependencies and update obsolete auth assertions against behavior.
+3. Reproduce Files range header handling, 8.704 s startup on the 10k fixture and EPUB/PDF selection mismatch. Check concurrent fixes separately.
+4. Align x86 shell with ARM. Inspect the remaining screens, service data sources and security and performance coverage.
+
+## Laptop and Files retest · 23 December 2026
+
+VERIFIED-ON-VM · Both desktop-7NCVo13h images mounted the live overlay, prompted for a serial password and displayed the diagnostic desktop. The serial bypass reproduced on the shadow-only build. See [console checks](LAPTOP_CONSOLE_CHECK.md). These are repacked development files. The graphical session still has root privileges. Physical verification remains 0%.
+
+VERIFIED-ON-HOST · [22 focused policy and serial checks](../evidence/M0-03/locked/tests.log) passed. The [native Linux Files run](../evidence/M0-02/resume/font-test.log) passed all three cases on preserved snapshot 688d7b0. The [DOCX preview](../evidence/M0-02/resume/font-review/desktop_1366x768_docx_preview.png) rendered Tamil and Hindi with Lohit fonts. Some sidebar icons still show boxes. Windows localhost access to WSL timed out. This run does not establish a green full suite or guest Files integration.

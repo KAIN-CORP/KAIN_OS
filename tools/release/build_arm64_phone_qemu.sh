@@ -15,6 +15,7 @@ BR_DIR="$BUILD_BASE/buildroot-${BR_VERSION}"
 BR_OUT="$BUILD_BASE/br-output/phone"
 EXT_DIR="$BUILD_BASE/br-external"
 IMG_DIR="$ROOT_DIR/images/kain-phone"
+BUILD_JOBS="${KAIN_BUILD_JOBS:-4}"
 
 echo "============================================================"
 echo "  KAIN_OS ARM64 Phone QEMU Image Builder (WSL2 / Linux)"
@@ -31,18 +32,27 @@ sed -i 's/\r$//' "$ROOT_DIR/build/board/post-build.sh" \
     "$ROOT_DIR/services/init/units/"*.toml 2>/dev/null || true
 chmod +x "$ROOT_DIR/build/board/post-build.sh"
 
-mkdir -p "$BUILD_BASE" "$BR_OUT" "$EXT_DIR/configs" "$EXT_DIR/board" "$BUILD_BASE/kernel/configs" "$IMG_DIR"
+mkdir -p "$BUILD_BASE" "$BR_OUT" "$EXT_DIR/configs" "$EXT_DIR/board" "$EXT_DIR/packages" "$BUILD_BASE/kernel/configs" "$IMG_DIR"
 export BR2_DL_DIR="$BR_DIR/dl"
 
 # Sync external Buildroot tree
 cp -f "$ROOT_DIR/kernel/configs/kain-kernel-arm64.config" "$EXT_DIR/configs/kain-kernel-arm64.config"
 cp -f "$ROOT_DIR/kernel/configs/kain-kernel-arm64.config" "$BUILD_BASE/kernel/configs/kain-kernel-arm64.config"
-cp -f "$ROOT_DIR/build/configs/kain_phone_defconfig" "$EXT_DIR/configs/kain_phone_defconfig"
+cp -f "$ROOT_DIR/build/configs/"*_defconfig "$EXT_DIR/configs/"
 cp -f "$ROOT_DIR/build/board/post-build.sh" "$EXT_DIR/board/post-build.sh"
+cp -f "$ROOT_DIR/build/Config.in" "$EXT_DIR/Config.in"
+cp -f "$ROOT_DIR/build/external.mk" "$EXT_DIR/external.mk"
+cp -f "$ROOT_DIR/build/external.desc" "$EXT_DIR/external.desc"
+rm -rf "$EXT_DIR/packages"
+cp -af "$ROOT_DIR/build/packages" "$EXT_DIR/packages"
+sed -i 's/\r$//' "$EXT_DIR/Config.in" "$EXT_DIR/external.mk" "$EXT_DIR/external.desc" \
+    "$EXT_DIR/board/post-build.sh" "$EXT_DIR/configs/"*_defconfig \
+    "$EXT_DIR/packages/"*/*.in "$EXT_DIR/packages/"*/*.mk 2>/dev/null || true
+if [[ -d "$ROOT_DIR/build/rootfs-overlay" ]]; then
+    rm -rf "$EXT_DIR/rootfs-overlay"
+    cp -af "$ROOT_DIR/build/rootfs-overlay" "$EXT_DIR/rootfs-overlay"
+fi
 chmod +x "$EXT_DIR/board/post-build.sh"
-printf "name: KAIN\ndesc: KAIN_OS External Buildroot Tree\n" > "$EXT_DIR/external.desc"
-: > "$EXT_DIR/Config.in"
-: > "$EXT_DIR/external.mk"
 
 export KAIN_OS_ROOT="$ROOT_DIR"
 export KAIN_TARGET_ARCH="aarch64"
@@ -52,22 +62,31 @@ export KAIN_PROFILE_VARIANT="${KAIN_PROFILE_VARIANT:-default}"
 echo "[1/4] Configuring Buildroot ARM64 defconfig..."
 make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" \
     BR2_DEFCONFIG="$EXT_DIR/configs/kain_phone_defconfig" defconfig
+sed -i "s/^BR2_JLEVEL=.*/BR2_JLEVEL=$BUILD_JOBS/" "$BR_OUT/.config"
+make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" olddefconfig
 
 if [[ ! -f "$BR_OUT/build/host-libopenssl-3.2.2/.stamp_host_installed" ]]; then
     rm -rf "$BR_OUT/build/host-libopenssl-3.2.2"
     make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" host-libopenssl -j1
 fi
 
-if [[ ! -x "$BR_OUT/host/bin/aarch64-linux-gcc" || ! -d "$BR_OUT/host/aarch64-buildroot-linux-gnu/sysroot" ]]; then
-    echo "[2/4] Building ARM64 sysroot & kernel Image..."
-    make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" -j"$(nproc)"
+PKG_STAMP="$BR_OUT/.kain_pkg_flags_stamp"
+CUR_PSTAMP="$(grep -E '^BR2_PACKAGE_(WEBKITGTK|ENCHANT|HUNSPELL|GSTREAMER1|GST1_|PIPEWIRE|WIREPLUMBER|QPDF|POPPLER|LIBRAW|FFMPEG|AT_SPI2_CORE|DAV1D|PYTHON3|LINUX_PAM|POLKIT)' "$BR_OUT/.config" | sort | sha256sum | cut -d' ' -f1)"
+PREV_PSTAMP="$(cat "$PKG_STAMP" 2>/dev/null || true)"
+if [[ "$CUR_PSTAMP" != "$PREV_PSTAMP" ]]; then
+    echo "[2/4] ARM64 package flags changed; cleaning webkitgtk & enchant..."
+    make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" webkitgtk-dirclean enchant-dirclean 2>/dev/null || true
 fi
+
+echo "[2/4] Building ARM64 sysroot, libraries, & kernel Image..."
+make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" BR2_JLEVEL="$BUILD_JOBS" -j"$BUILD_JOBS"
+echo "$CUR_PSTAMP" > "$PKG_STAMP"
 
 BR_CC="$BR_OUT/host/bin/aarch64-linux-gcc"
 BR_PKG="$BR_OUT/host/bin/pkg-config"
 BR_SCAN="$BR_OUT/host/bin/wayland-scanner"
 
-echo "[3/4] Cross-compiling native ARM64 kain-init, kain-update, daemons, compositor, and Wayland shell..."
+echo "[3/4] Cross-compiling native ARM64 kain-init, kain-update, daemons, compositor, kain-web, and Slint apps..."
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER="$BR_CC"
 make -C "$ROOT_DIR/services/init" TARGET="aarch64-unknown-linux-gnu" all
 make -C "$ROOT_DIR/services/updates" TARGET="aarch64-unknown-linux-gnu" all
@@ -79,7 +98,7 @@ done
 
 make -C "$ROOT_DIR/security/sandbox" clean
 make -C "$ROOT_DIR/security/sandbox" CC="$BR_CC" all
-bash "$ROOT_DIR/apps/slint/build-target.sh" aarch64 -p kain-apps
+bash "$ROOT_DIR/apps/slint/build-target.sh" aarch64 -p kain-apps -p kain-files -p kain-settings
 
 cp -f "$BR_OUT/host/aarch64-buildroot-linux-gnu/sysroot/usr/share/wayland-protocols/stable/xdg-shell/xdg-shell.xml" \
     "$ROOT_DIR/compositor/protocols/xdg-shell.xml" 2>/dev/null || true
@@ -92,12 +111,18 @@ make -C "$ROOT_DIR/shell/wayland" clean
 make -C "$ROOT_DIR/shell/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
 make -C "$ROOT_DIR/apps/wayland" clean
 make -C "$ROOT_DIR/apps/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
+if "$BR_PKG" --exists gtk+-3.0 webkit2gtk-4.1; then
+    make -C "$ROOT_DIR/apps/web" clean
+    make -C "$ROOT_DIR/apps/web" CC="$BR_CC" PKG_CONFIG="$BR_PKG" all
+else
+    echo "[WARN] webkit2gtk-4.1 pkg-config not found in ARM64 Buildroot staging; skipping kain-web."
+fi
 
 echo "[4/4] Packaging ARM64 Image + rootfs.ext4..."
 if [[ -f "$BR_OUT/images/Image" && "$ROOT_DIR/kernel/configs/kain-kernel-arm64.config" -nt "$BR_OUT/images/Image" ]]; then
-    make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" linux-reconfigure -j"$(nproc)"
+    make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" BR2_JLEVEL="$BUILD_JOBS" linux-reconfigure -j"$BUILD_JOBS"
 fi
-make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" -j"$(nproc)"
+make -C "$BR_DIR" O="$BR_OUT" BR2_EXTERNAL="$EXT_DIR" BR2_JLEVEL="$BUILD_JOBS" -j"$BUILD_JOBS"
 
 copy_verified() {
     local src="$1"
@@ -127,6 +152,7 @@ copy_verified() {
 
 copy_verified "$BR_OUT/images/Image" "$IMG_DIR/Image"
 copy_verified "$BR_OUT/images/rootfs.ext4" "$IMG_DIR/rootfs.ext4"
+/sbin/e2fsck -fn "$IMG_DIR/rootfs.ext4" >/dev/null
 
 echo "[SUCCESS] ARM64 phone images staged:"
 ls -lh "$IMG_DIR/Image" "$IMG_DIR/rootfs.ext4"

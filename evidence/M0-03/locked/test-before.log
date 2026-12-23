@@ -1,0 +1,60 @@
+.........FFFF                                                            [100%]
+================================== FAILURES ===================================
+_________________ test_challenge_accepts_only_password_prompt _________________
+
+    def test_challenge_accepts_only_password_prompt():
+        sock = Mock()
+        sock.recv.side_effect = [b"root\r\nPass", b"word: "]
+>       qemu_bench._require_password_prompt(sock)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'tools.qemu.qemu_bench' has no attribute '_require_password_prompt'
+
+tests\boot\test_live_accounts.py:28: AttributeError
+______ test_challenge_rejects_unconfirmed_or_unlocked_guest[root\r\n# ] _______
+
+reply = b'root\r\n# '
+
+    @pytest.mark.parametrize("reply", [b"root\r\n# ", b"", b"login[1]: root login on 'ttyS0'\r\n"])
+    def test_challenge_rejects_unconfirmed_or_unlocked_guest(reply):
+        sock = Mock()
+        sock.recv.side_effect = [reply, b""]
+        with pytest.raises(RuntimeError):
+>           qemu_bench._require_password_prompt(sock)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'tools.qemu.qemu_bench' has no attribute '_require_password_prompt'
+
+tests\boot\test_live_accounts.py:37: AttributeError
+___________ test_challenge_rejects_unconfirmed_or_unlocked_guest[] ____________
+
+reply = b''
+
+    @pytest.mark.parametrize("reply", [b"root\r\n# ", b"", b"login[1]: root login on 'ttyS0'\r\n"])
+    def test_challenge_rejects_unconfirmed_or_unlocked_guest(reply):
+        sock = Mock()
+        sock.recv.side_effect = [reply, b""]
+        with pytest.raises(RuntimeError):
+>           qemu_bench._require_password_prompt(sock)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'tools.qemu.qemu_bench' has no attribute '_require_password_prompt'
+
+tests\boot\test_live_accounts.py:37: AttributeError
+_ test_challenge_rejects_unconfirmed_or_unlocked_guest[login[1]: root login on 'ttyS0'\r\n] _
+
+reply = b"login[1]: root login on 'ttyS0'\r\n"
+
+    @pytest.mark.parametrize("reply", [b"root\r\n# ", b"", b"login[1]: root login on 'ttyS0'\r\n"])
+    def test_challenge_rejects_unconfirmed_or_unlocked_guest(reply):
+        sock = Mock()
+        sock.recv.side_effect = [reply, b""]
+        with pytest.raises(RuntimeError):
+>           qemu_bench._require_password_prompt(sock)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'tools.qemu.qemu_bench' has no attribute '_require_password_prompt'
+
+tests\boot\test_live_accounts.py:37: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/boot/test_live_accounts.py::test_challenge_accepts_only_password_prompt
+FAILED tests/boot/test_live_accounts.py::test_challenge_rejects_unconfirmed_or_unlocked_guest[root\r\n# ]
+FAILED tests/boot/test_live_accounts.py::test_challenge_rejects_unconfirmed_or_unlocked_guest[]
+FAILED tests/boot/test_live_accounts.py::test_challenge_rejects_unconfirmed_or_unlocked_guest[login[1]: root login on 'ttyS0'\r\n]
+4 failed, 9 passed in 2.09s

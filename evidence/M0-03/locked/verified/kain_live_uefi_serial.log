@@ -1,0 +1,216 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI QEMU QEMU USB HARDDRIVE 1-0000:00:02.0-3" from PciRoot(0x0)/Pci(0x2,0x0)/USB(0x2,0x0)
+BdsDxe: starting Boot0001 "UEFI QEMU QEMU USB HARDDRIVE 1-0000:00:02.0-3" from PciRoot(0x0)/Pci(0x2,0x0)/USB(0x2,0x0)
+[KAIN-LIVE-INIT] Starting KAIN_OS Live USB/ISO initramfs...
+[KAIN-LIVE-INIT] Mounted ext4 KAIN_LIVE_ROOT from /dev/sda2
+[KAIN-LIVE-INIT] OverlayFS mounted on /newroot (internal disks untouched). Switching root...
+[90m[[0m2026-12-22T15:04:54.089Z [32mINFO [0m kain_init[90m][0m ==============================================
+[90m[[0m2026-12-22T15:04:54.112Z [32mINFO [0m kain_init[90m][0m   KAIN_OS Init Daemon v0.1.0
+[90m[[0m2026-12-22T15:04:54.135Z [32mINFO [0m kain_init[90m][0m   PID: 1
+[90m[[0m2026-12-22T15:04:54.139Z [32mINFO [0m kain_init[90m][0m ==============================================
+[90m[[0m2026-12-22T15:04:54.155Z [32mINFO [0m kain_init[90m][0m [INIT] Mounted proc on /proc
+[90m[[0m2026-12-22T15:04:54.164Z [33mWARN [0m kain_init[90m][0m [INIT] Mount sysfs on /sys: EBUSY: Device or resource busy (may already be mounted)
+[90m[[0m2026-12-22T15:04:54.179Z [33mWARN [0m kain_init[90m][0m [INIT] Mount devtmpfs on /dev: EBUSY: Device or resource busy (may already be mounted)
+[90m[[0m2026-12-22T15:04:54.188Z [32mINFO [0m kain_init[90m][0m [INIT] Mounted tmpfs on /run
+[90m[[0m2026-12-22T15:04:54.208Z [32mINFO [0m kain_init[90m][0m [INIT] Mounted tmpfs on /tmp
+[90m[[0m2026-12-22T15:04:54.229Z [32mINFO [0m kain_init[90m][0m [INIT] Mounted cgroup2 on /sys/fs/cgroup
+[90m[[0m2026-12-22T15:04:54.241Z [32mINFO [0m kain_init[90m][0m [INIT] Mounted binderfs on /dev/binderfs
+[90m[[0m2026-12-22T15:04:54.267Z [32mINFO [0m kain_init[90m][0m [INIT] Hostname: kain-os
+KAIN_SPLASH stage=1 anim_pct=100 reduced_motion=0 size=1366x768
+[90m[[0m2026-12-22T15:04:55.999Z [32mINFO [0m kain_init[90m][0m [INIT] udevd initialized
+KAIN_SPLASH stage=2 anim_pct=100 reduced_motion=0 size=1366x768
+[90m[[0m2026-12-22T15:04:56.234Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-notifications (KAIN_OS Notification Daemon)
+[90m[[0m2026-12-22T15:04:56.260Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-authd (KAIN_OS Authentication Service (credentials, biometrics, audit))
+[90m[[0m2026-12-22T15:04:56.274Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-firewall (KAIN_OS Kernel Netfilter Stealth Firewall (nftables))
+[90m[[0m2026-12-22T15:04:56.290Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-iwd (KAIN_OS iNet Wireless Daemon (Wi-Fi))
+[90m[[0m2026-12-22T15:04:56.303Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-hwreport (KAIN_OS Hardware & Firmware Diagnostic Export to USB KAIN_EFI)
+[90m[[0m2026-12-22T15:04:56.320Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-upower (KAIN_OS UPower Battery & Power Supply Daemon)
+[90m[[0m2026-12-22T15:04:56.333Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-bluetooth (KAIN_OS BlueZ Bluetooth Daemon)
+[90m[[0m2026-12-22T15:04:56.347Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-update (KAIN_OS A/B Atomic Update & Rollback Daemon)
+[90m[[0m2026-12-22T15:04:56.364Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-pipewire (KAIN_OS PipeWire Audio & Media Daemon)
+[90m[[0m2026-12-22T15:04:56.382Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-access (KAIN_OS Accessibility, TTS & Live Captions Daemon)
+[90m[[0m2026-12-22T15:04:56.394Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-authd-dbus (KAIN_OS Authentication D-Bus front end)
+[90m[[0m2026-12-22T15:04:56.410Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-network (KAIN_OS Network Connectivity Daemon)
+[90m[[0m2026-12-22T15:04:56.429Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-wireplumber (KAIN_OS WirePlumber PipeWire Session Manager)
+[90m[[0m2026-12-22T15:04:56.446Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-dbus (KAIN_OS System D-Bus Message Bus)
+[90m[[0m2026-12-22T15:04:56.461Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-continuumd (KAIN_OS Cross-Device Continuity & Encrypted File Drop Daemon)
+[90m[[0m2026-12-22T15:04:56.474Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-getty-ttyS0 (KAIN_OS Serial Console Login)
+[90m[[0m2026-12-22T15:04:56.488Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-portal (KAIN_OS Runtime Permission & Scoped Content Broker)
+[90m[[0m2026-12-22T15:04:56.512Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-auth-selftest (KAIN_OS in-VM authentication attack test (only with kain.selftest=1))
+[90m[[0m2026-12-22T15:04:56.537Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-power (KAIN_OS Power Management & Thermal Regulation Daemon)
+[90m[[0m2026-12-22T15:04:56.557Z [32mINFO [0m kain_init[90m][0m [INIT] Loaded service: kain-compositor (KAIN_OS Wayland Compositor (wlroots DRM/KMS))
+KAIN_SPLASH stage=3 anim_pct=100 reduced_motion=0 size=1366x768
+[90m[[0m2026-12-22T15:04:56.742Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-hwreport
+[90m[[0m2026-12-22T15:04:56.765Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-hwreport started with PID 95
+[90m[[0m2026-12-22T15:04:56.778Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-access
+[90m[[0m2026-12-22T15:04:56.790Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-access started with PID 96
+[90m[[0m2026-12-22T15:04:56.802Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-network
+[90m[[0m2026-12-22T15:04:56.824Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-network started with PID 97
+[90m[[0m2026-12-22T15:04:56.842Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-dbus
+[90m[[0m2026-12-22T15:04:56.855Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-dbus started with PID 98
+[90m[[0m2026-12-22T15:04:56.878Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-portal
+[90m[[0m2026-12-22T15:04:56.897Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-portal started with PID 99
+[KAIN_NETWORK] Starting real kernel netlink/sysfs network daemon...
+[90m[[0m2026-12-22T15:04:56.962Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-power
+[90m[[0m2026-12-22T15:04:56.995Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-power started with PID 100
+[kain-access] KAIN_OS Accessibility Daemon v0.1.0 starting (scale=100% high_contrast=0)
+[kain-access] Listening on /run/kain/accessibility.sock
+[kain-power] KAIN_OS Power Daemon v0.3.0 starting...
+[kain-power] Applying governor: schedutil
+[kain-power] Control IPC listening on /run/kain/power.sock
+[90m[[0m2026-12-22T15:04:57.187Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-authd
+[kain-portal] KAIN_OS Runtime Permission & Content Portal v0.1.0 starting (4 grants)...
+[90m[[0m2026-12-22T15:04:57.237Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-authd started with PID 102
+[90m[[0m2026-12-22T15:04:57.300Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-firewall
+[kain-portal] Listening on /run/kain/portal.sock
+[90m[[0m2026-12-22T15:04:57.343Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-firewall started with PID 104
+[90m[[0m2026-12-22T15:04:57.401Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-iwd
+[90m[[0m2026-12-22T15:04:57.435Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-iwd started with PID 105
+[90m[[0m2026-12-22T15:04:57.436Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-upower
+[90m[[0m2026-12-22T15:04:57.458Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-upower started with PID 107
+[90m[[0m2026-12-22T15:04:57.472Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-bluetooth
+[90m[[0m2026-12-22T15:04:57.509Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-bluetooth started with PID 109
+[90m[[0m2026-12-22T15:04:57.533Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-update
+[90m[[0m2026-12-22T15:04:57.559Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-update started with PID 110
+[90m[[0m2026-12-22T15:04:57.595Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-pipewire
+[90m[[0m2026-12-22T15:04:57.638Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-pipewire started with PID 112
+[90m[[0m2026-12-22T15:04:57.668Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-getty-ttyS0
+[90m[[0m2026-12-22T15:04:57.692Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-getty-ttyS0 started with PID 113
+[90m[[0m2026-12-22T15:04:57.747Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-compositor
+[90m[[0m2026-12-22T15:04:57.853Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-compositor started with PID 116
+[90m[[0m2026-12-22T15:04:58.022Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-notifications
+[90m[[0m2026-12-22T15:04:58.063Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-notifications started with PID 118
+[90m[[0m2026-12-22T15:04:58.093Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-authd-dbus
+[90m[[0m2026-12-22T15:04:58.116Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-authd-dbus started with PID 120
+[90m[[0m2026-12-22T15:04:58.145Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-wireplumber
+[90m[[0m2026-12-22T15:04:58.165Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-wireplumber started with PID 121
+[90m[[0m2026-12-22T15:04:58.193Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-auth-selftest
+[90m[[0m2026-12-22T15:04:58.215Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-auth-selftest started with PID 122
+
+kain-authd-dbus: bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[kain-notify] KAIN_OS Notification Daemon v0.2.0 starting...
+[90m[[0m2026-12-22T15:04:58.385Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-continuumd
+[90m[[0m2026-12-22T15:04:58.460Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-continuumd started with PID 123
+========================================
+  KAIN_OS v0.2 (Linux 6.12 LTS x86_64)
+  Init: kain-init (PID 1)
+========================================
+kain-os login: [kain-notify] [system.boot] #1 (1): KAIN_OS Ready - Wayland session & IPC notifications active
+[kain-continuum] KAIN_OS Continuity Daemon v0.1.0 (port=17160 peers=0)
+[kain-notify] [system.security] #2 (0): Kernel Security Active - Landlock + Seccomp + nftables enforced
+[kain-notify] Listening on /run/kain/notifications.sock
+root
+[kain-continuum] Listening on /run/kain/continuum.sock and TCP :17160
+[90m[[0m2026-12-22T15:04:58Z [32mINFO [0m kain_update[90m][0m ==============================================
+[90m[[0m2026-12-22T15:04:59Z [32mINFO [0m kain_update[90m][0m   KAIN_OS Update Service v0.1.0
+[90m[[0m2026-12-22T15:04:59Z [32mINFO [0m kain_update[90m][0m ==============================================
+[90m[[0m2026-12-22T15:04:59Z [32mINFO [0m kain_update[90m][0m [UPDATE] Running in QEMU mode — using file-based slot simulation
+[90m[[0m2026-12-22T15:04:59Z [32mINFO [0m kain_update[90m][0m [UPDATE] Starting update daemon (check interval: 4h)
+[90m[[0m2026-12-22T15:04:59Z [32mINFO [0m kain_update[90m][0m [UPDATE] Running in QEMU mode — using file-based slot simulation
+KAIN_SPLASH stage=4 anim_pct=100 reduced_motion=0 size=1366x768
+[90m[[0m2026-12-22T15:05:00Z [33mWARN [0m kain_update[90m][0m [UPDATE] No slot metadata at /var/kain-update/slot-metadata.toml; using defaults
+[90m[[0m2026-12-22T15:05:00Z [32mINFO [0m kain_update[90m][0m [UPDATE] Checking for updates at: https://updates.kain-os.dev/v1/latest.toml
+[90m[[0m2026-12-22T15:05:00Z [32mINFO [0m kain_update[90m][0m [UPDATE] No local update manifest found. Production server check not implemented in QEMU mode.
+[90m[[0m2026-12-22T15:05:00Z [32mINFO [0m kain_update[90m][0m [UPDATE] Place /var/kain-update/update.toml to test updates.
+[90m[[0m2026-12-22T15:05:00Z [32mINFO [0m kain_update[90m][0m [UPDATE] No updates.
+KAIN_SPLASH stage=fade anim_pct=100 reduced_motion=0 size=1366x768
+[90m[[0m2026-12-22T15:05:00.779Z [32mINFO [0m kain_init[90m][0m [INIT] All services started. Entering main loop.
+[90m[[0m2026-12-22T15:05:00.836Z [32mINFO [0m kain_init[90m][0m [INIT] Child 120 exited with code 1
+[90m[[0m2026-12-22T15:05:00.880Z [32mINFO [0m kain_init[90m][0m [INIT] Restarting kain-authd-dbus (attempt 1)
+[90m[[0m2026-12-22T15:05:00.923Z [32mINFO [0m kain_init[90m][0m [INIT] Child 122 exited with code 0
+[90m[[0m2026-12-22T15:05:00.973Z [32mINFO [0m kain_init[90m][0m [INIT] Starting: kain-authd-dbus
+[90m[[0m2026-12-22T15:05:01.013Z [32mINFO [0m kain_init[90m][0m [INIT] Service kain-authd-dbus started with PID 145
+Password: kain-authd-dbus: dev.kain.Auth1 on /dev/kain/Auth1
+[1;31m[E][00013.395966] spa.dbus     | [          dbus.c:  332 impl_connection_get()] Failed to connect to session bus: Using X11 for dbus-daemon autolaunch was disabled at compile time, set your DBUS_SESSION_BUS_ADDRESS instead[0m
+[1;31m[E][00013.412631] mod.portal   | [ module-portal.c:  326 pipewire__module_init()] Failed to connect to session bus: Input/output error[0m
+00:00:00.000 [1;34m[src/main.c:981] ==============================================[0m
+00:00:00.145 [1;34m[src/main.c:982]   kain-compositor v0.1.0 (wlroots 0.16.2)[0m
+00:00:00.192 [1;34m[src/main.c:983] ==============================================[0m
+00:00:00.275 [1;34m[src/main.c:1002] [COMPOSITOR] Profile: desktop[0m
+bluetoothd[109]: Bluetooth daemon 5.72
+00:00:00.359 [1;34m[backend/backend.c:297] Loading user-specified backends due to WLR_BACKENDS: drm,libinput[0m
+[KAIN_FIREWALL] Loaded kernel nftables stealth ruleset (/etc/kain/firewall.nft)
+00:00:00.716 [1;34m[libseat] [seatd/seat.c:39] Created VT-bound seat seat0[0m
+00:00:00.892 [1;34m[libseat] [seatd/server.c:145] New client connected (pid: 116, uid: 0, gid: 0)[0m
+00:00:00.892 [1;34m[libseat] [libseat/backend/seatd.c:633] Started embedded seatd[0m
+00:00:00.986 [1;34m[libseat] [seatd/seat.c:170] Added client 1 to seat0[0m
+00:00:01.001 [1;34m[libseat] [libseat/libseat.c:62] Seat opened with backend 'builtin'00:00:01.014 [1;34m[libseat] [seatd/seat.c:480] Opened client 1 on seat0[0m
+00:00:01.100 [1;34m[libseat] [libseat/backend/seatd.c:212] Enabling seat[0m
+[0m
+00:00:01.202 [1;34m[backend/session/session.c:109] Successfully loaded libseat session[0m
+bluetoothd[109]: Starting SDP server
+bluetoothd[109]: src/plugin.c:plugin_init() System does not support csip plugin
+bluetoothd[109]: profiles/audio/micp.c:micp_init() D-Bus experimental not enabled
+bluetoothd[109]: src/plugin.c:plugin_init() System does not support micp plugin
+bluetoothd[109]: src/plugin.c:plugin_init() System does not support vcp plugin
+bluetoothd[109]: src/plugin.c:plugin_init() System does not support mcp plugin
+bluetoothd[109]: src/plugin.c:plugin_init() System does not support bass plugin
+00:00:02.064 [1;34m[backend/backend.c:220] Found 1 GPUs[0m
+00:00:02.127 [1;34mbluetoothd[109]: src/plugin.c:plugin_init() System does not support bap plugin
+[backend/drm/backend.c:200] Initializing DRM backend for /dev/dri/card0 (virtio_gpu)[0m
+00:00:02.569 bluetoothd[109]: profiles/network/bnep.c:bnep_init() kernel lacks bnep-protocol support
+[1;90m[backend/drm/drm.c:88] Using atomic DRM interfacebluetoothd[109]: src/plugin.c:plugin_init() System does not support network plugin
+[0m
+00:00:02.894 [1;90m[backend/drm/drm.c:100] ADDFB2 modifiers unsupported[0m
+00:00:02.994 [1;34m[backend/drm/drm.c:253] Found 1 DRM CRTCs[0m
+00:00:03.221 [1;34m[backend/drm/drm.c:180] Found 1 DRM planes[0m
+00:00:03.235 [1;34m[util/env.c:25] Loading WLR_RENDERER option: pixman[0m
+00:00:03.245 [1;34m[render/pixman/renderer.c:515] Creating pixman renderer[0m
+00:00:03.261 [1;90m[render/allocator/allocator.c:131] Trying to create drm dumb allocator[0m
+00:00:03.279 [1;90m[render/allocator/drm_dumb.c:235] Created DRM dumb allocator[0m
+00:00:03.479 [1;90m[xcursor/wlr_xcursor.c:243] Loaded cursor theme 'default' at size 24 (26 available cursors)[0m
+00:00:03.694 [1;34m[backend/drm/drm.c:1338] Scanning DRM connectors on /dev/dri/card0[0m
+[1;92mM 15:05:06.236987 [1;35m   m-lua-scripting [1;34m../modules/module-lua-scripting/config.c:80:load_components:[0m Failed to open module /usr/lib/wireplumber-0.4/libwireplumber-module-logind: /usr/lib/wireplumber-0.4/libwireplumber-module-logind.so: cannot open shared object file: No such file or directory
+00:00:03.866 [1;34m[backend/drm/drm.c:1389] Found connector 'Virtual-1'[0m
+00:00:03.966 bluetoothd[109]: Bluetooth management interface 1.23 initialized
+[1;34m[backend/drm/drm.c:1414] 'Virtual-1' connected[0m
+00:00:04.200 [1;90m[backend/drm/drm.c:1220] Current CRTC: 36[0m
+00:00:04.260 [1;34m[util/env.c:9] Loading WLR_NO_HARDWARE_CURSORS option: 1[0m
+
+(upowerd:107): UPower-Linux-[1;33mWARNING[0m **: [34m15:05:06.722[0m: Could not acquire inhibitor lock: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.login1 was not provided by any .service files
+00:00:04.289 [1;90m[types/output/output.c:382] WLR_NO_HARDWARE_CURSORS set, forcing software cursors[0m
+00:00:04.561 [1;34m[backend/drm/drm.c:1230] Physical size: 340x190[0m
+[KAIN_NETWORK] Kernel network interfaces (/sys/class/net + getifaddrs):
+00:00:04.614 [1;34m[backend/drm/drm.c:1287] Detected modes:[0m
+  - sit0     type=wired state=down    mac=00:00:00:00       ip=unassigned
+00:00:04.716 [1;34m[backend/drm/drm.c:1315]   1366x768 @ 75.000 Hz (preferred)[1;92mM 15:05:07.285422 [1;35m         wp-device [1;34m../lib/wp/device.c:619:wp_spa_device_new_from_spa_factory:[0m SPA handle 'api.v4l2.enum.udev' could not be loaded; is it installed?
+  - lo       type=loop  state=down    mac=00:00:00:00:00:00 ip=unassigned
+[1;92mM 15:05:07.361003 [1;35m       script/v4l2 [1;34mv4l2.lua:142:chunk:[0m PipeWire's V4L SPA missing or broken. Video4Linux not supported.
+[0m
+00:00:04.963 [1;34m[backend/drm/drm.c:1315]   5120x2160 @ 50.000 Hz   - eth0     type=wired state=up      mac=52:54:00:12:34:56 ip=10.0.2.15
+[0m
+00:00:05.072 [1;34m[backend/drm/drm.c:1315]   4096x2160 @ 50.000 Hz [0m
+00:00:05.118 [1;34m[backend/drm/drm.c:1315]   3840x2160 @ 60.000 Hz [0m
+00:00:05.196 [1;34m[backend/drm/drm.c:1315]   3840x2160 @ 59.940 Hz [0m
+00:00:05.243 [1;34m[backend/drm/drm.c:1315]   3840x2160 @ 50.000 Hz [0m
+00:00:05.319 [1;34m[backend/drm/drm.c:1315]   1920x1440 @ 60.000 Hz [0m
+00:00:05.351 [1;34m[backend/drm/drm.c:1315]   2560x1080 @ 50.000 Hz [0m
+00:00:05.460 [1;34m[backend/drm/drm.c:1315]   1856x1392 @ 59.995 Hz [0m
+00:00:05.643 [1;34m[backend/drm/drm.c:1315]   1792x1344 @ 60.000 Hz [0m
+00:00:05.668 [1;34m[backend/drm/drm.c:1315]   2048x1152 @ 60.000 Hz [0m
+00:00:05.668 [1;34m[backend/drm/drm.c:1315]   1920x1200 @ 59.885 Hz [0m
+00:00:05.668 [1;34m[backend/drm/drm.c:1315]   1920x1080 @ 60.000 Hz [0m
+00:00:05.668 [1;34m[backend/drm/drm.c:1315]   1920x1080 @ 50.000 Hz [0m
+00:00:05.669 [1;34m[backend/drm/drm.c:1315]   1600x1200 @ 60.000 Hz [0m
+00:00:05.669 [1;34m[backend/drm/drm.c:1315]   1680x1050 @ 59.954 Hz [0m
+00:00:05.669 [1;34m[backend/drm/drm.c:1315]   1400x1050 @ 59.978 Hz [0m
+00:00:05.672 [1;34m[backend/drm/drm.c:1315]   1280x1024 @ 60.020 Hz [0m
+00:00:05.673 [1;34m[backend/drm/drm.c:1315]   1440x900 @ 59.887 Hz [0m
+00:00:05.673 [1;34m[backend/drm/drm.c:1315]   1280x960 @ 60.000 Hz [0m
+00:00:05.673 [1;34m[backend/drm/drm.c:1315]   1360x768 @ 60.015 Hz [0m
+00:00:05.673 [1;34m[backend/drm/drm.c:1315]   1280x768 @ 59.870 Hz [0m
+00:00:05.673 [1;34m[backend/drm/drm.c:1315]   1024x768 @ 60.004 Hz [0m
+00:00:05.696 [1;34m[backend/drm/drm.c:1315]   800x600 @ 60.317 Hz [0m
+00:00:05.785 [1;34m[backend/drm/drm.c:1315]   640x480 @ 60.000 Hz [0m
+00:00:05.785 [1;34m[backend/drm/drm.c:1315]   640x480 @ 59.940 Hz [0m
+00:00:05.791 [1;90m[backend/drm/drm.c:1011] Reallocating CRTCs[0m
+00:00:05.913 [1;90m[backend/drm/drm.c:1022] State before reallocation:[0m
+00:00:05.973 [1;90m[backend/drm/drm.c:1036]   'Virtual-1' crtc=0 status=1 want_crtc=1[0m
+00:00:06.118 [1;90m[backend/drm/drm.c:1078] State after reallocation:[0m
+00:00:06.180 [1;90m[backend/drm/drm.c:1085]   'Virtual-1' crtc=0 status=1[0m
+00:00:06.231 [1;34m[backend/drm/drm.c:1447] connector Virtual-1: Requesting modeset[0m
+00:00:06.291 [1;34m[src/main.c:407] [OUTPUT] Virtual-1: mode 1366x768 @ 75Hz[0m
+00:00:06.341 [1;90m[types/output/render.c:229] Attaching empty buffer to output for modeset[0m
+00:00:06.377 [1;90m[types/output/render.c:75] Choosing primary buffer format XR24 (0x34325258) for output 'Virtual-1'[0m
+00:00:06.441 [1;90m[render/swapchain.c:105] Allocating new swapchain buffer[0m
+[1;92mM 15:05:09.070325 [1;35m         wp-device [1;34m../lib/wp/device.c:619:wp_spa_device_new_from_spa_factory:[0m SPA handle 'api.bluez5.enum.dbus' could not be loaded; is it installed?
+[1;92mM 15:05:09.077086 [1;35m      script/bluez [1;34mbluez.lua:144:createMonitor:[0m PipeWire's BlueZ SPA missing or broken. Bluetooth not supported.

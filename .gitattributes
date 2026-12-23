@@ -1,2 +1,4 @@
 tools/release/build_pine_sd.sh text eol=lf
 tools/release/stage_mobile_shell.sh text eol=lf
+tools/release/repack_locked_live.sh text eol=lf
+build/board/login.pam text eol=lf

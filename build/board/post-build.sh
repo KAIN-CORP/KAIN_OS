@@ -92,16 +92,43 @@ do
 done
 sed -i 's/\r$//' "$TARGET_DIR/usr/bin/kain-hwreport" 2>/dev/null || true
 
-if [ -f "$KAIN_ROOT/apps/web/test_page.html" ]; then
+if [ -d "$KAIN_ROOT/apps/web/ui" ] || [ -f "$KAIN_ROOT/apps/web/test_page.html" ] || [ -f "$KAIN_ROOT/apps/web/content_filter.json" ]; then
     install -d "$TARGET_DIR/usr/share/kain/web"
-    install -m 0644 "$KAIN_ROOT/apps/web/test_page.html" "$TARGET_DIR/usr/share/kain/web/index.html"
+    if [ -d "$KAIN_ROOT/apps/web/ui" ]; then
+        cp -af "$KAIN_ROOT/apps/web/ui/." "$TARGET_DIR/usr/share/kain/web/"
+    fi
+    if [ -f "$KAIN_ROOT/apps/web/test_page.html" ]; then
+        install -m 0644 "$KAIN_ROOT/apps/web/test_page.html" "$TARGET_DIR/usr/share/kain/web/index.html"
+    fi
+    if [ -f "$KAIN_ROOT/apps/web/content_filter.json" ]; then
+        install -m 0644 "$KAIN_ROOT/apps/web/content_filter.json" "$TARGET_DIR/usr/share/kain/web/content_filter.json"
+    fi
+fi
+
+# Stage Hunspell dictionaries (en_US, ta_IN, hi_IN) for Enchant / WebKitGTK spellcheck
+HUNSPELL_SRC="${KAIN_HUNSPELL_DIR:-$HOME/kain-build/hunspell-dicts}"
+if [ -d "$HUNSPELL_SRC" ]; then
+    install -d "$TARGET_DIR/usr/share/hunspell"
+    for lang in en_US ta_IN hi_IN; do
+        for ext in dic aff; do
+            if [ -f "$HUNSPELL_SRC/${lang}.${ext}" ]; then
+                install -m 0644 "$HUNSPELL_SRC/${lang}.${ext}" "$TARGET_DIR/usr/share/hunspell/${lang}.${ext}"
+            fi
+        done
+    done
 fi
 
 if [ -x "$SLINT_DIST/kain-apps" ]; then
     install -m 0755 "$SLINT_DIST/kain-apps" "$TARGET_DIR/usr/bin/kain-apps"
-    for applet in kain-shell kain-saveit kain-settings kain-files kain-terminal kain-phone kain-messages kain-notes kain-camera kain-clock kain-calculator kain-shield kain-store kain-continuum kain-installer; do
+    for applet in kain-shell kain-saveit kain-settings kain-terminal kain-phone kain-messages kain-camera kain-clock kain-calculator kain-shield kain-store kain-continuum kain-installer; do
         ln -sf /usr/bin/kain-apps "$TARGET_DIR/usr/bin/$applet"
     done
+    if [ -x "$TARGET_DIR/usr/bin/kain-files" ]; then
+        ln -sf /usr/bin/kain-files "$TARGET_DIR/usr/bin/kain-notes"
+    else
+        ln -sf /usr/bin/kain-apps "$TARGET_DIR/usr/bin/kain-files"
+        ln -sf /usr/bin/kain-apps "$TARGET_DIR/usr/bin/kain-notes"
+    fi
 fi
 
 # Stage Tamil & Devanagari (Hindi) OpenType fonts for Slint/Parley shaping
@@ -210,21 +237,13 @@ for unit in kain-authd.toml kain-auth-selftest.toml; do
     fi
 done
 
-# PAM: kain-authd decides; pam_unix stays as the offline fallback for root.
-# /etc/pam.d/login scopes passwordless root strictly to QEMU/console serial TTYs (ttyS0/ttyAMA0).
+# Console authentication is independent of the graphical PIN service.
 cat > "$TARGET_DIR/etc/pam.d/kain-auth" <<'EOF'
 auth     required   pam_exec.so expose_authtok quiet /usr/bin/kain-pam-helper
 account  required   pam_permit.so
 session  required   pam_permit.so
 EOF
-cat > "$TARGET_DIR/etc/pam.d/login" <<'EOF'
-auth     [success=ignore default=1] pam_succeed_if.so quiet user = root
-auth     sufficient pam_succeed_if.so quiet tty in ttyS0:/dev/ttyS0:ttyAMA0:/dev/ttyAMA0
-auth     sufficient pam_exec.so expose_authtok quiet /usr/bin/kain-pam-helper
-auth     required   pam_unix.so try_first_pass
-account  required   pam_permit.so
-session  required   pam_permit.so
-EOF
+install -m 0644 "$KAIN_ROOT/build/board/login.pam" "$TARGET_DIR/etc/pam.d/login"
 for svc in sudo polkit-1; do
     cat > "$TARGET_DIR/etc/pam.d/$svc" <<'EOF'
 auth     sufficient pam_exec.so expose_authtok quiet /usr/bin/kain-pam-helper

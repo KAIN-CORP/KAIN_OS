@@ -1,0 +1,116 @@
+..F                                                                      [100%]
+================================== FAILURES ===================================
+___________ test_e2e_playwright_viewports_fixtures_and_review_shots ___________
+
+kain_files_bin = '/tmp/kain-files-host-target/release/kain-files'
+
+    def test_e2e_playwright_viewports_fixtures_and_review_shots(kain_files_bin: str) -> None:
+        REVIEW_ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="kf_e2e_") as td:
+            root = Path(td) / "corpus"
+            shutil.copytree(FIXTURES_DIR, root)
+            # The deterministic 52 MiB sample is intentionally excluded from Git.
+            # Run the copied generator so the repository itself remains untouched.
+            large_csv = root / "large" / "large_dataset_52mb.csv"
+            if not large_csv.exists():
+                runpy.run_path(str(root / "generate_corpus.py"))["generate_large"]([])
+            manifest = json.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+            expected = next(item for item in manifest["files"]
+                            if item["path"] == large_csv.relative_to(root).as_posix())
+            with large_csv.open("rb") as stream:
+                assert hashlib.file_digest(stream, "sha256").hexdigest() == expected["sha256"]
+    
+    
+            with KainFilesServer(kain_files_bin, root) as srv:
+                with sync_playwright() as p:
+                    browser = _launch_browser(p)
+                    try:
+                        # 1. Desktop 1366x768 full feature walkthrough
+                        ctx = browser.new_context(viewport={"width": 1366, "height": 768})
+                        page = ctx.new_page()
+                        page_errors: list[str] = []
+                        page.on("pageerror", lambda err: page_errors.append(str(err)))
+    
+                        page.goto(srv.url, wait_until="networkidle")
+                        page.wait_for_selector(".file-row")
+                        audit_desktop = _audit_dom_geometry(page, 1366)
+                        assert not audit_desktop["docOverflow"], audit_desktop
+                        assert audit_desktop["overlaps"] == 0, audit_desktop
+                        assert not audit_desktop["issues"], audit_desktop
+                        _save_compact_shot(page, REVIEW_ASSETS_DIR / "desktop_1366x768_files.png")
+    
+                        # Open documents/ -> project_specification.docx (fidelity banner + Tamil/Hindi)
+                        page.locator(".file-row", has_text="documents").click()
+                        page.wait_for_selector('.file-row:has-text("project_specification.docx")')
+                        page.locator('.file-row', has_text="project_specification.docx").click()
+                        page.wait_for_selector("#pv-banner:not(.hidden)")
+                        assert "OOXML v1" in page.locator("#pv-banner").inner_text()
+                        _save_compact_shot(page, REVIEW_ASSETS_DIR / "desktop_1366x768_docx_preview.png")
+    
+                        # Check XLSX, PPTX, EPUB, PDF
+                        for doc_name in [
+                            "budget_metrics_2026.xlsx",
+                            "kain_os_briefing.pptx",
+                            "kain_handbook.epub",
+                            "kain_architecture_overview.pdf",
+                        ]:
+                            page.locator(".file-row", has_text=doc_name).click()
+                            page.wait_for_function(
+                                "(expected) => document.getElementById('pv-title')?.textContent === expected",
+                                arg=doc_name,
+                                timeout=10000,
+                            )
+    
+                        # Test 52MB CSV streaming chunked view
+                        page.locator(".crumb-btn", has_text="Root").click()
+                        page.locator(".file-row", has_text="large").click()
+                        page.wait_for_selector('.file-row:has-text("large_dataset_52mb.csv")')
+                        page.locator(".file-row", has_text="large_dataset_52mb.csv").click()
+                        page.wait_for_selector(".data-table tbody tr")
+                        page.locator("button:has-text('Load Next 256 KB Chunk')").click()
+                        page.wait_for_selector(".data-table tbody tr")
+    
+                        # Test weird_names (Tamil/Hindi/emoji/236-char path)
+                        page.locator(".crumb-btn", has_text="Root").click()
+                        page.locator(".file-row", has_text="weird_names").click()
+                        for wname in ["தமிழ்_ஆவணம்.txt", "हिन्दी_फ़ाइल.md", "🚀_notes_📄.txt"]:
+>                           page.locator(".file-row", has_text=wname).click()
+
+tests\files\test_kain_files_e2e.py:420: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\..\Roaming\Python\Python311\site-packages\playwright\sync_api\_generated.py:11227: in click
+    self._sync(
+..\..\..\Roaming\Python\Python311\site-packages\playwright\_impl\locator.py:224: in click
+    return await self._frame.click(
+..\..\..\Roaming\Python\Python311\site-packages\playwright\_impl\frame.py:575: in click
+    return await self._channel.click(
+..\..\..\Roaming\Python\Python311\site-packages\playwright\_impl\channel_owner.py:394: in finish
+    raise e from None
+..\..\..\Roaming\Python\Python311\site-packages\playwright\_impl\channel_owner.py:353: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <playwright._impl.utils.zones.Zone object at 0x000001EDB5E0AFD0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x000001EDB5DFBBA0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for locator(".file-row").filter(has_text="தமிழ்_ஆவணம்.txt")
+
+..\..\..\Roaming\Python\Python311\site-packages\playwright\_impl\utils\zones.py:58: TimeoutError
+============================= slowest 4 durations =============================
+104.01s setup    tests/files/test_kain_files_e2e.py::test_security_token_and_range_streaming
+35.43s call     tests/files/test_kain_files_e2e.py::test_e2e_playwright_viewports_fixtures_and_review_shots
+1.15s call     tests/files/test_kain_files_e2e.py::test_security_token_and_range_streaming
+1.08s call     tests/files/test_kain_files_e2e.py::test_10k_files_load_and_search_perf
+=========================== short test summary info ===========================
+FAILED tests/files/test_kain_files_e2e.py::test_e2e_playwright_viewports_fixtures_and_review_shots
+1 failed, 2 passed in 142.27s (0:02:22)

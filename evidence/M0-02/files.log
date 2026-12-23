@@ -1,0 +1,98 @@
+..F                                                                      [100%]
+================================== FAILURES ===================================
+___________ test_e2e_playwright_viewports_fixtures_and_review_shots ___________
+
+kain_files_bin = '/tmp/kain-files-host-target/release/kain-files'
+
+    def test_e2e_playwright_viewports_fixtures_and_review_shots(kain_files_bin: str) -> None:
+        REVIEW_ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="kf_e2e_") as td:
+            root = Path(td) / "corpus"
+            shutil.copytree(FIXTURES_DIR, root)
+    
+            with KainFilesServer(kain_files_bin, root) as srv:
+                with sync_playwright() as p:
+                    browser = _launch_browser(p)
+                    try:
+                        # 1. Desktop 1366x768 full feature walkthrough
+                        ctx = browser.new_context(viewport={"width": 1366, "height": 768})
+                        page = ctx.new_page()
+                        page_errors: list[str] = []
+                        page.on("pageerror", lambda err: page_errors.append(str(err)))
+    
+                        page.goto(srv.url, wait_until="networkidle")
+                        page.wait_for_selector(".file-row")
+                        audit_desktop = _audit_dom_geometry(page, 1366)
+                        assert not audit_desktop["docOverflow"], audit_desktop
+                        assert audit_desktop["overlaps"] == 0, audit_desktop
+                        assert not audit_desktop["issues"], audit_desktop
+                        _save_compact_shot(page, REVIEW_ASSETS_DIR / "desktop_1366x768_files.png")
+    
+                        # Open documents/ -> project_specification.docx (fidelity banner + Tamil/Hindi)
+                        page.locator(".file-row", has_text="documents").click()
+                        page.wait_for_selector('.file-row:has-text("project_specification.docx")')
+                        page.locator('.file-row', has_text="project_specification.docx").click()
+                        page.wait_for_selector("#pv-banner:not(.hidden)")
+                        assert "OOXML v1" in page.locator("#pv-banner").inner_text()
+                        _save_compact_shot(page, REVIEW_ASSETS_DIR / "desktop_1366x768_docx_preview.png")
+    
+                        # Check XLSX, PPTX, EPUB, PDF
+                        for doc_name in [
+                            "budget_metrics_2026.xlsx",
+                            "kain_os_briefing.pptx",
+                            "kain_handbook.epub",
+                            "kain_architecture_overview.pdf",
+                        ]:
+                            page.locator(".file-row", has_text=doc_name).click()
+                            page.wait_for_function(
+                                "(expected) => document.getElementById('pv-title')?.textContent === expected",
+                                arg=doc_name,
+                                timeout=10000,
+                            )
+    
+                        # Test 52MB CSV streaming chunked view
+                        page.locator(".crumb-btn", has_text="Root").click()
+                        page.locator(".file-row", has_text="large").click()
+>                       page.wait_for_selector('.file-row:has-text("large_dataset_52mb.csv")')
+
+tests\files\test_kain_files_e2e.py:397: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\..\Roaming\Python\Python311\site-packages\playwright\sync_api\_generated.py:21637: in wait_for_selector
+    self._sync(
+..\..\..\Roaming\Python\Python311\site-packages\playwright\_impl\page.py:464: in wait_for_selector
+    return await self._main_frame.wait_for_selector(
+..\..\..\Roaming\Python\Python311\site-packages\playwright\_impl\frame.py:406: in wait_for_selector
+    result = await self._channel.waitForSelector(
+..\..\..\Roaming\Python\Python311\site-packages\playwright\_impl\channel_owner.py:410: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+..\..\..\Roaming\Python\Python311\site-packages\playwright\_impl\channel_owner.py:394: in finish
+    raise e from None
+..\..\..\Roaming\Python\Python311\site-packages\playwright\_impl\channel_owner.py:353: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <playwright._impl.utils.zones.Zone object at 0x00000236BF1A1210>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x00000236BF315260>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for locator(".file-row:has-text(\"large_dataset_52mb.csv\")") to be visible
+
+..\..\..\Roaming\Python\Python311\site-packages\playwright\_impl\utils\zones.py:58: TimeoutError
+============================= slowest 4 durations =============================
+45.28s setup    tests/files/test_kain_files_e2e.py::test_security_token_and_range_streaming
+35.04s call     tests/files/test_kain_files_e2e.py::test_e2e_playwright_viewports_fixtures_and_review_shots
+1.91s call     tests/files/test_kain_files_e2e.py::test_10k_files_load_and_search_perf
+1.81s call     tests/files/test_kain_files_e2e.py::test_security_token_and_range_streaming
+=========================== short test summary info ===========================
+FAILED tests/files/test_kain_files_e2e.py::test_e2e_playwright_viewports_fixtures_and_review_shots
+1 failed, 2 passed in 84.57s (0:01:24)

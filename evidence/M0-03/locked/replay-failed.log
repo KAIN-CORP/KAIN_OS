@@ -1,0 +1,131 @@
+Output: /mnt/d/KAIN CORP/KAIN_OS/dist/desktop-HzkHTH0K
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs: rm /etc/shadow
+
+debugfs: write accounts /etc/shadow
+Allocated inode: 246
+debugfs: set_inode_field /etc/shadow mode 0100600
+debugfs: set_inode_field /etc/shadow uid 0
+debugfs: set_inode_field /etc/shadow gid 0
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+KAIN_LIVE_ROOT: 6111/78880 files (2.1% non-contiguous), 171883/305236 blocks
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+Copying of file objects from ISO image to disk filesystem is: Enabled
+xorriso : NOTE : Loading ISO image tree from LBA 0
+xorriso : UPDATE :     597 nodes read in 1 seconds
+xorriso : NOTE : Detected El-Torito boot information which currently is set to be discarded
+Drive current: -indev '/mnt/d/KAIN CORP/KAIN_OS/images/kain-desktop/kain-os-x86_64-live.iso'
+Media current: stdio file, overwriteable
+Media status : is written , is appendable
+Boot record  : El Torito , MBR protective-msdos-label grub2-mbr cyl-align-off GPT APM
+Media summary: 1 session, 119358 data blocks,  233m data,  163g free
+Volume id    : 'ISOIMAGE'
+xorriso : UPDATE :       0 files restored (7168.0k) in 1 seconds , 5.1xD
+xorriso : UPDATE :       0 files restored ( 15104k) in 2 seconds , 5.7xD
+xorriso : UPDATE :       0 files restored ( 37120k) in 3 seconds , 16.3xD
+xorriso : UPDATE :       0 files restored ( 40832k) in 4 seconds , 2.6xD
+xorriso : UPDATE :       0 files restored ( 43648k) in 5 seconds , 2.0xD
+xorriso : UPDATE :       0 files restored ( 52992k) in 6 seconds , 6.9xD
+xorriso : UPDATE :       0 files restored ( 61952k) in 7 seconds , 6.5xD
+xorriso : UPDATE :       0 files restored ( 67200k) in 8 seconds , 3.8xD
+xorriso : UPDATE :       0 files restored ( 71552k) in 9 seconds , 3.2xD
+xorriso : UPDATE :       0 files restored ( 77696k) in 10 seconds , 4.3xD
+xorriso : UPDATE :       0 files restored ( 79104k) in 11 seconds , 1.0xD
+xorriso : UPDATE :       0 files restored ( 82816k) in 12 seconds , 2.6xD
+xorriso : UPDATE :       0 files restored ( 85248k) in 13 seconds , 1.8xD
+xorriso : UPDATE :       0 files restored ( 88704k) in 14 seconds , 2.5xD
+xorriso : UPDATE :       0 files restored ( 91776k) in 15 seconds , 2.2xD
+xorriso : UPDATE :       0 files restored ( 96640k) in 16 seconds , 3.6xD
+xorriso : UPDATE :       0 files restored ( 99712k) in 17 seconds , 2.2xD
+xorriso : UPDATE :       0 files restored ( 102.6m) in 18 seconds , 3.9xD
+xorriso : UPDATE :       0 files restored ( 104.8m) in 19 seconds , 1.6xD
+xorriso : UPDATE :       0 files restored ( 112.2m) in 21 seconds , 5.6xD
+xorriso : UPDATE :       0 files restored ( 121.9m) in 22 seconds , 7.2xD
+xorriso : UPDATE :       0 files restored ( 134.5m) in 23 seconds , 9.5xD
+xorriso : UPDATE :       0 files restored ( 146.6m) in 24 seconds , 9.1xD
+xorriso : UPDATE :       0 files restored ( 158.2m) in 25 seconds , 8.7xD
+xorriso : UPDATE :       0 files restored ( 170.6m) in 26 seconds , 9.4xD
+xorriso : UPDATE :       0 files restored ( 177.4m) in 27 seconds , 4.9xD
+xorriso : UPDATE :       0 files restored ( 185.1m) in 28 seconds , 5.8xD
+xorriso : UPDATE :       0 files restored ( 204.5m) in 29 seconds , 14.6xD
+xorriso : UPDATE :       1 files restored ( 207.9m) in 29 seconds = 5.5xD
+Extracted from ISO image: file '/live/rootfs.squashfs'='/tmp/kain-live.KchXLszK/original.squashfs'
+Parallel unsquashfs: Using 2 processors
+6160 inodes (8859 blocks) to write
+
+
+created 4459 files
+created 433 directories
+created 1208 symlinks
+created 0 devices
+created 0 fifos
+created 0 sockets
+created 493 hardlinks
+Parallel mksquashfs: Using 2 processors
+Creating 4.0 filesystem on rootfs.squashfs, block size 131072.
+
+Exportable Squashfs 4.0 filesystem, xz compressed, data block size 131072
+	compressed data, compressed metadata, compressed fragments,
+	compressed xattrs, compressed ids
+	duplicates are removed
+Filesystem size 195717.06 Kbytes (191.13 Mbytes)
+	29.19% of uncompressed filesystem size (670591.04 Kbytes)
+Inode table size 58912 bytes (57.53 Kbytes)
+	24.51% of uncompressed inode table size (240398 bytes)
+Directory table size 61622 bytes (60.18 Kbytes)
+	40.10% of uncompressed directory table size (153685 bytes)
+Number of duplicate files found 379
+Number of inodes 6100
+Number of files 4459
+Number of fragments 590
+Number of symbolic links 1208
+Number of device nodes 0
+Number of fifo nodes 0
+Number of socket nodes 0
+Number of directories 433
+Number of hard-links 493
+Number of ids (unique uids + gids) 4
+Number of uids 3
+	root (0)
+	uuidd (103)
+	www-data (33)
+Number of gids 3
+	root (0)
+	messagebus (101)
+	www-data (33)
+debugfs 1.47.0 (5-Feb-2023)
+PASS rootfs.ext4 locked root, no empty password fields
+PASS rootfs.squashfs locked root, no empty password fields
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+xorriso : NOTE : Loading ISO image tree from LBA 0
+xorriso : UPDATE :     597 nodes read in 1 seconds
+xorriso : NOTE : Detected El-Torito boot information which currently is set to be discarded
+Drive current: -indev '/mnt/d/KAIN CORP/KAIN_OS/images/kain-desktop/kain-os-x86_64-live.iso'
+Media current: stdio file, overwriteable
+Media status : is written , is appendable
+Boot record  : El Torito , MBR protective-msdos-label grub2-mbr cyl-align-off GPT APM
+Media summary: 1 session, 119358 data blocks,  233m data,  163g free
+Volume id    : 'ISOIMAGE'
+Drive current: -outdev 'kain-os-x86_64-live.iso'
+Media current: stdio file, overwriteable
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data,  895g free
+xorriso : UPDATE :       1 files added in 1 seconds
+Added to ISO image: file '/live/rootfs.squashfs'='/tmp/kain-live.KchXLszK/rootfs.squashfs'
+xorriso : NOTE : Replayed 23 boot related commands
+xorriso : NOTE : Copying to System Area: 32768 bytes from file '--interval:imported_iso:0s-15s:zero_mbrpt,zero_gpt,zero_apm:/mnt/d/KAIN CORP/KAIN_OS/images/kain-desktop/kain-os-x86_64-live.iso'
+libisofs: FAILURE : Program error: GPT partitions 1 and 2 overlap by 80 blocks
+libisofs: FAILURE : Cannot set up GPT
+libisofs: FAILURE : Image write error
+libisofs: NOTE :  > Caused by: Overlapping GPT entries requested
+libburn : FAILURE : Premature end of input encountered. Missing: 226820096 bytes
+xorriso : FAILURE : libburn indicates failure with writing.
+xorriso : NOTE : -return_with SORRY 32 triggered by problem severity FAILURE

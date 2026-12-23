@@ -11,12 +11,28 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 BUILD_BASE="${KAIN_BUILD_DIR:-$HOME/kain-build}"
 BR_DIR="$BUILD_BASE/buildroot-2024.02.5"
 EXT_DIR="$BUILD_BASE/br-external"
+BUILD_JOBS="${KAIN_BUILD_JOBS:-4}"
 
 export KAIN_OS_ROOT="$ROOT_DIR"
 
 sed -i 's/\r$//' "$ROOT_DIR/build/board/post-build.sh"
 chmod +x "$ROOT_DIR/build/board/post-build.sh"
+mkdir -p "$EXT_DIR/configs" "$EXT_DIR/board" "$EXT_DIR/packages"
 cp -f "$ROOT_DIR/build/board/post-build.sh" "$EXT_DIR/board/post-build.sh"
+cp -f "$ROOT_DIR/build/Config.in" "$EXT_DIR/Config.in"
+cp -f "$ROOT_DIR/build/external.mk" "$EXT_DIR/external.mk"
+cp -f "$ROOT_DIR/build/external.desc" "$EXT_DIR/external.desc"
+rm -rf "$EXT_DIR/packages"
+cp -af "$ROOT_DIR/build/packages" "$EXT_DIR/packages"
+cp -f "$ROOT_DIR/build/configs/"*_defconfig "$EXT_DIR/configs/"
+sed -i 's/\r$//' "$EXT_DIR/Config.in" "$EXT_DIR/external.mk" "$EXT_DIR/external.desc" \
+    "$EXT_DIR/board/post-build.sh" "$EXT_DIR/configs/"*_defconfig \
+    "$EXT_DIR/packages/"*/*.in "$EXT_DIR/packages/"*/*.mk 2>/dev/null || true
+chmod +x "$EXT_DIR/board/post-build.sh"
+if [[ -d "$ROOT_DIR/build/rootfs-overlay" ]]; then
+    rm -rf "$EXT_DIR/rootfs-overlay"
+    cp -af "$ROOT_DIR/build/rootfs-overlay" "$EXT_DIR/rootfs-overlay"
+fi
 export KAIN_FW_EXTRA_DIR="${KAIN_FW_EXTRA_DIR:-$BUILD_BASE/fw-extra}"
 export KAIN_FONTS_DIR="${KAIN_FONTS_DIR:-$BUILD_BASE/fonts}"
 
@@ -70,6 +86,10 @@ make -C "$ROOT_DIR/shell/wayland" clean
 make -C "$ROOT_DIR/shell/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
 make -C "$ROOT_DIR/apps/wayland" clean
 make -C "$ROOT_DIR/apps/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
+if "$BR_PKG" --exists gtk+-3.0 webkit2gtk-4.1; then
+    make -C "$ROOT_DIR/apps/web" clean
+    make -C "$ROOT_DIR/apps/web" CC="$BR_CC" PKG_CONFIG="$BR_PKG" all
+fi
 for dir in services/power services/networking services/notifications services/accessibility security/permissions tools/continuum boot/splash; do
     make -C "$ROOT_DIR/$dir" clean && make -C "$ROOT_DIR/$dir" all
 done
@@ -78,20 +98,22 @@ for dir in security/sandbox security/firewall security/boot; do
 done
 make -C "$ROOT_DIR/services/init" all
 make -C "$ROOT_DIR/services/updates" all
-bash "$ROOT_DIR/apps/slint/build-target.sh" x86_64 -p kain-apps
+bash "$ROOT_DIR/apps/slint/build-target.sh" x86_64 -p kain-apps -p kain-files -p kain-settings
 
 export KAIN_TARGET_ARCH="x86_64"
 export KAIN_RUST_TARGET="x86_64-unknown-linux-musl"
 export KAIN_PROFILE_VARIANT="tv"
-make -C "$BR_DIR" O="$BR_DESK" BR2_EXTERNAL="$EXT_DIR" target-finalize rootfs-ext2 -j"$(nproc)"
+make -C "$BR_DIR" O="$BR_DESK" BR2_EXTERNAL="$EXT_DIR" BR2_JLEVEL="$BUILD_JOBS" target-finalize rootfs-ext2 -j"$BUILD_JOBS"
 copy_verified "$BR_DESK/images/bzImage" "$ROOT_DIR/images/kain-tv/x86_64/bzImage"
 copy_verified "$BR_DESK/images/rootfs.ext4" "$ROOT_DIR/images/kain-tv/x86_64/rootfs.ext4"
+/sbin/e2fsck -fn "$ROOT_DIR/images/kain-tv/x86_64/rootfs.ext4" >/dev/null
 
 # Restore desktop rootfs variant so images/kain-desktop stays in default desktop mode
 export KAIN_PROFILE_VARIANT="default"
-make -C "$BR_DIR" O="$BR_DESK" BR2_EXTERNAL="$EXT_DIR" target-finalize rootfs-ext2 -j"$(nproc)"
+make -C "$BR_DIR" O="$BR_DESK" BR2_EXTERNAL="$EXT_DIR" BR2_JLEVEL="$BUILD_JOBS" target-finalize rootfs-ext2 -j"$BUILD_JOBS"
 copy_verified "$BR_DESK/images/rootfs.ext4" "$ROOT_DIR/images/kain-desktop/rootfs.ext4"
 /sbin/e2label "$ROOT_DIR/images/kain-desktop/rootfs.ext4" "KAIN_LIVE_ROOT" 2>/dev/null || e2label "$ROOT_DIR/images/kain-desktop/rootfs.ext4" "KAIN_LIVE_ROOT" 2>/dev/null || true
+/sbin/e2fsck -fn "$ROOT_DIR/images/kain-desktop/rootfs.ext4" >/dev/null
 (
     cd "$ROOT_DIR/images/kain-desktop"
     files=()
@@ -119,6 +141,10 @@ if [[ -f "$BR_PHONE/images/Image" && -x "$BR_PHONE/host/bin/aarch64-linux-gcc" ]
     make -C "$ROOT_DIR/shell/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
     make -C "$ROOT_DIR/apps/wayland" clean
     make -C "$ROOT_DIR/apps/wayland" CC="$BR_CC" PKG_CONFIG="$BR_PKG" WAYLAND_SCANNER="$BR_SCAN" all
+    if "$BR_PKG" --exists gtk+-3.0 webkit2gtk-4.1; then
+        make -C "$ROOT_DIR/apps/web" clean
+        make -C "$ROOT_DIR/apps/web" CC="$BR_CC" PKG_CONFIG="$BR_PKG" all
+    fi
     for dir in services/power services/networking services/notifications services/accessibility security/permissions tools/continuum security/firewall security/boot boot/splash; do
         make -C "$ROOT_DIR/$dir" clean && make -C "$ROOT_DIR/$dir" CC="$BR_CC" LDFLAGS="" all
     done
@@ -126,19 +152,21 @@ if [[ -f "$BR_PHONE/images/Image" && -x "$BR_PHONE/host/bin/aarch64-linux-gcc" ]
     make -C "$ROOT_DIR/security/sandbox" CC="$BR_CC" all
     make -C "$ROOT_DIR/services/init" TARGET="aarch64-unknown-linux-gnu" all
     make -C "$ROOT_DIR/services/updates" TARGET="aarch64-unknown-linux-gnu" all
-    bash "$ROOT_DIR/apps/slint/build-target.sh" aarch64 -p kain-apps
+    bash "$ROOT_DIR/apps/slint/build-target.sh" aarch64 -p kain-apps -p kain-files -p kain-settings
 
     export KAIN_TARGET_ARCH="aarch64"
     export KAIN_RUST_TARGET="aarch64-unknown-linux-gnu"
     export KAIN_PROFILE_VARIANT="tv"
-    make -C "$BR_DIR" O="$BR_PHONE" BR2_EXTERNAL="$EXT_DIR" target-finalize rootfs-ext2 -j"$(nproc)"
+    make -C "$BR_DIR" O="$BR_PHONE" BR2_EXTERNAL="$EXT_DIR" BR2_JLEVEL="$BUILD_JOBS" target-finalize rootfs-ext2 -j"$BUILD_JOBS"
     copy_verified "$BR_PHONE/images/Image" "$ROOT_DIR/images/kain-tv/aarch64/Image"
     copy_verified "$BR_PHONE/images/rootfs.ext4" "$ROOT_DIR/images/kain-tv/aarch64/rootfs.ext4"
+    /sbin/e2fsck -fn "$ROOT_DIR/images/kain-tv/aarch64/rootfs.ext4" >/dev/null
 
     # Restore phone rootfs variant
     export KAIN_PROFILE_VARIANT="default"
-    make -C "$BR_DIR" O="$BR_PHONE" BR2_EXTERNAL="$EXT_DIR" target-finalize rootfs-ext2 -j"$(nproc)"
+    make -C "$BR_DIR" O="$BR_PHONE" BR2_EXTERNAL="$EXT_DIR" BR2_JLEVEL="$BUILD_JOBS" target-finalize rootfs-ext2 -j"$BUILD_JOBS"
     copy_verified "$BR_PHONE/images/rootfs.ext4" "$ROOT_DIR/images/kain-phone/rootfs.ext4"
+    /sbin/e2fsck -fn "$ROOT_DIR/images/kain-phone/rootfs.ext4" >/dev/null
 fi
 
 echo "[SUCCESS] TV 10-foot QEMU images staged:"

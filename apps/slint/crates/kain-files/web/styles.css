@@ -1,6 +1,7 @@
 /* Synced with ui/themes/tokens.json (Obsidian Neon Dark & Nordic Slate Light) */
 :root,
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg-void: #070A12;
   --bg-panel: #0E1424;
   --bg-card: #131B2E;
@@ -21,6 +22,7 @@
 }
 
 [data-theme="light"] {
+  color-scheme: light;
   --bg-void: #F4F6FB;
   --bg-panel: #FFFFFF;
   --bg-card: #EDF1F8;
@@ -639,6 +641,10 @@ html, body {
   gap: 10px;
 }
 
+.pv-content > * {
+  flex-shrink: 0;
+}
+
 .pv-inspector {
   padding: 8px 12px;
   border-top: 1px solid var(--border-subtle);
@@ -654,7 +660,7 @@ html, body {
 
 .code-editor, .code-box {
   width: 100%;
-  min-height: 220px;
+  min-height: 160px;
   background: var(--bg-void);
   color: var(--text-primary);
   border: 1px solid var(--border-subtle);
@@ -929,7 +935,13 @@ html, body {
 
   .action-buttons {
     width: 100%;
-    overflow-x: auto;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .action-buttons .btn,
+  .action-buttons .select-ctrl {
+    padding: 6px 10px;
+    font-size: 12px;
   }
 }

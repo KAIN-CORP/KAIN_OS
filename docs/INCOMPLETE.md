@@ -72,3 +72,10 @@
 ## 2026-12-21 · UNVERIFIED
 
 Physical testing of [three A64 microSD builds](MOBILE_SD_BOOT.md), secure console defaults, verified boot, modem, input and power remain open. [Phase 0 failures and missing coverage](BASELINE_REPORT.md) block release.
+
+
+## 22 December 2026 · M0 retest
+
+UNVERIFIED · Service health, authentication across all images, six-size theme matrix, built-in Firefox, merged SaveIt and Files, hardware, security and performance gates remain open. See ops/STATE.md.
+
+23 December · Clean Buildroot rebuild, unprivileged desktop, Windows-to-WSL localhost test reliability, missing Files icons and guest integration remain open. See LAPTOP_CONSOLE_CHECK.md.

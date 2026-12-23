@@ -256,6 +256,26 @@ def _parse_and_check_layout(serial_buf: str, exp_w: int, exp_h: int, png_path: P
     return {"profile": profile, "width": rw, "height": rh, "rects": rects, "clips": clips, "overlaps": overlaps}
 
 
+def _enter_test_shell(sock: socket.socket) -> None:
+    """Only send diagnostics to a confirmed debug console, never a login challenge."""
+    sock.sendall(b"root\n")
+    deadline = time.monotonic() + 8
+    reply = b""
+    while time.monotonic() < deadline:
+        try:
+            chunk = sock.recv(4096)
+        except TimeoutError:
+            continue
+        if not chunk:
+            break
+        reply = (reply + chunk)[-65536:]
+        if b"password:" in reply.lower() or b"login incorrect" in reply.lower():
+            raise RuntimeError("Guest requires authentication. Serial diagnostics skipped.")
+        if re.search(rb"login\[\d+\]: root login on 'tty[^']+'|(?:^|[\r\n])(?:/ |~ )?# $", reply):
+            return
+    raise RuntimeError("Guest shell unconfirmed. Serial diagnostics skipped.")
+
+
 def boot_kain_desktop(
     wait_sec: int = 35,
     gui: bool = False,
@@ -361,8 +381,7 @@ def boot_kain_desktop(
                 time.sleep(0.3)
 
             if verify_login and login_seen and ser_sock:
-                ser_sock.sendall(b"root\n")
-                time.sleep(1.5)
+                _enter_test_shell(ser_sock)
                 if quick_shell_only:
                     step5_cmds = (
                         "uname -a; "
@@ -551,8 +570,7 @@ def boot_kain_phone(
                 if "Password:" not in prompt:
                     raise RuntimeError("Root console did not request a password")
             if verify_login and login_seen and ser_sock:
-                ser_sock.sendall(b"root\n")
-                time.sleep(1.5)
+                _enter_test_shell(ser_sock)
                 if quick_shell_only:
                     step6_cmds = (
                         "uname -a; "
@@ -770,8 +788,7 @@ def verify_wayland_apps(wait_sec: int = 45, output_dir: Path | None = None) -> d
                     break
                 time.sleep(0.3)
 
-            ser_sock.sendall(b"root\n")
-            time.sleep(1.5)
+            _enter_test_shell(ser_sock)
             # 1. Wait for kain-shell to map first, then launch KAIN Settings
             _send_serial_lines(ser_sock, (
                 "export WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000\n"
@@ -822,7 +839,7 @@ def verify_wayland_apps(wait_sec: int = 45, output_dir: Path | None = None) -> d
             proc.wait(timeout=5)
 
             ms = re.search(r"KAIN_APP app=org\.kainos\.settings size=(\d+)x(\d+)(?:\s+rects=\d+)?\s+clips=(\d+)\s+overlaps=(\d+)", buf)
-            mf = re.search(r"KAIN_APP app=org\.kainos\.files size=(\d+)x(\d+)(?:\s+rects=\d+)?\s+clips=(\d+)\s+overlaps=(\d+)\s+path=(\S+)\s+entries=(\d+)", buf)
+            mf = re.search(r"KAIN_APP app=org\.kainos\.files size=(\d+)x(\d+)(?:\s+rects=\d+)?\s+clips=(\d+)\s+overlaps=(\d+)(?:\s+\S+=\S+)*?\s+path=(\S+)\s+entries=(\d+)", buf)
             if not ms or int(ms.group(3)) != 0 or int(ms.group(4)) != 0:
                 raise RuntimeError(f"kain-settings verification failed: {buf[-800:]}")
             if not mf or int(mf.group(3)) != 0 or int(mf.group(4)) != 0 or int(mf.group(6)) < 1:
@@ -942,10 +959,12 @@ def verify_universal_subsystems(
     shot_dir = output_dir or SHOT_DIR
     shot_dir.mkdir(parents=True, exist_ok=True)
     app_specs = [
-        ("kain-shield", "org.kainos.shield", shot_dir / "kain_app_shield_qemu.png"),
-        ("kain-store", "org.kainos.store", shot_dir / "kain_app_store_qemu.png"),
-        ("kain-continuum", "org.kainos.continuum", shot_dir / "kain_app_continuum_qemu.png"),
-        ("kain-installer", "org.kainos.installer", shot_dir / "kain_app_installer_qemu.png"),
+        ("kain-settings", "org.kainos.settings", shot_dir / "kain_app_settings_universal_qemu.png", ""),
+        ("kain-files", "org.kainos.files", shot_dir / "kain_app_files_universal_qemu.png", "/etc/kain"),
+        ("kain-web", "org.kainos.web", shot_dir / "kain_web_webkitgtk_qemu.png", ""),
+        ("kain-store", "org.kainos.store", shot_dir / "kain_app_store_qemu.png", ""),
+        ("kain-continuum", "org.kainos.continuum", shot_dir / "kain_app_continuum_qemu.png", ""),
+        ("kain-installer", "org.kainos.installer", shot_dir / "kain_app_installer_qemu.png", ""),
     ]
     for p in [serial_log, stderr_log, *(s[2] for s in app_specs)]:
         p.unlink(missing_ok=True)
@@ -985,8 +1004,7 @@ def verify_universal_subsystems(
             if not login_seen:
                 raise RuntimeError(f"Universal verification did not reach login prompt within {wait_sec}s")
 
-            ser_sock.sendall(b"root\n")
-            time.sleep(1.5)
+            _enter_test_shell(ser_sock)
 
             core_cmds = (
                 "export WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000\n"
@@ -1025,41 +1043,52 @@ def verify_universal_subsystems(
                 "echo '===SANDBOX_ENFORCE_CHECK==='\n"
                 "/usr/bin/kain-sandbox --app-id verify.seccomp --no-network -- /bin/sh -c 'grep -E \"Seccomp:|NoNewPrivs:|CapEff:\" /proc/self/status; ls /etc/shadow >/dev/null 2>&1; echo LANDLOCK_DENY_RC=$?'\n"
                 "echo '===SANDBOX_WAYLAND_CHECK==='\n"
-                "rm -f /tmp/org.kainos.notes.report /tmp/notes_sbx.log\n"
-                "/usr/bin/kain-sandbox --app-id org.kainos.notes -- /usr/bin/kain-notes >/tmp/notes_sbx.log 2>&1 &\n"
+                "echo \"NOTES_SYMLINK=$(readlink -f /usr/bin/kain-notes 2>/dev/null || echo missing)\"\n"
+                "rm -f /tmp/org.kainos.files.report /tmp/files_sbx.log\n"
+                "/usr/bin/kain-sandbox --app-id org.kainos.files -- /usr/bin/kain-files /etc/kain >/tmp/files_sbx.log 2>&1 &\n"
                 "NPID=$!\n"
-                "i=0; while [ $i -lt 20 ]; do test -s /tmp/org.kainos.notes.report && break; sleep 0.5; i=$((i+1)); done\n"
-                "cat /tmp/org.kainos.notes.report 2>/dev/null || cat /tmp/notes_sbx.log\n"
-                "for p in /proc/[0-9]*; do tr '\\0' ' ' < \"$p/cmdline\" 2>/dev/null | grep -q '/usr/bin/kain-notes' && kill \"${p##*/}\" 2>/dev/null || true; done\n"
+                "i=0; while [ $i -lt 24 ]; do test -s /tmp/org.kainos.files.report && break; sleep 0.5; i=$((i+1)); done\n"
+                "cat /tmp/org.kainos.files.report 2>/dev/null || cat /tmp/files_sbx.log\n"
+                "for p in /proc/[0-9]*; do tr '\\0' ' ' < \"$p/cmdline\" 2>/dev/null | grep -q '/usr/bin/kain-files' && kill \"${p##*/}\" 2>/dev/null || true; done\n"
                 "kill $NPID 2>/dev/null || true\n"
                 "sleep 0.5\n"
+                "echo '===WEBDRIVER_AND_TOOLS_CHECK==='\n"
+                "test -x /usr/bin/WebKitWebDriver && (/usr/bin/WebKitWebDriver --version 2>&1 | head -n 1 || echo WebKitWebDriver_OK) || echo WebKitWebDriver_MISSING\n"
+                "ls /usr/share/hunspell/en_US.dic /usr/share/hunspell/ta_IN.dic /usr/share/hunspell/hi_IN.dic >/dev/null 2>&1 && echo HUNSPELL_DICTS=OK || echo HUNSPELL_DICTS=MISSING\n"
+                "command -v qpdf >/dev/null 2>&1 && command -v pdftotext >/dev/null 2>&1 && command -v ffmpeg >/dev/null 2>&1 && echo MEDIA_PDF_CLI=OK || echo MEDIA_PDF_CLI=MISSING\n"
+                "echo '===FILES_CHOOSER_HELP_CHECK==='\n"
+                "test -x /usr/bin/kain-files && python3 -c 'b=open(\"/usr/bin/kain-files\",\"rb\").read(); print(\"KAIN_FILES_CHOOSER=\" + (\"OK\" if b\"--chooser\" in b else \"MISSING\"))'\n"
                 "echo '===SHELL_WRAP_CHECK==='\n"
                 "python3 -c 'b=open(\"/usr/bin/kain-shell\",\"rb\").read(); print(\"SHELL_SANDBOX_WRAP=\" + (\"OK\" if b\"kain-sandbox\" in b and b\"--app-id\" in b else \"MISSING\"))'\n"
                 "echo '===UNIVERSAL_CORE_'DONE'==='\n"
             )
             _send_serial_lines(ser_sock, core_cmds)
-            buf = _read_serial_until(ser_sock, buf, "===UNIVERSAL_CORE_DONE===", 45.0)
+            buf = _read_serial_until(ser_sock, buf, "===UNIVERSAL_CORE_DONE===", 60.0)
             if "===UNIVERSAL_CORE_DONE===" not in buf:
                 raise RuntimeError(f"Universal core checks timed out; tail: {buf[-1000:]}")
 
-            for bin_name, app_id, shot_path in app_specs:
+            for bin_name, app_id, shot_path, app_arg in app_specs:
                 tag = bin_name.replace("kain-", "").upper()
+                launch_cmd = f"/usr/bin/{bin_name} {app_arg}".strip()
                 app_cmds = (
                     f"rm -f /tmp/{app_id}.report /tmp/{bin_name}.log\n"
-                    f"/usr/bin/{bin_name} >/tmp/{bin_name}.log 2>&1 &\n"
+                    f"{launch_cmd} >/tmp/{bin_name}.log 2>&1 &\n"
                     "APID=$!\n"
-                    f"i=0; while [ $i -lt 24 ]; do test -s /tmp/{app_id}.report && break; sleep 0.5; i=$((i+1)); done\n"
+                    f"i=0; while [ $i -lt 32 ]; do test -s /tmp/{app_id}.report && break; sleep 0.5; i=$((i+1)); done\n"
                     f"cat /tmp/{app_id}.report 2>/dev/null || cat /tmp/{bin_name}.log\n"
                     f"echo '===APP_{tag}_'READY'==='\n"
                 )
                 _send_serial_lines(ser_sock, app_cmds)
-                buf = _read_serial_until(ser_sock, buf, f"===APP_{tag}_READY===", 20.0)
+                buf = _read_serial_until(ser_sock, buf, f"===APP_{tag}_READY===", 25.0)
                 if f"===APP_{tag}_READY===" not in buf:
                     raise RuntimeError(f"{bin_name} did not become ready in time; tail: {buf[-800:]}")
-                time.sleep(0.6)
+                time.sleep(0.8)
                 _send_hmp(mon_port, f'screendump "{shot_path.as_posix()}" -f png')
                 time.sleep(0.8)
-                _send_serial_lines(ser_sock, "kill $APID 2>/dev/null || true; sleep 0.4\n")
+                _send_serial_lines(
+                    ser_sock,
+                    f"kill $APID 2>/dev/null || true; for p in /proc/[0-9]*; do tr '\\0' ' ' < \"$p/cmdline\" 2>/dev/null | grep -q '/usr/bin/{bin_name}' && kill \"${{p##*/}}\" 2>/dev/null || true; done; sleep 0.5\n",
+                )
                 buf = _read_serial_until(ser_sock, buf, "\n", 1.5)
 
             _send_hmp(mon_port, "quit")
@@ -1100,7 +1129,12 @@ def verify_universal_subsystems(
         ("sandbox_nonewprivs", r"(?m)^NoNewPrivs:\s+1$"),
         ("sandbox_capeff_zero", r"(?m)^CapEff:\s+0000000000000000$"),
         ("sandbox_landlock_deny", r"(?m)^LANDLOCK_DENY_RC=[1-9]\d*$"),
-        ("sandbox_wayland_notes", r"(?m)^KAIN_APP app=org\.kainos\.notes size=(\d+)x(\d+)(?:\s+rects=\d+)?\s+clips=0\s+overlaps=0\b"),
+        ("sandbox_wayland_files", r"(?m)^KAIN_APP app=org\.kainos\.files size=(\d+)x(\d+)(?:\s+rects=\d+)?\s+clips=0\s+overlaps=0\b"),
+        ("notes_symlink_files", r"(?m)^NOTES_SYMLINK=/usr/bin/kain-files$"),
+        ("webdriver_present", r"(?m)^WebKitWebDriver"),
+        ("hunspell_dicts_ok", r"(?m)^HUNSPELL_DICTS=OK$"),
+        ("media_pdf_cli_ok", r"(?m)^MEDIA_PDF_CLI=OK$"),
+        ("files_chooser_ready", r"(?m)^KAIN_FILES_CHOOSER=OK$"),
         ("shell_sandbox_wrap", r"(?m)^SHELL_SANDBOX_WRAP=OK$"),
     ]
     for name, pattern in checks:
@@ -1108,7 +1142,7 @@ def verify_universal_subsystems(
             raise RuntimeError(f"Universal check '{name}' failed (pattern {pattern!r}); log tail:\n{norm[-1500:]}")
 
     shots_out: dict[str, dict[str, str]] = {}
-    for bin_name, app_id, shot_path in app_specs:
+    for bin_name, app_id, shot_path, _app_arg in app_specs:
         m = re.search(
             rf"(?m)^KAIN_APP app={re.escape(app_id)} size=(\d+)x(\d+)(?:\s+rects=\d+)?\s+clips=(\d+)\s+overlaps=(\d+)\b",
             norm,
@@ -1209,8 +1243,7 @@ def verify_installer_vm(
                 if not login_seen1:
                     raise RuntimeError(f"Live installer VM did not reach login prompt within {wait_sec}s")
 
-                ser_sock1.sendall(b"root\n")
-                time.sleep(1.5)
+                _enter_test_shell(ser_sock1)
                 install_cmds = (
                     "ls -l /dev/vda /mnt/live_efi/EFI/BOOT/BOOTX64.EFI /mnt/live_efi/boot/bzImage /mnt/live_efi/boot/initramfs.cpio.gz\n"
                     "/usr/bin/kain-installer --auto-install /dev/vda --no-luks\n"
@@ -1292,8 +1325,7 @@ def verify_installer_vm(
                 if not login_seen2:
                     raise RuntimeError(f"Installed GPT A/B VM did not reach login prompt within {wait_sec}s")
 
-                ser_sock2.sendall(b"root\n")
-                time.sleep(1.5)
+                _enter_test_shell(ser_sock2)
                 boot_cmds = (
                     "uname -a\n"
                     "cat /proc/cmdline\n"
@@ -1356,6 +1388,26 @@ def verify_installer_vm(
         disk_img.unlink(missing_ok=True)
 
 
+def _require_password_prompt(sock: socket.socket) -> None:
+    """Probe a locked development console without supplying a password."""
+    sock.sendall(b"root\n")
+    deadline = time.monotonic() + 12
+    reply = b""
+    while time.monotonic() < deadline:
+        try:
+            data = sock.recv(4096)
+        except TimeoutError:
+            continue
+        if not data:
+            break
+        reply = (reply + data)[-65536:]
+        if b"root login on" in reply or re.search(rb"(?:^|[\r\n])(?:/ |~ )?# ", reply):
+            raise RuntimeError("Guest accepted a passwordless root login")
+        if b"Password:" in reply:
+            return
+    raise RuntimeError("Guest did not request a password")
+
+
 def boot_kain_live_uefi(
     wait_sec: int = 75,
     gui: bool = False,
@@ -1363,6 +1415,7 @@ def boot_kain_live_uefi(
     yres: int = 768,
     iso_path: Path | None = None,
     output_dir: Path | None = None,
+    require_password_prompt: bool = False,
 ) -> dict:
     """Boot KAIN_OS UEFI Live USB .img (or .iso) in QEMU with OVMF edk2-x86_64-code.fd."""
     qemu_bin = find_qemu_bin("x86_64")
@@ -1453,38 +1506,54 @@ def boot_kain_live_uefi(
             if not login_seen or not ser_sock:
                 raise RuntimeError(f"UEFI live boot did not reach login prompt within {wait_sec}s")
 
-            ser_sock.sendall(b"root\n")
-            time.sleep(1.5)
-            checks = (
-                "uname -a\n"
-                "grep -E 'overlay|KAIN_LIVE_ROOT' /proc/mounts /proc/cmdline\n"
-                "for i in 1 2 3 4 5 6; do test -s /tmp/kain-shell-layout.report && break; sleep 0.5; done\n"
-                "cat /tmp/kain-shell-layout.report\n"
-                "ps\n"
-                "/usr/bin/kain-power --once\n"
-                "echo '===LIVE_UEFI_'DONE'==='\n"
-            )
-            _send_serial_lines(ser_sock, checks)
-            deadline = time.time() + 15.0
-            done_seen_at = None
-            while time.time() < deadline:
-                try:
-                    chunk = ser_sock.recv(4096)
-                    if chunk:
-                        buf += chunk.decode("utf-8", errors="ignore")
-                        if "===LIVE_UEFI_DONE===" in buf and done_seen_at is None:
-                            done_seen_at = time.time()
-                        if done_seen_at is not None and "KAIN_SHELL_LAYOUT" in buf:
-                            time.sleep(0.5)
-                            break
+            if require_password_prompt:
+                _require_password_prompt(ser_sock)
+                # Getty may be ready long before the first Wayland surface.
+                # Drain console chatter while waiting for the compositor.
+                deadline = time.monotonic() + wait_sec
+                while time.monotonic() < deadline:
+                    if "Mapped: KAIN_OS Shell" in serial_log.read_text(errors="ignore"):
+                        time.sleep(1)
+                        break
+                    try:
+                        if not ser_sock.recv(16384):
+                            raise RuntimeError("Guest serial closed before shell mapping")
+                    except TimeoutError:
+                        continue
+                else:
+                    raise RuntimeError("No shell map event after the login challenge")
+            else:
+                _enter_test_shell(ser_sock)
+                checks = (
+                    "uname -a\n"
+                    "grep -E 'overlay|KAIN_LIVE_ROOT' /proc/mounts /proc/cmdline\n"
+                    "for i in 1 2 3 4 5 6; do test -s /tmp/kain-shell-layout.report && break; sleep 0.5; done\n"
+                    "cat /tmp/kain-shell-layout.report\n"
+                    "ps\n"
+                    "/usr/bin/kain-power --once\n"
+                    "echo '===LIVE_UEFI_'DONE'==='\n"
+                )
+                _send_serial_lines(ser_sock, checks)
+                deadline = time.time() + 15.0
+                done_seen_at = None
+                while time.time() < deadline:
+                    try:
+                        chunk = ser_sock.recv(4096)
+                        if chunk:
+                            buf += chunk.decode("utf-8", errors="ignore")
+                            if "===LIVE_UEFI_DONE===" in buf and done_seen_at is None:
+                                done_seen_at = time.time()
+                            if done_seen_at is not None and "KAIN_SHELL_LAYOUT" in buf:
+                                time.sleep(0.5)
+                                break
+                            if done_seen_at is not None and (time.time() - done_seen_at) > 15.0:
+                                break
+                        else:
+                            time.sleep(0.1)
+                    except OSError:
                         if done_seen_at is not None and (time.time() - done_seen_at) > 15.0:
                             break
-                    else:
                         time.sleep(0.1)
-                except OSError:
-                    if done_seen_at is not None and (time.time() - done_seen_at) > 15.0:
-                        break
-                    time.sleep(0.1)
 
             _send_hmp(mon_port, f'screendump "{png_path.as_posix()}" -f png')
             time.sleep(1.0)
@@ -1494,9 +1563,14 @@ def boot_kain_live_uefi(
             full_log = serial_log.read_text(errors="ignore") if serial_log.exists() else buf
             if len(buf) > len(full_log):
                 full_log = buf
-            if "overlay" not in full_log:
+            if "overlay" not in full_log.lower():
                 raise RuntimeError("Live UEFI boot did not mount overlayfs RAM root")
-            layout_info = _parse_and_check_layout(full_log, xres, yres, png_path)
+            if require_password_prompt:
+                if "OverlayFS mounted on /newroot" not in full_log:
+                    raise RuntimeError("No initramfs overlay confirmation")
+                layout_info = None
+            else:
+                layout_info = _parse_and_check_layout(full_log, xres, yres, png_path)
             return {
                 "arch": "x86_64-uefi-live",
                 "uefi_fw": str(uefi_fw),

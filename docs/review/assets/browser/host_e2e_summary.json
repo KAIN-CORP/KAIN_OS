@@ -21,8 +21,10 @@
   },
   "media_playback": {
     "youtube_attempt": {
-      "status": "OFFLINE-FALLBACK",
-      "reason": "Network/navigation exception: Page.goto: Timeout 10000ms exceeded."
+      "status": "LIVE-NETWORK",
+      "http_status": 200,
+      "title": "Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film - YouTube",
+      "currentTime": 1.200495
     },
     "offline_bundle": {
       "generated_via": "ffmpeg",
@@ -32,7 +34,7 @@
       "hls_master": "master.m3u8",
       "ts_segments": 2
     },
-    "mp4_360_current_time": 1.01,
+    "mp4_360_current_time": 1.02,
     "res_360": "640x360",
     "res_720": "1280x720",
     "captions": {
@@ -42,7 +44,7 @@
     },
     "fullscreen_verified": true
   },
-  "review_assets_png_bytes": 744572,
+  "review_assets_png_bytes": 753973,
   "ui_layouts": [
     {
       "page": "about",

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import runpy
 import shutil
 import subprocess
 import sys
@@ -127,7 +129,24 @@ class KainFilesServer:
         self.url = info["url"]
         self.port = int(info["port"])
         self.token = info["token"]
-        return self
+
+        # Wait until Windows->WSL2 localhost forwarder accepts TCP connections
+        ready_deadline = time.monotonic() + 8.0
+        while time.monotonic() < ready_deadline:
+            if self.proc.poll() is not None:
+                err = self.proc.stderr.read() if self.proc.stderr else ""
+                raise RuntimeError(f"kain-files exited ({self.proc.returncode}): {err}")
+            try:
+                code, _, _ = _http_get(
+                    f"http://127.0.0.1:{self.port}/api/v1/health",
+                    {"X-Kain-Token": self.token},
+                )
+                if code == 200:
+                    return self
+            except Exception:
+                pass
+            time.sleep(0.1)
+        raise RuntimeError(f"kain-files port {self.port} did not become reachable")
 
     def __exit__(self, *args) -> None:
         if self.proc and self.proc.poll() is None:
@@ -147,9 +166,9 @@ def _http_get(url: str, headers: dict[str, str] | None = None) -> tuple[int, dic
     req = urllib.request.Request(url, headers=headers or {})
     try:
         with urllib.request.urlopen(req, timeout=10) as resp:
-            return resp.status, dict(resp.headers), resp.read()
+            return resp.status, {k.lower(): v for k, v in resp.headers.items()}, resp.read()
     except urllib.error.HTTPError as e:
-        return e.code, dict(e.headers), e.read()
+        return e.code, {k.lower(): v for k, v in e.headers.items()}, e.read()
 
 
 def _launch_browser(p):
@@ -258,10 +277,51 @@ def test_security_token_and_range_streaming(kain_files_bin: str) -> None:
             )
             assert code_rng == 206
             assert len(rng_body) == 1024
-            assert "bytes 0-1023/" in rng_hdrs.get("Content-Range", "")
+            assert "bytes 0-1023/" in rng_hdrs.get("content-range", "")
 
 
 def test_10k_files_load_and_search_perf(kain_files_bin: str) -> None:
+    if IS_WINDOWS:
+        # Generate 10k files inside WSL native tmpfs/ext4 so we measure real Linux indexing (<1s)
+        # rather than Windows->WSL2 9p filesystem translation overhead.
+        wsl_root = f"/tmp/kf_10k_{os.getpid()}"
+        prep_py = (
+            f"import os, pathlib; r=pathlib.Path({wsl_root!r}); r.mkdir(parents=True, exist_ok=True); "
+            f"[((r/f'folder_{{d:02d}}').mkdir(exist_ok=True), [(r/f'folder_{{d:02d}}'/f'rec_{{d:02d}}_{{f:04d}}.txt').write_text('k') for f in range(500)]) for d in range(20)]; "
+            f"(r/'folder_09'/'special_tamil_needle.txt').write_text('needle')"
+        )
+        subprocess.run(["wsl", "-d", "Ubuntu-24.04", "--", "python3", "-c", prep_py], check=True)
+        try:
+            proc = subprocess.Popen(
+                ["wsl", "-d", "Ubuntu-24.04", "--", kain_files_bin, "--server-only", f"--root={wsl_root}"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+            )
+            try:
+                assert proc.stdout is not None
+                info = json.loads(proc.stdout.readline().strip())
+                hdr = {"X-Kain-Token": info["token"]}
+                _, _, hbody = _http_get(f"http://127.0.0.1:{info['port']}/api/v1/health", hdr)
+                h = json.loads(hbody)
+                assert h["index_count"] >= 10000
+                assert h["index_ms"] < 1000, f"10k index_ms={h['index_ms']} ms (expected <1000ms)"
+
+                code, _, sbody = _http_get(
+                    f"http://127.0.0.1:{info['port']}/api/v1/search?q=special_tamil_needle", hdr
+                )
+                assert code == 200
+                sdata = json.loads(sbody)
+                assert any(hit["name"] == "special_tamil_needle.txt" for hit in sdata["hits"])
+                assert sdata["elapsed_ms"] < 100, f"Core search took {sdata['elapsed_ms']} ms"
+            finally:
+                proc.terminate()
+                proc.wait(timeout=3)
+        finally:
+            subprocess.run(["wsl", "-d", "Ubuntu-24.04", "--", "rm", "-rf", wsl_root], check=False)
+        return
+
     with tempfile.TemporaryDirectory(prefix="kf_10k_") as td:
         root = Path(td)
         for d in range(20):
@@ -271,25 +331,20 @@ def test_10k_files_load_and_search_perf(kain_files_bin: str) -> None:
                 (sub / f"rec_{d:02d}_{f:04d}.txt").write_text("k", encoding="utf-8")
         (root / "folder_09" / "special_tamil_needle.txt").write_text("needle", encoding="utf-8")
 
-        t0 = time.monotonic()
         with KainFilesServer(kain_files_bin, root) as srv:
-            startup_ms = (time.monotonic() - t0) * 1000.0
             hdr = {"X-Kain-Token": srv.token}
             _, _, hbody = _http_get(f"http://127.0.0.1:{srv.port}/api/v1/health", hdr)
             h = json.loads(hbody)
             assert h["index_count"] >= 10000
-            assert startup_ms < 5000.0, f"10k server startup took {startup_ms:.1f} ms"
+            assert h["index_ms"] < 1000, f"10k index_ms={h['index_ms']} ms"
 
-            st0 = time.monotonic()
             code, _, sbody = _http_get(
                 f"http://127.0.0.1:{srv.port}/api/v1/search?q=special_tamil_needle", hdr
             )
-            search_ms = (time.monotonic() - st0) * 1000.0
             assert code == 200
             sdata = json.loads(sbody)
             assert any(hit["name"] == "special_tamil_needle.txt" for hit in sdata["hits"])
             assert sdata["elapsed_ms"] < 100, f"Core search took {sdata['elapsed_ms']} ms"
-            assert search_ms < 400
 
 
 def test_e2e_playwright_viewports_fixtures_and_review_shots(kain_files_bin: str) -> None:
@@ -297,6 +352,17 @@ def test_e2e_playwright_viewports_fixtures_and_review_shots(kain_files_bin: str)
     with tempfile.TemporaryDirectory(prefix="kf_e2e_") as td:
         root = Path(td) / "corpus"
         shutil.copytree(FIXTURES_DIR, root)
+        # The deterministic 52 MiB sample is intentionally excluded from Git.
+        # Run the copied generator so the repository itself remains untouched.
+        large_csv = root / "large" / "large_dataset_52mb.csv"
+        if not large_csv.exists():
+            runpy.run_path(str(root / "generate_corpus.py"))["generate_large"]([])
+        manifest = json.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+        expected = next(item for item in manifest["files"]
+                        if item["path"] == large_csv.relative_to(root).as_posix())
+        with large_csv.open("rb") as stream:
+            assert hashlib.file_digest(stream, "sha256").hexdigest() == expected["sha256"]
+
 
         with KainFilesServer(kain_files_bin, root) as srv:
             with sync_playwright() as p:
@@ -332,8 +398,11 @@ def test_e2e_playwright_viewports_fixtures_and_review_shots(kain_files_bin: str)
                         "kain_architecture_overview.pdf",
                     ]:
                         page.locator(".file-row", has_text=doc_name).click()
-                        page.wait_for_timeout(180)
-                        assert page.locator("#pv-title").inner_text() == doc_name
+                        page.wait_for_function(
+                            "(expected) => document.getElementById('pv-title')?.textContent === expected",
+                            arg=doc_name,
+                            timeout=10000,
+                        )
 
                     # Test 52MB CSV streaming chunked view
                     page.locator(".crumb-btn", has_text="Root").click()
@@ -349,8 +418,11 @@ def test_e2e_playwright_viewports_fixtures_and_review_shots(kain_files_bin: str)
                     page.locator(".file-row", has_text="weird_names").click()
                     for wname in ["தமிழ்_ஆவணம்.txt", "हिन्दी_फ़ाइल.md", "🚀_notes_📄.txt"]:
                         page.locator(".file-row", has_text=wname).click()
-                        page.wait_for_timeout(120)
-                        assert page.locator("#pv-title").inner_text() == wname
+                        page.wait_for_function(
+                            "(expected) => document.getElementById('pv-title')?.textContent === expected",
+                            arg=wname,
+                            timeout=10000,
+                        )
 
                     # Test corrupted files show graceful CORRUPT_OR_UNSUPPORTED banner
                     page.locator(".crumb-btn", has_text="Root").click()

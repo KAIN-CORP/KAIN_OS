@@ -6,7 +6,7 @@ PKGS := gtk+-3.0 $(WEBKIT_PC) sqlite3 gio-2.0
 PKG_CFLAGS := $(shell $(PKG_CONFIG) --cflags $(PKGS))
 PKG_LIBS := $(shell $(PKG_CONFIG) --libs $(PKGS))
 
-PREFIX ?= /usr
+PREFIX ?= /us
 DATADIR ?= $(PREFIX)/share/kain/web
 
 all: kain-web

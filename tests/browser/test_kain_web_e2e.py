@@ -309,26 +309,36 @@ def test_zero_third_party_trademarks_and_real_report_telemetry() -> None:
         assert sym in c_src, f"Missing required implementation symbol {sym!r} in apps/web/kain_web.c"
 
 
-def test_kain_web_buildroot_sysroot_compile_and_webdriver_readiness() -> None:
+def test_kain_web_buildroot_sysroot_compile_and_webdriver_readiness(tmp_path: Path) -> None:
     """Compile apps/web/kain-web in WSL2 against Buildroot desktop sysroot and check WebKitWebDriver readiness."""
     if shutil.which("wsl") is None:
         pytest.skip("WSL2 not available on this host")
 
+    # Resolve paths inside the selected distro. Never clean another checkout.
+    wsl = ["wsl", "-d", os.environ.get("KAIN_TEST_DISTRO", "Ubuntu-24.04"), "--"]
+    sysroot = os.environ.get("KAIN_DESKTOP_OUTPUT")
+    if not sysroot:
+        home = subprocess.check_output([*wsl, "printenv", "HOME"], text=True).strip()
+        sysroot = f"{home}/kain-build/br-output/desktop"
+    bin_dir = f"{sysroot}/host/bin"
     probe = subprocess.run(
-        ["wsl", "-d", "Ubuntu-24.04", "--", "test", "-x", "/home/kavin/kain-build/br-output/desktop/host/bin/x86_64-linux-gcc"],
+        [*wsl, "test", "-x", f"{bin_dir}/x86_64-linux-gcc"],
         capture_output=True,
         text=True,
     )
     if probe.returncode != 0:
         pytest.skip("Buildroot desktop sysroot not present in WSL2")
 
+    work = tmp_path / "web"
+    shutil.copytree(WEB_DIR, work, ignore=shutil.ignore_patterns("kain-web"))
+    linux_dir = subprocess.check_output([*wsl, "pwd"], cwd=work, text=True).strip()
     build = subprocess.run(
         [
-            "wsl", "-d", "Ubuntu-24.04", "--",
-            "make", "-C", "/mnt/d/KAIN CORP/KAIN_OS/apps/web",
-            "clean", "all",
-            "CC=/home/kavin/kain-build/br-output/desktop/host/bin/x86_64-linux-gcc",
-            "PKG_CONFIG=/home/kavin/kain-build/br-output/desktop/host/bin/pkg-config",
+            *wsl,
+            "make", "-C", linux_dir,
+            "all",
+            f"CC={bin_dir}/x86_64-linux-gcc",
+            f"PKG_CONFIG={bin_dir}/pkg-config",
         ],
         capture_output=True,
         text=True,
@@ -336,14 +346,14 @@ def test_kain_web_buildroot_sysroot_compile_and_webdriver_readiness() -> None:
     assert build.returncode == 0, f"kain-web cross-compile failed:\n{build.stdout}\n{build.stderr}"
     assert "warning:" not in build.stderr.lower(), f"Compiler warnings in kain-web:\n{build.stderr}"
 
-    kain_web_bin = WEB_DIR / "kain-web"
+    kain_web_bin = work / "kain-web"
     assert kain_web_bin.is_file() and kain_web_bin.stat().st_size > 16000
 
     readelf = subprocess.run(
         [
-            "wsl", "-d", "Ubuntu-24.04", "--",
-            "/home/kavin/kain-build/br-output/desktop/host/bin/x86_64-linux-readelf",
-            "-d", "/mnt/d/KAIN CORP/KAIN_OS/apps/web/kain-web",
+            *wsl,
+            f"{bin_dir}/x86_64-linux-readelf",
+            "-d", f"{linux_dir}/kain-web",
         ],
         capture_output=True,
         text=True,
@@ -353,7 +363,7 @@ def test_kain_web_buildroot_sysroot_compile_and_webdriver_readiness() -> None:
         assert lib in readelf.stdout, f"Expected linked library {lib} missing"
 
     wd_probe = subprocess.run(
-        ["wsl", "-d", "Ubuntu-24.04", "--", "test", "-x", "/home/kavin/kain-build/br-output/desktop/target/usr/bin/WebKitWebDriver"],
+        [*wsl, "test", "-x", f"{sysroot}/target/usr/bin/WebKitWebDriver"],
         capture_output=True,
     )
     _record_summary("build_check", {

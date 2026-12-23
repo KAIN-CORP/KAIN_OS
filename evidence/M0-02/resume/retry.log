@@ -1,0 +1,7 @@
+...                                                                      [100%]
+============================= slowest 4 durations ==============================
+9.76s call     tests/files/test_kain_files_e2e.py::test_e2e_playwright_viewports_fixtures_and_review_shots
+0.85s call     tests/files/test_kain_files_e2e.py::test_10k_files_load_and_search_perf
+0.76s setup    tests/files/test_kain_files_e2e.py::test_security_token_and_range_streaming
+0.13s call     tests/files/test_kain_files_e2e.py::test_security_token_and_range_streaming
+3 passed in 11.67s

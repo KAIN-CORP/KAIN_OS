@@ -1,7 +1,7 @@
 # KAIN_OS Honest Remaining Gaps Report
 
-> **Last Verified Sprint Run:** `2026-12-22T10:00:01+05:30`  
-> **Pytest Gate (`make test`):** `8 failed, 1229 passed, 10 errors in 213.69s (0:03:33)`  
+> **Last Verified Sprint Run:** `2026-12-23T11:00:01+05:30`  
+> **Pytest Gate (`make test`):** `rc=124`  
 > **Physical Hardware Status (`VERIFIED-ON-HARDWARE`):** **None (0%) across Laptop, Tablet, Phone, and TV.**
 
 ---
@@ -10,7 +10,7 @@
 
 | Target Profile | Arch | VM Status | Hardware Status | Layout & Resolution | Evidence on Disk |
 | :--- | :--- | :---: | :---: | :--- | :--- |
-| **kain-desktop** | `x86_64` | `VERIFIED-ON-VM` | `UNVERIFIED` | `KAIN_SHELL_LAYOUT profile=LAPTOP_HORIZON size=1280x720 rects=5 clips=0 overlaps=0` | `evidence/phase1/kain_x86_64_serial.log` + `images/screenshots/kain_x86_64_qemu_boot.png` |
+| **kain-desktop** | `x86_64` | `UNVERIFIED` | `UNVERIFIED` | `Expected `LAPTOP_HORIZON` `1280x720`` | `evidence/phase1/kain_x86_64_serial.log` + `images/screenshots/kain_x86_64_qemu_boot.png` |
 | **kain-live-uefi** | `x86_64` | `VERIFIED-ON-VM` | `UNVERIFIED` | `KAIN_SHELL_LAYOUT profile=LAPTOP_HORIZON size=1366x768 rects=5 clips=0 overlaps=0` | `evidence/phase1/kain_live_uefi_serial.log` + `images/screenshots/kain_live_uefi_ovmf.png` |
 | **kain-tablet-aarch64** | `aarch64` | `VERIFIED-ON-VM` | `UNVERIFIED` | `KAIN_SHELL_LAYOUT profile=TABLET_SLATE size=820x1180 rects=4 clips=0 overlaps=0` | `evidence/phase1/kain_tablet_aarch64_serial.log` + `images/screenshots/kain_tablet_aarch64_820x1180_qemu.png` |
 | **kain-tablet-x86_64** | `x86_64` | `UNVERIFIED` | `UNVERIFIED` | `Expected `TABLET_SLATE` `1180x820`` | `evidence/phase1/kain_tablet_x86_64_serial.log` + `images/screenshots/kain_tablet_x86_64_1180x820_qemu.png` |

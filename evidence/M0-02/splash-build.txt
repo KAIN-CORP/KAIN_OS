@@ -1,0 +1,4 @@
+make: Entering directory '/mnt/c/Users/kavin/AppData/Local/Temp/KAIN tests 68264da8-6ff1-4122-b290-aa54580202da/boot/splash'
+musl-gcc -O2 -Wall -Wextra -Werror -o kain-splash kain_splash.c -static -lm
+strip kain-splash || true
+make: Leaving directory '/mnt/c/Users/kavin/AppData/Local/Temp/KAIN tests 68264da8-6ff1-4122-b290-aa54580202da/boot/splash'

@@ -1,0 +1,3 @@
+debugfs 1.47.0 (5-Feb-2023)
+FAIL rootfs.ext4 Expected exactly one locked root account
+FAIL rootfs.squashfs Expected exactly one locked root account

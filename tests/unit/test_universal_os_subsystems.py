@@ -107,22 +107,15 @@ def test_notifications_and_ipc_units_run_as_root():
     assert 'user = "kain"' not in notif
 
 
-def test_post_build_pam_login_scopes_passwordless_root_to_serial_ttys():
+def test_post_build_console_login_requires_unix_credentials_on_all_ttys():
     pb = (ROOT / "build/board/post-build.sh").read_text(encoding="utf-8")
-
-    m_login = re.search(
-        r'cat\s*>\s*"\$TARGET_DIR/etc/pam\.d/login"\s*<<\'EOF\'\n(.*?)\nEOF',
-        pb,
-        re.DOTALL,
-    )
-    assert m_login is not None, "/etc/pam.d/login block missing in build/board/post-build.sh"
-    login_pam = m_login.group(1)
-    assert "pam_succeed_if.so" in login_pam
-    assert "user = root" in login_pam
-    assert "ttyS0" in login_pam and "ttyAMA0" in login_pam
-    assert "tty1" not in login_pam
-    assert "/usr/bin/kain-pam-helper" in login_pam
-    assert "pam_unix.so try_first_pass" in login_pam
+    assert 'install -m 0644 "$KAIN_ROOT/build/board/login.pam" "$TARGET_DIR/etc/pam.d/login"' in pb
+    policy = (ROOT / "build/board/login.pam").read_text(encoding="utf-8")
+    assert [line.split() for line in policy.splitlines() if line.strip()] == [
+        ["auth", "required", "pam_unix.so"],
+        ["account", "required", "pam_unix.so"],
+        ["session", "required", "pam_permit.so"],
+    ]
 
     m_kauth = re.search(
         r'cat\s*>\s*"\$TARGET_DIR/etc/pam\.d/kain-auth"\s*<<\'EOF\'\n(.*?)\nEOF',
@@ -165,23 +158,22 @@ def test_all_kain_sandbox_call_sites_pass_app_id():
 
 def test_shell_lockscreen_uses_kain_authctl_pin_unlock_and_strict_fallback():
     shell_rs = (ROOT / "apps/slint/crates/kain-apps/src/shell.rs").read_text(encoding="utf-8")
-    m_fn = re.search(r"fn verify_pin_against_authd\(.*?\n\}", shell_rs, re.DOTALL)
-    assert m_fn is not None, "verify_pin_against_authd helper missing in shell.rs"
-    verify_body = m_fn.group(0)
+    session_auth_rs = (ROOT / "apps/slint/crates/kain-apps/src/session_auth.rs").read_text(encoding="utf-8")
+    session_auth_prod = session_auth_rs.split("#[cfg(test)]", 1)[0]
 
     m_cb = re.search(r"ui\.on_unlock_attempt\(move \|pin\| \{(.*?)\n\s*\}\);", shell_rs, re.DOTALL)
     assert m_cb is not None, "on_unlock_attempt handler missing in shell.rs"
     unlock_body = m_cb.group(1)
 
-    assert "verify_pin_against_authd(" in unlock_body
-    assert "kain-pamtest" not in verify_body and "kain-pamtest" not in unlock_body
-    assert "/usr/bin/kain-authctl" in verify_body
-    assert "/run/kain/auth.sock" in verify_body
-    assert "dev.kain.Auth1.Unlock" in verify_body
-    assert '"--pin"' in verify_body and '"unlock"' in verify_body
-    assert '"verify"' not in verify_body
+    assert "session_auth::verify(" in unlock_body
+    assert "kain-pamtest" not in shell_rs and "kain-pamtest" not in session_auth_prod
+    assert "/run/kain/auth.sock" in session_auth_prod
+    assert '"authenticate"' in session_auth_prod
+    assert '"primary"' in session_auth_prod
+    assert '"duress"' in session_auth_prod
     assert '"1234"' not in shell_rs, "Hardcoded PIN 1234 fallback must not exist in shell.rs"
-    assert "!pin.is_empty()" not in unlock_body and "!pin.is_empty()" not in verify_body
+    assert '"1234"' not in session_auth_prod, "Hardcoded PIN 1234 fallback must not exist in session_auth.rs"
+    assert "!pin.is_empty()" not in unlock_body and "!pin.is_empty()" not in session_auth_prod
 
 
 def test_installer_gpt_ab_r4_guard_lib64_and_checked_status():

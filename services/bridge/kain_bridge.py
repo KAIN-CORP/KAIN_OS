@@ -46,6 +46,12 @@ APP_DATA_DIR = ROOT_DIR / "services" / "app_data"
 MAX_BODY = 32 * 1024 * 1024
 
 
+def is_local_request(host: str, origin: str | None, port: int) -> bool:
+    hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+    host = host.lower()
+    return host in hosts and (origin is None or origin.lower() == f"http://{host}")
+
+
 class BridgeError(Exception):
     def __init__(self, code: str, message: str, details: dict | None = None):
         super().__init__(message)
@@ -179,19 +185,24 @@ class KainBridge:
                 self._send(status, json.dumps(obj, ensure_ascii=False, default=str).encode("utf-8"))
 
             def _token_ok(self, query: dict) -> bool:
-                supplied = self.headers.get("X-Kain-Token") or (query.get("token", [""]])[0]
+                supplied = self.headers.get("X-Kain-Token") or (query.get("token", [""])[0])
                 return bool(supplied) and secrets.compare_digest(supplied, bridge.token)
+
+            def _local_request_ok(self) -> bool:
+                return is_local_request(self.headers.get("Host", ""), self.headers.get("Origin"), self.server.server_address[1])
 
             def do_HEAD(self):
                 self.do_GET()
 
             def do_GET(self):
                 try:
+                    if not self._local_request_ok():
+                        return self._json(403, {"ok": False, "error": {"code": "forbidden"}})
                     parsed = urllib.parse.urlsplit(self.path)
                     path = urllib.parse.unquote(parsed.path)
                     query = urllib.parse.parse_qs(parsed.query)
                     if path == "/api/health":
-                        return self._json(200, {"ok": True, "token": bridge.token, "boot": bridge.boot.snapshot(), "port": self.server.server_address[1]})
+                        return self._json(200, {"ok": True, "boot": bridge.boot.snapshot(), "port": self.server.server_address[1]})
                     if path == "/api/events":
                         if not self._token_ok(query):
                             return self._json(403, {"ok": False, "error": {"code": "forbidden", "message": "Bad token"}})
@@ -213,14 +224,21 @@ class KainBridge:
 
             def do_POST(self):
                 try:
+                    if not self._local_request_ok():
+                        return self._json(403, {"ok": False, "error": {"code": "forbidden"}})
                     parsed = urllib.parse.urlsplit(self.path)
                     path = urllib.parse.unquote(parsed.path)
                     query = urllib.parse.parse_qs(parsed.query)
                     if path != "/api/call":
                         return self._json(404, {"ok": False, "error": {"code": "not_found", "message": f"Unknown endpoint {path}"}})
-                    if not self._token_ok(query):
+                    if not self._token_ok({}):
                         return self._json(403, {"ok": False, "error": {"code": "forbidden", "message": "Bad or missing token"}})
-                    length = int(self.headers.get("Content-Length") or 0)
+                    try:
+                        length = int(self.headers.get("Content-Length") or 0)
+                    except ValueError:
+                        return self._json(400, {"ok": False, "error": {"code": "bad_length"}})
+                    if length < 0:
+                        return self._json(400, {"ok": False, "error": {"code": "bad_length"}})
                     if length > MAX_BODY:
                         return self._json(413, {"ok": False, "error": {"code": "too_large", "message": "Request body too large"}})
                     raw = self.rfile.read(length) if length else b"{}"

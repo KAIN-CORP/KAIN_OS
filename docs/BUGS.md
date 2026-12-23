@@ -20,3 +20,12 @@
 ## 2026-12-21 · VERIFIED-ON-VM
 
 The embedded tablet status line overlaps workspace controls at 800x1280. Clock and Store overflow at 390. The guest ignores the requested light appearance. Web captures show the dashboard. The ISO and three matrix frames were blank despite valid geometry. The new test rejects uniform frames. Rendering remains open. See [review](review/index.html).
+
+
+## 22 December 2026 · M0 retest
+
+VERIFIED-ON-VM · Release blocker. Both laptop live media accepted passwordless serial root. The x86 tablet harness assumes the same behavior and sends commands to a password challenge. See evidence/M0-03 and evidence/M0-04. VERIFIED-ON-HOST · Three Files failures remain in the snapshot, detailed in evidence/M0-02/retry.log.
+
+VERIFIED-ON-VM · Serial harness retest in evidence/M0-04/guard stops at the tablet challenge. Both laptop probes still complete without a password (evidence/M0-03/guard). The harness fix does not change guest authentication.
+
+23 December · VERIFIED-ON-VM · Serial root bypass fixed for desktop-7NCVo13h only. Reject the earlier media. Graphical root autostart remains open. VERIFIED-ON-HOST · Lohit renders both scripts but some Files sidebar glyphs are missing. See TEST_RESULTS.md.

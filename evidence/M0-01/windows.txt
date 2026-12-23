@@ -1,0 +1,4 @@
+C:\Program Files\qemu\qemu-system-aarch64.exe QEMU emulator version 11.1.0 (v11.1.0-12130-ge470268ff4)
+C:\Program Files\qemu\qemu-system-x86_64.exe QEMU emulator version 11.1.0 (v11.1.0-12130-ge470268ff4)
+Playwright 1.66.0
+msedge 159.0.4402.72 KAIN offline

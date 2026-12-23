@@ -1,0 +1,177 @@
+Output: /mnt/d/KAIN CORP/KAIN_OS/dist/desktop-7NCVo13h
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs: rm /etc/shadow
+
+debugfs: write accounts /etc/shadow
+Allocated inode: 246
+debugfs: set_inode_field /etc/shadow mode 0100600
+debugfs: set_inode_field /etc/shadow uid 0
+debugfs: set_inode_field /etc/shadow gid 0
+debugfs: rm /etc/pam.d/login
+
+debugfs: write login.pam /etc/pam.d/login
+Allocated inode: 216
+debugfs: set_inode_field /etc/pam.d/login mode 0100644
+debugfs: set_inode_field /etc/pam.d/login uid 0
+debugfs: set_inode_field /etc/pam.d/login gid 0
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+KAIN_LIVE_ROOT: 6111/78880 files (2.1% non-contiguous), 171883/305236 blocks
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+Copying of file objects from ISO image to disk filesystem is: Enabled
+xorriso : NOTE : Loading ISO image tree from LBA 0
+xorriso : UPDATE :     597 nodes read in 1 seconds
+xorriso : NOTE : Detected El-Torito boot information which currently is set to be discarded
+Drive current: -indev '/mnt/d/KAIN CORP/KAIN_OS/images/kain-desktop/kain-os-x86_64-live.iso'
+Media current: stdio file, overwriteable
+Media status : is written , is appendable
+Boot record  : El Torito , MBR protective-msdos-label grub2-mbr cyl-align-off GPT APM
+Media summary: 1 session, 119358 data blocks,  233m data,  161g free
+Volume id    : 'ISOIMAGE'
+xorriso : UPDATE :       0 files restored ( 43904k) in 1 seconds , 32.4xD
+xorriso : UPDATE :       0 files restored ( 98688k) in 2 seconds , 40.5xD
+xorriso : UPDATE :       0 files restored ( 147.5m) in 3 seconds , 38.7xD
+xorriso : UPDATE :       0 files restored ( 191.1m) in 4 seconds , 33.0xD
+xorriso : UPDATE :       1 files restored ( 207.9m) in 4 seconds = 35.2xD
+Extracted from ISO image: file '/live/rootfs.squashfs'='/tmp/kain-live.mAv5j6cl/original.squashfs'
+Parallel unsquashfs: Using 2 processors
+6160 inodes (8859 blocks) to write
+
+
+created 4459 files
+created 433 directories
+created 1208 symlinks
+created 0 devices
+created 0 fifos
+created 0 sockets
+created 493 hardlinks
+Parallel mksquashfs: Using 2 processors
+Creating 4.0 filesystem on rootfs.squashfs, block size 131072.
+
+Exportable Squashfs 4.0 filesystem, xz compressed, data block size 131072
+	compressed data, compressed metadata, compressed fragments,
+	compressed xattrs, compressed ids
+	duplicates are removed
+Filesystem size 195716.81 Kbytes (191.13 Mbytes)
+	29.19% of uncompressed filesystem size (670590.78 Kbytes)
+Inode table size 58920 bytes (57.54 Kbytes)
+	24.51% of uncompressed inode table size (240398 bytes)
+Directory table size 61626 bytes (60.18 Kbytes)
+	40.10% of uncompressed directory table size (153685 bytes)
+Number of duplicate files found 379
+Number of inodes 6100
+Number of files 4459
+Number of fragments 589
+Number of symbolic links 1208
+Number of device nodes 0
+Number of fifo nodes 0
+Number of socket nodes 0
+Number of directories 433
+Number of hard-links 493
+Number of ids (unique uids + gids) 4
+Number of uids 3
+	root (0)
+	uuidd (103)
+	www-data (33)
+Number of gids 3
+	root (0)
+	messagebus (101)
+	www-data (33)
+debugfs 1.47.0 (5-Feb-2023)
+debugfs 1.47.0 (5-Feb-2023)
+PASS rootfs.ext4 locked root, no empty password fields, console PAM matches
+PASS rootfs.squashfs locked root, no empty password fields, console PAM matches
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+Copying of file objects from ISO image to disk filesystem is: Enabled
+xorriso : NOTE : Loading ISO image tree from LBA 0
+xorriso : UPDATE :     597 nodes read in 1 seconds
+xorriso : NOTE : Detected El-Torito boot information which currently is set to be discarded
+Drive current: -indev '/mnt/d/KAIN CORP/KAIN_OS/images/kain-desktop/kain-os-x86_64-live.iso'
+Media current: stdio file, overwriteable
+Media status : is written , is appendable
+Boot record  : El Torito , MBR protective-msdos-label grub2-mbr cyl-align-off GPT APM
+Media summary: 1 session, 119358 data blocks,  233m data,  161g free
+Volume id    : 'ISOIMAGE'
+xorriso : UPDATE :       1 files restored ( 14138k) in 1 seconds = 10.5xD
+Extracted from ISO image: file '/boot/bzImage'='/tmp/kain-live.mAv5j6cl/iso/boot/bzImage'
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+Copying of file objects from ISO image to disk filesystem is: Enabled
+xorriso : NOTE : Loading ISO image tree from LBA 0
+xorriso : UPDATE :     597 nodes read in 1 seconds
+xorriso : NOTE : Detected El-Torito boot information which currently is set to be discarded
+Drive current: -indev '/mnt/d/KAIN CORP/KAIN_OS/images/kain-desktop/kain-os-x86_64-live.iso'
+Media current: stdio file, overwriteable
+Media status : is written , is appendable
+Boot record  : El Torito , MBR protective-msdos-label grub2-mbr cyl-align-off GPT APM
+Media summary: 1 session, 119358 data blocks,  233m data,  161g free
+Volume id    : 'ISOIMAGE'
+xorriso : UPDATE :       1 files restored ( 23590b) in 1 seconds = 0.0xD
+Extracted from ISO image: file '/boot/initramfs.cpio.gz'='/tmp/kain-live.mAv5j6cl/iso/boot/initramfs.cpio.gz'
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+Copying of file objects from ISO image to disk filesystem is: Enabled
+xorriso : NOTE : Loading ISO image tree from LBA 0
+xorriso : UPDATE :     597 nodes read in 1 seconds
+xorriso : NOTE : Detected El-Torito boot information which currently is set to be discarded
+Drive current: -indev '/mnt/d/KAIN CORP/KAIN_OS/images/kain-desktop/kain-os-x86_64-live.iso'
+Media current: stdio file, overwriteable
+Media status : is written , is appendable
+Boot record  : El Torito , MBR protective-msdos-label grub2-mbr cyl-align-off GPT APM
+Media summary: 1 session, 119358 data blocks,  233m data,  161g free
+Volume id    : 'ISOIMAGE'
+xorriso : UPDATE :       1 files restored (  2015b) in 1 seconds = 0.0xD
+Extracted from ISO image: file '/boot/grub/grub.cfg'='/tmp/kain-live.mAv5j6cl/iso/boot/grub/grub.cfg'
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+Copying of file objects from ISO image to disk filesystem is: Enabled
+xorriso : NOTE : Loading ISO image tree from LBA 0
+xorriso : UPDATE :     597 nodes read in 1 seconds
+xorriso : NOTE : Detected El-Torito boot information which currently is set to be discarded
+Drive current: -indev '/mnt/d/KAIN CORP/KAIN_OS/images/kain-desktop/kain-os-x86_64-live.iso'
+Media current: stdio file, overwriteable
+Media status : is written , is appendable
+Boot record  : El Torito , MBR protective-msdos-label grub2-mbr cyl-align-off GPT APM
+Media summary: 1 session, 119358 data blocks,  233m data,  161g free
+Volume id    : 'ISOIMAGE'
+xorriso : UPDATE :       2 files restored (   976b) in 1 seconds = 0.0xD
+Extracted from ISO image: file '/boot/grub/themes'='/tmp/kain-live.mAv5j6cl/iso/boot/grub/themes'
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+Drive current: -outdev 'stdio:kain-os-x86_64-live.iso'
+Media current: stdio file, overwriteable
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data,  896g free
+Added to ISO image: directory '/'='/tmp/grub.4ZEtg3'
+xorriso : UPDATE :     588 files added in 1 seconds
+Added to ISO image: directory '/'='/tmp/kain-live.mAv5j6cl/iso'
+xorriso : UPDATE :     598 files added in 1 seconds
+xorriso : NOTE : Copying to System Area: 512 bytes from file '/usr/lib/grub/i386-pc/boot_hybrid.img'
+xorriso : UPDATE :  10.91% done
+ISO image produced: 110749 sectors
+Written to medium : 110749 sectors at LBA 0
+Writing to 'stdio:kain-os-x86_64-live.iso' completed successfully.
+
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+Copying of file objects from ISO image to disk filesystem is: Enabled
+xorriso : NOTE : Loading ISO image tree from LBA 0
+xorriso : UPDATE :     597 nodes read in 1 seconds
+xorriso : NOTE : Detected El-Torito boot information which currently is set to be discarded
+Drive current: -indev 'kain-os-x86_64-live.iso'
+Media current: stdio file, overwriteable
+Media status : is written , is appendable
+Boot record  : El Torito , MBR protective-msdos-label grub2-mbr cyl-align-off GPT APM
+Media summary: 1 session, 110749 data blocks,  216m data,  896g free
+Volume id    : 'ISOIMAGE'
+xorriso : UPDATE :       1 files restored ( 191.1m) in 1 seconds = 144.7xD
+Extracted from ISO image: file '/live/rootfs.squashfs'='/tmp/kain-live.mAv5j6cl/checked.squashfs'
+kain-os-x86_64-live.img: OK
+kain-os-x86_64-live.iso: OK

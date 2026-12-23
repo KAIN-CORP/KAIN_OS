@@ -1,0 +1,386 @@
+............FFF                                                          [100%]
+================================== FAILURES ===================================
+___________________ test_security_token_and_range_streaming ___________________
+
+kain_files_bin = '/tmp/kain-files-host-target/release/kain-files'
+
+    def test_security_token_and_range_streaming(kain_files_bin: str) -> None:
+        with tempfile.TemporaryDirectory(prefix="kf_sec_") as td:
+            root = Path(td) / "fixtures"
+            shutil.copytree(FIXTURES_DIR, root)
+>           with KainFilesServer(
+                kain_files_bin, root, {"KAIN_FILES_TOKEN": "testtoken_deterministic_123456"}
+            ) as srv:
+
+tests\files\test_kain_files_e2e.py:253: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <test_kain_files_e2e.KainFilesServer object at 0x0000024E7886E750>
+
+    def __enter__(self) -> "KainFilesServer":
+        if IS_WINDOWS:
+            wsl_root = _to_wsl_path(self.root_dir)
+            env_prefix = " ".join(f'{k}="{v}"' for k, v in self.extra_env.items())
+            cmd_str = f'{env_prefix} "{self.bin_path}" --server-only --root="{wsl_root}"'
+            self.proc = subprocess.Popen(
+                ["wsl", "-d", "Ubuntu-24.04", "--", "bash", "-c", cmd_str],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+            )
+        else:
+            env = os.environ.copy()
+            env.update(self.extra_env)
+            self.proc = subprocess.Popen(
+                [self.bin_path, "--server-only", f"--root={self.root_dir}"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+                env=env,
+            )
+    
+        assert self.proc.stdout is not None
+        deadline = time.monotonic() + 20.0
+        line = ""
+        while time.monotonic() < deadline:
+            line = self.proc.stdout.readline().strip()
+            if line:
+                break
+            if self.proc.poll() is not None:
+                err = self.proc.stderr.read() if self.proc.stderr else ""
+                raise RuntimeError(f"kain-files exited early ({self.proc.returncode}): {err}")
+            time.sleep(0.05)
+    
+        info = json.loads(line)
+        self.url = info["url"]
+        self.port = int(info["port"])
+        self.token = info["token"]
+    
+        # Wait until Windows->WSL2 localhost forwarder accepts TCP connections
+        ready_deadline = time.monotonic() + 8.0
+        while time.monotonic() < ready_deadline:
+            if self.proc.poll() is not None:
+                err = self.proc.stderr.read() if self.proc.stderr else ""
+                raise RuntimeError(f"kain-files exited ({self.proc.returncode}): {err}")
+            try:
+                code, _, _ = _http_get(
+                    f"http://127.0.0.1:{self.port}/api/v1/health",
+                    {"X-Kain-Token": self.token},
+                )
+                if code == 200:
+                    return self
+            except Exception:
+                pass
+            time.sleep(0.1)
+>       raise RuntimeError(f"kain-files port {self.port} did not become reachable")
+E       RuntimeError: kain-files port 33141 did not become reachable
+
+tests\files\test_kain_files_e2e.py:149: RuntimeError
+_____________________ test_10k_files_load_and_search_perf _____________________
+
+self = <urllib.request.HTTPHandler object at 0x0000024E7886D190>
+http_class = <class 'http.client.HTTPConnection'>
+req = <urllib.request.Request object at 0x0000024E7885F990>, http_conn_args = {}
+
+    def do_open(self, http_class, req, **http_conn_args):
+        """Return an HTTPResponse object for the request, using http_class.
+    
+        http_class must implement the HTTPConnection API from http.client.
+        """
+        host = req.host
+        if not host:
+            raise URLError('no host given')
+    
+        # will parse host:port
+        h = http_class(host, timeout=req.timeout, **http_conn_args)
+        h.set_debuglevel(self._debuglevel)
+    
+        headers = dict(req.unredirected_hdrs)
+        headers.update({k: v for k, v in req.headers.items()
+                        if k not in headers})
+    
+        # TODO(jhylton): Should this be redesigned to handle
+        # persistent connections?
+    
+        # We want to make an HTTP/1.1 request, but the addinfourl
+        # class isn't prepared to deal with a persistent connection.
+        # It will try to read all remaining data from the socket,
+        # which will block while the server waits for the next request.
+        # So make sure the connection gets closed after the (only)
+        # request.
+        headers["Connection"] = "close"
+        headers = {name.title(): val for name, val in headers.items()}
+    
+        if req._tunnel_host:
+            tunnel_headers = {}
+            proxy_auth_hdr = "Proxy-Authorization"
+            if proxy_auth_hdr in headers:
+                tunnel_headers[proxy_auth_hdr] = headers[proxy_auth_hdr]
+                # Proxy-Authorization should not be sent to origin
+                # server.
+                del headers[proxy_auth_hdr]
+            h.set_tunnel(req._tunnel_host, headers=tunnel_headers)
+    
+        try:
+            try:
+>               h.request(req.get_method(), req.selector, req.data, headers,
+                          encode_chunked=req.has_header('Transfer-encoding'))
+
+C:\Program Files\Python311\Lib\urllib\request.py:1348: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Program Files\Python311\Lib\http\client.py:1303: in request
+    self._send_request(method, url, body, headers, encode_chunked)
+C:\Program Files\Python311\Lib\http\client.py:1349: in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+C:\Program Files\Python311\Lib\http\client.py:1298: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Program Files\Python311\Lib\http\client.py:1058: in _send_output
+    self.send(msg)
+C:\Program Files\Python311\Lib\http\client.py:996: in send
+    self.connect()
+C:\Program Files\Python311\Lib\http\client.py:962: in connect
+    self.sock = self._create_connection(
+C:\Program Files\Python311\Lib\socket.py:851: in create_connection
+    raise exceptions[0]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+address = ('127.0.0.1', 45619), timeout = 10, source_address = None
+all_errors = False
+
+    def create_connection(address, timeout=_GLOBAL_DEFAULT_TIMEOUT,
+                          source_address=None, *, all_errors=False):
+        """Connect to *address* and return the socket object.
+    
+        Convenience function.  Connect to *address* (a 2-tuple ``(host,
+        port)``) and return the socket object.  Passing the optional
+        *timeout* parameter will set the timeout on the socket instance
+        before attempting to connect.  If no *timeout* is supplied, the
+        global default timeout setting returned by :func:`getdefaulttimeout`
+        is used.  If *source_address* is set it must be a tuple of (host, port)
+        for the socket to bind as a source address before making the connection.
+        A host of '' or port 0 tells the OS to use the default. When a connection
+        cannot be created, raises the last error if *all_errors* is False,
+        and an ExceptionGroup of all errors if *all_errors* is True.
+        """
+    
+        host, port = address
+        exceptions = []
+        for res in getaddrinfo(host, port, 0, SOCK_STREAM):
+            af, socktype, proto, canonname, sa = res
+            sock = None
+            try:
+                sock = socket(af, socktype, proto)
+                if timeout is not _GLOBAL_DEFAULT_TIMEOUT:
+                    sock.settimeout(timeout)
+                if source_address:
+                    sock.bind(source_address)
+>               sock.connect(sa)
+E               TimeoutError: timed out
+
+C:\Program Files\Python311\Lib\socket.py:836: TimeoutError
+
+During handling of the above exception, another exception occurred:
+
+kain_files_bin = '/tmp/kain-files-host-target/release/kain-files'
+
+    def test_10k_files_load_and_search_perf(kain_files_bin: str) -> None:
+        if IS_WINDOWS:
+            # Generate 10k files inside WSL native tmpfs/ext4 so we measure real Linux indexing (<1s)
+            # rather than Windows->WSL2 9p filesystem translation overhead.
+            wsl_root = f"/tmp/kf_10k_{os.getpid()}"
+            prep_py = (
+                f"import os, pathlib; r=pathlib.Path({wsl_root!r}); r.mkdir(parents=True, exist_ok=True); "
+                f"[((r/f'folder_{{d:02d}}').mkdir(exist_ok=True), [(r/f'folder_{{d:02d}}'/f'rec_{{d:02d}}_{{f:04d}}.txt').write_text('k') for f in range(500)]) for d in range(20)]; "
+                f"(r/'folder_09'/'special_tamil_needle.txt').write_text('needle')"
+            )
+            subprocess.run(["wsl", "-d", "Ubuntu-24.04", "--", "python3", "-c", prep_py], check=True)
+            try:
+                proc = subprocess.Popen(
+                    ["wsl", "-d", "Ubuntu-24.04", "--", kain_files_bin, "--server-only", f"--root={wsl_root}"],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                    encoding="utf-8",
+                )
+                try:
+                    assert proc.stdout is not None
+                    info = json.loads(proc.stdout.readline().strip())
+                    hdr = {"X-Kain-Token": info["token"]}
+>                   _, _, hbody = _http_get(f"http://127.0.0.1:{info['port']}/api/v1/health", hdr)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\files\test_kain_files_e2e.py:306: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\files\test_kain_files_e2e.py:168: in _http_get
+    with urllib.request.urlopen(req, timeout=10) as resp:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python311\Lib\urllib\request.py:216: in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python311\Lib\urllib\request.py:519: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python311\Lib\urllib\request.py:536: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+C:\Program Files\Python311\Lib\urllib\request.py:496: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+C:\Program Files\Python311\Lib\urllib\request.py:1377: in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <urllib.request.HTTPHandler object at 0x0000024E7886D190>
+http_class = <class 'http.client.HTTPConnection'>
+req = <urllib.request.Request object at 0x0000024E7885F990>, http_conn_args = {}
+
+    def do_open(self, http_class, req, **http_conn_args):
+        """Return an HTTPResponse object for the request, using http_class.
+    
+        http_class must implement the HTTPConnection API from http.client.
+        """
+        host = req.host
+        if not host:
+            raise URLError('no host given')
+    
+        # will parse host:port
+        h = http_class(host, timeout=req.timeout, **http_conn_args)
+        h.set_debuglevel(self._debuglevel)
+    
+        headers = dict(req.unredirected_hdrs)
+        headers.update({k: v for k, v in req.headers.items()
+                        if k not in headers})
+    
+        # TODO(jhylton): Should this be redesigned to handle
+        # persistent connections?
+    
+        # We want to make an HTTP/1.1 request, but the addinfourl
+        # class isn't prepared to deal with a persistent connection.
+        # It will try to read all remaining data from the socket,
+        # which will block while the server waits for the next request.
+        # So make sure the connection gets closed after the (only)
+        # request.
+        headers["Connection"] = "close"
+        headers = {name.title(): val for name, val in headers.items()}
+    
+        if req._tunnel_host:
+            tunnel_headers = {}
+            proxy_auth_hdr = "Proxy-Authorization"
+            if proxy_auth_hdr in headers:
+                tunnel_headers[proxy_auth_hdr] = headers[proxy_auth_hdr]
+                # Proxy-Authorization should not be sent to origin
+                # server.
+                del headers[proxy_auth_hdr]
+            h.set_tunnel(req._tunnel_host, headers=tunnel_headers)
+    
+        try:
+            try:
+                h.request(req.get_method(), req.selector, req.data, headers,
+                          encode_chunked=req.has_header('Transfer-encoding'))
+            except OSError as err: # timeout error
+>               raise URLError(err)
+E               urllib.error.URLError: <urlopen error timed out>
+
+C:\Program Files\Python311\Lib\urllib\request.py:1351: URLError
+___________ test_e2e_playwright_viewports_fixtures_and_review_shots ___________
+
+kain_files_bin = '/tmp/kain-files-host-target/release/kain-files'
+
+    def test_e2e_playwright_viewports_fixtures_and_review_shots(kain_files_bin: str) -> None:
+        REVIEW_ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="kf_e2e_") as td:
+            root = Path(td) / "corpus"
+            shutil.copytree(FIXTURES_DIR, root)
+            # The deterministic 52 MiB sample is intentionally excluded from Git.
+            # Run the copied generator so the repository itself remains untouched.
+            large_csv = root / "large" / "large_dataset_52mb.csv"
+            if not large_csv.exists():
+                runpy.run_path(str(root / "generate_corpus.py"))["generate_large"]([])
+            manifest = json.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+            expected = next(item for item in manifest["files"]
+                            if item["path"] == large_csv.relative_to(root).as_posix())
+            with large_csv.open("rb") as stream:
+                assert hashlib.file_digest(stream, "sha256").hexdigest() == expected["sha256"]
+    
+    
+>           with KainFilesServer(kain_files_bin, root) as srv:
+
+tests\files\test_kain_files_e2e.py:367: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <test_kain_files_e2e.KainFilesServer object at 0x0000024E00FBEF50>
+
+    def __enter__(self) -> "KainFilesServer":
+        if IS_WINDOWS:
+            wsl_root = _to_wsl_path(self.root_dir)
+            env_prefix = " ".join(f'{k}="{v}"' for k, v in self.extra_env.items())
+            cmd_str = f'{env_prefix} "{self.bin_path}" --server-only --root="{wsl_root}"'
+            self.proc = subprocess.Popen(
+                ["wsl", "-d", "Ubuntu-24.04", "--", "bash", "-c", cmd_str],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+            )
+        else:
+            env = os.environ.copy()
+            env.update(self.extra_env)
+            self.proc = subprocess.Popen(
+                [self.bin_path, "--server-only", f"--root={self.root_dir}"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+                env=env,
+            )
+    
+        assert self.proc.stdout is not None
+        deadline = time.monotonic() + 20.0
+        line = ""
+        while time.monotonic() < deadline:
+            line = self.proc.stdout.readline().strip()
+            if line:
+                break
+            if self.proc.poll() is not None:
+                err = self.proc.stderr.read() if self.proc.stderr else ""
+                raise RuntimeError(f"kain-files exited early ({self.proc.returncode}): {err}")
+            time.sleep(0.05)
+    
+        info = json.loads(line)
+        self.url = info["url"]
+        self.port = int(info["port"])
+        self.token = info["token"]
+    
+        # Wait until Windows->WSL2 localhost forwarder accepts TCP connections
+        ready_deadline = time.monotonic() + 8.0
+        while time.monotonic() < ready_deadline:
+            if self.proc.poll() is not None:
+                err = self.proc.stderr.read() if self.proc.stderr else ""
+                raise RuntimeError(f"kain-files exited ({self.proc.returncode}): {err}")
+            try:
+                code, _, _ = _http_get(
+                    f"http://127.0.0.1:{self.port}/api/v1/health",
+                    {"X-Kain-Token": self.token},
+                )
+                if code == 200:
+                    return self
+            except Exception:
+                pass
+            time.sleep(0.1)
+>       raise RuntimeError(f"kain-files port {self.port} did not become reachable")
+E       RuntimeError: kain-files port 40857 did not become reachable
+
+tests\files\test_kain_files_e2e.py:149: RuntimeError
+============================= slowest 5 durations =============================
+175.69s setup    tests/files/test_kain_files_e2e.py::test_security_token_and_range_streaming
+107.32s call     tests/boot/test_heartbeat_ssim.py::test_native_splash_ssim_30_frames_and_timing
+30.94s call     tests/files/test_kain_files_e2e.py::test_e2e_playwright_viewports_fixtures_and_review_shots
+14.13s call     tests/files/test_kain_files_e2e.py::test_10k_files_load_and_search_perf
+12.63s call     tests/files/test_kain_files_e2e.py::test_security_token_and_range_streaming
+=========================== short test summary info ===========================
+FAILED tests/files/test_kain_files_e2e.py::test_security_token_and_range_streaming
+FAILED tests/files/test_kain_files_e2e.py::test_10k_files_load_and_search_perf
+FAILED tests/files/test_kain_files_e2e.py::test_e2e_playwright_viewports_fixtures_and_review_shots
+3 failed, 12 passed in 350.61s (0:05:50)

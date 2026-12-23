@@ -30,9 +30,9 @@ from kaip_signer import KaipPackageSigner
 TEST_SCRATCH = ROOT_DIR / "build" / "test_security_scratch"
 TEST_SCRATCH.mkdir(parents=True, exist_ok=True)
 
-def test_verified_boot():
+def test_verified_boot(tmp_path):
     print("[TEST 1/5] Testing Verified Boot Chain...")
-    validator = VerifiedBootValidator(key_dir=str(TEST_SCRATCH / "boot_keys"))
+    validator = VerifiedBootValidator(key_dir=str(tmp_path / "boot_keys"))
     kernel_dummy = TEST_SCRATCH / "bzImage_dummy"
     kernel_sig = TEST_SCRATCH / "bzImage_dummy.sig"
 

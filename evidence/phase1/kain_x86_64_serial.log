@@ -16,731 +16,430 @@
 [    0.000000] DMI: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
 [    0.000000] DMI: Memory slots populated: 1/1
 [    0.000000] tsc: Fast TSC calibration using PIT
-[    0.000000] tsc: Detected 3686.403 MHz processor
-[    0.003860] last_pfn = 0x3ffdb max_arch_pfn = 0x400000000
-[    0.004564] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
-[    0.004748] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
-[    0.017553] found SMP MP-table at [mem 0x000f54a0-0x000f54af]
-[    0.022781] ACPI: Early table checksum verification disabled
-[    0.023136] ACPI: RSDP 0x00000000000F52C0 000014 (v00 BOCHS )
-[    0.023417] ACPI: RSDT 0x000000003FFE23A7 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
-[    0.023943] ACPI: FACP 0x000000003FFE2197 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
-[    0.024466] ACPI: DSDT 0x000000003FFE0040 002157 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
-[    0.024528] ACPI: FACS 0x000000003FFE0000 000040
-[    0.024569] ACPI: APIC 0x000000003FFE228B 000080 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
-[    0.024583] ACPI: HPET 0x000000003FFE230B 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
-[    0.024594] ACPI: MCFG 0x000000003FFE2343 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)
-[    0.024606] ACPI: WAET 0x000000003FFE237F 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
-[    0.024669] ACPI: Reserving FACP table memory at [mem 0x3ffe2197-0x3ffe228a]
-[    0.024706] ACPI: Reserving DSDT table memory at [mem 0x3ffe0040-0x3ffe2196]
-[    0.024710] ACPI: Reserving FACS table memory at [mem 0x3ffe0000-0x3ffe003f]
-[    0.024714] ACPI: Reserving APIC table memory at [mem 0x3ffe228b-0x3ffe230a]
-[    0.024718] ACPI: Reserving HPET table memory at [mem 0x3ffe230b-0x3ffe2342]
-[    0.024721] ACPI: Reserving MCFG table memory at [mem 0x3ffe2343-0x3ffe237e]
-[    0.024724] ACPI: Reserving WAET table memory at [mem 0x3ffe237f-0x3ffe23a6]
-[    0.026565] No NUMA configuration found
-[    0.026583] Faking a node at [mem 0x0000000000000000-0x000000003ffdafff]
-[    0.027142] NODE_DATA(0) allocated [mem 0x3ffd7940-0x3ffdafff]
-[    0.029336] Zone ranges:
-[    0.029370]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
-[    0.029461]   DMA32    [mem 0x0000000001000000-0x000000003ffdafff]
-[    0.029469]   Normal   empty
-[    0.029502] Movable zone start for each node
-[    0.029528] Early memory node ranges
-[    0.029561]   node   0: [mem 0x0000000000001000-0x000000000009efff]
-[    0.029728]   node   0: [mem 0x0000000000100000-0x000000003ffdafff]
-[    0.029863] Initmem setup node 0 [mem 0x0000000000001000-0x000000003ffdafff]
-[    0.031045] On node 0, zone DMA: 1 pages in unavailable ranges
-[    0.031295] On node 0, zone DMA: 97 pages in unavailable ranges
-[    0.048617] On node 0, zone DMA32: 37 pages in unavailable ranges
-[    0.049469] ACPI: PM-Timer IO Port: 0x608
-[    0.049997] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
-[    0.050447] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
-[    0.050555] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
-[    0.050780] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
-[    0.050828] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
-[    0.050967] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
-[    0.050973] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
-[    0.051141] ACPI: Using ACPI (MADT) for SMP configuration information
-[    0.051178] ACPI: HPET id: 0x8086a201 base: 0xfed00000
-[    0.051527] CPU topo: Max. logical packages:   1
-[    0.051538] CPU topo: Max. logical dies:       1
-[    0.051546] CPU topo: Max. dies per package:   1
-[    0.051592] CPU topo: Max. threads per core:   1
-[    0.051832] CPU topo: Num. cores per package:     2
-[    0.051848] CPU topo: Num. threads per package:   2
-[    0.051856] CPU topo: Allowing 2 present CPUs plus 0 hotplug CPUs
-[    0.052987] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
-[    0.053022] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
-[    0.053136] [mem 0x40000000-0xafffffff] available for PCI devices
-[    0.053192] Booting paravirtualized kernel on bare hardware
-[    0.053487] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
-[    0.062977] setup_percpu: NR_CPUS:32 nr_cpumask_bits:2 nr_cpu_ids:2 nr_node_ids:1
-[    0.064358] percpu: Embedded 57 pages/cpu s192856 r8192 d32424 u1048576
-[    0.066958] Kernel command line: root=/dev/vda rw console=ttyS0,115200 console=tty0
-[    0.068542] Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
-[    0.068898] Inode-cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
-[    0.072205] Fallback order for Node 0: 0 
-[    0.072521] Built 1 zonelists, mobility grouping on.  Total pages: 262009
-[    0.072539] Policy zone: DMA32
-[    0.072785] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
-[    0.083261] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
-[    0.090812] Dynamic Preempt: full
-[    0.094252] rcu: Preemptible hierarchical RCU implementation.
-[    0.094287] rcu: 	RCU restricting CPUs from NR_CPUS=32 to nr_cpu_ids=2.
-[    0.094438] 	Trampoline variant of Tasks RCU enabled.
-[    0.094446] 	Tracing variant of Tasks RCU enabled.
-[    0.094552] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
-[    0.094578] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
-[    0.095830] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
-[    0.095853] RCU Tasks Trace: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
-[    0.113697] NR_IRQS: 4352, nr_irqs: 440, preallocated irqs: 16
-[    0.123365] rcu: srcu_init: Setting srcu_struct sizes based on contention.
-[    0.123967] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
-[    0.128344] Console: colour *CGA 80x25
-[    0.128789] printk: legacy console [tty0] enabled
-[    0.133608] printk: legacy console [ttyS0] enabled
-[    0.241393] ACPI: Core revision 20240827
-[    0.247038] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
-[    0.255243] APIC: Switch to symmetric I/O mode setup
-[    0.260354] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
-[    0.270940] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x6a46532f35a, max_idle_ns: 881591141519 ns
-[    0.274139] Calibrating delay loop (skipped), value calculated using timer frequency.. 7372.80 BogoMIPS (lpj=3686403)
-[    0.277678] Last level iTLB entries: 4KB 512, 2MB 255, 4MB 127
-[    0.277987] Last level dTLB entries: 4KB 512, 2MB 255, 4MB 127, 1GB 0
-[    0.279793] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
-[    0.281158] Spectre V2 : Mitigation: Retpolines
-[    0.281698] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
-[    0.282981] x86/fpu: x87 FPU will use FXSAVE
-[    0.357265] Freeing SMP alternatives memory: 56K
-[    0.358987] pid_max: default: 32768 minimum: 301
-[    0.362093] LSM: initializing lsm=capability,landlock,yama,apparmor
-[    0.364416] landlock: Up and running.
-[    0.365064] Yama: becoming mindful.
-[    0.370176] AppArmor: AppArmor initialized
-[    0.374878] VFS: Disk quotas dquot_6.6.0
-[    0.375183] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
-[    0.377809] Mount-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
-[    0.377987] Mountpoint-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
-[    0.464987] smpboot: CPU0: AMD QEMU Virtual CPU version 2.5+ (family: 0xf, model: 0x6b, stepping: 0x1)
-[    0.471987] Performance Events: PMU not available due to virtualization, using software events only.
-[    0.473648] signal: max sigframe size: 1440
-[    0.475454] rcu: Hierarchical SRCU implementation.
-[    0.475987] rcu: 	Max phase no-delay instances is 400.
-[    0.477442] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
-[    0.483739] smp: Bringing up secondary CPUs ...
-[    0.492798] smpboot: x86: Booting SMP configuration:
-[    0.493061] .... node  #0, CPUs:      #1
-[    0.139108] calibrate_delay_direct() dropping max bogoMips estimate 4 = 5993386
-[    0.139108] calibrate_delay_direct() dropping max bogoMips estimate 0 = 5940621
-[    0.564418] smp: Brought up 1 node, 2 CPUs
-[    0.564987] smpboot: Total of 2 processors activated (17933.21 BogoMIPS)
-[    0.572983] Memory: 982188K/1048036K available (20480K kernel code, 2939K rwdata, 6540K rodata, 2960K init, 2232K bss, 62100K reserved, 0K cma-reserved)
-[    0.582361] devtmpfs: initialized
-[    0.591411] futex hash table entries: 512 (order: 3, 32768 bytes, linear)
-[    0.594361] PM: RTC time: 04:33:40, date: 2026-12-22
-[    0.601303] NET: Registered PF_NETLINK/PF_ROUTE protocol family
-[    0.603987] audit: initializing netlink subsys (disabled)
-[    0.605389] audit: type=2000 audit(1797914019.342:1): state=initialized audit_enabled=0 res=1
-[    0.606987] thermal_sys: Registered thermal governor 'step_wise'
-[    0.606987] thermal_sys: Registered thermal governor 'user_space'
-[    0.607202] cpuidle: using governor menu
-[    0.611382] PCI: ECAM [mem 0xb0000000-0xbfffffff] (base 0xb0000000) for domain 0000 [bus 00-ff]
-[    0.612457] PCI: ECAM [mem 0xb0000000-0xbfffffff] reserved as E820 entry
-[    0.613987] PCI: Using configuration type 1 for base access
-[    0.613987] mtrr: your CPUs had inconsistent fixed MTRR settings
-[    0.613987] mtrr: your CPUs had inconsistent variable MTRR settings
-[    0.614741] mtrr: your CPUs had inconsistent MTRRdefType settings
-[    0.614987] mtrr: probably your BIOS does not setup all CPUs.
-[    0.616006] mtrr: corrected configuration.
-[    0.616987] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
-[    0.622636] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
-[    0.622987] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
-[    0.626400] cryptd: max_cpu_qlen set to 1000
-[    0.628987] ACPI: Added _OSI(Module Device)
-[    0.628987] ACPI: Added _OSI(Processor Device)
-[    0.628987] ACPI: Added _OSI(Processor Aggregator Device)
-[    0.639987] ACPI: 1 ACPI AML tables successfully acquired and loaded
-[    0.651215] ACPI: Interpreter enabled
-[    0.652987] ACPI: PM: (supports S0 S3 S4 S5)
-[    0.652987] ACPI: Using IOAPIC for interrupt routing
-[    0.656987] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
-[    0.657036] PCI: Using E820 reservations for host bridge windows
-[    0.659343] ACPI: Enabled 2 GPEs in block 00 to 3F
-[    0.677512] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
-[    0.678396] acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI HPX-Type3]
-[    0.679987] acpi PNP0A08:00: _OSC: platform does not support [LTR]
-[    0.680684] acpi PNP0A08:00: _OSC: OS now controls [PME PCIeCapability]
-[    0.684600] PCI host bridge to bus 0000:00
-[    0.684987] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
-[    0.684987] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
-[    0.684987] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
-[    0.685820] pci_bus 0000:00: root bus resource [mem 0x40000000-0xafffffff window]
-[    0.685987] pci_bus 0000:00: root bus resource [mem 0xc0000000-0xfebfffff window]
-[    0.685987] pci_bus 0000:00: root bus resource [mem 0x100000000-0x8ffffffff window]
-[    0.686104] pci_bus 0000:00: root bus resource [bus 00-ff]
-[    0.687987] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000 conventional PCI endpoint
-[    0.691679] pci 0000:00:01.0: [1af4:1050] type 00 class 0x038000 conventional PCI endpoint
-[    0.694162] pci 0000:00:01.0: BAR 1 [mem 0xfebc4000-0xfebc4fff]
-[    0.696448] pci 0000:00:01.0: BAR 4 [mem 0xfebf4000-0xfebf7fff 64bit pref]
-[    0.697987] pci 0000:00:02.0: [1b36:000d] type 00 class 0x0c0330 PCIe Root Complex Integrated Endpoint
-[    0.699185] pci 0000:00:02.0: BAR 0 [mem 0xfebc0000-0xfebc3fff 64bit]
-[    0.701029] pci 0000:00:02.0: enabling Extended Tags
-[    0.702356] pci 0000:00:03.0: [1af4:1000] type 00 class 0x020000 conventional PCI endpoint
-[    0.703029] pci 0000:00:03.0: BAR 0 [io  0xc0c0-0xc0df]
-[    0.703987] pci 0000:00:03.0: BAR 1 [mem 0xfebc5000-0xfebc5fff]
-[    0.704931] pci 0000:00:03.0: BAR 4 [mem 0xfebf8000-0xfebfbfff 64bit pref]
-[    0.706987] pci 0000:00:03.0: ROM [mem 0xfeb80000-0xfebbffff pref]
-[    0.708450] pci 0000:00:04.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
-[    0.708987] pci 0000:00:04.0: BAR 0 [io  0xc000-0xc07f]
-[    0.710987] pci 0000:00:04.0: BAR 1 [mem 0xfebc6000-0xfebc6fff]
-[    0.713043] pci 0000:00:04.0: BAR 4 [mem 0xfebfc000-0xfebfffff 64bit pref]
-[    0.716542] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100 conventional PCI endpoint
-[    0.717431] pci 0000:00:1f.0: quirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO
-[    0.719240] pci 0000:00:1f.2: [8086:2922] type 00 class 0x010601 conventional PCI endpoint
-[    0.724915] pci 0000:00:1f.2: BAR 4 [io  0xc0e0-0xc0ff]
-[    0.725987] pci 0000:00:1f.2: BAR 5 [mem 0xfebc7000-0xfebc7fff]
-[    0.728065] pci 0000:00:1f.3: [8086:2930] type 00 class 0x0c0500 conventional PCI endpoint
-[    0.728497] pci 0000:00:1f.3: BAR 4 [io  0x0700-0x073f]
-[    0.732987] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
-[    0.734236] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
-[    0.735240] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
-[    0.735987] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
-[    0.735987] ACPI: PCI: Interrupt link LNKE configured for IRQ 10
-[    0.735987] ACPI: PCI: Interrupt link LNKF configured for IRQ 10
-[    0.736022] ACPI: PCI: Interrupt link LNKG configured for IRQ 11
-[    0.736899] ACPI: PCI: Interrupt link LNKH configured for IRQ 11
-[    0.736987] ACPI: PCI: Interrupt link GSIA configured for IRQ 16
-[    0.738987] ACPI: PCI: Interrupt link GSIB configured for IRQ 17
-[    0.739104] ACPI: PCI: Interrupt link GSIC configured for IRQ 18
-[    0.739859] ACPI: PCI: Interrupt link GSID configured for IRQ 19
-[    0.740038] ACPI: PCI: Interrupt link GSIE configured for IRQ 20
-[    0.740746] ACPI: PCI: Interrupt link GSIF configured for IRQ 21
-[    0.740987] ACPI: PCI: Interrupt link GSIG configured for IRQ 22
-[    0.740987] ACPI: PCI: Interrupt link GSIH configured for IRQ 23
-[    0.742987] iommu: Default domain type: Translated
-[    0.742987] iommu: DMA domain TLB invalidation policy: lazy mode
-[    0.745880] SCSI subsystem initialized
-[    0.749878] ACPI: bus type USB registered
-[    0.751742] usbcore: registered new interface driver usbfs
-[    0.753346] usbcore: registered new interface driver hub
-[    0.753346] usbcore: registered new device driver usb
-[    0.755383] pps_core: LinuxPPS API ver. 1 registered
-[    0.756019] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
-[    0.757056] PTP clock support registered
-[    0.760182] Advanced Linux Sound Architecture Driver Initialized.
-[    0.765987] NetLabel: Initializing
-[    0.767022] NetLabel:  domain hash size = 128
-[    0.767498] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
-[    0.768694] NetLabel:  unlabeled traffic allowed by default
-[    0.772987] PCI: Using ACPI for IRQ routing
-[    0.777048] vgaarb: loaded
-[    0.777987] hpet: 3 channels of 0 reserved for per-cpu timers
-[    0.778238] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
-[    0.779009] hpet0: 3 comparators, 64-bit 100.000000 MHz counter
-[    0.783987] clocksource: Switched to clocksource tsc-early
-[    0.789656] AppArmor: AppArmor Filesystem Enabled
-[    0.791331] pnp: PnP ACPI init
-[    0.794900] ACPI: IRQ 4 override to edge(!), high(!)
-[    0.796687] system 00:05: [mem 0xb0000000-0xbfffffff window] has been reserved
-[    0.803564] pnp: PnP ACPI: found 6 devices
-[    0.823692] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
-[    0.831445] NET: Registered PF_INET protocol family
-[    0.836330] IP idents hash table entries: 16384 (order: 5, 131072 bytes, linear)
-[    0.842712] tcp_listen_portaddr_hash hash table entries: 512 (order: 1, 8192 bytes, linear)
-[    0.842712] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
-[    0.845590] TCP established hash table entries: 8192 (order: 4, 65536 bytes, linear)
-[    0.845638] TCP bind hash table entries: 8192 (order: 6, 262144 bytes, linear)
-[    0.847632] TCP: Hash tables configured (established 8192 bind 8192)
-[    0.849239] UDP hash table entries: 512 (order: 2, 16384 bytes, linear)
-[    0.850189] UDP-Lite hash table entries: 512 (order: 2, 16384 bytes, linear)
-[    0.853087] NET: Registered PF_UNIX/PF_LOCAL protocol family
-[    0.857284] RPC: Registered named UNIX socket transport module.
-[    0.857284] RPC: Registered udp transport module.
-[    0.859866] RPC: Registered tcp transport module.
-[    0.860871] RPC: Registered tcp-with-tls transport module.
-[    0.861884] RPC: Registered tcp NFSv4.1 backchannel transport module.
-[    0.865639] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
-[    0.866218] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
-[    0.868156] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
-[    0.869127] pci_bus 0000:00: resource 7 [mem 0x40000000-0xafffffff window]
-[    0.870085] pci_bus 0000:00: resource 8 [mem 0xc0000000-0xfebfffff window]
-[    0.871169] pci_bus 0000:00: resource 9 [mem 0x100000000-0x8ffffffff window]
-[    0.877161] ACPI: \_SB_.GSIG: Enabled at IRQ 22
-[    0.886485] pci 0000:00:02.0: quirk_usb_early_handoff+0x0/0x7c0 took 12709 usecs
-[    0.888360] PCI: CLS 0 bytes, default 64
-[    0.959697] Initialise system trusted keyrings
-[    0.964148] workingset: timestamp_bits=40 max_order=18 bucket_order=0
-[    0.966912] squashfs: version 4.0 (2009/01/31) Phillip Lougher
-[    0.969883] NFS: Registering the id_resolver key type
-[    0.971303] Key type id_resolver registered
-[    0.971972] Key type id_legacy registered
-[    0.973674] 9p: Installing v9fs 9p2000 file system support
-[    1.012399] NET: Registered PF_ALG protocol family
-[    1.015089] Key type asymmetric registered
-[    1.015694] Asymmetric key parser 'x509' registered
-[    1.016305] Asymmetric key parser 'pkcs8' registered
-[    1.016662] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 250)
-[    1.019360] io scheduler mq-deadline registered
-[    1.020633] io scheduler kyber registered
-[    1.024113] input: Power Button as /devices/LNXSYSTM:00/LNXPWRBN:00/input/input0
-[    1.028774] ACPI: button: Power Button [PWRF]
-[    1.036615] ACPI: \_SB_.GSIF: Enabled at IRQ 21
-[    1.042138] ACPI: \_SB_.GSIH: Enabled at IRQ 23
-[    1.044664] ACPI: \_SB_.GSIE: Enabled at IRQ 20
-[    1.047228] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
-[    1.051711] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
-[    1.058983] Non-volatile memory driver v1.3
-[    1.059689] Linux agpgart interface v0.103
-[    1.061717] ACPI: bus type drm_connector registered
-[    1.065062] [drm] pci: virtio-gpu-pci detected at 0000:00:01.0
-[    1.066883] [drm] features: -virgl +edid -resource_blob -host_visible
-[    1.066909] [drm] features: -context_init
-[    1.073249] [drm] number of scanouts: 1
-[    1.073916] [drm] number of cap sets: 0
-[    1.084382] [drm] Initialized virtio_gpu 0.1.0 for 0000:00:01.0 on minor 0
-[    1.127483] Console: switching to colour frame buffer device 160x45
-[    1.137793] virtio-pci 0000:00:01.0: [drm] fb0: virtio_gpudrmfb frame buffer device
-[    1.159008] loop: module loaded
-[    1.161235] virtio_blk virtio2: 2/0/0 default/read/poll queues
-[    1.165927] virtio_blk virtio2: [vda] 2441888 512-byte logical blocks (1.25 GB/1.16 GiB)
-[    1.180577] ACPI: \_SB_.GSIA: Enabled at IRQ 16
-[    1.186737] ahci 0000:00:1f.2: AHCI vers 0001.0000, 32 command slots, 1.5 Gbps, SATA mode
-[    1.189131] ahci 0000:00:1f.2: 6/6 ports implemented (port mask 0x3f)
-[    1.190980] ahci 0000:00:1f.2: flags: 64bit ncq only 
-[    1.197061] scsi host0: ahci
-[    1.199073] scsi host1: ahci
-[    1.200352] scsi host2: ahci
-[    1.202865] scsi host3: ahci
-[    1.205514] scsi host4: ahci
-[    1.207100] scsi host5: ahci
-[    1.208461] ata1: SATA max UDMA/133 abar m4096@0xfebc7000 port 0xfebc7100 irq 30 lpm-pol 1
-[    1.209135] ata2: SATA max UDMA/133 abar m4096@0xfebc7000 port 0xfebc7180 irq 30 lpm-pol 1
-[    1.211856] ata3: SATA max UDMA/133 abar m4096@0xfebc7000 port 0xfebc7200 irq 30 lpm-pol 1
-[    1.213684] ata4: SATA max UDMA/133 abar m4096@0xfebc7000 port 0xfebc7280 irq 30 lpm-pol 1
-[    1.214620] ata5: SATA max UDMA/133 abar m4096@0xfebc7000 port 0xfebc7300 irq 30 lpm-pol 1
-[    1.217149] ata6: SATA max UDMA/133 abar m4096@0xfebc7000 port 0xfebc7380 irq 30 lpm-pol 1
-[    1.232758] e100: Intel(R) PRO/100 Network Driver
-[    1.235743] e100: Copyright(c) 1999-2006 Intel Corporation
-[    1.238160] e1000: Intel(R) PRO/1000 Network Driver
-[    1.239601] e1000: Copyright (c) 1999-2006 Intel Corporation.
-[    1.241207] e1000e: Intel(R) PRO/1000 Network Driver
-[    1.242695] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
-[    1.244929] sky2: driver version 1.30
-[    1.250410] xhci_hcd 0000:00:02.0: xHCI Host Controller
-[    1.255076] xhci_hcd 0000:00:02.0: new USB bus registered, assigned bus number 1
-[    1.260023] xhci_hcd 0000:00:02.0: hcc params 0x00087001 hci version 0x100 quirks 0x0000000000000010
-[    1.264841] xhci_hcd 0000:00:02.0: xHCI Host Controller
-[    1.268249] xhci_hcd 0000:00:02.0: new USB bus registered, assigned bus number 2
-[    1.270903] xhci_hcd 0000:00:02.0: Host supports USB 3.0 SuperSpeed
-[    1.277577] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.12
-[    1.278412] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
-[    1.282453] usb usb1: Product: xHCI Host Controller
-[    1.284426] usb usb1: Manufacturer: Linux 6.12.121 xhci-hcd
-[    1.286817] usb usb1: SerialNumber: 0000:00:02.0
-[    1.290778] hub 1-0:1.0: USB hub found
-[    1.293915] hub 1-0:1.0: 4 ports detected
-[    1.298606] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
-[    1.301693] usb usb2: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 6.12
-[    1.304734] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
-[    1.308717] usb usb2: Product: xHCI Host Controller
-[    1.310647] usb usb2: Manufacturer: Linux 6.12.121 xhci-hcd
-[    1.312902] usb usb2: SerialNumber: 0000:00:02.0
-[    1.315549] hub 2-0:1.0: USB hub found
-[    1.317843] hub 2-0:1.0: 4 ports detected
-[    1.321346] usbcore: registered new interface driver usblp
-[    1.323944] usbcore: registered new interface driver uas
-[    1.324774] usbcore: registered new interface driver usb-storage
-[    1.328955] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
-[    1.334230] serio: i8042 KBD port at 0x60,0x64 irq 1
-[    1.338271] serio: i8042 AUX port at 0x60,0x64 irq 12
-[    1.347241] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
-[    1.347789] rtc_cmos 00:04: RTC can wake from S4
-[    1.355544] rtc_cmos 00:04: registered as rtc0
-[    1.358823] rtc_cmos 00:04: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
-[    1.363864] device-mapper: ioctl: 4.48.0-ioctl (2023-03-01) initialised: dm-devel@lists.linux.dev
-[    1.364501] i801_smbus 0000:00:1f.3: SMBus using PCI interrupt
-[    1.373544] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled
-[    1.377094] i2c i2c-0: Memory type 0x07 not supported yet, not instantiating SPD
-[    1.377536] hid: raw HID events driver (C) Jiri Kosina
-[    1.387171] usbcore: registered new interface driver usbhid
-[    1.388503] usbhid: USB HID core driver
-[    1.401498] Initializing XFRM netlink socket
-[    1.404253] NET: Registered PF_INET6 protocol family
-[    1.413346] Segment Routing with IPv6
-[    1.416043] In-situ OAM (IOAM) with IPv6
-[    1.419480] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
-[    1.423998] NET: Registered PF_PACKET protocol family
-[    1.427769] 9pnet: Installing 9P2000 support
-[    1.429893] Key type dns_resolver registered
-[    1.434319] IPI shorthand broadcast: enabled
-[    1.453158] sched_clock: Marking stable (1314050164, 138108173)->(1765128176, -312969839)
-[    1.458966] registered taskstats version 1
-[    1.461073] Loading compiled-in X.509 certificates
-[    1.472128] Demotion targets for Node 0: null
-[    1.476059] Key type .fscrypt registered
-[    1.478113] Key type fscrypt-provisioning registered
-[    1.482480] AppArmor: AppArmor sha256 policy hashing enabled
-[    1.487832] PM:   Magic number: 6:143:566
-[    1.493905] printk: legacy console [netcon0] enabled
-[    1.495707] netconsole: network logging started
-[    1.498343] cfg80211: Loading compiled-in X.509 certificates for regulatory database
-[    1.519591] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
-[    1.522462] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
-[    1.528928] platform regulatory.0: Direct firmware load for regulatory.db failed with error -2
-[    1.531796] cfg80211: failed to load regulatory.db
-[    1.531819] ALSA device list:
-[    1.538180]   No soundcards found.
-[    1.579223] usb 1-1: new high-speed USB device number 2 using xhci_hcd
-[    1.630322] ata5: SATA link down (SStatus 0 SControl 300)
-[    1.635455] ata1: SATA link down (SStatus 0 SControl 300)
-[    1.638226] ata2: SATA link down (SStatus 0 SControl 300)
-[    1.640991] ata6: SATA link down (SStatus 0 SControl 300)
-[    1.643120] ata4: SATA link down (SStatus 0 SControl 300)
-[    1.645434] ata3: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
-[    1.649551] ata3.00: LPM support broken, forcing max_power
-[    1.651987] ata3.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
-[    1.654018] ata3.00: applying bridge limits
-[    1.656786] ata3.00: LPM support broken, forcing max_power
-[    1.659445] ata3.00: configured for UDMA/100
-[    1.667910] scsi 2:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
-[    1.694070] sr 2:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
-[    1.712013] usb 1-1: New USB device found, idVendor=0627, idProduct=0001, bcdDevice= 0.00
-[    1.715104] usb 1-1: New USB device strings: Mfr=1, Product=4, SerialNumber=11
-[    1.717061] usb 1-1: Product: QEMU USB Keyboard
-[    1.719206] cdrom: Uniform CD-ROM driver Revision: 3.20
-[    1.719991] usb 1-1: Manufacturer: QEMU
-[    1.724750] usb 1-1: SerialNumber: 68284-0000:00:02.0-1
-[    1.735590] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input3
-[    1.739343] input: QEMU QEMU USB Keyboard as /devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
-[    1.740575] sr 2:0:0:0: Attached scsi generic sg0 type 5
-[    1.799574] hid-generic 0003:0627:0001.0001: input,hidraw0: USB HID v1.11 Keyboard [QEMU QEMU USB Keyboard] on usb-0000:00:02.0-1/input0
-[    1.804476] md: Waiting for all devices to be available before autodetect
-[    1.809113] md: If you don't use raid, use raid=noautodetect
-[    1.811876] md: Autodetecting RAID arrays.
-[    1.815140] md: autorun ...
-[    1.817600] md: ... autorun DONE.
-[    1.895813] tsc: Refined TSC clocksource calibration: 3686.376 MHz
-[    1.898098] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x6a46218d329, max_idle_ns: 881590953277 ns
-[    1.900781] clocksource: Switched to clocksource tsc
-[    1.910542] EXT4-fs (vda): mounted filesystem 3d5977f1-4990-4643-80cc-38b669f64c39 r/w with ordered data mode. Quota mode: none.
-[    1.916444] usb 1-2: new high-speed USB device number 3 using xhci_hcd
-[    1.922489] VFS: Mounted root (ext4 filesystem) on device 253:0.
-[    1.931677] devtmpfs: mounted
-[    1.996850] Freeing unused kernel image (initmem) memory: 2960K
-[    1.999575] Write protecting the kernel read-only data: 28672k
-[    2.004441] Freeing unused kernel image (rodata/data gap) memory: 1652K
-[    2.046997] usb 1-2: New USB device found, idVendor=0627, idProduct=0001, bcdDevice= 0.00
-[    2.050615] usb 1-2: New USB device strings: Mfr=1, Product=3, SerialNumber=10
-[    2.053765] usb 1-2: Product: QEMU USB Tablet
-[    2.056276] usb 1-2: Manufacturer: QEMU
-[    2.057999] usb 1-2: SerialNumber: 28754-0000:00:02.0-2
-[    2.062179] input: QEMU QEMU USB Tablet as /devices/pci0000:00/0000:00:02.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/input/input5
-[    2.066605] hid-generic 0003:0627:0001.0002: input,hidraw1: USB HID v0.01 Mouse [QEMU QEMU USB Tablet] on usb-0000:00:02.0-2/input0
-[    2.130043] x86/mm: Checked W+X mappings: passed, no W+X pages found.
-[    2.134137] Run /sbin/init as init process
-[    2.911296] random: crng init done
-[    3.194194] udevd[92]: starting version 3.2.14
-[    3.309036] udevd[93]: starting eudev-3.2.14
-
-========================================
-  KAIN_OS v0.2 (Linux 6.12 LTS x86_64)
-  Init: kain-init (PID 1)
-========================================
-kain-os login: root
-[    4.572331] Bluetooth: Core ver 2.22
-[    4.599936] NET: Registered PF_BLUETOOTH protocol family
-[    4.614587] Bluetooth: HCI device and connection manager initialized
-[    4.648836] Bluetooth: HCI socket layer initialized
-[    4.648944] Bluetooth: L2CAP socket layer initialized
-[    4.649152] Bluetooth: SCO socket layer initialized
-# uname -a
-Linux kain-os 6.12.121 #1 SMP PREEMPT_DYNAMIC Wed Dec 16 11:12:03 UTC 2026 x86_64 GNU/Linux
-# ps
-PID   USER     COMMAND
-    1 root     /sbin/init
-    2 root     [kthreadd]
-    3 root     [pool_workqueue_]
-    4 root     [kworker/R-kvfre]
-    5 root     [kworker/R-rcu_g]
-    6 root     [kworker/R-sync_]
-    7 root     [kworker/R-slub_]
-    8 root     [kworker/R-netns]
-    9 root     [kworker/R-quota]
-   10 root     [kworker/0:0-mm_]
-   11 root     [kworker/0:0H-ev]
-   12 root     [kworker/0:1-eve]
-   13 root     [kworker/u8:0-as]
-   14 root     [kworker/R-mm_pe]
-   15 root     [rcu_tasks_kthre]
-   16 root     [rcu_tasks_trace]
-   17 root     [ksoftirqd/0]
-   18 root     [rcu_preempt]
-   19 root     [rcu_exp_par_gp_]
-   20 root     [rcu_exp_gp_kthr]
-   21 root     [migration/0]
-   22 root     [cpuhp/0]
-   23 root     [cpuhp/1]
-   24 root     [migration/1]
-   25 root     [ksoftirqd/1]
-   26 root     [kworker/1:0-eve]
-   27 root     [kworker/1:0H-ev]
-   28 root     [kdevtmpfs]
-   29 root     [kworker/R-inet_]
-   30 root     [kauditd]
-   31 root     [oom_reaper]
-   32 root     [kworker/u8:1-ev]
-   33 root     [kworker/R-write]
-   34 root     [kcompactd0]
-   35 root     [kworker/R-crypt]
-   36 root     [kworker/R-kbloc]
-   37 root     [irq/9-acpi]
-   38 root     [kworker/1:1-eve]
-   39 root     [kworker/R-ata_s]
-   40 root     [kworker/R-md]
-   41 root     [kworker/R-md_bi]
-   42 root     [kworker/u8:2-ev]
-   43 root     [kworker/0:1H-kb]
-   44 root     [kworker/R-rpcio]
-   45 root     [kworker/R-xprti]
-   46 root     [kworker/R-cfg80]
-   47 root     [kworker/1:1H-kb]
-   48 root     [kworker/u8:3-kv]
-   49 root     [kswapd0]
-   50 root     [kworker/R-nfsio]
-   51 root     [kworker/R-acpi_]
-   52 root     [kworker/R-nvme-]
-   53 root     [kworker/R-nvme-]
-   54 root     [kworker/R-nvme-]
-   55 root     [scsi_eh_0]
-   56 root     [kworker/R-scsi_]
-   57 root     [scsi_eh_1]
-   58 root     [kworker/R-scsi_]
-   59 root     [scsi_eh_2]
-   60 root     [kworker/R-scsi_]
-   61 root     [scsi_eh_3]
-   62 root     [kworker/R-scsi_]
-   63 root     [scsi_eh_4]
-   64 root     [kworker/R-scsi_]
-   65 root     [scsi_eh_5]
-   66 root     [kworker/R-scsi_]
-   67 root     [kworker/u8:4-kv]
-   68 root     [kworker/u8:5-kv]
-   69 root     [kworker/u8:6-sc]
-   70 root     [kworker/u8:7-sc]
-   71 root     [kworker/u8:8-sc]
-   72 root     [kworker/u8:9-sc]
-   73 root     [kworker/u8:10-s]
-   74 root     [kworker/u8:11-e]
-   75 root     [kworker/u8:12]
-   76 root     [kworker/R-uas]
-   77 root     [kworker/1:2-mm_]
-   78 root     [kworker/R-dm_bu]
-   79 root     [kworker/R-mld]
-   80 root     [kworker/R-ipv6_]
-   81 root     [kworker/u9:0]
-   82 root     [kworker/1:3-eve]
-   83 root     [kworker/0:2-eve]
-   87 root     [jbd2/vda-8]
-   88 root     [kworker/R-ext4-]
-   89 root     [ext4lazyinit]
-   93 root     /sbin/udevd --daemon
-   96 root     {kain-hwreport} /bin/sh /usr/bin/kain-hwreport
-   97 root     /usr/bin/kain-access --daemon
-   98 root     /usr/bin/kain-network --daemon
-   99 dbus     /usr/bin/dbus-daemon --system --nofork --nopidfile
-  100 root     /usr/bin/kain-portal --daemon
-  101 root     /usr/bin/kain-power --daemon
-  105 root     /usr/bin/python3 -u /usr/lib/kain/auth/kain_authd.py --store /va
-  107 root     /usr/bin/kain-firewall --daemon
-  108 root     /usr/libexec/iwd
-  111 root     /usr/libexec/upowerd
-  115 root     /usr/libexec/bluetooth/bluetoothd -n
-  117 root     /usr/bin/kain-update daemon
-  121 root     /usr/bin/pipewire
-  123 root     -sh
-  126 root     /usr/bin/kain-compositor --profile=desktop
-  139 root     /usr/bin/kain-notifications --daemon
-  141 root     /usr/bin/kain-authd-dbus
-  146 root     /usr/bin/wireplumber
-  156 root     /usr/bin/kain-continuumd --daemon
-  160 root     /sbin/udevd --daemon
-  162 root     /sbin/udevd --daemon
-  173 root     /usr/bin/kain-compositor --profile=desktop
-  233 root     kain-shell
-  284 root     ps
-# i=0; while [ $i -lt 20 ]; do test -s /tmp/kain-shell-layout.report && break; s
-leep 0.5; i=$((i+1)); done
-cat /tmp/kain-shell-layout.report
-/usr/bin/kain-bootcheck
-/usr/bin/kain-network --once
-/usr/bin/kain-update status
-/usr/sbin/nft list ruleset
-echo '===SANDBOX_STATUS==='
-/usr/bin/kain-sandbox --app-id verify.seccomp --no-network -- /bin/sh -c "grep -E 'Seccomp|NoNewPrivs|CapEff' /proc/self/status"
-echo '===SANDBOX_LANDLOCK_DENY==='
-/usr/bin/kain-sandbox --app-id verify.fs --no-network -- /bin/sh -c 'cat /etc/shadow 2>&1; echo LANDLOCK_DENY_RC=$?'
-echo '===SANDBOX_LANDLOCK_ALLOW==='
-/usr/bin/kain-sandbox --app-id verify.fs --no-ne# cat /tmp/kain-shell-layout.report
-KAIN_SHELL_LAYOUT profile=LAPTOP_HORIZON size=1280x720 rects=5 clips=0 overlaps=0
-# /usr/bin/kain-bootcheck
-twork -- /bin/sh -c 'echo SANDBOX_TMP_OK > /tmp/==============================================
-  KAIN_OS Runtime Boot & Security Verifier
-==============================================
-[PASS] /proc/cmdline: root=/dev/vda rw console=ttyS0,115200 console=tty0
-[PASS] Kernel LSMs: capability,landlock,yama,apparmor
-[PASS] PID 1 /sbin/init -> /sbin/kain-init
-sbx_ok && cat /tmp/sbx_ok'
-[PASS] Kernel netfilter table 'inet kain_shield' active
-[WARN] No hardware TPM2/UEFI efivars (QEMU virtio dev mode — UNVERIFIED-ON-HARDWARE)
-# /usr/bin/kain-network --once
-[KAIN_NETWORK] Kernel network interfaces (/sys/class/net + getifaddrs):
-  - sit0     type=wired state=down    mac=00:00:00:00       ip=unassigned
-  - eth0     type=wired state=up      mac=52:54:00:12:34:56 ip=10.0.2.15
-  - lo       type=loop  state=down    mac=00:00:00:00:00:00 ip=unassigned
-# /usr/bin/kain-update status
-[90m[[0m2026-12-22T04:33:46Z [32mINFO [0m kain_update[90m][0m ==============================================
-[90m[[0m2026-12-22T04:33:46Z [32mINFO [0m kain_update[90m][0m   KAIN_OS Update Service v0.1.0
-[90m[[0m2026-12-22T04:33:46Z [32mINFO [0m kain_update[90m][0m ==============================================
-[90m[[0m2026-12-22T04:33:46Z [32mINFO [0m kain_update[90m][0m [UPDATE] Running in QEMU mode — using file-based slot simulation
-[90m[[0m2026-12-22T04:33:46Z [33mWARN [0m kain_update[90m][0m [UPDATE] No slot metadata at /var/kain-update/slot-metadata.toml; using defaults
-KAIN_OS Update Status
-  Current slot:     A
-  Slot A version:   0.1.0
-  Slot B version:   unknown
-  Boot attempts:    0
-  Slot healthy:     true
-  Rollback count:   0
-  Last update:      never
-# /usr/sbin/nft list ruleset
-table inet kain_shield {
-	chain input {
-		type filter hook input priority filter; policy drop;
-		iifname "lo" accept
-		ct state established,related accept
-		ct state invalid drop
-		icmpv6 type { nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } accept
-	}
-
-	chain forward {
-		type filter hook forward priority filter; policy drop;
-	}
-
-	chain output {
-		type filter hook output priority filter; policy accept;
-	}
-}
-# echo '===SANDBOX_STATUS==='
-===SANDBOX_STATUS===
-# /usr/bin/kain-sandbox --app-id verify.seccomp --no-network -- /bin/sh -c "grep
- -E 'Seccomp|NoNewPrivs|CapEff' /proc/self/status"
-[kain-sandbox][INFO] kain-sandbox v0.2.0 launching app='verify.seccomp' net=no storage=yes gpu=no
-echo '===SANDBOX_SECCOMP_DENY==='
-[kain-sandbox][INFO] Network namespace: isolated (CLONE_NEWNET)
-[kain-sandbox][INFO] Mount/PID/UTS namespaces active
-[kain-sandbox][INFO] no_new_privs set
-[kain-sandbox][INFO] All capabilities dropped (CapBnd=0, CapEff=0, CapPrm=0)
-[kain-sandbox][INFO] Landlock ABI version: 6
-[kain-sandbox][DEBUG] Skipping absent path: /etc/ld.so.cache
-[kain-sandbox][DEBUG] Skipping absent path: /etc/ld.so.conf
-[kain-sandbox][DEBUG] Skipping absent path: /etc/ld.so.conf.d
-[kain-sandbox][DEBUG] Skipping absent path: /data/apps/verify.seccomp
-[kain-sandbox][INFO] Landlock FS restrictions enforced for app 'verify.seccomp'
-[kain-sandbox][INFO] Seccomp BPF filter loaded (24 dangerous syscalls blocked with EPERM)
-[kain-sandbox][INFO] Executing sandboxed binary: /bin/sh
-CapEff:	0000000000000000
-NoNewPrivs:	1
-Seccomp:	2
-Seccomp_filters:	1
-# echo '===SANDBOX_LANDLOCK_DENY==='
-===SANDBOX_LANDLOCK_DENY===
-# /usr/bin/kain-sandbox --app-id verify.fs --no-network -- /bin/sh -c 'cat /etc/
-shadow 2>&1; echo LANDLOCK_DENY_RC=$?'
-[kain-sandbox][INFO] kain-sandbox v0.2.0 launching app='verify.fs' net=no storage=yes gpu=no
-[kain-sandbox][INFO] Network namespace: isolated (CLONE_NEWNET)
-[kain-sandbox][INFO] Mount/PID/UTS namespaces active
-[kain-sandbox][INFO] no_new_privs set
-[kain-sandbox][INFO] All capabilities dropped (CapBnd=0, CapEff=0, CapPrm=0)
-[kain-sandbox][INFO] Landlock ABI version: 6
-[kain-sandbox][DEBUG] Skipping absent path: /etc/ld.so.cache
-[kain-sandbox][DEBUG] Skipping absent path: /etc/ld.so.conf
-[kain-sandbox][DEBUG] Skipping absent path: /etc/ld.so.conf.d
-[kain-sandbox][DEBUG] Skipping absent path: /data/apps/verify.fs
-[kain-sandbox][INFO] Landlock FS restrictions enforced for app 'verify.fs'
-[kain-sandbox][INFO] Seccomp BPF filter loaded (24 dangerous syscalls blocked with EPERM)
-[kain-sandbox][INFO] Executing sandboxed binary: /bin/sh
-cat: can't open '/etc/shadow': Permission denied
-LANDLOCK_DENY_RC=1
-# echo '===SANDBOX_LANDLOCK_ALLOW==='
-===SANDBOX_LANDLOCK_ALLOW===
-# /usr/bin/kain-sandbox --app-id verify.fs --no-network -- /bin/sh -c 'echo SAND
-BOX_TMP_OK > /tmp/sbx_ok && cat /tmp/sbx_ok'
-[kain-sandbox][INFO] kain-sandbox v0.2.0 launching app='verify.fs' net=no storage=yes gpu=no
-[kain-sandbox][INFO] Network namespace: isolated (CLONE_NEWNET)
-[kain-sandbox][INFO] Mount/PID/UTS namespaces active
-[kain-sandbox][INFO] no_new_privs set
-[kain-sandbox][INFO] All capabilities dropped (CapBnd=0, CapEff=0, CapPrm=0)
-[kain-sandbox][INFO] Landlock ABI version: 6
-[kain-sandbox][DEBUG] Skipping absent path: /etc/ld.so.cache
-[kain-sandbox][DEBUG] Skipping absent path: /etc/ld.so.conf
-[kain-sandbox][DEBUG] Skipping absent path: /etc/ld.so.conf.d
-[kain-sandbox][DEBUG] Skipping absent path: /data/apps/verify.fs
-[kain-sandbox][INFO] Landlock FS restrictions enforced for app 'verify.fs'
-[kain-sandbox][INFO] Seccomp BPF filter loaded (24 dangerous syscalls blocked with EPERM)
-[kain-sandbox][INFO] Executing sandboxed binary: /bin/sh
-etwork -- /bin/sh -c 'chroot /tmp /bin/true 2>&1SANDBOX_TMP_OK
-# echo '===SANDBOX_SECCOMP_DENY==='
-===SANDBOX_SECCOMP_DENY===
-# /usr/bin/kain-sandbox --app-id verify.sys --no-network -- /bin/sh -c 'chroot /
-tmp /bin/true 2>&1; echo SECCOMP_CHROOT_RC=$?'
-[kain-sandbox][INFO] kain-sandbox v0.2.0 launching app='verify.sys' net=no storage=yes gpu=no
-[kain-sandbox][INFO] Network namespace: isolated (CLONE_NEWNET)
-[kain-sandbox][INFO] Mount/PID/UTS namespaces active
-[kain-sandbox][INFO] no_new_privs set
-[kain-sandbox][INFO] All capabilities dropped (CapBnd=0, CapEff=0, CapPrm=0)
-[kain-sandbox][INFO] Landlock ABI version: 6
-[kain-sandbox][DEBUG] Skipping absent path: /etc/ld.so.cache
-[kain-sandbox][DEBUG] Skipping absent path: /etc/ld.so.conf
-[kain-sandbox][DEBUG] Skipping absent path: /etc/ld.so.conf.d
-[kain-sandbox][DEBUG] Skipping absent path: /data/apps/verify.sys
-[kain-sandbox][INFO] Landlock FS restrictions enforced for app 'verify.sys'
-[kain-sandbox][INFO] Seccomp BPF filter loaded (24 dangerous syscalls blocked with EPERM)
-[kain-sandbox][INFO] Executing sandboxed binary: /bin/sh
-chroot: can't change root directory to '/tmp': Operation not permitted
-SECCOMP_CHROOT_RC=1
-# echo '===SANDBOX_NETNS==='
-===SANDBOX_NETNS===
-# /usr/bin/kain-sandbox --app-id verify.net --no-network -- /bin/sh -c 'cat /pro
-c/net/dev'
-[kain-sandbox][INFO] kain-sandbox v0.2.0 launching app='verify.net' net=no storage=yes gpu=no
-[kain-sandbox][INFO] Network namespace: isolated (CLONE_NEWNET)
-[kain-sandbox][INFO] Mount/PID/UTS namespaces active
-[kain-sandbox][INFO] no_new_privs set
-[kain-sandbox][INFO] All capabilities dropped (CapBnd=0, CapEff=0, CapPrm=0)
-[kain-sandbox][INFO] Landlock ABI version: 6
-[kain-sandbox][DEBUG] Skipping absent path: /etc/ld.so.cache
-[kain-sandbox][DEBUG] Skipping absent path: /etc/ld.so.conf
-[kain-sandbox][DEBUG] Skipping absent path: /etc/ld.so.conf.d
-[kain-sandbox][DEBUG] Skipping absent path: /data/apps/verify.net
-[kain-sandbox][INFO] Landlock FS restrictions enforced for app 'verify.net'
-[kain-sandbox][INFO] Seccomp BPF filter loaded (24 dangerous syscalls blocked with EPERM)
-[kain-sandbox][INFO] Executing sandboxed binary: /bin/sh
-Inter-|   Receive                                                |  Transmit
- face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
-    lo:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
-  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
-# echo '===FIREWALL_DNS_LOCK==='
-===FIREWALL_DNS_LOCK===
-# /usr/bin/kain-firewall lock-dns && /usr/sbin/nft list chain inet kain_shield o
-utput
-[KAIN_FIREWALL] Plain UDP/TCP port 53 egress blocked in kernel
-table inet kain_shield {
-	chain output {
-		type filter hook output priority filter; policy accept;
-		oifname != "lo" udp dport 53 counter packets 0 bytes 0 drop
-		oifname != "lo" tcp dport 53 counter packets 0 bytes 0 drop
-	}
-}
-# echo '===STEP5_'DONE'==='
-===STEP5_DONE===
-# 
+[    0.000000] tsc: Detected 3686.358 MHz processor
+[    0.011672] last_pfn = 0x3ffdb max_arch_pfn = 0x400000000
+[    0.013874] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+[    0.014377] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+[    0.059467] found SMP MP-table at [mem 0x000f54a0-0x000f54af]
+[    0.076828] ACPI: Early table checksum verification disabled
+[    0.078231] ACPI: RSDP 0x00000000000F52C0 000014 (v00 BOCHS )
+[    0.079460] ACPI: RSDT 0x000000003FFE23A7 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.081348] ACPI: FACP 0x000000003FFE2197 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.083405] ACPI: DSDT 0x000000003FFE0040 002157 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.083633] ACPI: FACS 0x000000003FFE0000 000040
+[    0.083768] ACPI: APIC 0x000000003FFE228B 000080 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.083812] ACPI: HPET 0x000000003FFE230B 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.083852] ACPI: MCFG 0x000000003FFE2343 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.083890] ACPI: WAET 0x000000003FFE237F 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.084092] ACPI: Reserving FACP table memory at [mem 0x3ffe2197-0x3ffe228a]
+[    0.084249] ACPI: Reserving DSDT table memory at [mem 0x3ffe0040-0x3ffe2196]
+[    0.084266] ACPI: Reserving FACS table memory at [mem 0x3ffe0000-0x3ffe003f]
+[    0.084278] ACPI: Reserving APIC table memory at [mem 0x3ffe228b-0x3ffe230a]
+[    0.084291] ACPI: Reserving HPET table memory at [mem 0x3ffe230b-0x3ffe2342]
+[    0.084302] ACPI: Reserving MCFG table memory at [mem 0x3ffe2343-0x3ffe237e]
+[    0.084312] ACPI: Reserving WAET table memory at [mem 0x3ffe237f-0x3ffe23a6]
+[    0.090922] No NUMA configuration found
+[    0.091012] Faking a node at [mem 0x0000000000000000-0x000000003ffdafff]
+[    0.093284] NODE_DATA(0) allocated [mem 0x3ffd7940-0x3ffdafff]
+[    0.100845] Zone ranges:
+[    0.100921]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    0.101142]   DMA32    [mem 0x0000000001000000-0x000000003ffdafff]
+[    0.101164]   Normal   empty
+[    0.101243] Movable zone start for each node
+[    0.101315] Early memory node ranges
+[    0.101405]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.102057]   node   0: [mem 0x0000000000100000-0x000000003ffdafff]
+[    0.102455] Initmem setup node 0 [mem 0x0000000000001000-0x000000003ffdafff]
+[    0.106004] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.107860] On node 0, zone DMA: 97 pages in unavailable ranges
+[    0.155338] On node 0, zone DMA32: 37 pages in unavailable ranges
+[    0.156921] ACPI: PM-Timer IO Port: 0x608
+[    0.158518] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.159696] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+[    0.160011] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.160698] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.160843] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.161322] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.161366] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.161886] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.161993] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+[    0.162996] CPU topo: Max. logical packages:   1
+[    0.163030] CPU topo: Max. logical dies:       1
+[    0.163052] CPU topo: Max. dies per package:   1
+[    0.163173] CPU topo: Max. threads per core:   1
+[    0.163693] CPU topo: Num. cores per package:     2
+[    0.163734] CPU topo: Num. threads per package:   2
+[    0.163755] CPU topo: Allowing 2 present CPUs plus 0 hotplug CPUs
+[    0.166658] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    0.166769] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+[    0.167106] [mem 0x40000000-0xafffffff] available for PCI devices
+[    0.167335] Booting paravirtualized kernel on bare hardware
+[    0.168283] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.197015] setup_percpu: NR_CPUS:32 nr_cpumask_bits:2 nr_cpu_ids:2 nr_node_ids:1
+[    0.200976] percpu: Embedded 57 pages/cpu s192856 r8192 d32424 u1048576
+[    0.207161] Kernel command line: root=/dev/vda rw console=ttyS0,115200 console=tty0
+[    0.210771] Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.211456] Inode-cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.219829] Fallback order for Node 0: 0 
+[    0.220645] Built 1 zonelists, mobility grouping on.  Total pages: 262009
+[    0.220694] Policy zone: DMA32
+[    0.221386] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.249559] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+[    0.272182] Dynamic Preempt: full
+[    0.282029] rcu: Preemptible hierarchical RCU implementation.
+[    0.282133] rcu: 	RCU restricting CPUs from NR_CPUS=32 to nr_cpu_ids=2.
+[    0.282590] 	Trampoline variant of Tasks RCU enabled.
+[    0.282616] 	Tracing variant of Tasks RCU enabled.
+[    0.282889] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.283025] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.287526] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.287602] RCU Tasks Trace: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.338738] NR_IRQS: 4352, nr_irqs: 440, preallocated irqs: 16
+[    0.369101] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.371452] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.386028] Console: colour *CGA 80x25
+[    0.387385] printk: legacy console [tty0] enabled
+[    0.401094] printk: legacy console [ttyS0] enabled
+[    0.895421] ACPI: Core revision 20240827
+[    0.913057] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[    0.937128] APIC: Switch to symmetric I/O mode setup
+[    0.955140] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.968937] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x6a4600769fa, max_idle_ns: 881591117981 ns
+[    0.979556] Calibrating delay loop (skipped), value calculated using timer frequency.. 7372.71 BogoMIPS (lpj=3686358)
+[    0.989005] Last level iTLB entries: 4KB 512, 2MB 255, 4MB 127
+[    0.989229] Last level dTLB entries: 4KB 512, 2MB 255, 4MB 127, 1GB 0
+[    0.991637] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    0.992637] Spectre V2 : Mitigation: Retpolines
+[    0.995141] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+[    1.002005] x86/fpu: x87 FPU will use FXSAVE
+[    1.218651] Freeing SMP alternatives memory: 56K
+[    1.222419] pid_max: default: 32768 minimum: 301
+[    1.233532] LSM: initializing lsm=capability,landlock,yama,apparmor
+[    1.240005] landlock: Up and running.
+[    1.240096] Yama: becoming mindful.
+[    1.252005] AppArmor: AppArmor initialized
+[    1.259005] VFS: Disk quotas dquot_6.6.0
+[    1.259677] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    1.264374] Mount-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    1.265719] Mountpoint-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    1.402005] smpboot: CPU0: AMD QEMU Virtual CPU version 2.5+ (family: 0xf, model: 0x6b, stepping: 0x1)
+[    1.425479] Performance Events: PMU not available due to virtualization, using software events only.
+[    1.430673] signal: max sigframe size: 1440
+[    1.433005] rcu: Hierarchical SRCU implementation.
+[    1.434115] rcu: 	Max phase no-delay instances is 400.
+[    1.439005] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    1.453122] smp: Bringing up secondary CPUs ...
+[    1.471005] smpboot: x86: Booting SMP configuration:
+[    1.471262] .... node  #0, CPUs:      #1
+[    0.586864] calibrate_delay_direct() dropping max bogoMips estimate 1 = 6619150
+[    0.586864] calibrate_delay_direct() dropping max bogoMips estimate 2 = 6155785
+[    1.559887] smp: Brought up 1 node, 2 CPUs
+[    1.561691] smpboot: Total of 2 processors activated (18083.49 BogoMIPS)
+[    1.582736] Memory: 982188K/1048036K available (20480K kernel code, 2939K rwdata, 6540K rodata, 2960K init, 2232K bss, 62100K reserved, 0K cma-reserved)
+[    1.601738] devtmpfs: initialized
+[    1.627873] futex hash table entries: 512 (order: 3, 32768 bytes, linear)
+[    1.638005] PM: RTC time: 05:35:12, date: 2026-12-23
+[    1.652388] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    1.663005] audit: initializing netlink subsys (disabled)
+[    1.669534] audit: type=2000 audit(1798004110.711:1): state=initialized audit_enabled=0 res=1
+[    1.674362] thermal_sys: Registered thermal governor 'step_wise'
+[    1.674566] thermal_sys: Registered thermal governor 'user_space'
+[    1.678598] cpuidle: using governor menu
+[    1.690897] PCI: ECAM [mem 0xb0000000-0xbfffffff] (base 0xb0000000) for domain 0000 [bus 00-ff]
+[    1.697647] PCI: ECAM [mem 0xb0000000-0xbfffffff] reserved as E820 entry
+[    1.703878] PCI: Using configuration type 1 for base access
+[    1.707005] mtrr: your CPUs had inconsistent fixed MTRR settings
+[    1.708171] mtrr: your CPUs had inconsistent variable MTRR settings
+[    1.709153] mtrr: your CPUs had inconsistent MTRRdefType settings
+[    1.711140] mtrr: probably your BIOS does not setup all CPUs.
+[    1.712107] mtrr: corrected configuration.
+[    1.719306] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    1.732005] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    1.732227] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[    1.742103] cryptd: max_cpu_qlen set to 1000
+[    1.752005] ACPI: Added _OSI(Module Device)
+[    1.752136] ACPI: Added _OSI(Processor Device)
+[    1.754150] ACPI: Added _OSI(Processor Aggregator Device)
+[    1.789645] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    1.823957] ACPI: Interpreter enabled
+[    1.829005] ACPI: PM: (supports S0 S3 S4 S5)
+[    1.830312] ACPI: Using IOAPIC for interrupt routing
+[    1.837172] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    1.838219] PCI: Using E820 reservations for host bridge windows
+[    1.842063] ACPI: Enabled 2 GPEs in block 00 to 3F
+[    1.899005] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    1.900005] acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI HPX-Type3]
+[    1.903925] acpi PNP0A08:00: _OSC: platform does not support [LTR]
+[    1.905005] acpi PNP0A08:00: _OSC: OS now controls [PME PCIeCapability]
+[    1.913655] PCI host bridge to bus 0000:00
+[    1.915261] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    1.916102] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    1.917065] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    1.918083] pci_bus 0000:00: root bus resource [mem 0x40000000-0xafffffff window]
+[    1.920050] pci_bus 0000:00: root bus resource [mem 0xc0000000-0xfebfffff window]
+[    1.921075] pci_bus 0000:00: root bus resource [mem 0x100000000-0x8ffffffff window]
+[    1.923461] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    1.928005] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000 conventional PCI endpoint
+[    1.939087] pci 0000:00:01.0: [1af4:1050] type 00 class 0x038000 conventional PCI endpoint
+[    1.944531] pci 0000:00:01.0: BAR 1 [mem 0xfebc4000-0xfebc4fff]
+[    1.952005] pci 0000:00:01.0: BAR 4 [mem 0xfebf4000-0xfebf7fff 64bit pref]
+[    1.959005] pci 0000:00:02.0: [1b36:000d] type 00 class 0x0c0330 PCIe Root Complex Integrated Endpoint
+[    1.960005] pci 0000:00:02.0: BAR 0 [mem 0xfebc0000-0xfebc3fff 64bit]
+[    1.965901] pci 0000:00:02.0: enabling Extended Tags
+[    1.969287] pci 0000:00:03.0: [1af4:1000] type 00 class 0x020000 conventional PCI endpoint
+[    1.972005] pci 0000:00:03.0: BAR 0 [io  0xc0c0-0xc0df]
+[    1.976115] pci 0000:00:03.0: BAR 1 [mem 0xfebc5000-0xfebc5fff]
+[    1.984186] pci 0000:00:03.0: BAR 4 [mem 0xfebf8000-0xfebfbfff 64bit pref]
+[    1.988074] pci 0000:00:03.0: ROM [mem 0xfeb80000-0xfebbffff pref]
+[    1.991367] pci 0000:00:04.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+[    1.994005] pci 0000:00:04.0: BAR 0 [io  0xc000-0xc07f]
+[    1.997063] pci 0000:00:04.0: BAR 1 [mem 0xfebc6000-0xfebc6fff]
+[    2.005123] pci 0000:00:04.0: BAR 4 [mem 0xfebfc000-0xfebfffff 64bit pref]
+[    2.010405] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100 conventional PCI endpoint
+[    2.012963] pci 0000:00:1f.0: quirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO
+[    2.015683] pci 0000:00:1f.2: [8086:2922] type 00 class 0x010601 conventional PCI endpoint
+[    2.021116] pci 0000:00:1f.2: BAR 4 [io  0xc0e0-0xc0ff]
+[    2.025005] pci 0000:00:1f.2: BAR 5 [mem 0xfebc7000-0xfebc7fff]
+[    2.030198] pci 0000:00:1f.3: [8086:2930] type 00 class 0x0c0500 conventional PCI endpoint
+[    2.035052] pci 0000:00:1f.3: BAR 4 [io  0x0700-0x073f]
+[    2.048005] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    2.049444] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    2.051805] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    2.053933] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    2.055707] ACPI: PCI: Interrupt link LNKE configured for IRQ 10
+[    2.057419] ACPI: PCI: Interrupt link LNKF configured for IRQ 10
+[    2.060005] ACPI: PCI: Interrupt link LNKG configured for IRQ 11
+[    2.062005] ACPI: PCI: Interrupt link LNKH configured for IRQ 11
+[    2.063851] ACPI: PCI: Interrupt link GSIA configured for IRQ 16
+[    2.064457] ACPI: PCI: Interrupt link GSIB configured for IRQ 17
+[    2.065419] ACPI: PCI: Interrupt link GSIC configured for IRQ 18
+[    2.067366] ACPI: PCI: Interrupt link GSID configured for IRQ 19
+[    2.068299] ACPI: PCI: Interrupt link GSIE configured for IRQ 20
+[    2.069324] ACPI: PCI: Interrupt link GSIF configured for IRQ 21
+[    2.071297] ACPI: PCI: Interrupt link GSIG configured for IRQ 22
+[    2.073261] ACPI: PCI: Interrupt link GSIH configured for IRQ 23
+[    2.082375] iommu: Default domain type: Translated
+[    2.084156] iommu: DMA domain TLB invalidation policy: lazy mode
+[    2.090005] SCSI subsystem initialized
+[    2.095898] ACPI: bus type USB registered
+[    2.099005] usbcore: registered new interface driver usbfs
+[    2.100398] usbcore: registered new interface driver hub
+[    2.101595] usbcore: registered new device driver usb
+[    2.104005] pps_core: LinuxPPS API ver. 1 registered
+[    2.105088] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    2.106319] PTP clock support registered
+[    2.115250] Advanced Linux Sound Architecture Driver Initialized.
+[    2.138204] NetLabel: Initializing
+[    2.139116] NetLabel:  domain hash size = 128
+[    2.141144] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    2.144461] NetLabel:  unlabeled traffic allowed by default
+[    2.155472] PCI: Using ACPI for IRQ routing
+[    2.170559] vgaarb: loaded
+[    2.174005] hpet: 3 channels of 0 reserved for per-cpu timers
+[    2.175256] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
+[    2.176005] hpet0: 3 comparators, 64-bit 100.000000 MHz counter
+[    2.182080] clocksource: Switched to clocksource tsc-early
+[    2.213012] AppArmor: AppArmor Filesystem Enabled
+[    2.218888] pnp: PnP ACPI init
+[    2.228493] ACPI: IRQ 4 override to edge(!), high(!)
+[    2.239544] system 00:05: [mem 0xb0000000-0xbfffffff window] has been reserved
+[    2.254656] pnp: PnP ACPI: found 6 devices
+[    2.338960] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    2.349391] NET: Registered PF_INET protocol family
+[    2.358267] IP idents hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    2.385658] tcp_listen_portaddr_hash hash table entries: 512 (order: 1, 8192 bytes, linear)
+[    2.393585] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    2.399555] TCP established hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    2.406424] TCP bind hash table entries: 8192 (order: 6, 262144 bytes, linear)
+[    2.412997] TCP: Hash tables configured (established 8192 bind 8192)
+[    2.420949] UDP hash table entries: 512 (order: 2, 16384 bytes, linear)
+[    2.427177] UDP-Lite hash table entries: 512 (order: 2, 16384 bytes, linear)
+[    2.435508] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    2.452868] RPC: Registered named UNIX socket transport module.
+[    2.458982] RPC: Registered udp transport module.
+[    2.462623] RPC: Registered tcp transport module.
+[    2.466791] RPC: Registered tcp-with-tls transport module.
+[    2.471468] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    2.486951] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    2.492632] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    2.497312] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    2.502445] pci_bus 0000:00: resource 7 [mem 0x40000000-0xafffffff window]
+[    2.508609] pci_bus 0000:00: resource 8 [mem 0xc0000000-0xfebfffff window]
+[    2.514794] pci_bus 0000:00: resource 9 [mem 0x100000000-0x8ffffffff window]
+[    2.535423] ACPI: \_SB_.GSIG: Enabled at IRQ 22
+[    2.565978] pci 0000:00:02.0: quirk_usb_early_handoff+0x0/0x7c0 took 42763 usecs
+[    2.574964] PCI: CLS 0 bytes, default 64
+[    2.603955] Initialise system trusted keyrings
+[    2.617623] workingset: timestamp_bits=40 max_order=18 bucket_order=0
+[    2.627925] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    2.639849] NFS: Registering the id_resolver key type
+[    2.644932] Key type id_resolver registered
+[    2.648521] Key type id_legacy registered
+[    2.655126] 9p: Installing v9fs 9p2000 file system support
+[    2.779810] NET: Registered PF_ALG protocol family
+[    2.784494] Key type asymmetric registered
+[    2.787909] Asymmetric key parser 'x509' registered
+[    2.791679] Asymmetric key parser 'pkcs8' registered
+[    2.796800] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 250)
+[    2.803111] io scheduler mq-deadline registered
+[    2.807386] io scheduler kyber registered
+[    2.820312] input: Power Button as /devices/LNXSYSTM:00/LNXPWRBN:00/input/input0
+[    2.841246] ACPI: button: Power Button [PWRF]
+[    2.865634] ACPI: \_SB_.GSIF: Enabled at IRQ 21
+[    2.882432] ACPI: \_SB_.GSIH: Enabled at IRQ 23
+[    2.893342] ACPI: \_SB_.GSIE: Enabled at IRQ 20
+[    2.902895] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    2.921030] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    2.946167] Non-volatile memory driver v1.3
+[    2.951046] Linux agpgart interface v0.103
+[    2.966008] ACPI: bus type drm_connector registered
+[    2.983493] [drm] pci: virtio-gpu-pci detected at 0000:00:01.0
+[    2.989823] [drm] features: -virgl +edid -resource_blob -host_visible
+[    2.989915] [drm] features: -context_init
+[    3.020138] [drm] number of scanouts: 1
+[    3.024643] [drm] number of cap sets: 0
+[    3.079313] [drm] Initialized virtio_gpu 0.1.0 for 0000:00:01.0 on minor 0
+[    3.223981] Console: switching to colour frame buffer device 160x45
+[    3.248744] virtio-pci 0000:00:01.0: [drm] fb0: virtio_gpudrmfb frame buffer device
+[    3.375157] loop: module loaded
+[    3.380923] virtio_blk virtio2: 2/0/0 default/read/poll queues
+[    3.402223] virtio_blk virtio2: [vda] 2441888 512-byte logical blocks (1.25 GB/1.16 GiB)
+[    3.458217] ACPI: \_SB_.GSIA: Enabled at IRQ 16
+[    3.469348] ahci 0000:00:1f.2: AHCI vers 0001.0000, 32 command slots, 1.5 Gbps, SATA mode
+[    3.487027] ahci 0000:00:1f.2: 6/6 ports implemented (port mask 0x3f)
+[    3.495828] ahci 0000:00:1f.2: flags: 64bit ncq only 
+[    3.525653] scsi host0: ahci
+[    3.536730] scsi host1: ahci
+[    3.544659] scsi host2: ahci
+[    3.550546] scsi host3: ahci
+[    3.556574] scsi host4: ahci
+[    3.563480] scsi host5: ahci
+[    3.570763] ata1: SATA max UDMA/133 abar m4096@0xfebc7000 port 0xfebc7100 irq 30 lpm-pol 1
+[    3.580465] ata2: SATA max UDMA/133 abar m4096@0xfebc7000 port 0xfebc7180 irq 30 lpm-pol 1
+[    3.586784] ata3: SATA max UDMA/133 abar m4096@0xfebc7000 port 0xfebc7200 irq 30 lpm-pol 1
+[    3.595114] ata4: SATA max UDMA/133 abar m4096@0xfebc7000 port 0xfebc7280 irq 30 lpm-pol 1
+[    3.604737] ata5: SATA max UDMA/133 abar m4096@0xfebc7000 port 0xfebc7300 irq 30 lpm-pol 1
+[    3.605364] ata6: SATA max UDMA/133 abar m4096@0xfebc7000 port 0xfebc7380 irq 30 lpm-pol 1
+[    3.636808] tsc: Refined TSC clocksource calibration: 3686.404 MHz
+[    3.663728] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x6a4655f11ab, max_idle_ns: 881591055244 ns
+[    3.671643] e100: Intel(R) PRO/100 Network Driver
+[    3.688006] e100: Copyright(c) 1999-2006 Intel Corporation
+[    3.694540] clocksource: Switched to clocksource tsc
+[    3.698581] e1000: Intel(R) PRO/1000 Network Driver
+[    3.729843] e1000: Copyright (c) 1999-2006 Intel Corporation.
+[    3.740123] e1000e: Intel(R) PRO/1000 Network Driver
+[    3.748180] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[    3.770927] sky2: driver version 1.30
+[    3.795096] xhci_hcd 0000:00:02.0: xHCI Host Controller
+[    3.808927] xhci_hcd 0000:00:02.0: new USB bus registered, assigned bus number 1
+[    3.844094] xhci_hcd 0000:00:02.0: hcc params 0x00087001 hci version 0x100 quirks 0x0000000000000010
+[    3.866792] xhci_hcd 0000:00:02.0: xHCI Host Controller
+[    3.887564] xhci_hcd 0000:00:02.0: new USB bus registered, assigned bus number 2
+[    3.899699] xhci_hcd 0000:00:02.0: Host supports USB 3.0 SuperSpeed
+[    3.920684] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.12
+[    3.933080] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    3.944654] usb usb1: Product: xHCI Host Controller
+[    3.953018] usb usb1: Manufacturer: Linux 6.12.121 xhci-hcd
+[    3.961383] usb usb1: SerialNumber: 0000:00:02.0
+[    3.980960] hub 1-0:1.0: USB hub found
+[    3.985473] ata2: SATA link down (SStatus 0 SControl 300)
+[    4.001337] hub 1-0:1.0: 4 ports detected
+[    4.016164] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[    4.027936] ata1: SATA link down (SStatus 0 SControl 300)
+[    4.028066] usb usb2: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 6.12
+[    4.050195] ata3: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+[    4.056364] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    4.064883] ata4: SATA link down (SStatus 0 SControl 300)
+[    4.068118] ata6: SATA link down (SStatus 0 SControl 300)
+[    4.084474] usb usb2: Product: xHCI Host Controller
+[    4.110541] ata5: SATA link down (SStatus 0 SControl 300)
+[    4.110571] usb usb2: Manufacturer: Linux 6.12.121 xhci-hcd
+[    4.110660] usb usb2: SerialNumber: 0000:00:02.0
+[    4.116617] hub 2-0:1.0: USB hub found
+[    4.138896] ata3.00: LPM support broken, forcing max_power
+[    4.175421] hub 2-0:1.0: 4 ports detected
+[    4.199490] ata3.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[    4.218919] ata3.00: applying bridge limits
+[    4.222420] usbcore: registered new interface driver usblp
+[    4.243100] ata3.00: LPM support broken, forcing max_power
+[    4.243172] usbcore: registered new interface driver uas
+[    4.264608] ata3.00: configured for UDMA/100
+[    4.272196] usbcore: registered new interface driver usb-storage
+[    4.313089] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    4.330138] usb 1-1: new high-speed USB device number 2 using xhci_hcd
+[    4.355088] scsi 2:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[    4.356146] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    4.381489] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    4.406850] rtc_cmos 00:04: RTC can wake from S4
+[    4.420734] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[    4.453789] sr 2:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[    4.471318] rtc_cmos 00:04: registered as rtc0
+[    4.483347] rtc_cmos 00:04: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+[    4.504463] device-mapper: ioctl: 4.48.0-ioctl (2023-03-01) initialised: dm-devel@lists.linux.dev
+[    4.505945] i801_smbus 0000:00:1f.3: SMBus using PCI interrupt
+[    4.523685] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled
+[    4.540512] i2c i2c-0: Memory type 0x07 not supported yet, not instantiating SPD
+[    4.543282] cdrom: Uniform CD-ROM driver Revision: 3.20
+[    4.549878] hid: raw HID events driver (C) Jiri Kosina
+[    4.593121] usb 1-1: New USB device found, idVendor=0627, idProduct=0001, bcdDevice= 0.00
+[    4.596519] usbcore: registered new interface driver usbhid
+[    4.601935] usb 1-1: New USB device strings: Mfr=1, Product=4, SerialNumber=11
+[    4.605837] usbhid: USB HID core driver
+[    4.625164] usb 1-1: Product: QEMU USB Keyboard
+[    4.647898] sr 2:0:0:0: Attached scsi generic sg0 type 5
+[    4.660672] usb 1-1: Manufacturer: QEMU
+[    4.669664] usb 1-1: SerialNumber: 68284-0000:00:02.0-1
+[    4.690297] Initializing XFRM netlink socket
+[    4.702164] NET: Registered PF_INET6 protocol family
+[    4.716547] input: QEMU QEMU USB Keyboard as /devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+[    4.743892] Segment Routing with IPv6
+[    4.754556] In-situ OAM (IOAM) with IPv6
+[    4.766026] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+[    4.785600] NET: Registered PF_PACKET protocol family
+[    4.803701] 9pnet: Installing 9P2000 support
+[    4.805282] hid-generic 0003:0627:0001.0001: input,hidraw0: USB HID v1.11 Keyboard [QEMU QEMU USB Keyboard] on usb-0000:00:02.0-1/input0
+[    4.814466] Key type dns_resolver registered
+[    4.845003] IPI shorthand broadcast: enabled
+[    4.893651] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input3
+[    4.917997] sched_clock: Marking stable (4331132867, 585864780)->(6089826424, -1172828777)
+[    4.931654] usb 1-2: new high-speed USB device number 3 using xhci_hcd
+[    4.949312] registered taskstats version 1
+[    4.957973] Loading compiled-in X.509 certificates
+[    5.004441] Demotion targets for Node 0: null
+[    5.018129] Key type .fscrypt registered
+[    5.026443] Key type fscrypt-provisioning registered
+[    5.042287] AppArmor: AppArmor sha256 policy hashing enabled
+[    5.057752] PM:   Magic number: 6:324:568
+[    5.069715] printk: legacy console [netcon0] enabled
+[    5.079647] netconsole: network logging started
+[    5.081871] usb 1-2: New USB device found, idVendor=0627, idProduct=0001, bcdDevice= 0.00
+[    5.088944] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    5.091827] usb 1-2: New USB device strings: Mfr=1, Product=3, SerialNumber=10
+[    5.130982] usb 1-2: Product: QEMU USB Tablet
+[    5.139433] usb 1-2: Manufacturer: QEMU
+[    5.147035] usb 1-2: SerialNumber: 28754-0000:00:02.0-2
+[    5.165268] input: QEMU QEMU USB Tablet as /devices/pci0000:00/0000:00:02.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/input/input5
+[    5.186091] hid-generic 0003:0627:0001.0002: input,hidraw1: USB HID v0.01 Mouse [QEMU QEMU USB Tablet] on usb-0000:00:02.0-2/input0
+[    5.205497] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    5.217523] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    5.233127] ALSA device list:
+[    5.236841] platform regulatory.0: Direct firmware load for regulatory.db failed with error -2
+[    5.242549]   No soundcards found.
+[    5.246515] cfg80211: failed to load regulatory.db
+[    5.279945] md: Waiting for all devices to be available before autodetect
+[    5.290918] md: If you don't use raid, use raid=noautodetect
+[    5.304649] md: Autodetecting RAID arrays.
+[    5.315398] md: autorun ...
+[    5.322323] md: ... autorun DONE.
+[    5.543035] EXT4-fs (vda): mounted filesystem 3d5977f1-4990-4643-80cc-38b669f64c39 r/w with ordered data mode. Quota mode: none.
+[    5.583898] VFS: Mounted root (ext4 filesystem) on device 253:0.
+[    5.601588] devtmpfs: mounted
+[    5.832823] Freeing unused kernel image (initmem) memory: 2960K
+[    5.845764] Write protecting the kernel read-only data: 28672k
+[    5.861027] Freeing unused kernel image (rodata/data gap) memory: 1652K
+[   10.318310] clocksource: Long readout interval, skipping watchdog check: cs_nsec: 4831955677 wd_nsec: 4831957400
+[   10.643681] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[   10.674598] Run /sbin/init as init process
+[   49.640886] random: crng init done
+[   50.052419] udevd[90]: starting version 3.2.14
+[   50.365659] udevd[91]: starting eudev-3.2.14

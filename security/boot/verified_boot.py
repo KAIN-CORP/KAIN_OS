@@ -13,6 +13,7 @@ import sys
 import os
 import hashlib
 import hmac
+import secrets
 
 BOOT_KEYS_DIR = "d:/KAIN CORP/KAIN_OS/security/boot" if os.name == 'nt' else "/etc/kain/boot"
 
@@ -24,9 +25,19 @@ class VerifiedBootValidator:
         self._ensure_root_key()
 
     def _ensure_root_key(self):
-        if not os.path.exists(self.root_key_file):
-            with open(self.root_key_file, "wb") as f:
-                f.write(b"KAIN_OS_HARDWARE_ROOT_OF_TRUST_EMULATED_KEY_X86_AARCH64")
+        if os.path.islink(self.root_key_file):
+            raise RuntimeError("Root key must not be a symbolic link")
+        try:
+            fd = os.open(self.root_key_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            pass
+        else:
+            with os.fdopen(fd, "wb") as f:
+                f.write(secrets.token_bytes(32))
+        with open(self.root_key_file, "rb") as f:
+            key = f.read()
+        if len(key) != 32:
+            raise RuntimeError("Invalid or legacy emulated root key. Provision a new 32-byte key and re-sign affected images.")
 
     def sign_kernel_image(self, kernel_path: str, sig_path: str):
         with open(self.root_key_file, "rb") as f:

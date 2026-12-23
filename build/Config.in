@@ -1,1 +1,2 @@
 source "$BR2_EXTERNAL_KAIN_PATH/packages/kain-authd/Config.in"
+source "$BR2_EXTERNAL_KAIN_PATH/packages/hunspell/Config.in"

@@ -1,0 +1,586 @@
+[TEST] Running the complete KAIN_OS test suite...
+python -m pytest "C:/Users/kavin/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{45833903-5796-4761-a2e5-dc7ccf6a4134}/Temp/kain-e8c4916f-693b-40c8-baf5-0a3f70113089/tests" -q
+................FFF...sFFFFFEEE......................................... [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+........................................................................ [ 28%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 69%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+.....................FF................................................. [ 92%]
+....................................................................F... [ 98%]
+.......F...............                                                  [100%]
+=================================== ERRORS ====================================
+__________ ERROR at setup of test_security_token_and_range_streaming __________
+
+    @pytest.fixture(scope="module")
+    def kain_files_bin() -> str:
+>       return _ensure_host_binary()
+               ^^^^^^^^^^^^^^^^^^^^^
+
+tests\files\test_kain_files_e2e.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _ensure_host_binary() -> str:
+        """Build native Linux kain-files binary in WSL2 (or native Linux) and return path."""
+        if IS_WINDOWS:
+            wsl_manifest = _to_wsl_path(SLINT_MANIFEST)
+            target_dir = "/tmp/kain-files-host-target"
+            bin_wsl = f"{target_dir}/release/kain-files"
+            build_cmd = (
+                f'export PATH="$HOME/.cargo/bin:$PATH"; '
+                f'CARGO_TARGET_DIR="{target_dir}" '
+                f'cargo build --release -p kain-files --manifest-path "{wsl_manifest}"'
+            )
+            res = subprocess.run(
+                ["wsl", "-d", "Ubuntu-24.04", "--", "bash", "-c", build_cmd],
+                capture_output=True,
+                text=True,
+                timeout=300,
+            )
+            if res.returncode != 0:
+>               raise RuntimeError(f"WSL cargo build failed:\n{res.stderr}\n{res.stdout}")
+E               RuntimeError: WSL cargo build failed:
+E               
+E               Access is denied. 
+E               
+E               Error code: Wsl/E_ACCESSDENIED
+E               
+E               If this error was unexpected, please consider searching for existing issues or filing a new issue at https://github.com/microsoft/WSL/issues.
+E               
+E               
+
+tests\files\test_kain_files_e2e.py:55: RuntimeError
+____________ ERROR at setup of test_10k_files_load_and_search_perf ____________
+
+    @pytest.fixture(scope="module")
+    def kain_files_bin() -> str:
+>       return _ensure_host_binary()
+               ^^^^^^^^^^^^^^^^^^^^^
+
+tests\files\test_kain_files_e2e.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _ensure_host_binary() -> str:
+        """Build native Linux kain-files binary in WSL2 (or native Linux) and return path."""
+        if IS_WINDOWS:
+            wsl_manifest = _to_wsl_path(SLINT_MANIFEST)
+            target_dir = "/tmp/kain-files-host-target"
+            bin_wsl = f"{target_dir}/release/kain-files"
+            build_cmd = (
+                f'export PATH="$HOME/.cargo/bin:$PATH"; '
+                f'CARGO_TARGET_DIR="{target_dir}" '
+                f'cargo build --release -p kain-files --manifest-path "{wsl_manifest}"'
+            )
+            res = subprocess.run(
+                ["wsl", "-d", "Ubuntu-24.04", "--", "bash", "-c", build_cmd],
+                capture_output=True,
+                text=True,
+                timeout=300,
+            )
+            if res.returncode != 0:
+>               raise RuntimeError(f"WSL cargo build failed:\n{res.stderr}\n{res.stdout}")
+E               RuntimeError: WSL cargo build failed:
+E               
+E               Access is denied. 
+E               
+E               Error code: Wsl/E_ACCESSDENIED
+E               
+E               If this error was unexpected, please consider searching for existing issues or filing a new issue at https://github.com/microsoft/WSL/issues.
+E               
+E               
+
+tests\files\test_kain_files_e2e.py:55: RuntimeError
+__ ERROR at setup of test_e2e_playwright_viewports_fixtures_and_review_shots __
+
+    @pytest.fixture(scope="module")
+    def kain_files_bin() -> str:
+>       return _ensure_host_binary()
+               ^^^^^^^^^^^^^^^^^^^^^
+
+tests\files\test_kain_files_e2e.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _ensure_host_binary() -> str:
+        """Build native Linux kain-files binary in WSL2 (or native Linux) and return path."""
+        if IS_WINDOWS:
+            wsl_manifest = _to_wsl_path(SLINT_MANIFEST)
+            target_dir = "/tmp/kain-files-host-target"
+            bin_wsl = f"{target_dir}/release/kain-files"
+            build_cmd = (
+                f'export PATH="$HOME/.cargo/bin:$PATH"; '
+                f'CARGO_TARGET_DIR="{target_dir}" '
+                f'cargo build --release -p kain-files --manifest-path "{wsl_manifest}"'
+            )
+            res = subprocess.run(
+                ["wsl", "-d", "Ubuntu-24.04", "--", "bash", "-c", build_cmd],
+                capture_output=True,
+                text=True,
+                timeout=300,
+            )
+            if res.returncode != 0:
+>               raise RuntimeError(f"WSL cargo build failed:\n{res.stderr}\n{res.stdout}")
+E               RuntimeError: WSL cargo build failed:
+E               
+E               Access is denied. 
+E               
+E               Error code: Wsl/E_ACCESSDENIED
+E               
+E               If this error was unexpected, please consider searching for existing issues or filing a new issue at https://github.com/microsoft/WSL/issues.
+E               
+E               
+
+tests\files\test_kain_files_e2e.py:55: RuntimeError
+================================== FAILURES ===================================
+________________ test_native_splash_ssim_30_frames_and_timing _________________
+
+    def test_native_splash_ssim_30_frames_and_timing():
+>       assert SPLASH_BIN.is_file(), f"Missing compiled binary {SPLASH_BIN}"
+E       AssertionError: Missing compiled binary C:\Users\kavin\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{45833903-5796-4761-a2e5-dc7ccf6a4134}\Temp\kain-e8c4916f-693b-40c8-baf5-0a3f70113089\boot\splash\kain-splash
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = WindowsPath('C:/Users/kavin/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{45833903-5796-4761-a2e5-dc7ccf6a4134}/Temp/kain-e8c4916f-693b-40c8-baf5-0a3f70113089/boot/splash/kain-splash').is_file
+
+tests\boot\test_heartbeat_ssim.py:180: AssertionError
+__________________ test_splash_variants_and_preview_launcher __________________
+
+    def test_splash_variants_and_preview_launcher():
+        with tempfile.TemporaryDirectory(prefix="kain_var_") as td:
+            td_path = Path(td)
+            rm_p = td_path / "reduced.png"
+            sd_p = td_path / "shutdown.png"
+            rs_p = td_path / "restart.png"
+            sm_p = td_path / "simple.png"
+    
+>           _run_splash(["--reduced-motion", "--render-png", "800", "480", "1.0", str(rm_p)])
+
+tests\boot\test_heartbeat_ssim.py:261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\boot\test_heartbeat_ssim.py:88: in _run_splash
+    res = subprocess.run(["wsl", "python3", "-c", py_cmd], capture_output=True, text=True, check=True)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['wsl', 'python3', '-c', "import os, shutil, subprocess, tempfile, time\nsrc = '/mnt/c/Users/kavin/AppData/Local/Pack...il.copyfile(tmp_out, win_dest)\n    print(f'MS={ms:.2f}')\nfinally:\n    shutil.rmtree(tmp_dir, ignore_errors=True)"],)
+kwargs = {'text': True, 'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout is given, and the process takes too long, a TimeoutExpired
+        exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['wsl', 'python3', '-c', "import os, shutil, subprocess, tempfile, time\nsrc = '/mnt/c/Users/kavin/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{45833903-5796-4761-a2e5-dc7ccf6a4134}/Temp/kain-e8c4916f-693b-40c8-baf5-0a3f70113089/boot/splash/kain-splash'\nstaged = '/tmp/kain_splash_test_bin'\nst_src = os.stat(src)\nneed_copy = (not os.path.exists(staged)) or (os.stat(staged).st_size != st_src.st_size) or (os.stat(staged).st_mtime_ns != st_src.st_mtime_ns)\nif need_copy:\n    shutil.copy2(src, staged)\n    os.chmod(staged, 0o755)\ncopies = []\ncmd = [staged]\nspecs = [('lit', '--reduced-motion'), ('lit', '--render-png'), ('lit', '800'), ('lit', '480'), ('lit', '1.0'), ('out', '/mnt/c/Users/kavin/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{45833903-5796-4761-a2e5-dc7ccf6a4134}/Temp/kain_var_8ulxy1j_/reduced.png')]\ntmp_dir = tempfile.mkdtemp(prefix='kain_splash_out_', dir='/tmp')\ntry:\n    for idx, (kind, val) in enumerate(specs):\n        if kind == 'out':\n            tmp_out = os.path.join(tmp_dir, f'frame_{idx}.png')\n            cmd.append(tmp_out)\n            copies.append((tmp_out, val))\n        else:\n            cmd.append(val)\n    t0 = time.perf_counter()\n    subprocess.run(cmd, check=True)\n    ms = (time.perf_counter() - t0) * 1000.0\n    for tmp_out, win_dest in copies:\n        shutil.copyfile(tmp_out, win_dest)\n    print(f'MS={ms:.2f}')\nfinally:\n    shutil.rmtree(tmp_dir, ignore_errors=True)"]' returned non-zero exit status 4294967295.
+
+C:\Program Files\Python311\Lib\subprocess.py:571: CalledProcessError
+_____ TestOSDevAndPendrives.test_01_laptop_pendrive_complete_and_verified _____
+
+self = <test_osdev_and_pendrives.TestOSDevAndPendrives testMethod=test_01_laptop_pendrive_complete_and_verified>
+
+    def test_01_laptop_pendrive_complete_and_verified(self):
+        for rel in (
+            "boot_kain_fullscreen.bat",
+            "run_kain_os.bat",
+            "setup.bat",
+            "setup.sh",
+            "EFI/BOOT/grub.cfg",
+            "EFI/BOOT/default_grub",
+            "EFI/BOOT/themes/obsidian_neon/theme.txt",
+            "tools/simulator/kain_live_desktop.py",
+            "README_LAPTOP_PENDRIVE.txt",
+            "SHA256SUMS",
+        ):
+>           self.assertTrue((LAPTOP_DIR / rel).is_file(), f"Missing in laptop_pendrive: {rel}")
+E           AssertionError: False is not true : Missing in laptop_pendrive: tools/simulator/kain_live_desktop.py
+
+tests\boot\test_osdev_and_pendrives.py:51: AssertionError
+_______ test_kain_web_ui_pages_responsive_zero_overlaps_and_screenshots _______
+
+    def test_kain_web_ui_pages_responsive_zero_overlaps_and_screenshots() -> None:
+        """Render all KAIN Web UI pages across 390x844, 820x1180, 1366x768; verify zero overlaps/clips/trademarks."""
+        REVIEW_ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+        srv, base_url = _start_static_server(WEB_DIR)
+        layout_records: list[dict[str, Any]] = []
+    
+        try:
+            with sync_playwright() as p:
+>               browser = _launch_browser(p)
+                          ^^^^^^^^^^^^^^^^^^
+
+tests\browser\test_kain_web_e2e.py:375: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = <Playwright type=Playwright guid=Playwright>
+
+    def _launch_browser(p: Any):
+        """Launch Playwright browser on host (prefer msedge channel on Windows, fallback chromium/webkit)."""
+        attempts = [
+            lambda: p.chromium.launch(channel="msedge", headless=True, args=["--autoplay-policy=no-user-gesture-required"]),
+            lambda: p.chromium.launch(headless=True, args=["--autoplay-policy=no-user-gesture-required"]),
+            lambda: p.webkit.launch(headless=True),
+        ]
+        last_err: Exception | None = None
+        for fn in attempts:
+            try:
+                return fn()
+            except Exception as exc:
+                last_err = exc
+>       raise RuntimeError(f"No Playwright browser available: {last_err}")
+E       RuntimeError: No Playwright browser available: BrowserType.launch: Executable doesn't exist at C:\Users\kavin\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{45833903-5796-4761-a2e5-dc7ccf6a4134}\ms-playwright\webkit-2405\Playwright.exe
+E       ╔════════════════════════════════════════════════════════════╗
+E       ║ Looks like Playwright was just installed or updated.       ║
+E       ║ Please run the following command to download new browsers: ║
+E       ║                                                            ║
+E       ║     playwright install                                     ║
+E       ║                                                            ║
+E       ║ <3 Playwright Team                                         ║
+E       ╚════════════════════════════════════════════════════════════╝
+
+tests\browser\test_kain_web_e2e.py:76: RuntimeError
+______________ test_content_filter_rules_and_ad_tracker_blocking ______________
+
+    def test_content_filter_rules_and_ad_tracker_blocking() -> None:
+        """Validate content_filter.json WebKit rules and verify live request blocking in Playwright."""
+        filter_path = WEB_DIR / "content_filter.json"
+        rules = json.loads(filter_path.read_text(encoding="utf-8"))
+        assert isinstance(rules, list) and len(rules) >= 10
+    
+        compiled: list[re.Pattern[str]] = []
+        for r in rules:
+            assert "trigger" in r and "url-filter" in r["trigger"]
+            assert r.get("action", {}).get("type") == "block"
+            compiled.append(re.compile(r["trigger"]["url-filter"], re.IGNORECASE))
+    
+        blocked_samples = [
+            "https://ad.doubleclick.net/ddm/trackimp",
+            "https://ib.adnxs.com/getuid?123",
+            "https://cdn.taboola.com/libtrc/feed.js",
+            "https://example.org/ads/banner.js",
+            "https://example.org/pixel.gif?id=9",
+        ]
+        allowed_samples = [
+            "https://example.org/index.html",
+            "http://127.0.0.1:8080/ui/about.html",
+        ]
+        for u in blocked_samples:
+            assert any(p.search(u) for p in compiled), f"Tracker URL not blocked by filter rules: {u}"
+        for u in allowed_samples:
+            assert not any(p.search(u) for p in compiled), f"Legitimate URL falsely blocked: {u}"
+    
+        srv, base_url = _start_static_server(WEB_DIR)
+        blocked_hits: list[str] = []
+        allowed_hits: list[str] = []
+        try:
+            with sync_playwright() as p:
+>               browser = _launch_browser(p)
+                          ^^^^^^^^^^^^^^^^^^
+
+tests\browser\test_kain_web_e2e.py:513: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = <Playwright type=Playwright guid=Playwright>
+
+    def _launch_browser(p: Any):
+        """Launch Playwright browser on host (prefer msedge channel on Windows, fallback chromium/webkit)."""
+        attempts = [
+            lambda: p.chromium.launch(channel="msedge", headless=True, args=["--autoplay-policy=no-user-gesture-required"]),
+            lambda: p.chromium.launch(headless=True, args=["--autoplay-policy=no-user-gesture-required"]),
+            lambda: p.webkit.launch(headless=True),
+        ]
+        last_err: Exception | None = None
+        for fn in attempts:
+            try:
+                return fn()
+            except Exception as exc:
+                last_err = exc
+>       raise RuntimeError(f"No Playwright browser available: {last_err}")
+E       RuntimeError: No Playwright browser available: BrowserType.launch: Executable doesn't exist at C:\Users\kavin\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{45833903-5796-4761-a2e5-dc7ccf6a4134}\ms-playwright\webkit-2405\Playwright.exe
+E       ╔════════════════════════════════════════════════════════════╗
+E       ║ Looks like Playwright was just installed or updated.       ║
+E       ║ Please run the following command to download new browsers: ║
+E       ║                                                            ║
+E       ║     playwright install                                     ║
+E       ║                                                            ║
+E       ║ <3 Playwright Team                                         ║
+E       ╚════════════════════════════════════════════════════════════╝
+
+tests\browser\test_kain_web_e2e.py:76: RuntimeError
+_______________ test_pwa_manifest_and_service_worker_lifecycle ________________
+
+    def test_pwa_manifest_and_service_worker_lifecycle() -> None:
+        """Verify manifest.webmanifest schema + active Service Worker registration & offline cache."""
+        manifest_path = UI_DIR / "pwa_demo" / "manifest.webmanifest"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        assert manifest["name"] == "KAIN Web Notes PWA"
+        assert manifest["display"] == "standalone"
+        assert manifest["theme_color"] == "#00F0FF"
+    
+        srv, base_url = _start_static_server(WEB_DIR)
+        try:
+            with sync_playwright() as p:
+>               browser = _launch_browser(p)
+                          ^^^^^^^^^^^^^^^^^^
+
+tests\browser\test_kain_web_e2e.py:571: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = <Playwright type=Playwright guid=Playwright>
+
+    def _launch_browser(p: Any):
+        """Launch Playwright browser on host (prefer msedge channel on Windows, fallback chromium/webkit)."""
+        attempts = [
+            lambda: p.chromium.launch(channel="msedge", headless=True, args=["--autoplay-policy=no-user-gesture-required"]),
+            lambda: p.chromium.launch(headless=True, args=["--autoplay-policy=no-user-gesture-required"]),
+            lambda: p.webkit.launch(headless=True),
+        ]
+        last_err: Exception | None = None
+        for fn in attempts:
+            try:
+                return fn()
+            except Exception as exc:
+                last_err = exc
+>       raise RuntimeError(f"No Playwright browser available: {last_err}")
+E       RuntimeError: No Playwright browser available: BrowserType.launch: Executable doesn't exist at C:\Users\kavin\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{45833903-5796-4761-a2e5-dc7ccf6a4134}\ms-playwright\webkit-2405\Playwright.exe
+E       ╔════════════════════════════════════════════════════════════╗
+E       ║ Looks like Playwright was just installed or updated.       ║
+E       ║ Please run the following command to download new browsers: ║
+E       ║                                                            ║
+E       ║     playwright install                                     ║
+E       ║                                                            ║
+E       ║ <3 Playwright Team                                         ║
+E       ╚════════════════════════════════════════════════════════════╝
+
+tests\browser\test_kain_web_e2e.py:76: RuntimeError
+_________ test_youtube_live_attempt_and_offline_hls_mp4_webm_playback _________
+
+tmp_path = WindowsPath('C:/Users/kavin/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{45833903-5796-4761-a2e5-dc7ccf6a4134}/Temp/pytest-of-kavin/pytest-0/test_youtube_live_attempt_and_0')
+
+    def test_youtube_live_attempt_and_offline_hls_mp4_webm_playback(tmp_path: Path) -> None:
+        """Attempt live YouTube playback first, then run deterministic HTTP Range MP4/WebM/HLS/WebVTT fallback."""
+        REVIEW_ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+        media_dir = tmp_path / "media"
+        bundle = _prepare_media_bundle(media_dir)
+    
+        # Serve a staging copy combining UI + generated media under one HTTP root
+        stage_dir = tmp_path / "webroot"
+        shutil.copytree(WEB_DIR, stage_dir, ignore=shutil.ignore_patterns("kain-web", "*.o"))
+        shutil.copytree(media_dir, stage_dir / "media")
+    
+        srv, base_url = _start_static_server(stage_dir)
+        yt_result: dict[str, Any] = {"status": "OFFLINE-FALLBACK", "reason": "not attempted"}
+    
+        try:
+            with sync_playwright() as p:
+>               browser = _launch_browser(p)
+                          ^^^^^^^^^^^^^^^^^^
+
+tests\browser\test_kain_web_e2e.py:616: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = <Playwright type=Playwright guid=Playwright>
+
+    def _launch_browser(p: Any):
+        """Launch Playwright browser on host (prefer msedge channel on Windows, fallback chromium/webkit)."""
+        attempts = [
+            lambda: p.chromium.launch(channel="msedge", headless=True, args=["--autoplay-policy=no-user-gesture-required"]),
+            lambda: p.chromium.launch(headless=True, args=["--autoplay-policy=no-user-gesture-required"]),
+            lambda: p.webkit.launch(headless=True),
+        ]
+        last_err: Exception | None = None
+        for fn in attempts:
+            try:
+                return fn()
+            except Exception as exc:
+                last_err = exc
+>       raise RuntimeError(f"No Playwright browser available: {last_err}")
+E       RuntimeError: No Playwright browser available: BrowserType.launch: Executable doesn't exist at C:\Users\kavin\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{45833903-5796-4761-a2e5-dc7ccf6a4134}\ms-playwright\webkit-2405\Playwright.exe
+E       ╔════════════════════════════════════════════════════════════╗
+E       ║ Looks like Playwright was just installed or updated.       ║
+E       ║ Please run the following command to download new browsers: ║
+E       ║                                                            ║
+E       ║     playwright install                                     ║
+E       ║                                                            ║
+E       ║ <3 Playwright Team                                         ║
+E       ╚════════════════════════════════════════════════════════════╝
+
+tests\browser\test_kain_web_e2e.py:76: RuntimeError
+__________________ test_reader_mode_and_multitab_navigation ___________________
+
+    def test_reader_mode_and_multitab_navigation() -> None:
+        """Verify multi-page navigation flow and Reader Mode JS overlay injection."""
+        srv, base_url = _start_static_server(WEB_DIR)
+        try:
+            with sync_playwright() as p:
+>               browser = _launch_browser(p)
+                          ^^^^^^^^^^^^^^^^^^
+
+tests\browser\test_kain_web_e2e.py:751: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+p = <Playwright type=Playwright guid=Playwright>
+
+    def _launch_browser(p: Any):
+        """Launch Playwright browser on host (prefer msedge channel on Windows, fallback chromium/webkit)."""
+        attempts = [
+            lambda: p.chromium.launch(channel="msedge", headless=True, args=["--autoplay-policy=no-user-gesture-required"]),
+            lambda: p.chromium.launch(headless=True, args=["--autoplay-policy=no-user-gesture-required"]),
+            lambda: p.webkit.launch(headless=True),
+        ]
+        last_err: Exception | None = None
+        for fn in attempts:
+            try:
+                return fn()
+            except Exception as exc:
+                last_err = exc
+>       raise RuntimeError(f"No Playwright browser available: {last_err}")
+E       RuntimeError: No Playwright browser available: BrowserType.launch: Executable doesn't exist at C:\Users\kavin\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{45833903-5796-4761-a2e5-dc7ccf6a4134}\ms-playwright\webkit-2405\Playwright.exe
+E       ╔════════════════════════════════════════════════════════════╗
+E       ║ Looks like Playwright was just installed or updated.       ║
+E       ║ Please run the following command to download new browsers: ║
+E       ║                                                            ║
+E       ║     playwright install                                     ║
+E       ║                                                            ║
+E       ║ <3 Playwright Team                                         ║
+E       ╚════════════════════════════════════════════════════════════╝
+
+tests\browser\test_kain_web_e2e.py:76: RuntimeError
+_________ TestReleaseReadiness.test_03_dist_zip_checksum_and_contents _________
+
+self = <test_release_readiness.TestReleaseReadiness testMethod=test_03_dist_zip_checksum_and_contents>
+
+    def test_03_dist_zip_checksum_and_contents(self):
+        dist_zip = ROOT_DIR / "dist" / "kainos-universal-setup-v1.0.zip"
+        dist_sha = ROOT_DIR / "dist" / "kainos-universal-setup-v1.0.zip.sha256"
+>       self.assertTrue(dist_zip.exists(), "Run build_zip_distributable.py first")
+E       AssertionError: False is not true : Run build_zip_distributable.py first
+
+tests\prelaunch\test_release_readiness.py:51: AssertionError
+_____ TestReleaseReadiness.test_04_release_images_sha256_and_ed25519_sig ______
+
+self = <test_release_readiness.TestReleaseReadiness testMethod=test_04_release_images_sha256_and_ed25519_sig>
+
+    def test_04_release_images_sha256_and_ed25519_sig(self):
+        rel_dir = ROOT_DIR / "images" / "release"
+        sha_f = rel_dir / "SHA256SUMS"
+        sig_f = rel_dir / "SHA256SUMS.sig"
+        self.assertTrue(sha_f.exists(), "Run build_release_images.py first")
+        self.assertTrue(sig_f.exists())
+    
+        signer = KaipPackageSigner()
+        pub = serialization.load_pem_public_key((signer.key_dir / "developer_ed25519_pub.pem").read_bytes())
+        sha_bytes = sha_f.read_bytes()
+>       pub.verify(sig_f.read_bytes(), sha_bytes)
+E       cryptography.exceptions.InvalidSignature
+
+tests\prelaunch\test_release_readiness.py:93: InvalidSignature
+_______________ test_on_disk_tv_qemu_screenshot_and_serial_log ________________
+
+    def test_on_disk_tv_qemu_screenshot_and_serial_log():
+        shot = ROOT_DIR / "images" / "screenshots" / "kain_tv_x86_64_1920x1080_qemu.png"
+        log = ROOT_DIR / "evidence" / "phase1" / "kain_tv_x86_64_serial.log"
+    
+>       assert shot.is_file() and shot.stat().st_size > 10_000, f"Missing or tiny TV screenshot: {shot}"
+E       AssertionError: Missing or tiny TV screenshot: C:\Users\kavin\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{45833903-5796-4761-a2e5-dc7ccf6a4134}\Temp\kain-e8c4916f-693b-40c8-baf5-0a3f70113089\images\screenshots\kain_tv_x86_64_1920x1080_qemu.png
+E       assert (False)
+E        +  where False = is_file()
+E        +    where is_file = WindowsPath('C:/Users/kavin/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{45833903-5796-4761-a2e5-dc7ccf6a4134}/Temp/kain-e8c4916f-693b-40c8-baf5-0a3f70113089/images/screenshots/kain_tv_x86_64_1920x1080_qemu.png').is_file
+
+tests\unit\test_tv_profile.py:131: AssertionError
+___ test_shell_lockscreen_uses_kain_authctl_pin_unlock_and_strict_fallback ____
+
+    def test_shell_lockscreen_uses_kain_authctl_pin_unlock_and_strict_fallback():
+        shell_rs = (ROOT / "apps/slint/crates/kain-apps/src/shell.rs").read_text(encoding="utf-8")
+        m_fn = re.search(r"fn verify_pin_against_authd\(.*?\n\}", shell_rs, re.DOTALL)
+>       assert m_fn is not None, "verify_pin_against_authd helper missing in shell.rs"
+E       AssertionError: verify_pin_against_authd helper missing in shell.rs
+E       assert None is not None
+
+tests\unit\test_universal_os_subsystems.py:169: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/boot/test_heartbeat_ssim.py::test_native_splash_ssim_30_frames_and_timing
+FAILED tests/boot/test_heartbeat_ssim.py::test_splash_variants_and_preview_launcher
+FAILED tests/boot/test_osdev_and_pendrives.py::TestOSDevAndPendrives::test_01_laptop_pendrive_complete_and_verified
+FAILED tests/browser/test_kain_web_e2e.py::test_kain_web_ui_pages_responsive_zero_overlaps_and_screenshots
+FAILED tests/browser/test_kain_web_e2e.py::test_content_filter_rules_and_ad_tracker_blocking
+FAILED tests/browser/test_kain_web_e2e.py::test_pwa_manifest_and_service_worker_lifecycle
+FAILED tests/browser/test_kain_web_e2e.py::test_youtube_live_attempt_and_offline_hls_mp4_webm_playback
+FAILED tests/browser/test_kain_web_e2e.py::test_reader_mode_and_multitab_navigation
+FAILED tests/prelaunch/test_release_readiness.py::TestReleaseReadiness::test_03_dist_zip_checksum_and_contents
+FAILED tests/prelaunch/test_release_readiness.py::TestReleaseReadiness::test_04_release_images_sha256_and_ed25519_sig
+FAILED tests/unit/test_tv_profile.py::test_on_disk_tv_qemu_screenshot_and_serial_log
+FAILED tests/unit/test_universal_os_subsystems.py::test_shell_lockscreen_uses_kain_authctl_pin_unlock_and_strict_fallback
+ERROR tests/files/test_kain_files_e2e.py::test_security_token_and_range_streaming
+ERROR tests/files/test_kain_files_e2e.py::test_10k_files_load_and_search_perf
+ERROR tests/files/test_kain_files_e2e.py::test_e2e_playwright_viewports_fixtures_and_review_shots
+12 failed, 1231 passed, 1 skipped, 3 errors in 42.13s
+make: *** [Makefile:126: test] Error 1

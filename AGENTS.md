@@ -1,0 +1,1 @@
+If the user says `continue` (or anything like 'continue from where you left'), read `docs/ops/CONTINUE.md` and execute it immediately. Do not ask questions. Do not restart finished work.
